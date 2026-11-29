@@ -1,7 +1,7 @@
 /**
  * DỰ ÁN: NÉT VIỆT - TRẢI NGHIỆM VĂN HÓA BẢN ĐỊA VIỆT NAM
  * File: js/products.js
- * Mục đích: Lưu trữ dữ liệu 8 trải nghiệm dùng chung
+ * Mục đích: Lưu trữ dữ liệu 40 trải nghiệm dùng chung
  * và cung cấp các hàm tiện ích cho website.
  */
 // ======================================================
