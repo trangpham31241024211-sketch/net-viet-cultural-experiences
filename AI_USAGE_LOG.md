@@ -719,3 +719,39 @@ AI hỗ trợ hệ thống hóa CSS theo từng khu vực giao diện, giúp vi�
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đã đối chiếu class gallery-thumbs trong HTML với selector CSS; chưa xác nhận việc chỉnh sửa và kiểm thử lại file CSS gốc.
 - Minh chứng liên quan: style.css, about.html, product-detail.html và tài liệu Word chú thích CSS.
+
+---
+
+## 12. Triển khai module AUTH cho Backend
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Lê Anh Khoa
+- Ngày sử dụng: 29/11/2026
+- Công cụ AI: Codex
+- Mục đích: Hỗ trợ triển khai đăng ký, đăng nhập, xác thực JWT/phân quyền và đổi mật khẩu cho Backend Nét Việt theo schema users hiện có.
+
+### 2. Prompt chính
+Triển khai riêng module AUTH bằng Node.js, Express, CommonJS, mysql2/promise, bcryptjs và jsonwebtoken; giữ nguyên server.js, không thay đổi schema/database, không đọc hoặc sửa .env thật, không làm Payment, Voucher hoặc Profile. Bổ sung kiểm tra đầu vào, JWT Bearer, xác minh trạng thái tài khoản từ DB và kiểm thử các trường hợp được yêu cầu.
+
+### 3. Kết quả nhận được
+Tạo controller, routes, middleware JWT và bộ kiểm thử; thêm bcryptjs/jsonwebtoken, lệnh test và hướng dẫn biến JWT vào .env.example. API dự kiến được trưởng nhóm mount tại /api/auth. Mật khẩu được hash; role đăng ký được gán customer ở server; dữ liệu trả về loại password_hash; đổi mật khẩu lấy user_id từ JWT.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `npm test` trong Backend; chạy `node --check` trên controller, middleware, routes, test và server.js; rà soát diff để giữ server.js nguyên trạng.
+- Kết quả: 8/8 kiểm thử đơn vị đạt, gồm đăng ký, email trùng, mật khẩu yếu, đăng nhập đúng/sai/tài khoản khóa, token thiếu/sai/hết hạn, phân quyền theo role DB, kiểm tra account_status mỗi request và đổi mật khẩu.
+- Giới hạn: Test dùng pool MySQL giả lập được tiêm vào handler; chưa kết nối hoặc chạy truy vấn trên MySQL thật. Các routes chưa được mount do server.js thuộc trách nhiệm trưởng nhóm. Chưa kiểm thử HTTP end-to-end.
+
+### 5. Đánh giá và giới hạn
+- JWT mặc định hết hạn sau 2 giờ; account_status được đọc từ DB mỗi request. Do schema không có token_version/session, token đã cấp vẫn dùng được đến khi hết hạn sau khi đổi mật khẩu.
+- bcrypt giới hạn đầu vào 72 byte; module từ chối mật khẩu dài hơn để tránh hai mật khẩu khác nhau bị cắt thành cùng đầu vào.
+- Cài dependency báo 2 cảnh báo moderate trong npm audit; chưa điều tra hoặc tự chạy lệnh sửa tự động.
+- Không dùng AI thứ hai để phản biện.
+
+### 6. Quyết định
+Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/database, .env thật hoặc API trải nghiệm. Trưởng nhóm cần cấu hình JWT_SECRET/JWT_EXPIRES_IN trong môi trường riêng, mount authRoutes tại /api/auth, rồi thực hiện kiểm thử tích hợp với DB có bảng users đúng schema.
+
+### 7. Bổ sung triển khai và hardening JWT
+- Phạm vi Authentication của Lê Anh Khoa trên branch `feature/be-khoa-auth-payment` gồm: đăng ký tài khoản với role customer do server gán; đăng nhập và mã hóa mật khẩu bằng bcryptjs; xác thực JWT HS256; middleware xác thực và phân quyền theo role hiện tại được truy vấn từ database; đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
+- Hardening JWT: giới hạn cấu hình thời hạn token; khi xác minh, kiểm tra chữ ký, chỉ chấp nhận HS256, bắt buộc claim `exp`, và kiểm tra `sub` hoặc `user_id` là số nguyên dương an toàn. Middleware tiếp tục truy vấn tài khoản và `account_status` từ database; không dùng role trong token để phân quyền.
+- Kiểm thử cuối cùng: **13 tests passed, 0 failed**. Các test bao gồm chữ ký sai, token bị sửa, thiếu `exp`, thuật toán không được phép, user ID không hợp lệ và token hợp lệ.
+- Giới hạn xác minh: Bộ test dùng pool database giả lập; chưa kiểm thử tích hợp với MySQL thật. Không ghi JWT_SECRET, mật khẩu thật, token thật hoặc nội dung `.env` vào nhật ký.
