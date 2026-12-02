@@ -67,6 +67,15 @@ Nguyên nhân cụ thể khiến hai trang Cẩm nang và Chính sách không hi
 - Thanh Header đã hiển thị bình thường, không còn xuất hiện các ký tự đánh dấu xung đột Git.
 - Hai trang Cẩm nang và Chính sách đã hiển thị và truy cập được trên website.
 - Website đã được cập nhật và kiểm tra lại sau khi sửa lỗi.
+
+**Ảnh minh chứng lỗi**
+
+![alt text](../images/evidence/bug-report/bug-001-giao-dien-loi.png)
+
+**Ảnh minh chứng kết quả sử lỗi:**
+
+![alt text](../images/evidence/bug-report/bug-001-ket-qua.png)
+
 ## 4. Quy trình xử lý lỗi
 
 Nhóm thống nhất quy trình xử lý lỗi như sau:
