@@ -76,6 +76,51 @@ Nguyên nhân cụ thể khiến hai trang Cẩm nang và Chính sách không hi
 
 ![alt text](../images/evidence/bug-report/bug-001-ket-qua.png)
 
+### BUG-002: Lỗi trang Khám phá trải nghiệm quay về trạng thái ban đầu sau khi Merge Pull Request
+
+| Trường thông tin | Nội dung |
+|---|---|
+| Bug ID | BUG-002 |
+| Ngày phát hiện | 25/11/2026 |
+| Người phát hiện | Trang |
+| Khu vực chức năng | Trang Khám phá trải nghiệm |
+| Mức độ ưu tiên | Cao |
+| Người sửa lỗi | Ngọc |
+| Người kiểm tra giao diện | An |
+| Người review và Merge | Trang |
+| Người kiểm thử | Ngân |
+| Trạng thái | Verified |
+
+**Mô tả lỗi:**
+
+Sau khi Merge Pull Request của thành viên Ngọc vào nhánh chính, trang Khám phá trải nghiệm (`products.html`) bị quay về trạng thái giao diện ban đầu, không hiển thị danh sách trải nghiệm động được render từ dữ liệu JavaScript và các thao tác lọc, tìm kiếm không cập nhật được danh sách hiển thị.
+
+**Nguyên nhân:**
+
+Tên định danh (`id`) của phần tử chứa danh sách trải nghiệm và khối thông báo rỗng trong file `products.html` không khớp với mã nguồn trong file `js/products.js` sau khi gộp code. Cụ thể, hàm `renderProducts()` vẫn đang gọi theo `id` cũ (`products-grid` và `no-products-message`), trong khi HTML mới sử dụng `id` là `product-grid` và `empty-state`.
+
+**Hướng xử lý:**
+
+- Kiểm tra lại tên `id` trong `products.html` và đối chiếu với hàm `renderProducts()` trong file `js/products.js`.
+- Giữ nguyên tên `id` trong file `products.html`.
+- Trong file `js/products.js`, tìm hàm `renderProducts()` và sửa hai dòng `const container = document.getElementById('products-grid');` và `const emptyMessage = document.getElementById('no-products-message');` thành `const container = document.getElementById('product-grid');` và `const emptyMessage = document.getElementById('empty-state');`.
+- Kiểm thử lại việc hiển thị danh sách trải nghiệm, tìm kiếm, lọc và thông báo trạng thái rỗng trên `products.html`.
+- Kiểm tra website trên GitHub Pages sau khi triển khai phiên bản đã khắc phục.
+
+**Kết quả xử lý:**
+
+- Trang Khám phá trải nghiệm đã hiển thị lại đúng danh sách trải nghiệm động từ dữ liệu JavaScript.
+- Khối thông báo trạng thái rỗng và các chức năng tìm kiếm, lọc hoạt động bình thường.
+- Website đã được cập nhật và kiểm tra lại sau khi sửa lỗi.
+
+**Ảnh minh chứng lỗi**
+
+![alt text](../images/evidence/bug-report/bug-002-giao-dien-loi.png)
+
+**Ảnh minh chứng kết quả sửa lỗi:**
+
+![alt text](../images/evidence/bug-report/bug-002-ket-qua.png)
+
 ## 4. Quy trình xử lý lỗi
 
 Nhóm thống nhất quy trình xử lý lỗi như sau:
