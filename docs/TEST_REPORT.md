@@ -8,8 +8,8 @@
 | Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
 | Trang kiểm thử | Trang chủ (Home Page) |
 | Người kiểm thử | Ngân |
-| Người phụ trách Frontend |  |
-| Người phụ trách thiết kế Figma |  |
+| Người phụ trách Frontend | An |
+| Người phụ trách thiết kế Figma | Châu |
 | Ngày kiểm thử | 04/12/2026 |
 | Phương pháp kiểm thử | Kiểm thử thủ công (Manual Testing) |
 
@@ -88,47 +88,47 @@
 
 **Hình 1. Giao diện tổng thể trang chủ Nét Việt**
 
-![Giao diện tổng thể trang chủ](./test-evidence/homepage/home-overview.jpeg)
+![Giao diện tổng thể trang chủ](../images/test-evidence/homepage/home-overview.jpeg)
 
 **Hình 2. Logo, header và thanh menu điều hướng**
 
-![Logo và thanh menu](./test-evidence/homepage/home-header.png)
+![Logo và thanh menu](../images/test-evidence/homepage/home-header.png)
 
 Test Case liên quan: TC-HOME-01 đến TC-HOME-06, TC-HOME-26.
 
 **Hình 3. Banner chính của trang chủ**
 
-![Banner chính](./test-evidence/homepage/home-banner.png)
+![Banner chính](../images/test-evidence/homepage/home-banner.png)
 
 Test Case liên quan: TC-HOME-07, TC-HOME-28.
 
 **Hình 4. Khung tìm kiếm trải nghiệm**
 
-![Khung tìm kiếm trang chủ](./test-evidence/homepage/home-search.png)
+![Khung tìm kiếm trang chủ](../images/test-evidence/homepage/home-search.png)
 
 Test Case liên quan: TC-HOME-08, TC-HOME-27.
 
 **Hình 5. Khu vực điều hướng hành trình**
 
-![Điều hướng hành trình](./test-evidence/homepage/home-journeys.png)
+![Điều hướng hành trình](../images/test-evidence/homepage/home-journeys.png)
 
 Test Case liên quan: TC-HOME-10, TC-HOME-11.
 
 **Hình 6. Khu vực giới thiệu quy trình và tiện ích**
 
-![Quy trình và tiện ích](./test-evidence/homepage/home-process.png)
+![Quy trình và tiện ích](../images/test-evidence/homepage/home-process.png)
 
 Test Case liên quan: TC-HOME-12.
 
 **Hình 7. Khu vực danh mục trải nghiệm**
 
-![Danh mục trải nghiệm](./test-evidence/homepage/home-categories.png)
+![Danh mục trải nghiệm](../images/test-evidence/homepage/home-categories.png)
 
 Test Case liên quan: TC-HOME-13, TC-HOME-14.
 
 **Hình 8. Khu vực trải nghiệm nổi bật**
 
-![Trải nghiệm nổi bật](./test-evidence/homepage/home-featured.png)
+![Trải nghiệm nổi bật](../images/test-evidence/homepage/home-featured.png)
 
 Khi nhấn vào trải nghiệm thì không điều hướng chính xác đến trải nghiệm đấy.
 
@@ -136,7 +136,7 @@ Test Case liên quan: TC-HOME-15 đến TC-HOME-19.
 
 **Hình 9. Kết quả kiểm thử bộ lọc trải nghiệm nổi bật**
 
-![Trạng thái bộ lọc trải nghiệm nổi bật](./test-evidence/homepage/home-filter-result.png)
+![Trạng thái bộ lọc trải nghiệm nổi bật](../images/test-evidence/homepage/home-filter-result.png)
 
 Minh chứng bộ lọc hoạt động không chính xác và không hiển thị các trải nghiệm thuộc danh mục đã chọn.
 
@@ -144,11 +144,11 @@ Test Case liên quan: TC-HOME-17. Kết quả này theo báo cáo Word mới nh�
 
 **Hình 10. Lỗi điều hướng khi nhấn nút Xem chi tiết**
 
-![Trạng thái bộ lọc trải nghiệm nổi bật](./test-evidence/homepage/home-filter-result.png)
+![Trạng thái bộ lọc trải nghiệm nổi bật](../images/test-evidence/homepage/home-filter-result.png)
 
 Sau khi nhấn vào Xem chi tiết của trải nghiệm ở trên thì dẫn đến trang dưới chứ không dẫn đến chính xác trải nghiệm đấy
 
-![Trang danh sách sau khi nhấn Xem chi tiết](./test-evidence/homepage/bug-home-004.png)
+![Trang danh sách sau khi nhấn Xem chi tiết](../images/test-evidence/homepage/bug-home-004.png)
 
 Hệ thống điều hướng đến trang danh sách trải nghiệm thay vì trang chi tiết của trải nghiệm được chọn.
 
@@ -156,7 +156,7 @@ Test Case liên quan: TC-HOME-18.
 
 **Hình 11. Lỗi không tìm thấy trải nghiệm làm gốm Bát Tràng**
 
-![Thông báo Không tìm thấy trải nghiệm](./test-evidence/homepage/bug-home-005.png)
+![Thông báo Không tìm thấy trải nghiệm](../images/test-evidence/homepage/bug-home-005.png)
 
 Minh chứng hệ thống không hiển thị được thông tin chi tiết của trải nghiệm Khám phá nghệ thuật làm gốm Bát Tràng.
 
@@ -164,9 +164,9 @@ Test Case liên quan: TC-HOME-18.
 
 **Hình 12. Khu vực giới thiệu thương hiệu và banner CTA**
 
-![Giới thiệu thương hiệu](./test-evidence/homepage/home-about.png)
+![Giới thiệu thương hiệu](../images/test-evidence/homepage/home-about.png)
 
-![Banner CTA và footer](./test-evidence/homepage/home-cta.png)
+![Banner CTA và footer](../images/test-evidence/homepage/home-cta.png)
 
 Minh chứng khả năng hiển thị nội dung và các nút điều hướng tại khu vực cuối trang chủ.
 
@@ -174,13 +174,13 @@ Test Case liên quan: TC-HOME-20, TC-HOME-21.
 
 **Hình 13. Footer trang chủ**
 
-![Footer trang chủ](./test-evidence/homepage/home-footer.png)
+![Footer trang chủ](../images/test-evidence/homepage/home-footer.png)
 
 Test Case liên quan: TC-HOME-22, TC-HOME-23, TC-HOME-29.
 
 **Hình 14. Giao diện responsive**
 
-![Giao diện khi thu nhỏ cửa sổ](./test-evidence/homepage/home-responsive.png)
+![Giao diện khi thu nhỏ cửa sổ](../images/test-evidence/homepage/home-responsive.png)
 
 Test Case liên quan: TC-HOME-24. Ảnh minh chứng việc thu nhỏ cửa sổ trình duyệt; chưa có ảnh kiểm thử riêng trên điện thoại và máy tính bảng.
 
@@ -190,13 +190,13 @@ Kết quả đối chiếu được ghi nhận tại TC-HOME-25; chưa đính k�
 
 **Hình 16. Lỗi tìm kiếm theo từ khóa tại trang Khám phá trải nghiệm**
 
-![Tìm kiếm theo từ khóa trả về 0 trải nghiệm](./test-evidence/explore/search-keyword-failed.png)
+![Tìm kiếm theo từ khóa trả về 0 trải nghiệm](../images/test-evidence/explore/search-keyword-failed.png)
 
 Hệ thống trả về kết quả “Tìm thấy 0 trải nghiệm” mặc dù tồn tại dữ liệu trải nghiệm phù hợp.
 
 **Hình 17. Kết quả đối chứng bằng bộ lọc danh mục**
 
-![Lọc danh mục trả về 5 trải nghiệm](./test-evidence/explore/search-category-result.png)
+![Lọc danh mục trả về 5 trải nghiệm](../images/test-evidence/explore/search-category-result.png)
 
 Hệ thống hiển thị 5 trải nghiệm thuộc danh mục Làng nghề tại Miền Bắc. Kết quả đối chứng cho thấy dữ liệu phù hợp tồn tại nhưng chưa được trả về khi thực hiện tìm kiếm bằng từ khóa tên danh mục.
 
@@ -204,7 +204,7 @@ Hình 16 và Hình 17 là minh chứng cho lỗi chức năng tìm kiếm tại 
 
 **Hình 18. Footer chưa thống nhất và thiếu danh mục trải nghiệm**
 
-![Footer trang Khám phá trải nghiệm](./test-evidence/explore/explore-footer.png)
+![Footer trang Khám phá trải nghiệm](../images/test-evidence/explore/explore-footer.png)
 
 Minh chứng nhóm Khám phá tại Footer trang Khám phá trải nghiệm chỉ có Tất cả trải nghiệm, Làng nghề thủ công và Ẩm thực địa phương; nhóm Kết nối còn mục Câu hỏi thường gặp. Cần chuẩn hóa nội dung Footer trên toàn website.
 
