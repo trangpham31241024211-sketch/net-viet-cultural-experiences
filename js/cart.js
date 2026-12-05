@@ -31,20 +31,26 @@ function saveCart(cart) {
 }
 
 // 3. Thêm sản phẩm vào giỏ (xử lý cộng dồn số lượng)
-function addToCart(productId, quantity = 1) {
+function addToCart(productId, quantity = 1, options = {}) {
   const pId = parseInt(productId, 10);
   const qty = parseInt(quantity, 10) || 1;
+  const silent = Boolean(options && options.silent);
+  const bookingMeta = options && options.bookingMeta ? options.bookingMeta : null;
+
   let cart = getCart();
   const existingIndex = cart.findIndex(item => parseInt(item.id, 10) === pId);
 
   if (existingIndex !== -1) {
     cart[existingIndex].quantity = (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
+    if (bookingMeta) {
+      cart[existingIndex].bookingMeta = bookingMeta;
+    }
   } else {
     const product = typeof getProductById === 'function'
       ? getProductById(pId)
       : (typeof products !== 'undefined' ? products.find(p => parseInt(p.id, 10) === pId) : null);
     if (!product) {
-      alert('Không tìm thấy thông tin trải nghiệm!');
+      if (!silent) alert('Không tìm thấy thông tin trải nghiệm!');
       return;
     }
     cart.push({
@@ -52,14 +58,16 @@ function addToCart(productId, quantity = 1) {
       name: product.name,
       price: product.price,
       image: product.image,
-      quantity: qty
+      quantity: qty,
+      bookingMeta: bookingMeta
     });
   }
 
   saveCart(cart);
-  updateCartBadge();
   if (typeof renderCart === 'function') renderCart();
-  alert('Đã thêm trải nghiệm vào hành trình của bạn!');
+  if (!silent) {
+    alert('Đã thêm trải nghiệm vào hành trình của bạn!');
+  }
 }
 
 // 4. Cập nhật số lượng (Tăng / Giảm)
@@ -113,9 +121,17 @@ function renderCart() {
     const formattedSubtotal = typeof formatCurrency === 'function' ? formatCurrency(subtotal) : (subtotal.toLocaleString('vi-VN') + 'đ');
     return `
       <tr style="border-bottom: 1px solid #eee;">
-        <td style="padding: 12px; display: flex; align-items: center; gap: 12px;">
+       <td style="padding: 12px; display: flex; align-items: center; gap: 12px;">
           <img src="${item.image}" alt="${item.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
-          <strong>${item.name}</strong>
+          <div>
+            <strong>${item.name}</strong>
+            ${item.bookingMeta ? `<div style="font-size: 0.78rem; color: #55665D; margin-top: 4px;">
+              ${item.bookingMeta.date ? 'Ngày: ' + item.bookingMeta.date : ''}
+              ${item.bookingMeta.timeSlot ? ' • Giờ: ' + item.bookingMeta.timeSlot : ''}
+              ${item.bookingMeta.adultQty ? ' • ' + item.bookingMeta.adultQty + ' người lớn' : ''}
+              ${item.bookingMeta.childQty ? ', ' + item.bookingMeta.childQty + ' trẻ em' : ''}
+            </div>` : ''}
+          </div>
         </td>
         <td style="padding: 12px;">${formattedPrice}</td>
         <td style="padding: 12px; text-align: center;">

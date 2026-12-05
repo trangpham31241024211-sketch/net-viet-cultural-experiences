@@ -232,12 +232,33 @@
   </footer>
 
   <!-- Script liên kết ở cuối thẻ body -->
-  <script src="js/app.js" defer></script>
-   <!-- Nạp file dữ liệu sản phẩm dùng chung -->
-   <script src="js/products.js"></script>
-   <script src="js/product-detail.js"></script>
-    <script src="js/products.js"></script>
-    <script src="js/cart.js"></script>
-    <script src="js/product-detail.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/cart.js"></script>
+  <script src="js/product-detail.js"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      const oldBtn = document.getElementById('btn-book-now');
+      if (!oldBtn) return;
+
+      // Thay nút cũ bằng bản sao sạch để gỡ toàn bộ sự kiện nhảy sang cart.html từ product-detail.js
+      const freshBtn = oldBtn.cloneNode(true);
+      oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
+
+      freshBtn.addEventListener('click', function () {
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id') || '2';
+        const visitDate = document.getElementById('visitDate')?.value || '';
+        const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+
+        const bookingUrl = new URL('booking-detail.html', window.location.href);
+        bookingUrl.searchParams.set('id', id);
+        if (visitDate) bookingUrl.searchParams.set('date', visitDate);
+        bookingUrl.searchParams.set('guests', guests);
+
+        window.location.href = bookingUrl.toString();
+      });
+    });
+  </script>
 </body>
 </html>
