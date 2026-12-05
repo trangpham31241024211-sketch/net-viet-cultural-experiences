@@ -3,14 +3,16 @@ const cors = require('cors');
 const pool = require('./config/database');
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
-
+const authRoutes = require('./routes/authRoutes');
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
 
+
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
 
