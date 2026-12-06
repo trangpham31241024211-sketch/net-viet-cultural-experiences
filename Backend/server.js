@@ -5,6 +5,8 @@ const cors = require('cors');
 const pool = require('./config/database');
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
+const authRoutes = require('./routes/authRoutes');
+const cartRoutes = require('./routes/cartRoutes');
 
 const app = express();
 
@@ -16,6 +18,9 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // API Routes
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
+app.use('/api/auth', authRoutes);
+app.use('/api/cart', cartRoutes);
+
 
 // Kiểm tra Backend
 app.get('/', (req, res) => {
