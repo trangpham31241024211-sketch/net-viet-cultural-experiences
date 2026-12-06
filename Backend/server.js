@@ -7,6 +7,7 @@ const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const authRoutes = require('./routes/authRoutes');
 const app = express();
+const availabilityRoutes = require('./routes/availabilityRoutes');
 
 // Middleware
 app.use(cors());
@@ -18,6 +19,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
+app.use('/api/availability', availabilityRoutes);
 
 // Kiểm tra Backend
 app.get('/', (req, res) => {
