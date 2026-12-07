@@ -205,26 +205,37 @@ document.addEventListener('DOMContentLoaded', () => {
 // 4. CHỨC NĂNG TÌM KIẾM, LỌC & SẮP XẾP (Phụ trách: Lê Bảo Ngọc)
 // ==============================================================
 
+function normalizeVietnamese(str) {
+  return String(str || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .replace(/đ/g, 'd')
+    .replace(/Đ/g, 'D')
+    .toLowerCase();
+}
+
 function applyFilterAndSort() {
   const keywordInput = document.getElementById('keyword');
   const regionSelect = document.getElementById('region');
   const categorySelect = document.getElementById('experience-type');
   const sortPrice = document.getElementById('sort-price');
 
-  const keyword = keywordInput ? keywordInput.value.trim().toLowerCase() : '';
+  const rawKeyword = keywordInput ? keywordInput.value.trim() : '';
+  const keyword = normalizeVietnamese(rawKeyword);
   const selectedRegion = regionSelect ? regionSelect.value : '';
   const selectedCategory = categorySelect ? categorySelect.value : '';
   const sortOption = sortPrice ? sortPrice.value : 'default';
 
-  // Luôn dùng spread operator [...] để bảo đảm không làm biến đổi mảng gốc
   let result = [...products];
 
-  // 1. TÌM KIẾM THEO TÊN HOẶC ĐỊA ĐIỂM
+  // 1. TÌM KIẾM THEO TÊN, ĐỊA ĐIỂM, DANH MỤC HOẶC MÔ TẢ
   if (keyword !== '') {
-    result = result.filter(item =>
-      item.name.toLowerCase().includes(keyword) ||
-      item.location.toLowerCase().includes(keyword)
-    );
+    result = result.filter(item => {
+      const haystack = normalizeVietnamese(
+        `${item.name} ${item.location} ${item.categoryName} ${item.description}`
+      );
+      return haystack.includes(keyword);
+    });
   }
 
   // 2. LỌC THEO VÙNG MIỀN (north / central / south)
@@ -239,21 +250,19 @@ function applyFilterAndSort() {
 
   // 4. SẮP XẾP THEO GIÁ TIỀN
   if (sortOption === 'low-to-high') {
-    result.sort((a, b) => a.price - b.price); // Giá tăng dần
+    result.sort((a, b) => a.price - b.price);
   } else if (sortOption === 'high-to-low') {
-    result.sort((a, b) => b.price - a.price); // Giá giảm dần
+    result.sort((a, b) => b.price - a.price);
   }
 
   // 5. HIỂN THỊ KẾT QUẢ RA LƯỚI SẢN PHẨM
   renderProducts(result);
 
-  // Cập nhật số lượng kết quả tìm thấy
   const resultCount = document.getElementById('result-count');
   if (resultCount) {
     resultCount.textContent = `Tìm thấy ${result.length} trải nghiệm`;
   }
 }
-
 // ==============================================================
 // 5. KHỞI TẠO VÀ ĐỒNG BỘ TÌM KIẾM TỪ TRANG CHỦ & TRANG DANH SÁCH
 // ==============================================================
