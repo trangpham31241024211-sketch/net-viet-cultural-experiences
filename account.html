@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Đăng nhập hoặc tạo tài khoản Nét Việt để lưu giữ hành trình khám phá văn hóa Việt Nam.">
+    <meta name="theme-color" content="#0f3d2e">
+    <title>Đăng nhập | Nét Việt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --nv-bg: #faf8f4;
+            --nv-surface: #ffffff;
+            --nv-surface-alt: #f4f6f2;
+            --nv-green: #0f3d2e;
+            --nv-green-hover: #0a2c21;
+            --nv-green-soft: #eaf1ec;
+            --nv-gold: #c5933a;
+            --nv-ink: #1b2a24;
+            --nv-muted: #617068;
+            --nv-subtle: #8b9891;
+            --nv-line: #e4e8e2;
+            --nv-line-strong: #cfd8d1;
+            --nv-danger: #b44332;
+            --nv-danger-soft: #fdf2f0;
+            --nv-container: 1160px;
+            --nv-radius-sm: 8px;
+            --nv-radius-md: 12px;
+            --nv-radius-lg: 18px;
+            --nv-shadow-sm: 0 2px 6px rgba(15, 61, 46, 0.05);
+            --nv-shadow-lg: 0 20px 48px rgba(15, 61, 46, 0.12);
+            --nv-font-body: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            --nv-font-heading: "Playfair Display", Georgia, serif;
+        }
+
+        .account-page {
+            min-width: 320px;
+            margin: 0;
+            background: var(--nv-bg);
+            color: var(--nv-ink);
+            font-family: var(--nv-font-body);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .account-page *,
+        .account-page *::before,
+        .account-page *::after {
+            box-sizing: border-box;
+        }
+
+        .account-page a { color: inherit; text-decoration: none; }
+        .account-page button,
+        .account-page input { font: inherit; }
+        .account-page [hidden] { display: none !important; }
+
+        .nv-container {
+            width: min(100% - 48px, var(--nv-container));
+            margin-inline: auto;
+        }
+
+        /* Announcement */
+        .announcement-bar {
+            background: #0b291f;
+            color: #e6ede8;
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .announcement-bar p { margin: 0; }
+        .announcement-bar span { color: #e5b864; font-weight: 600; }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--nv-line);
+        }
+        .header-inner {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 22px;
+            font-style: italic;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--nv-line);
+        }
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: clamp(18px, 2.4vw, 34px);
+        }
+        .nav-link {
+            position: relative;
+            padding: 24px 0;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
+        .nav-link:hover { color: var(--nv-green); }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .header-icon {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--nv-green);
+            transition: background 0.2s ease;
+        }
+        .header-icon:hover { background: var(--nv-green-soft); }
+        .header-icon svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .cart-count-badge {
+            position: absolute;
+            top: 3px;
+            right: 2px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border: 2px solid #fff;
+            border-radius: 999px;
+            background: var(--nv-danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 13px;
+            text-align: center;
+        }
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            cursor: pointer;
+        }
+
+        /* Auth Main */
+        .auth-main {
+            padding: clamp(32px, 5vw, 64px) 0 clamp(48px, 6vw, 80px);
+        }
+        .auth-card {
+            display: grid;
+            grid-template-columns: minmax(0, 0.46fr) minmax(0, 0.54fr);
+            width: min(100%, 1060px);
+            min-height: 600px;
+            margin-inline: auto;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-lg);
+            overflow: hidden;
+            animation: auth-arrive 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+        }
+
+        /* Left Art Column */
+        .auth-art {
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            padding: clamp(28px, 4vw, 44px);
+            background: #0d3326;
+            color: #fff;
+            isolation: isolate;
+            overflow: hidden;
+        }
+        .auth-art > img {
+            position: absolute;
+            inset: 0;
+            z-index: -2;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 20% center;
+            filter: saturate(0.88) brightness(0.84);
+            animation: auth-image-in 1s ease-out both;
+        }
+        .auth-art::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: linear-gradient(
+                180deg,
+                rgba(10, 38, 29, 0.12) 0%,
+                rgba(10, 38, 29, 0.38) 45%,
+                rgba(8, 32, 24, 0.92) 100%
+            );
+        }
+        .auth-art-copy {
+            max-width: 390px;
+        }
+        .auth-art-kicker {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 0 0 14px;
+            color: #e5b864;
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .auth-art-kicker::before {
+            content: "";
+            width: 24px;
+            height: 1px;
+            background: currentColor;
+        }
+        .auth-art h1 {
+            margin: 0;
+            color: #fff;
+            font-family: var(--nv-font-heading);
+            font-size: clamp(32px, 3.6vw, 44px);
+            font-weight: 500;
+            line-height: 1.15;
+            letter-spacing: -0.02em;
+        }
+        .auth-art h1 em {
+            color: #e5b864;
+            font-style: italic;
+        }
+        .auth-art-description {
+            margin: 12px 0 0;
+            color: rgba(255, 255, 255, 0.84);
+            font-size: 14px;
+            line-height: 1.65;
+        }
+        .auth-art-note {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            margin: 18px 0 0;
+            padding-top: 14px;
+            border-top: 1px solid rgba(255, 255, 255, 0.18);
+            color: #f2d594;
+            font-family: var(--nv-font-heading);
+            font-size: 14px;
+            font-style: italic;
+        }
+
+        /* Right Form Column */
+        .auth-panel {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: clamp(28px, 4.5vw, 48px);
+        }
+        .auth-panel-inner {
+            width: min(100%, 420px);
+        }
+
+        /* Segmented Mode Switcher */
+        .auth-mode-tabs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            padding: 4px;
+            margin-bottom: 24px;
+            border-radius: 10px;
+            background: var(--nv-surface-alt);
+            border: 1px solid var(--nv-line);
+        }
+        .auth-mode-tab {
+            min-height: 38px;
+            border: 0;
+            border-radius: 7px;
+            background: transparent;
+            color: var(--nv-muted);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .auth-mode-tab[aria-selected="true"] {
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .auth-view:not([hidden]) {
+            animation: auth-panel-in 0.28s ease both;
+        }
+        .auth-eyebrow {
+            margin: 0 0 4px;
+            color: var(--nv-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+        .auth-title {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(26px, 2.8vw, 32px);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+        .auth-title em {
+            font-style: italic;
+            font-weight: 500;
+        }
+        .auth-intro {
+            margin: 6px 0 20px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+
+        .auth-form {
+            display: grid;
+            gap: 14px;
+        }
+        .auth-fields-two {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+        .auth-field {
+            display: grid;
+            gap: 6px;
+            min-width: 0;
+        }
+        .auth-field label {
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .auth-field label .required {
+            color: var(--nv-danger);
+        }
+        .auth-input-wrap {
+            position: relative;
+        }
+        .auth-field input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .auth-field input::placeholder {
+            color: var(--nv-subtle);
+        }
+        .auth-field input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.1);
+        }
+        .auth-field input[aria-invalid="true"] {
+            border-color: var(--nv-danger);
+            box-shadow: 0 0 0 3px rgba(180, 67, 50, 0.1);
+        }
+        .auth-field .auth-input-wrap input {
+            padding-right: 44px;
+        }
+        .auth-field-error {
+            min-height: 0;
+            color: var(--nv-danger);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+        .auth-field-hint {
+            color: var(--nv-subtle);
+            font-size: 12px;
+        }
+
+        .auth-password-toggle {
+            position: absolute;
+            top: 50%;
+            right: 6px;
+            transform: translateY(-50%);
+            display: grid;
+            place-items: center;
+            width: 34px;
+            height: 34px;
+            border: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: var(--nv-muted);
+            cursor: pointer;
+            transition: background 0.16s ease, color 0.16s ease;
+        }
+        .auth-password-toggle:hover {
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+        .auth-password-toggle svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .auth-options {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .auth-check {
+            display: inline-flex;
+            align-items: flex-start;
+            gap: 8px;
+            color: var(--nv-muted);
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .auth-check input {
+            width: 16px;
+            height: 16px;
+            margin: 3px 0 0;
+            accent-color: var(--nv-green);
+            flex-shrink: 0;
+        }
+        .auth-text-link {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .auth-text-link:hover {
+            color: var(--nv-gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .auth-submit {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            width: 100%;
+            min-height: 46px;
+            border: 0;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green);
+            color: #fff;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+        .auth-submit:hover {
+            background: var(--nv-green-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 61, 46, 0.2);
+        }
+        .auth-submit svg {
+            width: 16px;
+            height: 16px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            transition: transform 0.18s ease;
+        }
+        .auth-submit:hover svg { transform: translateX(3px); }
+
+        .auth-feedback {
+            margin: 0;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        .auth-feedback:not(:empty) {
+            padding: 10px 12px;
+            border-radius: var(--nv-radius-sm);
+            border: 1px solid #f0cbc4;
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+        .auth-feedback.is-info:not(:empty) {
+            border-color: #c8ddd0;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .auth-divider {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 4px 0;
+            color: var(--nv-subtle);
+            font-size: 12px;
+        }
+        .auth-divider::before,
+        .auth-divider::after {
+            content: "";
+            flex: 1;
+            height: 1px;
+            background: var(--nv-line);
+        }
+
+        .auth-social-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 10px;
+        }
+        .auth-social-button {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+        }
+        .auth-social-button:hover {
+            background: var(--nv-surface-alt);
+            border-color: var(--nv-green);
+            transform: translateY(-1px);
+        }
+        .auth-social-button svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+        }
+
+        .auth-switch {
+            margin: 4px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+            text-align: center;
+        }
+        .auth-switch a {
+            margin-left: 4px;
+            color: var(--nv-green);
+            font-weight: 600;
+        }
+        .auth-switch a:hover {
+            color: var(--nv-gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        /* Closing Banner & Footer */
+        .closing-banner {
+            position: relative;
+            min-height: 220px;
+            display: flex;
+            align-items: center;
+            background: url("images/footer-banner.jpg") center 48% / cover no-repeat;
+            background-color: #0d3326;
+            color: #fff;
+        }
+        .closing-banner::before {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, rgba(10, 40, 29, 0.9) 0%, rgba(10, 40, 29, 0.52) 100%);
+        }
+        .closing-content {
+            position: relative;
+            padding: 44px 0;
+        }
+        .closing-content .eyebrow {
+            margin: 0 0 8px;
+            color: #e5b864;
+            font-size: 11.5px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+        .closing-content h2 {
+            margin: 0;
+            font-family: var(--nv-font-heading);
+            font-size: clamp(26px, 3vw, 34px);
+            line-height: 1.25;
+        }
+        .closing-content p:last-of-type {
+            max-width: 480px;
+            margin: 10px 0 18px;
+            color: #dce7e0;
+            font-size: 14px;
+        }
+        .button-gold {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            min-height: 42px;
+            padding: 10px 20px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-gold);
+            color: #102a20;
+            font-size: 13.5px;
+            font-weight: 700;
+            transition: filter 0.18s ease, transform 0.18s ease;
+        }
+        .button-gold:hover {
+            filter: brightness(1.06);
+            transform: translateY(-1px);
+        }
+
+        .site-footer {
+            padding: 48px 0 24px;
+            background: #0b291f;
+            color: #d6e2da;
+        }
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 32px;
+        }
+        .footer-brand .brand { color: #fff; }
+        .footer-brand p {
+            max-width: 290px;
+            margin: 12px 0 0;
+            color: #a9bdb0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+        .footer-column {
+            display: grid;
+            align-content: start;
+            gap: 10px;
+        }
+        .footer-column h2 {
+            margin: 0 0 4px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+        .footer-column a {
+            color: #b4c7ba;
+            font-size: 13px;
+            transition: color 0.15s ease;
+        }
+        .footer-column a:hover { color: #e5b864; }
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 36px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: #93a99b;
+            font-size: 12.5px;
+        }
+        .footer-bottom p { margin: 0; }
+        .footer-bottom a:hover { color: #fff; }
+
+        /* Modal */
+        .nv-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(11, 41, 31, 0.55);
+            backdrop-filter: blur(4px);
+        }
+        .nv-modal {
+            width: min(100%, 420px);
+            padding: 26px;
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-lg);
+        }
+        .nv-modal h3 {
+            margin: 0 0 6px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 22px;
+        }
+        .nv-modal p {
+            margin: 0 0 18px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+        .nv-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        .quiet-button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .quiet-button:hover { background: var(--nv-green-soft); }
+        .nv-modal .auth-submit {
+            width: auto;
+            min-height: 40px;
+            padding: 8px 18px;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+        }
+
+        @keyframes auth-arrive { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes auth-image-in { from { transform: scale(1.04); } to { transform: scale(1); } }
+        @keyframes auth-panel-in { from { opacity: 0.4; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+        @media (max-width: 880px) {
+            .auth-card { grid-template-columns: 1fr; min-height: 0; max-width: 540px; }
+            .auth-art { min-height: 240px; }
+            .auth-art-note { display: none; }
+        }
+        @media (max-width: 768px) {
+            .nv-container { width: min(100% - 32px, var(--nv-container)); }
+            .menu-toggle { display: grid; order: 3; }
+            .main-nav {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                padding: 10px 20px 18px;
+                background: #fff;
+                border-bottom: 1px solid var(--nv-line);
+                box-shadow: var(--nv-shadow-lg);
+            }
+            .main-nav.is-open { display: grid; gap: 4px; }
+            .nav-link { padding: 12px 4px; }
+            .header-actions { margin-left: auto; }
+            .footer-grid { grid-template-columns: 1fr 1fr; }
+            .footer-brand { grid-column: 1 / -1; }
+        }
+        @media (max-width: 520px) {
+            .auth-fields-two,
+            .auth-social-buttons,
+            .footer-grid { grid-template-columns: 1fr; }
+            .footer-bottom { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body class="account-page">
+    <div class="announcement-bar">
+        <p>Văn hóa không chỉ để ngắm nhìn <span>— Hãy trực tiếp trải nghiệm.</span></p>
+    </div>
+
+    <header class="site-header" id="top">
+        <div class="nv-container header-inner">
+            <a class="brand" href="index.html" aria-label="Nét Việt — Trang chủ">
+                <img src="images/logo-icon.jpg" alt="">
+                <span>Nét Việt</span>
+            </a>
+
+            <button class="menu-toggle auth-menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Mở menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16"/>
+                </svg>
+            </button>
+
+            <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+                <a class="nav-link" href="index.html">Trang chủ</a>
+                <a class="nav-link" href="products.html">Khám phá trải nghiệm</a>
+                <a class="nav-link" href="products.html#hanh-trinh">Hành trình</a>
+                <a class="nav-link" href="products.html#cam-nang">Cẩm nang</a>
+                <a class="nav-link" href="about.html">Về chúng tôi</a>
+            </nav>
+
+            <div class="header-actions">
+                <a class="header-icon" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                </a>
+                <a class="header-icon cart-link" href="cart.html" aria-label="Giỏ hàng, 0 sản phẩm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 10.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 1.9-1.4L21.5 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+                    <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="auth-main">
+        <div class="nv-container">
+            <div class="auth-card">
+                <aside class="auth-art" aria-label="Cảm hứng hành trình Nét Việt">
+                    <img src="images/about-landscape.jpg" alt="Dòng sông xanh len giữa núi đá và rừng nhiệt đới Việt Nam" fetchpriority="high">
+                    <div class="auth-art-copy">
+                        <p class="auth-art-kicker">Hành trình chạm đến bản sắc</p>
+                        <h1>Mỗi vùng đất,<br><em>một câu chuyện.</em></h1>
+                        <p class="auth-art-description">Gặp gỡ con người bản địa, tự tay trải nghiệm làng nghề và khám phá những câu chuyện làm nên vẻ đẹp văn hóa Việt Nam.</p>
+                        <p class="auth-art-note">Đi để hiểu. Trải nghiệm để nhớ.</p>
+                    </div>
+                </aside>
+
+                <section class="auth-panel" aria-label="Tài khoản Nét Việt">
+                    <div class="auth-panel-inner">
+                        <div class="auth-mode-tabs" role="tablist" aria-label="Chế độ tài khoản">
+                            <button class="auth-mode-tab" type="button" role="tab" aria-selected="true" data-auth-mode="login">Đăng nhập</button>
+                            <button class="auth-mode-tab" type="button" role="tab" aria-selected="false" data-auth-mode="register">Tạo tài khoản</button>
+                        </div>
+
+                        <!-- LOGIN VIEW -->
+                        <section class="auth-view" id="login-view" data-auth-view="login" aria-labelledby="login-title">
+                            <p class="auth-eyebrow">Chào mừng trở lại</p>
+                            <h2 class="auth-title" id="login-title" tabindex="-1">Đăng nhập <em>tài khoản</em></h2>
+                            <p class="auth-intro">Tiếp tục hành trình khám phá những nét đẹp văn hóa Việt.</p>
+
+                            <form class="auth-form" id="login-form" novalidate>
+                                <div class="auth-field">
+                                    <label for="login-email">Email <span class="required" aria-hidden="true">*</span></label>
+                                    <input id="login-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="120" required>
+                                    <span class="auth-field-error" data-error-for="login-email"></span>
+                                </div>
+
+                                <div class="auth-field">
+                                    <label for="login-password">Mật khẩu <span class="required" aria-hidden="true">*</span></label>
+                                    <div class="auth-input-wrap">
+                                        <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu của bạn" required>
+                                        <button class="auth-password-toggle" type="button" data-password-toggle="login-password" aria-label="Hiện mật khẩu" aria-pressed="false">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                                        </button>
+                                    </div>
+                                    <span class="auth-field-error" data-error-for="login-password"></span>
+                                </div>
+
+                                <div class="auth-options">
+                                    <label class="auth-check"><input type="checkbox" name="remember" id="remember-email"><span>Ghi nhớ email</span></label>
+                                    <button class="auth-text-link" type="button" data-password-reset>Quên mật khẩu?</button>
+                                </div>
+
+                                <button class="auth-submit" type="submit">
+                                    <span>Đăng nhập</span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </button>
+
+                                <p class="auth-feedback" id="login-feedback" role="status" aria-live="polite"></p>
+
+                                <div class="auth-divider"><span>Hoặc tiếp tục với</span></div>
+
+                                <div class="auth-social-buttons">
+                                    <button class="auth-social-button" type="button" data-social-provider="Google">
+                                        <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.5l6.8-6.8C35.8 2.4 30.4 0 24 0 14.6 0 6.5 5.4 2.6 13.3l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.7 6.9l7.6 5.9c4.4-4.1 6.8-10.1 6.8-17.3Z"/><path fill="#34A853" d="M24 48c6.1 0 11.3-2 15.1-5.5l-7.6-5.9c-2.1 1.4-4.6 2.2-7.5 2.2-6.1 0-11.3-4.1-13.2-9.6l-8 6.2C6.7 42.8 14.7 48 24 48Z"/><path fill="#FBBC05" d="M10.8 29.2a14.8 14.8 0 0 1 0-10.4l-8-6.2a24 24 0 0 0 0 22.8l8-6.2Z"/></svg>
+                                        <span>Google</span>
+                                    </button>
+                                    <button class="auth-social-button" type="button" data-social-provider="Facebook">
+                                        <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#1877F2"/><path fill="#fff" d="M18.1 27V17.4h3.2l.5-3.7h-3.7v-2.4c0-1.1.3-1.9 1.9-1.9H22V6.1c-.4-.1-1.6-.2-3-.2-3 0-5.1 1.8-5.1 5.2v2.6h-3.4v3.7h3.4V27h4.2Z"/></svg>
+                                        <span>Facebook</span>
+                                    </button>
+                                </div>
+
+                                <p class="auth-switch">Chưa có tài khoản? <a href="account.html?mode=register" data-auth-mode="register">Tạo tài khoản mới</a></p>
+                            </form>
+                        </section>
+
+                        <!-- REGISTER VIEW -->
+                        <section class="auth-view" id="register-view" data-auth-view="register" aria-labelledby="register-title" hidden>
+                            <p class="auth-eyebrow">Khởi đầu hành trình</p>
+                            <h2 class="auth-title" id="register-title" tabindex="-1">Tạo tài khoản <em>mới</em></h2>
+                            <p class="auth-intro">Lưu lại những trải nghiệm và dấu ấn trên mỗi chuyến đi.</p>
+
+                            <form class="auth-form" id="register-form" novalidate>
+                                <div class="auth-field">
+                                    <label for="register-name">Họ và tên <span class="required" aria-hidden="true">*</span></label>
+                                    <input id="register-name" name="name" type="text" autocomplete="name" placeholder="Nguyễn Minh Anh" maxlength="80" required>
+                                    <span class="auth-field-error" data-error-for="register-name"></span>
+                                </div>
+
+                                <div class="auth-fields-two">
+                                    <div class="auth-field">
+                                        <label for="register-email">Email <span class="required" aria-hidden="true">*</span></label>
+                                        <input id="register-email" name="email" type="email" autocomplete="email" placeholder="name@example.com" maxlength="120" required>
+                                        <span class="auth-field-error" data-error-for="register-email"></span>
+                                    </div>
+                                    <div class="auth-field">
+                                        <label for="register-phone">Số điện thoại</label>
+                                        <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="090 123 4567" maxlength="20">
+                                    </div>
+                                </div>
+
+                                <div class="auth-field">
+                                    <label for="register-password">Mật khẩu <span class="required" aria-hidden="true">*</span></label>
+                                    <div class="auth-input-wrap">
+                                        <input id="register-password" name="password" type="password" autocomplete="new-password" placeholder="Tối thiểu 8 ký tự" minlength="8" required aria-describedby="password-hint">
+                                        <button class="auth-password-toggle" type="button" data-password-toggle="register-password" aria-label="Hiện mật khẩu" aria-pressed="false">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                                        </button>
+                                    </div>
+                                    <span class="auth-field-hint" id="password-hint">Tối thiểu 8 ký tự.</span>
+                                    <span class="auth-field-error" data-error-for="register-password"></span>
+                                </div>
+
+                                <div class="auth-field">
+                                    <label for="register-confirm">Nhập lại mật khẩu <span class="required" aria-hidden="true">*</span></label>
+                                    <div class="auth-input-wrap">
+                                        <input id="register-confirm" name="confirmPassword" type="password" autocomplete="new-password" placeholder="Nhập lại mật khẩu" minlength="8" required>
+                                        <button class="auth-password-toggle" type="button" data-password-toggle="register-confirm" aria-label="Hiện mật khẩu" aria-pressed="false">
+                                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                                        </button>
+                                    </div>
+                                    <span class="auth-field-error" data-error-for="register-confirm"></span>
+                                </div>
+
+                                <label class="auth-check"><input id="register-consent" type="checkbox" name="consent" required><span>Tôi xác nhận thông tin đăng ký là chính xác.</span></label>
+
+                                <button class="auth-submit" type="submit">
+                                    <span>Tạo tài khoản</span>
+                                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+                                </button>
+
+                                <p class="auth-feedback" id="register-feedback" role="status" aria-live="polite"></p>
+                                <p class="auth-switch">Đã có tài khoản? <a href="account.html?mode=login" data-auth-mode="login">Đăng nhập</a></p>
+                            </form>
+                        </section>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
+
+    <section class="closing-banner" aria-label="Khám phá Nét Việt">
+        <div class="nv-container closing-content">
+            <p class="eyebrow">Mỗi hành trình, một câu chuyện</p>
+            <h2>Một chuyến đi.<br><em>Nhiều điều để khám phá.</em></h2>
+            <p>Để Nét Việt đồng hành cùng bạn trên hành trình chạm đến những giá trị bản địa.</p>
+            <a class="button-gold" href="products.html">Tìm trải nghiệm của bạn →</a>
+        </div>
+    </section>
+
+    <footer class="site-footer" id="ve-net-viet">
+        <div class="nv-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="index.html"><img src="images/logo-icon.jpg" alt=""><span>Nét Việt</span></a>
+                    <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+                </div>
+                <div class="footer-column">
+                    <h2>NÉT VIỆT</h2>
+                    <a href="index.html">Trang chủ</a>
+                    <a href="about.html">Về chúng tôi</a>
+                    <a href="products.html#hanh-trinh">Hành trình</a>
+                </div>
+                <div class="footer-column">
+                    <h2>KHÁM PHÁ</h2>
+                    <a href="products.html">Tất cả trải nghiệm</a>
+                    <a href="products.html?category=craft#danh-sach">Làng nghề thủ công</a>
+                    <a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a>
+                </div>
+                <div class="footer-column">
+                    <h2>KẾT NỐI</h2>
+                    <a href="mailto:hello@netviet.vn">hello@netviet.vn</a>
+                    <a href="products.html#cam-nang">Cẩm nang du lịch</a>
+                    <a href="about.html#contact">Liên hệ hỗ trợ</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+                <a href="#top">Lên đầu trang ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Forgot Password Modal -->
+    <div class="nv-modal-backdrop" id="reset-modal" hidden role="dialog" aria-modal="true" aria-labelledby="reset-modal-title">
+        <div class="nv-modal">
+            <h3 id="reset-modal-title">Khôi phục mật khẩu</h3>
+            <p>Nhập email bạn đã dùng để đăng ký, chúng tôi sẽ hướng dẫn đặt lại mật khẩu.</p>
+            <form id="reset-form" novalidate>
+                <div class="auth-field">
+                    <label for="reset-email">Email tài khoản</label>
+                    <input id="reset-email" type="email" placeholder="name@example.com" required>
+                    <span class="auth-field-error" data-error-for="reset-email"></span>
+                </div>
+                <p class="auth-feedback is-info" id="reset-feedback" role="status" aria-live="polite" style="margin-top: 12px;"></p>
+                <div class="nv-modal-actions">
+                    <button type="button" class="quiet-button" id="reset-cancel">Đóng</button>
+                    <button type="submit" class="auth-submit">Gửi yêu cầu</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/account.js" defer></script>
+</body>
+</html>
