@@ -1,21 +1,27 @@
 const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const express = require('express');
+const path = require('path');
 const cors = require('cors');
 const pool = require('./config/database');
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
+const userRoutes = require('./routes/userRoutes');
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // API Routes
+app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
+app.use('/api/users', userRoutes);
 
 // Kiểm tra Backend
 app.get('/', (req, res) => {
