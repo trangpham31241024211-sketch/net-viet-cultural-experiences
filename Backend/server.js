@@ -8,6 +8,7 @@ const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
+const journeyRoutes = require('./routes/journeyRoutes');
 
 const app = express();
 
@@ -22,6 +23,8 @@ app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/journeys', journeyRoutes);
+
 
 // Kiểm tra Backend
 app.get('/', (req, res) => {
