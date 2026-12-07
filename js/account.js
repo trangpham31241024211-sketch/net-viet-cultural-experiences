@@ -142,41 +142,29 @@
         if (e.target.matches("input")) setFieldError(e.target, "");
     });
 
-    loginForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        setFeedback(loginFeedback, "");
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!loginForm.reportValidity()) return;
 
-        const emailVal = loginEmail?.value.trim() || "";
-        const passInput = $("#login-password");
-        const passVal = passInput?.value || "";
-        let hasError = false;
+  const email = document.querySelector('#login-email').value.trim();
+  const password = document.querySelector('#login-password').value;
 
-        if (!isValidEmail(emailVal)) {
-            setFieldError(loginEmail, "Vui lòng nhập địa chỉ email hợp lệ.");
-            hasError = true;
-        }
-        if (!passVal) {
-            setFieldError(passInput, "Vui lòng nhập mật khẩu.");
-            hasError = true;
-        }
-        if (hasError) return;
-
-        try {
-            if (rememberEmail?.checked) {
-                window.localStorage.setItem(REMEMBERED_EMAIL_KEY, emailVal);
-            } else {
-                window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
-            }
-        } catch {
-            /* ignore */
-        }
-
-        setFeedback(
-            loginFeedback,
-            "Hệ thống đăng nhập đang ở chế độ trải nghiệm giao diện, chưa kết nối máy chủ xác thực.",
-            true
-        );
+  try {
+    const result = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
     });
+
+    // Lưu JWT Token và thông tin user vào trình duyệt
+    localStorage.setItem('netviet_token', result.data.token);
+    localStorage.setItem('netviet_user', JSON.stringify(result.data.user));
+
+    alert('Đăng nhập thành công!');
+    window.location.href = 'profile.html';
+  } catch (err) {
+    if (loginFeedback) loginFeedback.textContent = err.message;
+  }
+});
 
     $$("[data-social-provider]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -247,13 +235,24 @@
 
         if (hasError) return;
 
-        setFeedback(
-            registerFeedback,
-            "Đăng ký tài khoản đang ở chế độ trải nghiệm giao diện, chưa kết nối máy chủ.",
-            true
-        );
-    });
-
+               apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                full_name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: registerPassword.value
+            })
+        })
+        .then(res => {
+            localStorage.setItem('netviet_token', res.data.token);
+            localStorage.setItem('netviet_user', JSON.stringify(res.data.user));
+            alert('Đăng ký tài khoản thành công!');
+            window.location.href = 'profile.html';
+        })
+        .catch(err => {
+            setFeedback(registerFeedback, err.message, true);
+        });
+            }); 
     /* ------------------------------------------------------------
        7. Forgot Password Modal
     ------------------------------------------------------------ */
