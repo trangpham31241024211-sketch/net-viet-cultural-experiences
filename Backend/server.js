@@ -9,6 +9,7 @@ const authRoutes = require('./routes/authRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 
 const app = express();
+const availabilityRoutes = require('./routes/availabilityRoutes');
 
 // Middleware
 app.use(cors());
@@ -20,6 +21,7 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
+app.use('/api/availability', availabilityRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/cart', cartRoutes);
 
