@@ -265,6 +265,238 @@
          </div>
        </article>
      </section>
+     <!-- PHÂN HỆ 2A: QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH) -->
+     <section id="section-experiences" hidden>
+       <div class="ad-page-head">
+         <div>
+           <h1>Quản lý trải nghiệm</h1>
+           <p>Theo dõi, cập nhật và quản lý toàn bộ trải nghiệm văn hóa đang được đăng tải trên Nét Việt.</p>
+         </div>
+         <div class="ad-head-controls">
+           <button type="button" class="ad-btn-primary" id="btn-add-experience">
+             <i class="fa-solid fa-plus"></i> Thêm trải nghiệm mới
+           </button>
+         </div>
+       </div>
+       <div class="ad-kpi-grid" id="exp-kpi-grid"></div>
+       <article class="ad-card">
+         <div class="ad-card-head">
+           <div>
+             <h2>Danh sách trải nghiệm</h2>
+             <p>Quản lý thông tin, giá bán và trạng thái hiển thị của từng trải nghiệm.</p>
+           </div>
+           <span class="ad-pill ok" id="exp-total-badge">0 trải nghiệm</span>
+         </div>
+         <div class="ad-filter-bar">
+           <input type="search" class="ad-input" id="exp-search" placeholder="Tìm theo tên trải nghiệm, địa điểm...">
+           <select class="ad-input" id="exp-cat-filter">
+             <option value="all">Tất cả danh mục</option>
+             <option value="Làng nghề">Làng nghề</option>
+             <option value="Thiên nhiên">Thiên nhiên</option>
+             <option value="Ẩm thực">Ẩm thực</option>
+             <option value="Văn hóa">Văn hóa</option>
+           </select>
+           <select class="ad-input" id="exp-region-filter">
+             <option value="all">Tất cả vùng miền</option>
+             <option value="Miền Bắc">Miền Bắc</option>
+             <option value="Miền Trung">Miền Trung</option>
+             <option value="Miền Nam">Miền Nam</option>
+           </select>
+           <select class="ad-input" id="exp-status-filter">
+             <option value="all">Tất cả trạng thái</option>
+             <option value="active">Đang hiển thị</option>
+             <option value="pending">Chờ duyệt</option>
+             <option value="hidden">Đã ẩn</option>
+           </select>
+           <button type="button" class="ad-btn-outline" id="exp-filter-btn">Lọc dữ liệu</button>
+         </div>
+         <div class="ad-table-wrap">
+           <table class="ad-table">
+             <thead>
+               <tr>
+                 <th>Mã</th><th>Thông tin trải nghiệm</th><th>Danh mục</th><th>Địa điểm</th>
+                 <th>Thời lượng</th><th>Giá / Người</th><th>Đánh giá</th><th>Trạng thái</th><th>Thao tác</th>
+               </tr>
+             </thead>
+             <tbody id="exp-table-body"></tbody>
+           </table>
+         </div>
+         <div class="ad-table-footer">
+           <span id="exp-page-info">Hiển thị 0 trải nghiệm</span>
+           <div class="ad-pagination" id="exp-pagination"></div>
+         </div>
+       </article>
+     </section>
+     <!-- PHÂN HỆ 2B: CHI TIẾT & CHỈNH SỬA TRẢI NGHIỆM -->
+     <section id="section-experience-detail" hidden>
+       <div style="margin-bottom: 12px;">
+         <button type="button" class="ad-btn-outline" id="btn-back-exp-list">
+           ← Quay lại danh sách trải nghiệm
+         </button>
+       </div>
+       <article class="ad-card" id="exp-detail-banner"></article>
+       <form id="exp-detail-form">
+         <div class="ad-detail-grid">
+           <!-- Cột trái: 5 mục 01 -> 05 -->
+           <div style="display:flex; flex-direction:column; gap:18px;">
+             <!-- 01 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Thông tin cơ bản</h2><p>Các thông tin chính được hiển thị trên trang trải nghiệm.</p></div>
+                 <span class="ad-section-num">01</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-name">Tên trải nghiệm *</label>
+                 <input type="text" class="ad-input" id="detail-name" required>
+               </div>
+               <div class="ad-form-grid-2">
+                 <div class="ad-field">
+                   <label for="detail-code">Mã trải nghiệm *</label>
+                   <input type="text" class="ad-input" id="detail-code" required>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-category">Danh mục *</label>
+                   <select class="ad-input" id="detail-category">
+                     <option value="Làng nghề">Làng nghề</option>
+                     <option value="Thiên nhiên">Thiên nhiên</option>
+                     <option value="Ẩm thực">Ẩm thực</option>
+                     <option value="Văn hóa">Văn hóa</option>
+                   </select>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-region">Vùng miền *</label>
+                   <select class="ad-input" id="detail-region">
+                     <option value="Miền Bắc">Miền Bắc</option>
+                     <option value="Miền Trung">Miền Trung</option>
+                     <option value="Miền Nam">Miền Nam</option>
+                   </select>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-location">Địa điểm *</label>
+                   <input type="text" class="ad-input" id="detail-location" required>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-duration">Thời lượng</label>
+                   <input type="text" class="ad-input" id="detail-duration" placeholder="Ví dụ: 2,5 giờ">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-price">Giá / Người (VNĐ) *</label>
+                   <input type="number" class="ad-input" id="detail-price" min="0" required>
+                 </div>
+               </div>
+             </article>
+             <!-- 02 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Nội dung giới thiệu</h2><p>Thông tin mô tả ngắn và chi tiết trên thẻ &amp; trang trải nghiệm.</p></div>
+                 <span class="ad-section-num">02</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-short-desc">Mô tả ngắn *</label>
+                 <textarea class="ad-textarea" id="detail-short-desc" rows="2" required></textarea>
+                 <span class="ad-field-hint">Nên viết ngắn gọn, tóm tắt hoạt động chính của trải nghiệm.</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-long-desc">Nội dung chi tiết</label>
+                 <textarea class="ad-textarea" id="detail-long-desc" rows="4"></textarea>
+               </div>
+             </article>
+             <!-- 03 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Hình ảnh trải nghiệm</h2><p>Quản lý ảnh đại diện cho trải nghiệm.</p></div>
+                 <span class="ad-section-num">03</span>
+               </div>
+               <div class="ad-img-upload-box">
+                 <div class="ad-img-preview-wrap">
+                   <img id="detail-img-preview" src="images/pottery-main.jpg" alt="Ảnh đại diện">
+                   <span class="ad-img-tag">Ảnh đại diện</span>
+                 </div>
+                 <div>
+                   <strong style="display:block; font-size:0.9rem; margin-bottom:4px;">Thay đổi hình ảnh</strong>
+                   <p style="margin:0 0 10px; font-size:0.78rem; color:var(--ad-muted);">Chọn hình ảnh rõ nét, thể hiện đúng hoạt động trải nghiệm.</p>
+                   <input type="file" id="detail-img-input" accept="image/*" hidden>
+                   <button type="button" class="ad-btn-outline" id="btn-choose-img">Chọn hình ảnh</button>
+                   <span class="ad-field-hint">Định dạng JPG, PNG hoặc WEBP. Khuyến nghị tỷ lệ 16:9.</span>
+                 </div>
+               </div>
+             </article>
+             <!-- 04 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Lịch tổ chức và quy mô</h2><p>Thiết lập thời gian hoạt động và số lượng khách tham gia.</p></div>
+                 <span class="ad-section-num">04</span>
+               </div>
+               <div class="ad-form-grid-2">
+                 <div class="ad-field">
+                   <label for="detail-schedule-days">Thời gian tổ chức</label>
+                   <input type="text" class="ad-input" id="detail-schedule-days" placeholder="Hằng ngày">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-max-cap">Số lượng tối đa</label>
+                   <input type="number" class="ad-input" id="detail-max-cap" min="1">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-start-time">Giờ bắt đầu</label>
+                   <input type="time" class="ad-input" id="detail-start-time">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-end-time">Giờ kết thúc</label>
+                   <input type="time" class="ad-input" id="detail-end-time">
+                 </div>
+               </div>
+               <div class="ad-field" style="margin-top:14px;">
+                 <label for="detail-audience">Đối tượng phù hợp</label>
+                 <input type="text" class="ad-input" id="detail-audience" placeholder="Mọi lứa tuổi">
+               </div>
+             </article>
+             <!-- 05 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Trạng thái hiển thị</h2><p>Kiểm soát việc xuất hiện của trải nghiệm trên website.</p></div>
+                 <span class="ad-section-num">05</span>
+               </div>
+               <div class="ad-toggle-row">
+                 <div>
+                   <strong style="display:block; font-size:0.86rem;">Hiển thị trải nghiệm trên website</strong>
+                   <small style="color:var(--ad-muted);">Khách hàng có thể tìm kiếm và xem thông tin trải nghiệm này.</small>
+                 </div>
+                 <label class="ad-switch">
+                   <input type="checkbox" id="detail-visible-toggle" checked>
+                   <span class="ad-slider"></span>
+                 </label>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-approval-select">Trạng thái kiểm duyệt</label>
+                 <select class="ad-input" id="detail-approval-select">
+                   <option value="active">Đã duyệt (Đang hiển thị)</option>
+                   <option value="pending">Chờ duyệt</option>
+                   <option value="hidden">Đã ẩn</option>
+                 </select>
+               </div>
+             </article>
+           </div>
+           <!-- Cột phải: Thông tin tổng quan, Hiệu quả, Thao tác -->
+           <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+             <article class="ad-card" id="detail-overview-card"></article>
+             <article class="ad-card" id="detail-perf-card"></article>
+             <article class="ad-card">
+               <h2 style="font-size:0.95rem; margin:0 0 12px;">Thao tác quản lý</h2>
+               <div style="display:flex; flex-direction:column; gap:9px;">
+                 <button type="submit" class="ad-btn-primary" style="justify-content:center;">Lưu và quay lại danh sách</button>
+                 <button type="button" class="ad-btn-outline" id="btn-preview-web">Xem trước trên website</button>
+                 <button type="button" class="ad-btn-danger-outline" id="btn-delete-exp">Xóa trải nghiệm</button>
+               </div>
+               <span class="ad-field-hint" style="margin-top:10px;">Các thay đổi trạng thái hoặc nội dung được lưu ngay trên hệ thống quản trị.</span>
+             </article>
+           </aside>
+         </div>
+         <div class="ad-bottom-actions">
+           <button type="button" class="ad-btn-outline" id="btn-cancel-detail">Hủy thay đổi</button>
+           <button type="submit" class="ad-btn-primary">Lưu thông tin trải nghiệm</button>
+         </div>
+       </form>
+     </section>
      <!-- Khung hiển thị cho các mục Sidebar khác (để thành viên khác gắn vào) -->
      <section id="section-placeholder" hidden>
        <div class="ad-card" style="text-align:center; padding:56px 20px;">

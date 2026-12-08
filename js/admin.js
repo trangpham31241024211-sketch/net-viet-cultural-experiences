@@ -288,16 +288,21 @@ document.addEventListener('DOMContentLoaded', () => {
  });
  const navItems = document.querySelectorAll('.ad-nav-item[data-section]');
  const dashSection = document.getElementById('section-dashboard');
+ const expSection = document.getElementById('section-experiences');
+ const expDetailSection = document.getElementById('section-experience-detail');
  const placeSection = document.getElementById('section-placeholder');
  function openSection(sectionKey, labelText) {
-   navItems.forEach(item => item.classList.toggle('active', item.dataset.section === sectionKey));
-   if (sectionKey === 'dashboard') {
-     dashSection.hidden = false;
-     placeSection.hidden = true;
-   } else {
-     dashSection.hidden = true;
-     placeSection.hidden = false;
+   const activeNav = sectionKey === 'experience-detail' ? 'experiences' : sectionKey;
+   navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
+   dashSection.hidden = sectionKey !== 'dashboard';
+   expSection.hidden = sectionKey !== 'experiences';
+   expDetailSection.hidden = sectionKey !== 'experience-detail';
+   placeSection.hidden = ['dashboard', 'experiences', 'experience-detail'].includes(sectionKey);
+   if (!placeSection.hidden) {
      document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
+   }
+   if (sectionKey === 'experiences') {
+     renderExperienceManager();
    }
    document.getElementById('ad-sidebar').classList.remove('open');
  }
@@ -330,4 +335,266 @@ document.addEventListener('DOMContentLoaded', () => {
  });
  renderStaticBlocks();
  renderDashboard(30);
+  /* ===== QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH & CHI TIẾT) ===== */
+ const EXP_ADMIN_KEY = 'netviet_admin_experiences_v1';
+ const DEFAULT_ADMIN_EXPERIENCES = [
+   { id: 1, code: 'TN001', name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', region: 'Miền Bắc', location: 'Bắc Ninh', duration: '2 giờ', price: 350000, rating: 4.9, reviews: 86, status: 'active', image: 'images/tranhdongho-1.jpg', shortDesc: 'Tìm hiểu nghệ thuật tranh dân gian Đông Hồ và tự tay in tranh khắc gỗ.', longDesc: 'Khám phá làng tranh Đông Hồ bên bờ sông Đuống, nghe nghệ nhân kể chuyện và tự tay in một bức tranh mang về.', scheduleDays: 'Hằng ngày', maxCap: 20, startTime: '08:30', endTime: '10:30', audience: 'Mọi lứa tuổi', createdAt: '10/10/2026', updatedAt: '28/11/2026', bookings: 92 },
+   { id: 2, code: 'TN002', name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', region: 'Miền Bắc', location: 'Gia Lâm, Hà Nội', duration: '2,5 giờ', price: 250000, rating: 4.8, reviews: 120, status: 'active', image: 'images/pottery-main.jpg', shortDesc: 'Trải nghiệm làm gốm tại làng nghề Bát Tràng. Tự tay nhào nặn đất sét, tạo hình trên bàn xoay.', longDesc: 'Làng gốm Bát Tràng là một làng nghề truyền thống nổi tiếng tại Hà Nội.\nTại xưởng gốm, nghệ nhân hướng dẫn chuẩn bị đất, tạo hình bàn xoay và trang trí sản phẩm của riêng bạn.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '08:00', endTime: '17:00', audience: 'Mọi lứa tuổi', createdAt: '10/10/2026', updatedAt: '28/11/2026', bookings: 186 },
+   { id: 3, code: 'TN003', name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', region: 'Miền Trung', location: 'Huế', duration: '1,5 giờ', price: 180000, rating: 4.9, reviews: 64, status: 'active', image: 'images/thuyxuanhue-1.jpg', shortDesc: 'Tìm hiểu quy trình se hương truyền thống và chụp ảnh giữa không gian sắc màu.', longDesc: 'Khám phá làng hương Thủy Xuân xứ Huế với những bó hương rực rỡ sắc màu.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '08:30', endTime: '16:30', audience: 'Mọi lứa tuổi', createdAt: '12/10/2026', updatedAt: '25/11/2026', bookings: 74 },
+   { id: 4, code: 'TN004', name: 'Ngắm bình minh trên vịnh Hạ Long', category: 'Thiên nhiên', region: 'Miền Bắc', location: 'Quảng Ninh', duration: '4 giờ', price: 650000, rating: 5.0, reviews: 145, status: 'active', image: 'images/lanha-1.jpg', shortDesc: 'Chiêm ngưỡng ánh bình minh trên mặt biển và các dãy núi đá vôi hùng vĩ.', longDesc: 'Du ngoạn giữa vịnh di sản vào sáng sớm và trải nghiệm chèo kayak.', scheduleDays: 'Hằng ngày', maxCap: 25, startTime: '05:30', endTime: '09:30', audience: 'Người lớn, gia đình', createdAt: '15/10/2026', updatedAt: '27/11/2026', bookings: 112 },
+   { id: 5, code: 'TN005', name: 'Vào bếp cùng người Huế', category: 'Ẩm thực', region: 'Miền Trung', location: 'Huế', duration: '3 giờ', price: 420000, rating: 4.9, reviews: 58, status: 'pending', image: 'images/nauanhue-4.jpg', shortDesc: 'Đi chợ địa phương và chế biến các món ăn truyền thống cố đô.', longDesc: 'Cùng đầu bếp bản địa chọn nguyên liệu và nấu thực đơn đặc sản Huế.', scheduleDays: 'Hằng ngày', maxCap: 12, startTime: '09:00', endTime: '12:00', audience: 'Từ 8 tuổi trở lên', createdAt: '18/10/2026', updatedAt: '29/11/2026', bookings: 48 },
+   { id: 6, code: 'TN006', name: 'Bình minh trên chợ nổi Cái Răng', category: 'Văn hóa', region: 'Miền Nam', location: 'Cần Thơ', duration: '3 giờ', price: 390000, rating: 4.8, reviews: 95, status: 'active', image: 'images/chonoi-3.jpg', shortDesc: 'Trải nghiệm không khí mua bán sông nước buổi sáng tại miền Tây.', longDesc: 'Thưởng thức bữa sáng trên ghe và tham quan lò hủ tiếu truyền thống.', scheduleDays: 'Hằng ngày', maxCap: 18, startTime: '05:30', endTime: '08:30', audience: 'Mọi lứa tuổi', createdAt: '20/10/2026', updatedAt: '29/11/2026', bookings: 89 },
+   { id: 7, code: 'TN007', name: 'Đêm phố cổ Hội An và đèn hoa đăng', category: 'Văn hóa', region: 'Miền Trung', location: 'Hội An', duration: '2 giờ', price: 320000, rating: 4.9, reviews: 110, status: 'hidden', image: 'images/amthuchoian-1.png', shortDesc: 'Dạo bước phố cổ lên đèn và thả hoa đăng trên sông Hoài.', longDesc: 'Khám phá kiến trúc cổ và trải nghiệm thuyền hoa đăng buổi tối.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '18:00', endTime: '20:00', audience: 'Mọi lứa tuổi', createdAt: '22/10/2026', updatedAt: '30/11/2026', bookings: 65 },
+   { id: 8, code: 'TN008', name: 'Len lỏi rừng tràm Trà Sư xanh mát', category: 'Thiên nhiên', region: 'Miền Nam', location: 'An Giang', duration: '3 giờ', price: 480000, rating: 4.8, reviews: 77, status: 'active', image: 'images/about-heritage.jpg', shortDesc: 'Khám phá hệ sinh thái rừng tràm Trà Sư bằng xuồng chèo tay.', longDesc: 'Đi thuyền xuyên rừng tràm phủ bèo xanh và tìm hiểu hệ sinh thái miền Tây.', scheduleDays: 'Hằng ngày', maxCap: 16, startTime: '08:00', endTime: '11:00', audience: 'Mọi lứa tuổi', createdAt: '24/10/2026', updatedAt: '01/12/2026', bookings: 54 }
+ ];
+ let adminExps = [];
+ try {
+   const saved = JSON.parse(localStorage.getItem(EXP_ADMIN_KEY) || 'null');
+   adminExps = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_ADMIN_EXPERIENCES));
+ } catch (e) {
+   adminExps = JSON.parse(JSON.stringify(DEFAULT_ADMIN_EXPERIENCES));
+ }
+ let expPage = 1;
+ const EXP_PER_PAGE = 5;
+ let editingExpId = null;
+ let tempDetailImage = '';
+ function saveAdminExps() {
+   localStorage.setItem(EXP_ADMIN_KEY, JSON.stringify(adminExps));
+ }
+ function statusBadgeHtml(status) {
+   if (status === 'active') return '<span class="ad-pill ok">Đang hiển thị</span>';
+   if (status === 'pending') return '<span class="ad-pill warn">Chờ duyệt</span>';
+   return '<span class="ad-pill" style="background:#eef1ee; color:#5e6c64;">Đã ẩn</span>';
+ }
+ function renderExperienceManager() {
+   const kw = (document.getElementById('exp-search')?.value || '').trim().toLowerCase();
+   const cat = document.getElementById('exp-cat-filter')?.value || 'all';
+   const reg = document.getElementById('exp-region-filter')?.value || 'all';
+   const st = document.getElementById('exp-status-filter')?.value || 'all';
+   // 4 KPI
+   const activeCnt = adminExps.filter(e => e.status === 'active').length;
+   const pendingCnt = adminExps.filter(e => e.status === 'pending').length;
+   const hiddenCnt = adminExps.filter(e => e.status === 'hidden').length;
+   const activePct = adminExps.length ? Math.round((activeCnt / adminExps.length) * 100) : 0;
+   document.getElementById('exp-kpi-grid').innerHTML = [
+     { label: 'Tổng trải nghiệm', val: String(adminExps.length).padStart(2, '0'), sub: 'Trên toàn hệ thống', cls: '' },
+     { label: 'Đang hiển thị', val: String(activeCnt).padStart(2, '0'), sub: `${activePct}% tổng trải nghiệm`, cls: 'up' },
+     { label: 'Chờ duyệt', val: String(pendingCnt).padStart(2, '0'), sub: 'Cần kiểm tra nội dung', cls: '' },
+     { label: 'Đã ẩn', val: String(hiddenCnt).padStart(2, '0'), sub: 'Chưa hiển thị công khai', cls: '' }
+   ].map(k => `
+     <article class="ad-card">
+       <div class="ad-kpi-label">${k.label}</div>
+       <div class="ad-kpi-value">${k.val}</div>
+       <div class="ad-kpi-sub ${k.cls}">${k.sub}</div>
+     </article>
+   `).join('');
+   const filtered = adminExps.filter(e => {
+     const matchKw = !kw || e.name.toLowerCase().includes(kw) || e.location.toLowerCase().includes(kw) || e.code.toLowerCase().includes(kw);
+     const matchCat = cat === 'all' || e.category === cat;
+     const matchReg = reg === 'all' || e.region === reg;
+     const matchSt = st === 'all' || e.status === st;
+     return matchKw && matchCat && matchReg && matchSt;
+   });
+   document.getElementById('exp-total-badge').textContent = `${filtered.length} trải nghiệm`;
+   const totalPages = Math.max(1, Math.ceil(filtered.length / EXP_PER_PAGE));
+   if (expPage > totalPages) expPage = totalPages;
+   const start = (expPage - 1) * EXP_PER_PAGE;
+   const rows = filtered.slice(start, start + EXP_PER_PAGE);
+   document.getElementById('exp-table-body').innerHTML = rows.length
+     ? rows.map(e => `
+       <tr class="${e.id === editingExpId ? 'is-highlighted' : ''}">
+         <td style="font-weight:700; color:var(--ad-muted);">${e.code}</td>
+         <td>
+           <div class="ad-top-exp">
+             <img src="${e.image || 'images/pottery-main.jpg'}" alt="${e.name}">
+             <div>
+               <strong style="display:block;">${e.name}</strong>
+               <small style="color:var(--ad-muted);">${e.category} · ${e.region}</small>
+             </div>
+           </div>
+         </td>
+         <td>${e.category}</td>
+         <td>${e.location}</td>
+         <td>${e.duration}</td>
+         <td style="font-weight:700;">${Number(e.price).toLocaleString('vi-VN')}đ</td>
+         <td><strong>${e.rating}/5</strong><br><small style="color:var(--ad-muted);">${e.reviews} đánh giá</small></td>
+         <td>${statusBadgeHtml(e.status)}</td>
+         <td><button type="button" class="ad-page-btn" data-open-exp="${e.id}">Chi tiết</button></td>
+       </tr>
+     `).join('')
+     : '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy trải nghiệm nào phù hợp.</td></tr>';
+   document.getElementById('exp-page-info').textContent = filtered.length
+     ? `Hiển thị ${start + 1}–${Math.min(start + EXP_PER_PAGE, filtered.length)} trên tổng số ${filtered.length} trải nghiệm`
+     : 'Hiển thị 0 trải nghiệm';
+   let pgHtml = `<button type="button" class="ad-page-btn" ${expPage <= 1 ? 'disabled' : ''} data-exp-page="${expPage - 1}">Trước</button>`;
+   for (let p = 1; p <= totalPages; p++) {
+     pgHtml += `<button type="button" class="ad-page-btn ${p === expPage ? 'active' : ''}" data-exp-page="${p}">${p}</button>`;
+   }
+   pgHtml += `<button type="button" class="ad-page-btn" ${expPage >= totalPages ? 'disabled' : ''} data-exp-page="${expPage + 1}">Sau</button>`;
+   document.getElementById('exp-pagination').innerHTML = pgHtml;
+   document.querySelectorAll('[data-open-exp]').forEach(btn => {
+     btn.addEventListener('click', () => openExperienceDetail(Number(btn.dataset.openExp)));
+   });
+   document.querySelectorAll('[data-exp-page]').forEach(btn => {
+     btn.addEventListener('click', () => {
+       expPage = Number(btn.dataset.expPage);
+       renderExperienceManager();
+     });
+   });
+ }
+ function openExperienceDetail(expId) {
+   editingExpId = expId;
+   const isNew = expId === null;
+   const exp = isNew
+     ? {
+         id: null,
+         code: `TN${String(adminExps.length + 1).padStart(3, '0')}`,
+         name: '',
+         category: 'Làng nghề',
+         region: 'Miền Bắc',
+         location: '',
+         duration: '2 giờ',
+         price: 250000,
+         rating: 5.0,
+         reviews: 0,
+         status: 'active',
+         image: 'images/pottery-main.jpg',
+         shortDesc: '',
+         longDesc: '',
+         scheduleDays: 'Hằng ngày',
+         maxCap: 15,
+         startTime: '08:00',
+         endTime: '17:00',
+         audience: 'Mọi lứa tuổi',
+         createdAt: new Date().toLocaleDateString('vi-VN'),
+         updatedAt: new Date().toLocaleDateString('vi-VN'),
+         bookings: 0
+       }
+     : adminExps.find(item => item.id === expId);
+   if (!exp) return;
+   tempDetailImage = exp.image;
+   document.getElementById('exp-detail-banner').innerHTML = `
+     <div class="ad-exp-banner">
+       <img class="ad-exp-banner-img" src="${exp.image}" alt="${exp.name || 'Trải nghiệm mới'}">
+       <div style="flex:1; min-width:240px;">
+         <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
+           ${statusBadgeHtml(exp.status)}
+           <small style="color:var(--ad-muted); font-weight:600;">Mã trải nghiệm: ${exp.code}</small>
+         </div>
+         <h2 style="margin:0 0 6px; font-family:'Playfair Display', serif; font-size:1.65rem;">
+           ${exp.name || 'Thêm trải nghiệm mới'}
+         </h2>
+         <p style="margin:0; font-size:0.86rem; color:var(--ad-muted);">${exp.shortDesc || 'Điền thông tin chi tiết ở các mục bên dưới.'}</p>
+         <div class="ad-exp-banner-meta">
+           <div><small>Danh mục</small><strong>${exp.category}</strong></div>
+           <div><small>Vùng miền</small><strong>${exp.region}</strong></div>
+           <div><small>Địa điểm</small><strong>${exp.location || 'Chưa cập nhật'}</strong></div>
+         </div>
+       </div>
+     </div>
+   `;
+   document.getElementById('detail-name').value = exp.name;
+   document.getElementById('detail-code').value = exp.code;
+   document.getElementById('detail-code').readOnly = !isNew;
+   document.getElementById('detail-category').value = exp.category;
+   document.getElementById('detail-region').value = exp.region;
+   document.getElementById('detail-location').value = exp.location;
+   document.getElementById('detail-duration').value = exp.duration;
+   document.getElementById('detail-price').value = exp.price;
+   document.getElementById('detail-short-desc').value = exp.shortDesc;
+   document.getElementById('detail-long-desc').value = exp.longDesc;
+   document.getElementById('detail-img-preview').src = exp.image;
+   document.getElementById('detail-schedule-days').value = exp.scheduleDays;
+   document.getElementById('detail-max-cap').value = exp.maxCap;
+   document.getElementById('detail-start-time').value = exp.startTime;
+   document.getElementById('detail-end-time').value = exp.endTime;
+   document.getElementById('detail-audience').value = exp.audience;
+   document.getElementById('detail-visible-toggle').checked = exp.status === 'active';
+   document.getElementById('detail-approval-select').value = exp.status;
+   document.getElementById('detail-overview-card').innerHTML = `
+     <h2 style="font-size:0.95rem; margin:0 0 10px;">Thông tin tổng quan</h2>
+     <div class="ad-kv-row"><span>Mã trải nghiệm</span><strong>${exp.code}</strong></div>
+     <div class="ad-kv-row"><span>Ngày tạo</span><strong>${exp.createdAt}</strong></div>
+     <div class="ad-kv-row"><span>Cập nhật gần nhất</span><strong>${exp.updatedAt}</strong></div>
+     <div class="ad-kv-row"><span>Người phụ trách</span><strong>Admin</strong></div>
+     <div class="ad-kv-row"><span>Đánh giá</span><strong>${exp.rating} / 5</strong></div>
+     <div class="ad-kv-row"><span>Lượt đánh giá</span><strong>${exp.reviews}</strong></div>
+   `;
+   const estRev = Number(exp.bookings || 0) * Number(exp.price || 0);
+   document.getElementById('detail-perf-card').innerHTML = `
+     <h2 style="font-size:0.95rem; margin:0 0 10px;">Hiệu quả hoạt động</h2>
+     <div class="ad-kv-row"><span>Lượt đặt trải nghiệm</span><strong>${exp.bookings}</strong></div>
+     <div class="ad-kv-row"><span>Doanh thu ước tính</span><strong>${estRev.toLocaleString('vi-VN')}đ</strong></div>
+     <div class="ad-kv-row"><span>Tỷ lệ lấp đầy</span><strong>82%</strong></div>
+   `;
+   document.getElementById('btn-delete-exp').style.display = isNew ? 'none' : 'block';
+   openSection('experience-detail');
+ }
+ document.getElementById('btn-add-experience')?.addEventListener('click', () => openExperienceDetail(null));
+ document.getElementById('btn-back-exp-list')?.addEventListener('click', () => openSection('experiences'));
+ document.getElementById('btn-cancel-detail')?.addEventListener('click', () => openSection('experiences'));
+ document.getElementById('exp-filter-btn')?.addEventListener('click', () => { expPage = 1; renderExperienceManager(); });
+ document.getElementById('exp-search')?.addEventListener('input', () => { expPage = 1; renderExperienceManager(); });
+ document.getElementById('btn-choose-img')?.addEventListener('click', () => document.getElementById('detail-img-input').click());
+ document.getElementById('detail-img-input')?.addEventListener('change', e => {
+   const file = e.target.files?.[0];
+   if (!file) return;
+   const reader = new FileReader();
+   reader.onload = ev => {
+     tempDetailImage = ev.target.result;
+     document.getElementById('detail-img-preview').src = tempDetailImage;
+   };
+   reader.readAsDataURL(file);
+ });
+ document.getElementById('detail-visible-toggle')?.addEventListener('change', e => {
+   document.getElementById('detail-approval-select').value = e.target.checked ? 'active' : 'hidden';
+ });
+ document.getElementById('detail-approval-select')?.addEventListener('change', e => {
+   document.getElementById('detail-visible-toggle').checked = e.target.value === 'active';
+ });
+ document.getElementById('exp-detail-form')?.addEventListener('submit', e => {
+   e.preventDefault();
+   const payload = {
+     code: document.getElementById('detail-code').value.trim(),
+     name: document.getElementById('detail-name').value.trim(),
+     category: document.getElementById('detail-category').value,
+     region: document.getElementById('detail-region').value,
+     location: document.getElementById('detail-location').value.trim(),
+     duration: document.getElementById('detail-duration').value.trim(),
+     price: Number(document.getElementById('detail-price').value) || 0,
+     shortDesc: document.getElementById('detail-short-desc').value.trim(),
+     longDesc: document.getElementById('detail-long-desc').value.trim(),
+     image: tempDetailImage || 'images/pottery-main.jpg',
+     scheduleDays: document.getElementById('detail-schedule-days').value.trim(),
+     maxCap: Number(document.getElementById('detail-max-cap').value) || 15,
+     startTime: document.getElementById('detail-start-time').value,
+     endTime: document.getElementById('detail-end-time').value,
+     audience: document.getElementById('detail-audience').value.trim(),
+     status: document.getElementById('detail-approval-select').value,
+     updatedAt: new Date().toLocaleDateString('vi-VN')
+   };
+   if (editingExpId === null) {
+     const nextId = adminExps.length ? Math.max(...adminExps.map(x => x.id)) + 1 : 1;
+     adminExps.unshift({ id: nextId, rating: 5.0, reviews: 0, bookings: 0, createdAt: payload.updatedAt, ...payload });
+   } else {
+     const idx = adminExps.findIndex(x => x.id === editingExpId);
+     if (idx !== -1) adminExps[idx] = { ...adminExps[idx], ...payload };
+   }
+   saveAdminExps();
+   alert('Đã lưu thông tin trải nghiệm thành công!');
+   openSection('experiences');
+ });
+ document.getElementById('btn-preview-web')?.addEventListener('click', () => {
+   const id = editingExpId || 1;
+   window.open(`product-detail.html?id=${id}`, '_blank');
+ });
+ document.getElementById('btn-delete-exp')?.addEventListener('click', () => {
+   if (editingExpId === null) return;
+   if (confirm('Bạn có chắc muốn xóa trải nghiệm này khỏi danh sách quản trị?')) {
+     adminExps = adminExps.filter(x => x.id !== editingExpId);
+     saveAdminExps();
+     editingExpId = null;
+     openSection('experiences');
+   }
+ });
 });
