@@ -596,3 +596,546 @@ Những lỗi này ảnh hưởng trực tiếp đến trải nghiệm người 
 
 **Ngày hoàn thành đợt kiểm thử:** 04/12/2026
 
+
+---
+
+# BÁO CÁO KIỂM THỬ TRANG KHÁM PHÁ TRẢI NGHIỆM (EXPLORE PAGE)
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-EXPLORE-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Khám phá trải nghiệm (Explore Page) |
+| Người kiểm thử | Ngân |
+| Người phụ trách Frontend | Ngọc |
+| Người phụ trách thiết kế Figma | Sương |
+| Ngày kiểm thử | 07–08/12/2026 |
+| Phương pháp kiểm thử | Kiểm thử thủ công (Manual Testing); đối chiếu ảnh minh chứng và kết quả thao tác. |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra khả năng hiển thị banner, khung tìm kiếm, danh sách trải nghiệm, khu vực gợi ý và các nút điều hướng.
+
+- Kiểm tra tìm kiếm theo từ khóa, địa điểm, loại hình và kết hợp nhiều điều kiện; kiểm tra sự đồng bộ giữa hai khu vực bộ lọc.
+
+- Kiểm tra chức năng Xem thêm, số lượng dữ liệu và điều hướng đến trang chi tiết; đối chiếu dữ liệu giữa danh sách và trang chi tiết.
+
+- Kiểm tra khả năng hiển thị trên desktop, tablet, mobile và đối chiếu Figma.
+
+- Phát hiện lỗi mới; kiểm thử lại BUG-EXPLORE-001, không ghi nhận trùng lặp lỗi dùng chung đã có trong báo cáo trang chủ.
+
+## 3. Phạm vi kiểm thử
+
+| **STT** | **Thành phần** | **Nội dung kiểm tra** |
+| --- | --- | --- |
+| 1 | Hero Banner – Banner chính | Hình ảnh, tiêu đề, nội dung và hai CTA. |
+| 2 | Search Form – Khung tìm kiếm | Từ khóa, địa điểm, loại hình, kết hợp điều kiện. |
+| 3 | Category Filter – Bộ lọc danh mục | Lọc danh mục, khôi phục Tất cả, đồng bộ bộ lọc. |
+| 4 | Experience Listing – Danh sách | Dữ liệu thẻ, căn chỉnh, giá, thời lượng, Xem chi tiết. |
+| 5 | Pagination – Phân trang | Chuyển trang, số lượng, điều hướng trước/sau, trạng thái trang và dữ liệu trùng. |
+| 6 | Recommended Experiences – Gợi ý | Bốn thẻ gợi ý, Tìm hiểu trải nghiệm và liên kết hành trình. |
+| 7 | CTA Banner – Banner cuối trang | Hiển thị và điều hướng. |
+| 8 | Responsive và Console | Desktop, tablet, mobile; lỗi JavaScript. |
+| 9 | Thiết kế Figma | Đối chiếu bản thiết kế được phê duyệt. |
+
+Header, Footer và lỗi hình ảnh dùng chung được tham chiếu từ TEST-HOME-001; không lặp lại đánh giá hoặc tạo mã lỗi trùng. Kiểm thử trang chi tiết chỉ giới hạn ở điều hướng và tính nhất quán dữ liệu, không bao gồm quy trình đặt chỗ/thanh toán.
+
+## 4. Các trường hợp kiểm thử
+
+Pass/Fail được ghi theo tiêu chí của từng trường hợp. Phương án hiển thị danh sách được lựa chọn là phân trang (Pagination), mỗi trang tối đa 8 trải nghiệm. Tiêu chí hỗ trợ tìm kiếm không dấu là tiêu chí UX cần thống nhất với yêu cầu nghiệp vụ khi nghiệm thu.
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+| --- | --- | --- | --- | --- | --- |
+| TC-EXPLORE-01 | CTA Khám phá ngay | Nhấn nút tại banner. | Cuộn đến danh sách trải nghiệm. | Cuộn đến khu vực Theo dấu những di sản trên cùng trang. | Pass |
+| TC-EXPLORE-02 | CTA Tìm cảm hứng cho chuyến đi | Nhấn nút tại banner. | Mở khu vực gợi ý phù hợp. | Cuộn đến khu vực Những hành trình đáng thử trên cùng trang. | Pass |
+| TC-EXPLORE-03 | Xem hành trình gợi ý | Nhấn liên kết trên danh sách. | Đến khu vực hành trình gợi ý. | Cuộn đến Những hành trình đáng thử (cùng trang). | Pass |
+| TC-EXPLORE-04 | Tìm kiếm không nhập điều kiện | Để trống từ khóa, chọn tất cả, nhấn Tìm kiếm. | Hiển thị danh sách toàn bộ trải nghiệm. | Hiển thị đủ 40 trải nghiệm qua 5 lượt, mỗi lượt 8 thẻ; chưa có thanh điều hướng phân trang (BUG-EXPLORE-008). | Pass |
+| TC-EXPLORE-05 | Tìm theo tên | Nhập Bát Tràng; chọn tất cả địa điểm, loại hình. | Hiển thị trải nghiệm liên quan. | Hiển thị hai thẻ làm gốm tại Bát Tràng (Hình 3). | Pass |
+| TC-EXPLORE-06 | Tìm theo tên danh mục | Nhập Làng Nghề; chọn Miền Bắc, tất cả loại hình. | Trả về trải nghiệm làng nghề phù hợp. | Trả về 0 kết quả; lỗi BUG-EXPLORE-001 vẫn xuất hiện (Hình 5). | Fail |
+| TC-EXPLORE-07 | Tìm kiếm không dấu | Nhập Bat Trang với cùng bộ lọc như TC-05. | Kết quả tương đương từ khóa có dấu. | Chỉ thấy một thẻ làm gốm truyền thống, trong khi từ khóa có dấu có hai thẻ (Hình 3–4). | Fail |
+| TC-EXPLORE-08 | Không phân biệt hoa thường | So sánh BÁT TRÀNG và bát tràng. | Hai truy vấn trả về kết quả tương đương. | Hai từ khóa BÁT TRÀNG và bát tràng trả về kết quả tương đương theo xác nhận của người kiểm thử. | Pass |
+| TC-EXPLORE-09 | Khoảng trắng thừa | Nhập Bát Tràng có khoảng trắng đầu/cuối. | Loại bỏ khoảng trắng thừa. | Từ khóa có khoảng trắng thừa trả về kết quả tương đương từ khóa bình thường. | Pass |
+| TC-EXPLORE-10 | Từ khóa không tồn tại | Nhập abcxyz123. | Trả về 0 kết quả, có thông báo số lượng. | Hiển thị Tìm thấy 0 trải nghiệm; không có hướng dẫn tiếp theo (Hình 6). | Pass |
+| TC-EXPLORE-11 | Lọc theo địa điểm | Thử từng miền khi không nhập từ khóa. | Chỉ có kết quả thuộc miền được chọn. | Bộ lọc hiển thị đúng trải nghiệm theo từng miền được chọn. | Pass |
+| TC-EXPLORE-12 | Lọc loại hình tại khung tìm kiếm | Chọn lần lượt bốn loại hình, nhấn Tìm kiếm. | Kết quả đúng loại hình. | Bốn loại hình tại khung tìm kiếm trả về kết quả đúng loại hình. | Pass |
+| TC-EXPLORE-13 | Kết hợp ba điều kiện | Bát Tràng + Miền Bắc + Làng nghề. | Kết quả đáp ứng cả ba điều kiện. | Hiển thị hai thẻ làm gốm tại Hà Nội, thuộc Làng nghề (Hình 7). | Pass |
+| TC-EXPLORE-14 | Điều kiện không phù hợp | Bát Tràng + Miền Nam + Làng nghề. | Không trả về kết quả sai điều kiện. | Hiển thị 0 trải nghiệm (Hình 8). | Pass |
+| TC-EXPLORE-15 | Khôi phục toàn bộ điều kiện | Xóa từ khóa, chọn tất cả địa điểm và loại hình. | Trở về danh sách ban đầu. | Khôi phục danh sách ban đầu khi xóa từ khóa và đặt lại hai bộ lọc. | Pass |
+| TC-EXPLORE-16 | Tìm kiếm bằng Enter | Nhập từ khóa rồi nhấn Enter. | Thực hiện tìm kiếm bằng bàn phím. | Nhấn Enter thực hiện tìm kiếm đúng. | Pass |
+| TC-EXPLORE-17 | Bộ lọc danh mục | Nhấn từng nút danh mục phía dưới tiêu đề. | Chỉ hiện trải nghiệm thuộc danh mục chọn. | Người kiểm thử xác nhận hoạt động đúng; ví dụ Hình 9. | Pass |
+| TC-EXPLORE-18 | Bộ lọc Tất cả | Chọn một danh mục rồi nhấn Tất cả. | Khôi phục danh sách theo điều kiện còn hiệu lực. | Người kiểm thử xác nhận hoạt động đúng. | Pass |
+| TC-EXPLORE-19 | Đồng bộ hai bộ lọc | Thay đổi loại hình ở khung tìm kiếm và nút danh mục. | Trạng thái và dữ liệu nhất quán. | Không có mâu thuẫn theo kết quả kiểm thử; Hình 9–10. | Pass |
+| TC-EXPLORE-20 | Kết hợp danh mục và địa điểm | Chọn Miền Bắc rồi lọc Ẩm thực. | Chỉ hiện trải nghiệm ẩm thực tại Miền Bắc. | Hiển thị 3 trải nghiệm tại Hà Nội và Sa Pa (Hình 10). | Pass |
+| TC-EXPLORE-21 | Điều hướng Xem chi tiết | Nhấn lần lượt nút Xem chi tiết trên 8 thẻ đầu. | Mở đúng chi tiết từng trải nghiệm. | Cả 8 nút Xem chi tiết điều hướng đúng trải nghiệm theo xác nhận của người kiểm thử; tính nhất quán dữ liệu được đánh giá riêng tại TC-EXPLORE-22. | Pass |
+| TC-EXPLORE-22 | Nhất quán dữ liệu chi tiết | Đối chiếu tên, danh mục, địa điểm, thời lượng và giá. | Mỗi trang chi tiết chỉ hiện dữ liệu đúng trải nghiệm. | Trang chi tiết lẫn dữ liệu Bát Tràng và Hang E, hai giá và hai thời lượng (Hình 14). | Fail |
+| TC-EXPLORE-23 | Điều hướng phân trang | Nhấn Xem thêm từ danh sách ban đầu; kiểm tra điều hướng giữa các trang. | Mỗi trang tối đa 8 thẻ; có số trang hiện tại, tổng số trang và điều hướng trang trước/sau. | Danh sách chuyển sang 8 thẻ tiếp theo nhưng không có thanh phân trang, số trang hay nút quay lại trang trước (Hình 2, 11, 19). | Fail |
+| TC-EXPLORE-24 | Dữ liệu không trùng lặp | Kiểm tra toàn bộ lượt tải. | Không lặp bản ghi do tải thêm. | Không ghi nhận trải nghiệm trùng lặp giữa các lượt hiển thị. | Pass |
+| TC-EXPLORE-25 | Đối chiếu tổng số thẻ | Tải đến cuối và đối chiếu số lượng với bộ đếm. | Có thể tiếp cận đủ 40 trải nghiệm. | Người kiểm thử xác nhận tiếp cận đủ 40 trải nghiệm qua 5 lượt, mỗi lượt 8 thẻ. | Pass |
+| TC-EXPLORE-26 | Trạng thái nút ở lượt cuối | Quan sát cuối danh sách sau các lượt tải. | Không còn nút tải thêm nếu đã hết dữ liệu. | Nút Xem thêm không còn ở lượt cuối; đã xác nhận đủ 40 trải nghiệm qua 5 lượt. | Pass |
+| TC-EXPLORE-27 | Xem thêm theo danh mục | Chọn Thiên nhiên rồi nhấn Xem thêm. | Dữ liệu tải thêm đúng danh mục. | Lượt tiếp theo hiện 2 thẻ Thiên nhiên; bộ đếm 10 (Hình 12). | Pass |
+| TC-EXPLORE-28 | Đổi lọc sau khi tải thêm | Tải thêm, sau đó đổi danh mục. | Không giữ dữ liệu sai danh mục. | Danh sách cập nhật đúng danh mục mới sau khi chuyển bộ lọc. | Pass |
+| TC-EXPLORE-29 | Quay lại danh sách | Chọn Thiên nhiên, nhấn Xem thêm để chuyển nhóm kết quả, sau đó nhấn Back của trình duyệt. | Khôi phục nhóm kết quả trước, điều kiện lọc và vị trí cuộn tương ứng. | Nhấn Back của trình duyệt không khôi phục nhóm kết quả trước; chỉ thay đổi vị trí cuộn trong cùng trang (Hình 19). | Fail |
+| TC-EXPLORE-30 | Tìm hiểu trải nghiệm gợi ý | Nhấn liên kết tại Những hành trình đáng thử. | Đến đúng trải nghiệm tương ứng. | Chuyển về danh sách Theo dấu những di sản; không mở đúng chi tiết (Hình 15). | Fail |
+| TC-EXPLORE-31 | Tìm hành trình của bạn | Nhấn liên kết trên khu vực gợi ý. | Cuộn về danh sách lựa chọn trải nghiệm. | Cuộn đến Theo dấu những di sản trên cùng trang. | Pass |
+| TC-EXPLORE-32 | CTA cuối trang | Nhấn Tìm trải nghiệm của bạn. | Cuộn hoặc mở khu vực tìm kiếm phù hợp. | Cuộn đến khu vực Theo dấu những di sản trên cùng trang. | Pass |
+| TC-EXPLORE-33 | Responsive Tablet | Quan sát banner, tìm kiếm và danh sách trên tablet. | Không tràn ngang hoặc mất nội dung. | Ảnh tablet bị cắt phía phải tại khung tìm kiếm và thẻ trải nghiệm (Hình 17). | Fail |
+| TC-EXPLORE-34 | Responsive Mobile | Kiểm tra phần đầu, danh sách và cuối trang. | Nội dung nằm trong khung nhìn; thẻ cân đối. | Chữ, bộ lọc và thẻ bị cắt bên phải; giá/nút lệch hàng trên 440 × 956 px (Hình 16, 18). | Fail |
+| TC-EXPLORE-35 | Lỗi Console | Mở F12, thực hiện các chức năng. | Không có lỗi ảnh hưởng chức năng. | Người kiểm thử xác nhận không có lỗi Console ảnh hưởng đến chức năng trong các thao tác kiểm thử. | Pass |
+| TC-EXPLORE-36 | Đối chiếu Figma | So sánh với thiết kế đã phê duyệt. | Giao diện phù hợp thiết kế. | Người kiểm thử xác nhận giao diện phù hợp với thiết kế Figma đã phê duyệt; không có ảnh Figma đối chứng kèm theo. | Pass |
+| TC-EXPLORE-37 | Hiển thị banner chính | Quan sát desktop. | Hình ảnh, tiêu đề, mô tả và hai CTA hiện rõ. | Các thành phần hiện đầy đủ (Hình 1). | Pass |
+| TC-EXPLORE-38 | Bố cục khung tìm kiếm desktop | Quan sát các trường và nút Tìm kiếm. | Các trường cân đối, phân biệt rõ. | Ba trường và nút được bố trí ngang, không có khoảng trống bất hợp lý (Hình 1). | Pass |
+| TC-EXPLORE-39 | Hiển thị thẻ trải nghiệm | Quan sát danh sách ban đầu. | Có ảnh, loại hình, địa điểm, thời lượng, tên, mô tả, giá và CTA. | 8 thẻ ban đầu có đủ thành phần cơ bản (Hình 2). | Pass |
+| TC-EXPLORE-40 | Căn chỉnh thẻ | So sánh vị trí giá và CTA trên các thẻ cùng hàng. | Giá và CTA được căn đồng đều. | Giá và CTA ở độ cao khác nhau trên desktop và mobile (Hình 2, 18). | Fail |
+| TC-EXPLORE-41 | Hiển thị thời lượng | Quan sát thẻ Hạ Long. | Số và đơn vị thời lượng không bị tách rời. | 4 và giờ bị ngắt dòng ở thẻ Ngắm bình minh trên vịnh Hạ Long (Hình 2). | Fail |
+| TC-EXPLORE-42 | Hiển thị giá và CTA | Lọc Miền Bắc + Ẩm thực, quan sát giá dài. | Giá và đơn vị tiền tệ liền nhau; CTA không ngắt bất hợp lý. | 1.150.000 đ, 1.200.000 đ và mũi tên CTA bị xuống dòng (Hình 10, 13). | Fail |
+| TC-EXPLORE-43 | Hiển thị khu vực gợi ý và CTA cuối | Quan sát bốn thẻ gợi ý và banner cuối. | Có tên, mô tả, hình ảnh và liên kết. | Đủ bốn thẻ và CTA cuối trang; lỗi hình ảnh đã ghi ở BUG-HOME-003, không lập lại (Hình 15, 18). | Pass |
+
+## 5. Hình ảnh minh chứng
+
+### 5.1. Minh chứng kiểm thử chức năng
+
+#### Hình 1. Giao diện tổng thể và banner chính
+
+![Giao diện tổng thể trang Khám phá tại một lượt hiển thị](../images/test-evidence/explore/t%E1%BA%A3i%20th%C3%AAm_kh%C3%A1m%20ph%C3%A1.jpeg)
+
+Ảnh tổng thể tại một lượt hiển thị sau khi nhấn Xem thêm; banner, khung tìm kiếm theo chiều ngang, danh sách, khu vực gợi ý và CTA cuối trang được thể hiện trên cùng trang.
+
+Test Case liên quan: TC-EXPLORE-37, 38.
+
+#### Hình 2. Danh sách trải nghiệm và bố cục thẻ
+
+![Hàng đầu danh sách trải nghiệm](../images/test-evidence/explore/sau%20khi%20nh%E1%BA%A5n%20t%C3%ACm%20hi%E1%BB%83u%20tr%E1%BA%A3i%20nghi%E1%BB%87m.png)
+
+![Bố cục thẻ và thời lượng tại danh mục Thiên nhiên](../images/test-evidence/explore/thi%C3%AAn%20nhi%C3%AAn_1.png)
+
+Ảnh thứ nhất thể hiện hàng đầu của danh sách khi quay về khu vực Theo dấu những di sản; ảnh thứ hai cho thấy giá/nút CTA lệch hàng và thời lượng 4 giờ bị tách dòng tại thẻ Hạ Long. Số lượng 8 thẻ ban đầu và tổng 40 trải nghiệm được ghi theo kết quả kiểm thử đã xác nhận; ảnh tổng thể ban đầu không có trong thư mục hiện tại.
+
+Test Case liên quan: TC-EXPLORE-39, 40, 41, 23.
+
+#### Hình 3. Tìm kiếm theo từ khóa có dấu
+
+![Tìm kiếm Bát Tràng](../images/test-evidence/explore/Search%20B%C3%A1t%20Tr%C3%A0ng.png)
+
+Từ khóa Bát Tràng trả về hai thẻ làm gốm.
+
+Test Case liên quan: TC-EXPLORE-05, 07.
+
+#### Hình 4. Tìm kiếm theo từ khóa không dấu
+
+![Tìm kiếm Bat Trang](../images/test-evidence/explore/Bat%20Trang%20khong%20dau.png)
+
+Bat Trang chỉ hiện một thẻ làm gốm truyền thống; kết quả không tương đương Hình 3.
+
+Test Case liên quan: TC-EXPLORE-07.
+
+#### Hình 5. Kiểm thử lại tìm kiếm theo tên danh mục
+
+![Tìm kiếm theo từ khóa Làng Nghề](../images/test-evidence/explore/L%C3%A0ng%20Ngh%E1%BB%81.png)
+
+Làng Nghề + Miền Bắc + Tất cả loại hình: 0 trải nghiệm. Lỗi BUG-EXPLORE-001 đã được ghi tại báo cáo trang chủ vẫn tái hiện. Ảnh đối chứng của đợt trước đã được ghi trong TEST-HOME-001, không chèn lại.
+
+Test Case liên quan: TC-EXPLORE-06.
+
+#### Hình 6. Từ khóa không tồn tại
+
+![Tìm kiếm abcxyz123](../images/test-evidence/explore/abcxyz123.png)
+
+abcxyz123 trả về 0; chưa có hướng dẫn thay đổi từ khóa hoặc xóa bộ lọc.
+
+Test Case liên quan: TC-EXPLORE-10.
+
+#### Hình 7. Kết hợp ba điều kiện tìm kiếm
+
+![Kết hợp từ khóa, địa điểm và loại hình](../images/test-evidence/explore/k%E1%BA%BFt%20h%E1%BB%A3p%203%20%C4%91k.png)
+
+Bát Tràng + Miền Bắc + Làng nghề: hai trải nghiệm phù hợp.
+
+Test Case liên quan: TC-EXPLORE-13.
+
+#### Hình 8. Kết hợp điều kiện không phù hợp
+
+![Kết hợp ba điều kiện không phù hợp](../images/test-evidence/explore/3%20%C4%91i%E1%BB%81u%20ki%E1%BB%87n%20%282%29.png)
+
+Bát Tràng + Miền Nam + Làng nghề: 0 trải nghiệm.
+
+Test Case liên quan: TC-EXPLORE-14.
+
+#### Hình 9. Bộ lọc danh mục Làng nghề
+
+Tham chiếu Hình 7: kết quả thuộc Làng nghề khi kết hợp các điều kiện. Người kiểm thử xác nhận bộ lọc danh mục hoạt động đúng và hai khu vực bộ lọc không mâu thuẫn. Ảnh riêng của thao tác đồng bộ không có trong thư mục hiện tại.
+
+Test Case liên quan: TC-EXPLORE-17, 19.
+
+#### Hình 10. Kết hợp Miền Bắc và Ẩm thực; lỗi hiển thị giá
+
+Theo kết quả kiểm thử đã cung cấp, hệ thống hiển thị ba trải nghiệm ẩm thực tại Miền Bắc. Hai giá 1.150.000 đ và 1.200.000 đ bị ngắt dòng cùng đơn vị tiền tệ và mũi tên CTA. Ảnh riêng Miền Bắc – Ẩm thực không có trong thư mục hiện tại; lỗi hiển thị giá tương tự được minh chứng tại Hình 13.
+
+Test Case liên quan: TC-EXPLORE-20, 42.
+
+#### Hình 11. Danh sách sau khi nhấn Xem thêm
+
+Tham chiếu ảnh toàn trang tại Hình 1. Sau thao tác, 8 thẻ khác thay thế các thẻ ban đầu, bộ đếm vẫn là 40.
+
+Test Case liên quan: TC-EXPLORE-23.
+
+#### Hình 12. Xem thêm theo danh mục Thiên nhiên
+
+![Danh mục Thiên nhiên trước khi nhấn Xem thêm](../images/test-evidence/explore/danh%20m%E1%BB%A5c%20thi%C3%AAn%20nhi%C3%AAn.png)
+
+![Danh mục Thiên nhiên sau khi nhấn Xem thêm](../images/test-evidence/explore/danh%20m%E1%BB%A5c%20thi%C3%AAn%20nhi%C3%AAn%20xem%20th%C3%AAm.png)
+
+Trước thao tác có 8 thẻ Thiên nhiên; lượt tiếp theo hiển thị 2 thẻ Thiên nhiên và bộ đếm 10.
+
+Test Case liên quan: TC-EXPLORE-27, 23.
+
+#### Hình 13. Danh sách tại lượt cuối
+
+![Danh sách tại lượt cuối](../images/test-evidence/explore/full%20tr%E1%BA%A3i%20nghi%E1%BB%87m.jpeg)
+
+Ảnh lượt cuối hiển thị 8 thẻ, bộ đếm 40 và không còn nút Xem thêm. Người kiểm thử xác nhận tổng cộng 40 trải nghiệm qua 5 lượt, không trùng lặp. Chưa có thanh điều hướng giữa các trang; các giá dài và mũi tên CTA bị ngắt dòng.
+
+Test Case liên quan: TC-EXPLORE-23, 24, 25, 26, 42.
+
+#### Hình 14. Dữ liệu trang chi tiết không nhất quán
+
+![Dữ liệu trang chi tiết trải nghiệm](../images/test-evidence/explore/chi%20ti%E1%BA%BFt%20tr%E1%BA%A3i%20nghi%E1%BB%87m.jpeg)
+
+Tên Làm gốm Bát Tràng xuất hiện cùng tên Trekking thung lũng Sinh Tồn & Hang E; địa điểm, thời lượng và giá của hai trải nghiệm bị lẫn.
+
+Test Case liên quan: TC-EXPLORE-22.
+
+#### Hình 15. Điều hướng tại khu vực Những hành trình đáng thử
+
+Tham chiếu khu vực bốn thẻ gợi ý trong Hình 1 và ảnh kết quả sau khi nhấn Tìm hiểu trải nghiệm tại Hình 2 (ảnh thứ nhất). Hệ thống chuyển về danh sách Theo dấu những di sản thay vì trang chi tiết tương ứng.
+
+Test Case liên quan: TC-EXPLORE-30, 43.
+
+#### Hình 16. Responsive trên thiết bị di động
+
+![Giao diện Mobile – đầu trang](../images/test-evidence/explore/phone-1.png)
+
+![Giao diện Mobile – danh sách](../images/test-evidence/explore/phone-2.png)
+
+![Giao diện Mobile – cuối trang](../images/test-evidence/explore/phone-3.png)
+
+Nội dung phía phải của banner, khung tìm kiếm, bộ lọc, thẻ và banner cuối bị cắt tại khung nhìn mobile.
+
+Test Case liên quan: TC-EXPLORE-34.
+
+#### Hình 17. Responsive trên máy tính bảng
+
+![Giao diện Tablet – đầu trang](../images/test-evidence/explore/tablet-1.png)
+
+![Giao diện Tablet – danh sách](../images/test-evidence/explore/tablet-2.png)
+
+Khung tìm kiếm và danh sách có nội dung bị cắt phía phải. Ảnh không thể hiện thông số viewport chính xác.
+
+Test Case liên quan: TC-EXPLORE-33.
+
+#### Hình 18. Banner CTA cuối trang và căn chỉnh thẻ mobile
+
+![Banner CTA cuối trang](../images/test-evidence/explore/explore-footer.png)
+
+Ảnh minh chứng hiển thị CTA cuối trang (đã sử dụng trong đợt kiểm thử trước; không ghi lại lỗi Footer). Tham chiếu Hình 16 cho bố cục mobile. Kết quả kiểm thử trước đó tại 440 × 956 px ghi nhận giá và CTA chưa đồng đều; ảnh DevTools riêng không có trong thư mục hiện tại. TC-EXPLORE-35 Pass theo xác nhận của người kiểm thử, chưa có ảnh Console riêng kèm theo.
+
+Test Case liên quan: TC-EXPLORE-34, 35, 40, 43.
+
+#### Hình 19. Minh chứng lỗi khôi phục trạng thái phân trang khi nhấn Back
+
+![Nhóm kết quả Thiên nhiên trước khi chuyển trang](../images/test-evidence/explore/thi%C3%AAn%20nhi%C3%AAn_1.png)
+
+![Nhóm kết quả Thiên nhiên sau khi nhấn Xem thêm](../images/test-evidence/explore/thi%C3%AAn%20nhi%C3%AAn_2.png)
+
+![Kết quả sau khi nhấn Back của trình duyệt](../images/test-evidence/explore/thi%C3%AAn%20nhi%C3%AAn_back3.png)
+
+Sau khi chuyển sang nhóm kết quả tiếp theo, thao tác Back của trình duyệt chỉ làm thay đổi vị trí cuộn, không khôi phục nhóm kết quả ban đầu. Mã lỗi: BUG-EXPLORE-008, BUG-EXPLORE-010.
+
+Test Case liên quan: TC-EXPLORE-23, 29.
+
+Thiết kế Figma tham chiếu: [Nét Việt – Khám phá trải nghiệm](https://www.figma.com/design/neHuyEKmTsssN5zQGqSp70/N%C3%A9t-Vi%E1%BB%87t?node-id=102-72&m=dev). Người kiểm thử xác nhận TC-EXPLORE-36 đạt yêu cầu; chưa có ảnh Figma đối chứng đính kèm.
+
+### 5.2. Minh chứng kết quả đã cải thiện
+
+| **Mã lỗi liên quan trong BUG_REPORT.md** | **Nội dung lỗi** | **Minh chứng trước khắc phục** | **Minh chứng sau khắc phục** |
+| --- | --- | --- | --- |
+| BUG-EXPLORE-002 | Giá và nút Xem chi tiết lệch hàng | Hình 2, 18 | Chưa cập nhật |
+| BUG-EXPLORE-003 | Số và đơn vị thời lượng bị ngắt dòng | Hình 2 | Chưa cập nhật |
+| BUG-EXPLORE-005 | Tràn/cắt nội dung trên Mobile và Tablet | Hình 16, 17 | Chưa cập nhật |
+| BUG-EXPLORE-006 | Giá và mũi tên CTA bị ngắt dòng | Hình 10, 13 | Chưa cập nhật |
+| BUG-EXPLORE-007 | Dữ liệu hai trải nghiệm bị lẫn trên trang chi tiết | Hình 14 | Chưa cập nhật |
+| BUG-EXPLORE-008 | Cơ chế phân trang chưa hoàn thiện | Hình 2, 11–13, 19 | Chưa cập nhật |
+| BUG-EXPLORE-010 | Không khôi phục nhóm kết quả khi nhấn Back | Hình 19 | Chưa cập nhật |
+| BUG-EXPLORE-009 | Tìm kiếm không dấu trả về thiếu kết quả | Hình 3, 4 | Chưa cập nhật |
+| BUG-EXPLORE-001 | Tìm kiếm theo tên danh mục | Hình 5; đối chiếu TEST-HOME-001 | Chưa khắc phục theo ảnh kiểm thử lại |
+| BUG-HOME-004 | Điều hướng sai tại thẻ gợi ý (mở rộng phạm vi) | Hình 15 | Chưa cập nhật |
+
+Chưa có ảnh sau khắc phục cho các lỗi mới. Các mã lỗi và mức ưu tiên cần được đồng bộ với BUG_REPORT.md; không tạo thêm mã cho các lỗi dùng chung đã ghi nhận.
+
+## 6. Tổng hợp kết quả
+
+| **Chỉ tiêu** | **Số lượng** |
+| --- | --- |
+| Tổng số trường hợp kiểm thử | 43 |
+| Pass | 32 |
+| Fail | 11 |
+| Blocked | 0 |
+| Not Tested | 0 |
+| Tổng số trường hợp đã kiểm thử | 43 |
+| Tỷ lệ thực hiện kiểm thử | 100% |
+| Tỷ lệ Pass trên tổng số trường hợp | 74,42% |
+| Tỷ lệ Pass trên số trường hợp đã kiểm thử | 74,42% |
+| Tỷ lệ Fail trên số trường hợp đã kiểm thử | 25,58% |
+
+Toàn bộ 43 trường hợp đã có kết quả kiểm thử, gồm 32 Pass và 11 Fail. Số Test Case Fail không đồng nhất với số mã lỗi do một lỗi có thể ảnh hưởng nhiều trường hợp.
+
+## 8. Kết luận kiểm thử
+
+### 8.1. Kết quả kiểm thử tổng thể
+
+Trang Khám phá trải nghiệm đã có các thành phần chính cần thiết cho quá trình tìm kiếm và lựa chọn trải nghiệm. Các bộ lọc danh mục, kết hợp điều kiện và điều hướng nội trang đã cho kết quả phù hợp trong các trường hợp có minh chứng. Tuy nhiên, khả năng tìm kiếm theo danh mục và từ khóa không dấu, cơ chế phân trang và khôi phục trạng thái khi nhấn Back, tính nhất quán dữ liệu trang chi tiết và khả năng hiển thị trên màn hình nhỏ còn hạn chế.
+
+### 8.2. Các chức năng đã hoạt động tốt
+
+| **STT** | **Chức năng** | **Kết quả kiểm thử** |
+| --- | --- | --- |
+| 1 | Xem hành trình gợi ý | Cuộn đến Những hành trình đáng thử. |
+| 2 | Tìm theo từ khóa có dấu | Trả về trải nghiệm Bát Tràng phù hợp. |
+| 3 | Kết hợp ba điều kiện | Hiển thị đúng trải nghiệm hoặc 0 kết quả khi không phù hợp. |
+| 4 | Bộ lọc danh mục và Tất cả | Người kiểm thử xác nhận hoạt động đúng. |
+| 5 | Đồng bộ loại hình | Khung tìm kiếm và bộ lọc danh mục không mâu thuẫn. |
+| 6 | Tải theo danh mục Thiên nhiên | Lượt tiếp theo vẫn đúng danh mục. |
+| 7 | Tìm hành trình của bạn | Cuộn về danh sách Theo dấu những di sản theo tiêu chí điều hướng nội trang. |
+| 8 | Các CTA đầu và cuối trang | Điều hướng đúng khu vực danh sách hoặc hành trình gợi ý. |
+| 9 | Tìm kiếm và bộ lọc | Xử lý chữ hoa/thường, khoảng trắng, Enter, lọc từng miền và loại hình, khôi phục điều kiện. |
+| 10 | Số lượng và tính duy nhất của dữ liệu | Đủ 40 trải nghiệm qua 5 lượt, không trùng lặp; đổi bộ lọc hoạt động đúng. |
+| 11 | Điều hướng Xem chi tiết | 8 nút điều hướng đúng; lỗi dữ liệu chi tiết được quản lý riêng. |
+| 12 | Console và Figma | Người kiểm thử xác nhận không có lỗi Console ảnh hưởng chức năng và giao diện phù hợp thiết kế. |
+
+### 8.3. Các lỗi cần khắc phục
+
+#### 8.3.1. BUG-EXPLORE-002 – Giá và nút Xem chi tiết lệch hàng
+
+- **Loại lỗi:** UI/Layout
+
+- **Mức độ nghiêm trọng:** Low
+
+- **Mức ưu tiên:** P3
+
+- **Test Case liên quan:** TC-EXPLORE-40, 34
+
+- **Vị trí:** Danh sách trải nghiệm trên desktop và mobile
+
+- **Hiện trạng:** Các nhóm giá và CTA trên thẻ cùng hàng ở vị trí khác nhau; độ dài nội dung làm thay đổi vị trí hiển thị.
+
+- **Kết quả mong đợi:** Căn nhóm giá và CTA về cuối thẻ; các thẻ cùng hàng có bố cục tương ứng.
+
+- **Ảnh hưởng:** Khó so sánh giá, giao diện thiếu đồng nhất.
+
+- **Hướng khắc phục:** Chuẩn hóa chiều cao vùng nội dung; dùng flex theo cột và margin-top: auto cho nhóm giá/CTA.
+
+- **Minh chứng:** Hình 2, 18
+
+#### 8.3.2. BUG-EXPLORE-003 – Số và đơn vị thời lượng bị ngắt dòng
+
+- **Loại lỗi:** UI/Typography
+
+- **Mức độ nghiêm trọng:** Low
+
+- **Mức ưu tiên:** P3
+
+- **Test Case liên quan:** TC-EXPLORE-41
+
+- **Vị trí:** Thẻ Ngắm bình minh trên vịnh Hạ Long
+
+- **Hiện trạng:** Chữ giờ nằm riêng ở dòng sau số 4.
+
+- **Kết quả mong đợi:** Giá trị 4 giờ hiển thị như một cụm, có thể xuống dòng cả cụm.
+
+- **Ảnh hưởng:** Giảm khả năng đọc nhanh thông tin.
+
+- **Hướng khắc phục:** Tách cụm thời lượng khỏi địa điểm; dùng white-space: nowrap cho số và đơn vị.
+
+- **Minh chứng:** Hình 2
+
+#### 8.3.3. BUG-EXPLORE-005 – Tràn/cắt nội dung trên Mobile và Tablet
+
+- **Loại lỗi:** UI/Responsive
+
+- **Mức độ nghiêm trọng:** High
+
+- **Mức ưu tiên:** P1
+
+- **Test Case liên quan:** TC-EXPLORE-33, 34
+
+- **Vị trí:** Banner, khung tìm kiếm, bộ lọc, danh sách, banner cuối
+
+- **Hiện trạng:** Nhiều thành phần bị cắt phía phải khung nhìn; ảnh mobile/tablet không hiển thị đầy đủ trường tìm kiếm và thẻ.
+
+- **Kết quả mong đợi:** Nội dung chính nằm trong viewport, điều khiển tìm kiếm và CTA có thể tiếp cận đầy đủ.
+
+- **Ảnh hưởng:** Có thể cản trở tìm kiếm, đọc dữ liệu và thao tác trên thiết bị nhỏ.
+
+- **Hướng khắc phục:** Rà soát breakpoint, min-width, grid, flex-wrap, max-width và overflow; kiểm thử lại ở 390px, 440px, 768px.
+
+- **Minh chứng:** Hình 16, 17
+
+#### 8.3.4. BUG-EXPLORE-006 – Giá và mũi tên CTA bị ngắt dòng
+
+- **Loại lỗi:** UI/Layout
+
+- **Mức độ nghiêm trọng:** Low
+
+- **Mức ưu tiên:** P3
+
+- **Test Case liên quan:** TC-EXPLORE-42
+
+- **Vị trí:** Thẻ có giá từ một triệu đồng
+
+- **Hiện trạng:** Giá 1.150.000 đ, 1.200.000 đ, 1.886.000 đ, 1.750.000 đ bị tách ký hiệu đ; mũi tên CTA xuống dòng.
+
+- **Kết quả mong đợi:** Giá và đơn vị tiền tệ liền nhau; CTA rõ ràng.
+
+- **Ảnh hưởng:** Giảm tính nhất quán và khả năng đọc giá.
+
+- **Hướng khắc phục:** Cho phép nhóm giá/CTA chuyển sang hai hàng khi thiếu chiều rộng; tránh ngắt trong cụm giá và nút.
+
+- **Minh chứng:** Hình 10, 13
+
+#### 8.3.5. BUG-EXPLORE-007 – Dữ liệu hai trải nghiệm bị lẫn trên trang chi tiết
+
+- **Loại lỗi:** Functional/Data
+
+- **Mức độ nghiêm trọng:** High
+
+- **Mức ưu tiên:** P1
+
+- **Test Case liên quan:** TC-EXPLORE-22
+
+- **Vị trí:** Trang chi tiết trải nghiệm
+
+- **Hiện trạng:** Ảnh cho thấy hai tên, hai danh mục, hai địa điểm, thời lượng khoảng 9,5 giờ và 2–3 tiếng, hai giá 1.750.000 đ và 250.000 đ/người; ảnh chính là hang động.
+
+- **Kết quả mong đợi:** Chỉ hiển thị dữ liệu của trải nghiệm đã chọn, thống nhất với danh sách.
+
+- **Ảnh hưởng:** Người dùng có thể hiểu sai giá, địa điểm, thời lượng và lựa chọn sai dịch vụ.
+
+- **Hướng khắc phục:** Rà soát dữ liệu theo ID/slug, trạng thái dữ liệu cũ, template tĩnh và dữ liệu API; chưa xác định nguyên nhân kỹ thuật.
+
+- **Minh chứng:** Hình 14
+
+#### 8.3.6. BUG-EXPLORE-008 – Cơ chế phân trang chưa hoàn thiện
+
+- **Loại lỗi:** UI/UX – Pagination/Navigation
+- **Mức độ nghiêm trọng:** Medium
+- **Mức ưu tiên:** P2
+- **Test Case liên quan:** TC-EXPLORE-23, TC-EXPLORE-29
+- **Vị trí:** Danh sách Theo dấu những di sản
+- **Hiện trạng:** Hệ thống chia 40 trải nghiệm thành 5 lượt, mỗi lượt 8 thẻ. Khi nhấn Xem thêm, các thẻ đang hiển thị được thay thế bởi nhóm tiếp theo; không có số trang, thanh phân trang hoặc nút chuyển về nhóm trước. Với danh mục Thiên nhiên có 10 trải nghiệm, lượt thứ hai chỉ còn 2 thẻ.
+- **Kết quả mong đợi:** Áp dụng Pagination, mỗi trang tối đa 8 trải nghiệm; hiển thị số trang hiện tại, tổng số trang và điều hướng Trang trước/Trang sau hoặc các nút số trang. Người dùng có thể truy cập lại các nhóm kết quả mà không cần thực hiện lại tìm kiếm.
+- **Ảnh hưởng:** Khó xác định vị trí trong danh sách, xem lại và so sánh trải nghiệm giữa các trang.
+- **Hướng khắc phục:** Thay nút Xem thêm bằng thanh Pagination; tính số trang theo tổng kết quả và kích thước trang (8); đánh dấu trang hiện tại, vô hiệu hóa nút trước/sau tại biên, đặt lại trang 1 khi đổi điều kiện lọc và giữ các bộ lọc đang áp dụng khi chuyển trang. Hiển thị chỉ báo như “Trang 2/5” hoặc “9–16/40 trải nghiệm”.
+- **Minh chứng:** Hình 2, 11–13, 19.
+
+#### 8.3.7. BUG-EXPLORE-009 – Tìm kiếm không dấu trả về thiếu kết quả
+
+- **Loại lỗi:** Functional/Search
+
+- **Mức độ nghiêm trọng:** Medium
+
+- **Mức ưu tiên:** P2
+
+- **Test Case liên quan:** TC-EXPLORE-07
+
+- **Vị trí:** Khung tìm kiếm
+
+- **Hiện trạng:** Bát Tràng hiện hai thẻ; Bat Trang hiện một thẻ với cùng bộ lọc.
+
+- **Kết quả mong đợi:** Tìm kiếm có dấu và không dấu trả về kết quả tương đương theo tiêu chí hỗ trợ tiếng Việt.
+
+- **Ảnh hưởng:** Bỏ sót trải nghiệm phù hợp khi người dùng nhập không dấu.
+
+- **Hướng khắc phục:** Chuẩn hóa Unicode và dấu tiếng Việt ở từ khóa lẫn dữ liệu tìm kiếm; xác nhận yêu cầu hỗ trợ không dấu và kiểm thử hồi quy.
+
+- **Minh chứng:** Hình 3, 4
+
+#### 8.3.8. BUG-EXPLORE-010 – Không khôi phục trạng thái phân trang khi nhấn Back của trình duyệt
+
+- **Loại lỗi:** Functional/Navigation – State Management
+- **Mức độ nghiêm trọng:** Medium
+- **Mức ưu tiên:** P2
+- **Test Case liên quan:** TC-EXPLORE-29
+- **Vị trí:** Danh sách trải nghiệm, lịch sử điều hướng trình duyệt.
+- **Các bước tái hiện:** (1) Truy cập trang Khám phá trải nghiệm; (2) chọn danh mục Thiên nhiên; (3) nhấn Xem thêm để chuyển sang nhóm tiếp theo; (4) nhấn nút Back của trình duyệt và quan sát danh sách.
+- **Hiện trạng:** Trình duyệt chỉ thay đổi vị trí cuộn trong cùng trang; nhóm trải nghiệm trước đó không được khôi phục.
+- **Kết quả mong đợi:** Back khôi phục đúng nhóm kết quả trước, số trang, từ khóa, địa điểm, loại hình và vị trí cuộn tương ứng.
+- **Ảnh hưởng:** Người dùng không thể quay lại thuận tiện để xem hoặc so sánh trải nghiệm đã xem.
+- **Hướng khắc phục:** Đồng bộ số trang và điều kiện lọc với URL query parameters; cập nhật lịch sử điều hướng khi chuyển trang và xử lý khôi phục trạng thái khi nhấn Back/Forward. Kiểm thử cả luồng chuyển trang và luồng quay lại từ trang chi tiết.
+- **Minh chứng:** Hình 19.
+
+#### 8.3.9. Các lỗi đã ghi nhận tại trang chủ (tham chiếu)
+
+BUG-EXPLORE-001: vẫn tái hiện khi nhập tên danh mục Làng Nghề và chọn Miền Bắc (TC-EXPLORE-06, Hình 5). Sử dụng mã hiện có, không lập lại hồ sơ lỗi.
+
+BUG-HOME-004: mở rộng phạm vi điều hướng sai sang liên kết Tìm hiểu trải nghiệm tại khu vực gợi ý (TC-EXPLORE-30, Hình 15); cần kiểm tra nguyên nhân kỹ thuật trước khi quyết định tách lỗi. BUG-EXPLORE-004 đã được đề xuất trước đó nhưng không sử dụng để tránh trùng mã.
+
+BUG-HOME-003: ảnh biểu diễn nghệ thuật cung đình tại thẻ Khám phá căn bếp xứ Huế là biểu hiện tương tự lỗi hình ảnh không phù hợp. Không tạo mã mới. Header, Footer và tài khoản tiếp tục được quản lý trong TEST-HOME-001, không đánh giá lại trong báo cáo này.
+
+### 8.4. Tổng hợp lỗi và mức độ ưu tiên khắc phục
+
+| **Mã lỗi** | **Nội dung lỗi** | **Loại lỗi** | **Mức độ** | **Ưu tiên** |
+| --- | --- | --- | --- | --- |
+| BUG-EXPLORE-005 | Tràn/cắt nội dung trên Mobile và Tablet | UI/Responsive | High | P1 |
+| BUG-EXPLORE-007 | Dữ liệu hai trải nghiệm bị lẫn trên trang chi tiết | Functional/Data | High | P1 |
+| BUG-EXPLORE-008 | Cơ chế phân trang chưa hoàn thiện | UI/UX – Pagination/Navigation | Medium | P2 |
+| BUG-EXPLORE-010 | Không khôi phục trạng thái phân trang khi nhấn Back | Functional/Navigation | Medium | P2 |
+| BUG-EXPLORE-009 | Tìm kiếm không dấu trả về thiếu kết quả | Functional/Search | Medium | P2 |
+| BUG-EXPLORE-002 | Giá và nút Xem chi tiết lệch hàng | UI/Layout | Low | P3 |
+| BUG-EXPLORE-003 | Số và đơn vị thời lượng bị ngắt dòng | UI/Typography | Low | P3 |
+| BUG-EXPLORE-006 | Giá và mũi tên CTA bị ngắt dòng | UI/Layout | Low | P3 |
+
+| **Mức độ nghiêm trọng** | **Số lỗi mới** |
+| --- | --- |
+| Critical | 0 |
+| High | 2 |
+| Medium | 3 |
+| Low | 3 |
+| Tổng cộng | 8 |
+
+Ghi nhận 8 mã lỗi mới, trong đó 2 High, 3 Medium và 3 Low. Hai mã đã tồn tại BUG-EXPLORE-001 và BUG-HOME-004 có kết quả Fail trong phạm vi kiểm thử này nhưng không tính vào số lỗi mới. BUG-HOME-003 chỉ được tham chiếu để tránh trùng lặp.
+
+### 8.5. Các nội dung còn thiếu và đề xuất cải thiện
+
+| **STT** | **Nội dung còn thiếu hoặc hạn chế** | **Đề xuất cải thiện** | **Mức ưu tiên** |
+| --- | --- | --- | --- |
+| 1 | Khi không có kết quả chỉ hiện số lượng 0. | Thêm thông báo không có kết quả, nút xóa bộ lọc và hướng dẫn đổi từ khóa. | Trung bình |
+| 2 | Chưa thấy tùy chọn sắp xếp. | Cân nhắc sắp xếp theo giá, độ phổ biến hoặc thời lượng theo yêu cầu nghiệp vụ. | Trung bình |
+| 3 | Chưa có chỉ báo phạm vi kết quả đang hiển thị. | Bổ sung trong thanh Pagination theo BUG-EXPLORE-008, ví dụ “9–16/40 trải nghiệm”; không tính thêm lỗi. | Trung bình |
+| 4 | Mô tả bị rút gọn trên thẻ. | Giữ bản tóm tắt ngắn, đảm bảo trang chi tiết có nội dung đầy đủ. | Thấp |
+
+Các nội dung này là đề xuất cải tiến (Enhancement), không tính vào số lỗi mới khi chưa có yêu cầu bắt buộc.
+
+### 8.6. Các nội dung cần kiểm thử lại
+
+- Kiểm thử hồi quy tìm kiếm theo tên danh mục, có dấu/không dấu và các tổ hợp bộ lọc sau khắc phục.
+
+- Kiểm tra đủ tám nút Xem chi tiết ban đầu; đối chiếu dữ liệu theo từng trải nghiệm, không lẫn tên, giá hoặc địa điểm.
+
+- Kiểm thử Pagination sau khi khắc phục: đủ 5 trang với 40 trải nghiệm, không trùng lặp, điều hướng trước/sau và chọn số trang đúng; kiểm tra trường hợp danh mục có ít hơn hoặc nhiều hơn 8 kết quả.
+
+- Kiểm thử lại Back/Forward của trình duyệt khi chuyển trang và khi quay lại từ trang chi tiết; xác nhận khôi phục bộ lọc, số trang và vị trí cuộn. Kiểm thử hồi quy các CTA, Enter, chữ hoa/thường và khoảng trắng thừa.
+
+- Kiểm thử lại responsive ở kích thước xác định, kiểm tra tràn ngang và căn chỉnh thẻ; theo dõi Console trong suốt các thao tác.
+
+- Bổ sung ảnh Figma đối chứng nếu cần; đối chiếu lại thiết kế sau chỉnh sửa và bổ sung hình ảnh sau khắc phục.
+
+### 8.7. Đánh giá nghiệm thu
+
+Kết quả nghiệm thu: Chưa đạt điều kiện nghiệm thu toàn bộ chức năng Frontend.
+
+Cần ưu tiên xử lý dữ liệu chi tiết không nhất quán, lỗi tìm kiếm và lỗi responsive ảnh hưởng đến thao tác; đồng thời hoàn thiện Pagination và khôi phục trạng thái điều hướng; kiểm thử lại các trường hợp Fail và kiểm thử hồi quy trước khi nghiệm thu.
+
+Người kiểm thử: Ngân
+
+Ngày lập báo cáo: 08/12/2026
