@@ -8,13 +8,14 @@ const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
+const diaryRoutes = require('./routes/diaryRoutes');
 
 const app = express();
 
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+app.use('/uploads/avatars', express.static(path.join(__dirname, 'uploads', 'avatars')));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 // API Routes
@@ -22,6 +23,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
 app.use('/api/users', userRoutes);
+app.use('/api/diaries', diaryRoutes);
 
 // Kiểm tra Backend
 app.get('/', (req, res) => {
@@ -52,6 +54,10 @@ app.get('/api/test-db', async (req, res) => {
 // Khởi động server
 const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-});
+if (require.main === module) {
+    app.listen(PORT, () => {
+        console.log(`Server is running at http://localhost:${PORT}`);
+    });
+}
+
+module.exports = app;

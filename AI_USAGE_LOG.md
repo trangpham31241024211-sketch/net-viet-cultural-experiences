@@ -755,3 +755,43 @@ Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/data
 - Hardening JWT: giới hạn cấu hình thời hạn token; khi xác minh, kiểm tra chữ ký, chỉ chấp nhận HS256, bắt buộc claim `exp`, và kiểm tra `sub` hoặc `user_id` là số nguyên dương an toàn. Middleware tiếp tục truy vấn tài khoản và `account_status` từ database; không dùng role trong token để phân quyền.
 - Kiểm thử cuối cùng: **13 tests passed, 0 failed**. Các test bao gồm chữ ký sai, token bị sửa, thiếu `exp`, thuật toán không được phép, user ID không hợp lệ và token hợp lệ.
 - Giới hạn xác minh: Bộ test dùng pool database giả lập; chưa kiểm thử tích hợp với MySQL thật. Không ghi JWT_SECRET, mật khẩu thật, token thật hoặc nội dung `.env` vào nhật ký.
+
+---
+
+## 13. Bảo vệ ảnh Diary bằng JWT
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Lê Anh Khoa
+- Ngày sử dụng: 08/12/2026
+- Công cụ AI: Codex
+- Mục đích: Chỉ phục vụ ảnh nhật ký cho chủ sở hữu đã đăng nhập, đồng thời giữ Avatar Profile công khai theo URL hiện tại.
+
+### 2. Prompt chính
+Triển khai endpoint ảnh Diary có JWT và kiểm tra quyền sở hữu ảnh cùng nhật ký; bỏ static công khai thư mục Diary nhưng giữ `/uploads/avatars`; hỗ trợ dữ liệu `image_url` cũ, trả URL API mới, kiểm tra path traversal/symlink, đặt header chống cache và bổ sung test. Không đổi schema, Profile, `.env`, không stage, commit hoặc push.
+
+### 3. Kết quả nhận được
+Static uploads được giới hạn ở `/uploads/avatars`. Endpoint `GET /api/diaries/photos/:photoId/image` truy vấn ảnh và nhật ký theo user từ JWT, xác minh tên file và đường dẫn thực tế trước khi gửi file. GET Diary và POST upload trả URL API có xác thực; DB mới lưu storage key, còn các bản ghi `/uploads/diary/<filename>` cũ vẫn được đọc và xóa qua helper an toàn. Không tìm thấy nơi hiển thị ảnh Diary ở frontend nên không tạo giao diện; contract dùng `fetch` với Bearer token và Blob/object URL được báo cho frontend tích hợp.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy toàn bộ `npm test` trong Backend; chạy `node --check` cho các file JavaScript thay đổi; kiểm tra trực tiếp static route Avatar/Diary qua HTTP loopback.
+- Kết quả: **46 tests passed, 0 failed, 0 skipped**; cú pháp các file thay đổi hợp lệ; URL Avatar trả nội dung và URL Diary dưới `/uploads/diary` trả 404 trong kiểm thử.
+- Nội dung chưa xác minh: Chưa kết nối MySQL thật hoặc kiểm thử frontend thực tế. Không chạy DDL.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Giải pháp chặn truy cập trực tiếp tới Diary ở static layer và xác thực quyền sở hữu trước khi stream. Avatar giữ nguyên đường dẫn công khai. Cần frontend tải ảnh bằng `fetch` có Bearer token vì thẻ `<img>` không tự gửi Authorization header.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Endpoint ảnh riêng tư, kiểm tra cả owner ảnh và owner diary, header `no-store`, tương thích URL lưu cũ và URL Avatar không đổi.
+- Nội dung điều chỉnh: Bản ghi mới lưu tên file làm storage key; API response tạo URL từ `photo_id`.
+- Nội dung loại bỏ: Không thay đổi schema, không chuyển Avatar sang riêng tư, không đưa JWT vào query string.
+- Trạng thái: Đã triển khai theo yêu cầu; chưa commit/push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Lê Anh Khoa.
+- Kết quả kiểm tra: Automated test suite và cú pháp JavaScript đạt; chưa xác minh MySQL thật hoặc tích hợp giao diện frontend.
+- Minh chứng liên quan: `Backend/server.js`, `Backend/routes/diaryRoutes.js`, `Backend/controllers/diaryController.js`, `Backend/middleware/uploadDiaryMiddleware.js`, `Backend/test/diary.test.js`.
