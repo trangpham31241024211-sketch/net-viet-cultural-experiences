@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đặt trải nghiệm văn hóa bản địa tại Nét Việt – Chọn ngày tham gia, khung giờ và số lượng người.">
+  <title>Đặt trải nghiệm - Nét Việt</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="booking-detail-page">
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link active" aria-current="page">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-btn" href="about.html#contact" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Breadcrumb -->
+    <div class="booking-breadcrumb-bar">
+      <div class="container">
+        <nav class="booking-breadcrumb" aria-label="Đường dẫn trang">
+          <a href="index.html">Trang chủ</a>
+          <span>&rsaquo;</span>
+          <a href="products.html">Khám phá trải nghiệm</a>
+          <span>&rsaquo;</span>
+          <a href="product-detail.html?id=2" id="breadcrumbExpLink">Trải nghiệm làm gốm Bát Tràng</a>
+          <span>&rsaquo;</span>
+          <span>Đặt trải nghiệm</span>
+        </nav>
+      </div>
+    </div>
+
+    <!-- Nội dung chính -->
+    <section class="booking-main-wrap">
+      <div class="container">
+        <div class="booking-top-header">
+          <div>
+            <span class="booking-eyebrow">HOÀN TẤT ĐẶT TRẢI NGHIỆM</span>
+            <h1 class="booking-page-title">Đặt trải nghiệm</h1>
+            <p class="booking-page-subtitle">Chọn lịch tham gia và các thông tin cần thiết cho trải nghiệm của bạn.</p>
+          </div>
+
+          <div class="booking-stepper" aria-label="Các bước đặt trải nghiệm">
+            <div class="step-item active">
+              <span class="step-circle">1</span>
+              <span>Đặt trải nghiệm</span>
+            </div>
+            <div class="step-item">
+              <span class="step-circle">2</span>
+              <span>Thanh toán</span>
+            </div>
+            <div class="step-item">
+              <span class="step-circle">3</span>
+              <span>Hoàn tất</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="booking-grid">
+          <!-- Cột trái -->
+          <div class="booking-left-stack">
+            <!-- Thông tin tóm tắt hoạt động -->
+            <article class="booking-card exp-summary-card">
+              <img id="expMainImg" class="exp-summary-img" src="images/pottery-main.jpg" alt="Trải nghiệm làm gốm Bát Tràng">
+              <div>
+                <span id="expCategoryBadge" class="exp-cat-label">LÀNG NGHỀ TRUYỀN THỐNG</span>
+                <h2 id="expTitleHeading" class="exp-summary-title">Trải nghiệm làm gốm Bát Tràng</h2>
+                <div class="exp-meta-line">
+                  <span id="expLocationText"><i class="fa-solid fa-location-dot"></i> Bát Tràng, Gia Lâm, Hà Nội</span>
+                  <span id="expDurationText"><i class="fa-regular fa-clock"></i> 2 giờ</span>
+                  <span><i class="fa-solid fa-users"></i> 2 – 15 người/đoàn</span>
+                  <span id="expRatingText"><i class="fa-solid fa-star"></i> 4.8/5</span>
+                </div>
+                <div class="exp-tags-row">
+                  <span class="exp-tag-pill">Ngôn ngữ: Tiếng Việt, Tiếng Anh</span>
+                  <span class="exp-tag-pill">Đối tượng: Mọi lứa tuổi</span>
+                  <span class="exp-tag-pill">Phù hợp: Gia đình, nhóm bạn</span>
+                </div>
+              </div>
+            </article>
+
+            <!-- 01. Chọn lịch tham gia -->
+            <article class="booking-card">
+              <h2 class="booking-step-heading">01. Chọn lịch tham gia</h2>
+              <div class="schedule-inputs-grid">
+                <div class="booking-field">
+                  <label for="bookingDate">Ngày tham gia *</label>
+                  <input type="date" id="bookingDate" value="2026-12-15">
+                </div>
+                <div class="booking-field">
+                  <label for="bookingTimeSlot">Khung giờ *</label>
+                  <select id="bookingTimeSlot">
+                    <option value="09:00 - 11:00" selected>09:00 - 11:00</option>
+                    <option value="14:00 - 16:00">14:00 - 16:00</option>
+                    <option value="16:30 - 18:30">16:30 - 18:30</option>
+                  </select>
+                </div>
+              </div>
+              <div class="slot-status-banner" id="slotAvailabilityBanner">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Còn 6 chỗ cho khung giờ đã chọn.</span>
+              </div>
+            </article>
+
+            <!-- 02. Số lượng tham gia -->
+            <article class="booking-card">
+              <h2 class="booking-step-heading">02. Số lượng tham gia</h2>
+
+              <div class="guest-row">
+                <div class="guest-info-left">
+                  <span class="guest-icon-box"><i class="fa-regular fa-user"></i></span>
+                  <div>
+                    <div class="guest-type-title">Người lớn</div>
+                    <div class="guest-type-age">Từ 12 tuổi trở lên</div>
+                  </div>
+                </div>
+                <div class="guest-controls-right">
+                  <span class="guest-unit-price" id="adultUnitPriceLabel">350.000đ/người</span>
+                  <div class="qty-stepper">
+                    <button type="button" class="qty-btn" id="adultMinusBtn" aria-label="Giảm số người lớn">-</button>
+                    <span class="qty-value" id="adultQtyDisplay">2</span>
+                    <button type="button" class="qty-btn" id="adultPlusBtn" aria-label="Tăng số người lớn">+</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="guest-row">
+                <div class="guest-info-left">
+                  <span class="guest-icon-box"><i class="fa-solid fa-child-reaching"></i></span>
+                  <div>
+                    <div class="guest-type-title">Trẻ em</div>
+                    <div class="guest-type-age">Từ 4 – 11 tuổi</div>
+                  </div>
+                </div>
+                <div class="guest-controls-right">
+                  <span class="guest-unit-price" id="childUnitPriceLabel">200.000đ/người</span>
+                  <div class="qty-stepper">
+                    <button type="button" class="qty-btn" id="childMinusBtn" aria-label="Giảm số trẻ em">-</button>
+                    <span class="qty-value" id="childQtyDisplay">0</span>
+                    <button type="button" class="qty-btn" id="childPlusBtn" aria-label="Tăng số trẻ em">+</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+
+            <!-- 03. Thông tin trước khi tham gia -->
+            <article class="booking-card">
+              <h2 class="booking-step-heading">03. Thông tin trước khi tham gia</h2>
+              <div class="info-rows-list">
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-solid fa-location-dot"></i><span>Địa điểm tập trung</span></div>
+                  <div class="info-value-col">
+                    <span id="meetingPointText">Khu vực làng gốm Bát Tràng, Gia Lâm, Hà Nội</span>
+                    <a href="journey.html" class="map-link-inline">Xem trên bản đồ &rarr;</a>
+                    <p>Điểm gặp chính sẽ được gửi qua thông báo sau khi đặt chỗ.</p>
+                  </div>
+                </div>
+
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-solid fa-circle-check"></i><span>Giá đã bao gồm</span></div>
+                  <div class="info-value-col">
+                    <ul>
+                      <li>Nguyên vật liệu và dụng cụ làm gốm</li>
+                      <li>Hướng dẫn trực tiếp từ nghệ nhân tại xưởng</li>
+                      <li>Hoạt động tạo hình sản phẩm gốm</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-regular fa-circle-xmark"></i><span>Chưa bao gồm</span></div>
+                  <div class="info-value-col">
+                    <ul>
+                      <li>Chi phí di chuyển đến địa điểm</li>
+                      <li>Các dịch vụ cá nhân hoặc sản phẩm mua thêm</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-solid fa-shirt"></i><span>Cần chuẩn bị</span></div>
+                  <div class="info-value-col">
+                    <ul>
+                      <li>Trang phục thoải mái, dễ vận động</li>
+                      <li>Có thể mang áo hoặc đồ dùng cá nhân</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-regular fa-id-card"></i><span>Điều kiện tham gia</span></div>
+                  <div class="info-value-col">
+                    <ul>
+                      <li>Trẻ em cần có người lớn đi kèm</li>
+                      <li>Không yêu cầu kinh nghiệm làm gốm trước đó</li>
+                    </ul>
+                  </div>
+                </div>
+
+                <div class="info-detail-row">
+                  <div class="info-label-col"><i class="fa-regular fa-calendar-check"></i><span>Chính sách thay đổi</span></div>
+                  <div class="info-value-col">
+                    <ul>
+                      <li>Thời hạn và điều kiện đổi, hủy lịch phụ thuộc đơn vị tổ chức</li>
+                      <li>Vui lòng kiểm tra chi tiết chính sách khi thanh toán</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </article>
+          </div>
+
+          <!-- Cột phải: Trải nghiệm của bạn -->
+          <aside class="booking-summary-sidebar" aria-label="Tóm tắt đặt trải nghiệm">
+            <h2 class="summary-heading">Trải nghiệm của bạn</h2>
+
+            <div class="summary-mini-exp">
+              <img id="summaryThumbImg" src="images/pottery-main.jpg" alt="Trải nghiệm làm gốm Bát Tràng">
+              <div>
+                <span id="summaryCatLabel" class="summary-mini-cat">LÀNG NGHỀ TRUYỀN THỐNG</span>
+                <div id="summaryExpTitle" class="summary-mini-title">Trải nghiệm làm gốm Bát Tràng</div>
+                <div id="summaryExpLoc" class="summary-mini-loc">Bát Tràng, Gia Lâm, Hà Nội</div>
+              </div>
+            </div>
+
+            <div class="summary-meta-list">
+              <div class="summary-meta-item">
+                <span><i class="fa-regular fa-calendar"></i> Ngày tham gia</span>
+                <strong id="summaryDateVal">15/12/2026</strong>
+              </div>
+              <div class="summary-meta-item">
+                <span><i class="fa-regular fa-clock"></i> Khung giờ</span>
+                <strong id="summaryTimeVal">09:00 - 11:00</strong>
+              </div>
+              <div class="summary-meta-item">
+                <span><i class="fa-solid fa-users"></i> Số lượng khách</span>
+                <strong id="summaryGuestsVal">2 người lớn</strong>
+              </div>
+            </div>
+
+            <div class="summary-bill-title">Chi tiết hóa đơn</div>
+            <div class="summary-bill-line">
+              <span id="summaryAdultCalcLabel">Người lớn (350.000đ &times; 2)</span>
+              <span id="summaryAdultSubtotal">700.000đ</span>
+            </div>
+            <div class="summary-bill-line">
+              <span id="summaryChildCalcLabel">Trẻ em (200.000đ &times; 0)</span>
+              <span id="summaryChildSubtotal">0đ</span>
+            </div>
+
+            <div class="summary-total-row">
+              <span>Tạm tính</span>
+              <span id="summaryGrandTotal" class="summary-total-price">700.000đ</span>
+            </div>
+
+            <button type="button" id="bookNowBtn" class="btn-book-now">Đặt ngay</button>
+            <button type="button" id="addToCartBookingBtn" class="btn-add-cart-outline">
+              <i class="fa-solid fa-cart-plus"></i>
+              <span>Thêm vào giỏ hàng</span>
+            </button>
+          </aside>
+        </div>
+
+        <p class="booking-note-footer">Cảm ơn bạn đã lựa chọn Nét Việt – Cùng gìn giữ và lan tỏa những giá trị văn hóa Việt Nam.</p>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner" style="background-image:url('images/footer-banner.jpg')">
+      <div class="container">
+        <div class="cta-content">
+          <span class="section-label">— HÀNH TRÌNH TIẾP THEO ĐANG CHỜ</span>
+          <h2 class="section-heading">Một chuyến đi. Nhiều điều<br>để khám phá.</h2>
+          <p>Bắt đầu tìm trải nghiệm mang dấu ấn riêng của bạn.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h5>Nét Việt</h5>
+          <p>Nền tảng kết nối du khách với văn hóa bản địa Việt Nam qua các trải nghiệm làng nghề, thủ công và đặc sản.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Khám phá</h5>
+          <ul>
+            <li><a href="products.html">Tất cả trải nghiệm</a></li>
+            <li><a href="products.html?category=craft#danh-sach">Làng nghề truyền thống</a></li>
+            <li><a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Về Nét Việt</h5>
+          <ul>
+            <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+            <li><a href="journey.html">Hành trình của bạn</a></li>
+            <li><a href="guide.html">Cẩm nang văn hóa</a></li>
+            <li><a href="policies.html">Chính sách dịch vụ</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Kết nối</h5>
+          <ul>
+            <li><a href="mailto:hello@netviet.example">Email: hello@netviet.example</a></li>
+            <li><span>Việt Nam</span></li>
+            <li><a href="#">Trở về đầu trang &uarr;</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; 2026 Nét Việt – Sản phẩm học tập môn Phát triển ứng dụng thương mại điện tử. Nội dung và giá trên trang là dữ liệu minh họa.</div>
+    </div>
+  </footer>
+
+  <script src="js/products.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/booking-detail.js" defer></script>
+</body>
+</html>

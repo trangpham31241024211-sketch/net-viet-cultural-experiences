@@ -2604,51 +2604,6 @@ gallery-thumbs .thumb-item img,
   display: none;
 }
 
-/* Biểu tượng giỏ hàng dùng chung trên các trang. */
-.cart-link {
-  position: relative;
-  display: inline-grid;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  place-items: center;
-  color: var(--primary-green);
-  text-decoration: none;
-  border-radius: 50%;
-}
-
-.cart-link:hover,
-.cart-link:focus-visible {
-  background: #edf4ee;
-}
-
-.cart-link svg {
-  width: 18px;
-  height: 18px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.6;
-}
-
-.cart-count-badge {
-  position: absolute;
-  top: -2px;
-  right: -3px;
-  min-width: 17px;
-  height: 17px;
-  padding: 0 4px;
-  border-radius: 999px;
-  background: #b35e27;
-  color: #fff;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 17px;
-  text-align: center;
-  box-sizing: border-box;
-}
-
 .explore-page .hero {
   position: relative;
   min-height: 430px;
@@ -3849,6 +3804,262 @@ gallery-thumbs .thumb-item img,
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/* === CHUẨN HÓA KÍCH THƯỚC & TYPOGRAPHY TRANG CHỦ === */
+.home-page {
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.home-page .container {
+  width: min(100% - 48px, 1160px);
+}
+
+/* Top bar & Header */
+.home-page .announcement-bar {
+  padding: 8px 16px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.home-page .header-inner {
+  min-height: 72px;
+}
+.home-page .brand {
+  font-size: 22px;
+}
+.home-page .nav-link {
+  padding: 24px 0;
+  font-size: 13.5px;
+}
+.home-page .nav-link.active::after {
+  bottom: 0;
+}
+
+/* Hero */
+.home-page .eyebrow {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+}
+.home-page .hero-description {
+  max-width: 540px;
+  font-size: 15px;
+  line-height: 1.7;
+}
+.home-page .button {
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 8px;
+  font-size: 13.5px;
+}
+
+.home-page .section-heading > p:last-child {
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.home-page .journey-section {
+  padding-top: 88px;
+}
+.home-page .journey-grid {
+  gap: 16px;
+}
+.home-page .journey-card {
+  min-height: 210px;
+  padding: 22px 24px;
+  border-radius: 10px;
+}
+.home-page .card-index,
+.home-page .text-link {
+  font-size: 11px;
+}
+.home-page .journey-card h3 {
+  font-size: 20px;
+}
+.home-page .journey-card p {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.home-page .guide-intro h3 {
+  font-size: 26px;
+}
+.home-page .guide-intro > p:last-child,
+.home-page .benefit-heading > p:last-child {
+  font-size: 13.5px;
+}
+.home-page .steps-grid {
+  gap: 16px;
+}
+.home-page .step-card {
+  padding: 22px;
+  border-radius: 10px;
+}
+.home-page .step-number {
+  font-size: 16px;
+}
+.home-page .step-card h4 {
+  font-size: 15px;
+}
+.home-page .step-card > p {
+  min-height: 64px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+.home-page .mini-ui,
+.home-page .booking-ui,
+.home-page .calendar-ui {
+  padding: 10px 12px;
+  font-size: 12px;
+}
+.home-page .calendar-ui div {
+  font-size: 10.5px;
+}
+.home-page .booking-ui small {
+  font-size: 10.5px;
+}
+.home-page .booking-ui strong {
+  font-size: 13px;
+}
+.home-page .tags span {
+  padding: 4px 9px;
+  font-size: 11px;
+}
+
+.home-page .benefit-heading h3 {
+  font-size: 18px;
+}
+.home-page .benefit-grid {
+  gap: 12px;
+}
+.home-page .benefit-item {
+  padding: 14px;
+  gap: 12px;
+  border-radius: 8px;
+}
+.home-page .benefit-item > span {
+  width: 34px;
+  height: 34px;
+  flex-basis: 34px;
+}
+.home-page .benefit-item svg {
+  width: 17px;
+  height: 17px;
+}
+.home-page .benefit-item b {
+  font-size: 13.5px;
+}
+.home-page .benefit-item small {
+  font-size: 12.5px;
+}
+
+.home-page .category-grid {
+  gap: 14px;
+}
+.home-page .category-item {
+  min-height: 76px;
+  padding: 14px 16px;
+  gap: 12px;
+  border-radius: 10px;
+}
+.home-page .category-icon {
+  width: 40px;
+  height: 40px;
+  flex-basis: 40px;
+}
+.home-page .category-item b {
+  font-size: 14px;
+}
+.home-page .category-item small {
+  font-size: 12px;
+}
+
+.home-page .filter-pill {
+  padding: 8px 16px;
+  font-size: 13px;
+}
+.home-page .product-grid {
+  gap: 16px;
+}
+.home-page .product-card {
+  border-radius: 10px;
+}
+.home-page .product-visual {
+  min-height: 195px;
+}
+.home-page .product-badge {
+  padding: 5px 9px;
+  border-radius: 4px;
+  font-size: 10.5px;
+}
+.home-page .heart {
+  width: 30px;
+  height: 30px;
+  font-size: 17px;
+}
+.home-page .product-info {
+  padding: 16px;
+}
+.home-page .product-info > small {
+  padding: 4px 9px;
+  font-size: 11.5px;
+}
+.home-page .product-info h3 {
+  min-height: 44px;
+  margin: 8px 0 12px;
+  font-size: 15px;
+  line-height: 1.45;
+}
+.home-page .product-price > small {
+  font-size: 11.5px;
+}
+.home-page .product-price strong {
+  font-size: 15px;
+}
+.home-page .product-price strong small {
+  font-size: 11.5px;
+}
+.home-page .product-bottom > a {
+  padding: 8px 12px;
+  border-radius: 6px;
+  font-size: 12.5px;
+}
+.home-page .center-action .button {
+  min-height: 44px;
+  font-size: 13.5px;
+}
+
+/* Story, Closing Banner & Footer */
+.home-page .story-copy > p:not(.eyebrow) {
+  font-size: 14.5px;
+  line-height: 1.75;
+}
+.home-page .story-stats b {
+  font-size: 20px;
+}
+.home-page .story-stats small {
+  font-size: 12px;
+}
+.home-page .closing-content > p:not(.eyebrow) {
+  font-size: 14.5px;
+}
+.home-page .site-footer {
+  padding: 48px 0 24px !important;
+  font-size: 13px;
+}
+.home-page .footer-brand p {
+  max-width: 290px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.home-page .footer-column h3 {
+  font-size: 12px;
+}
+.home-page .footer-column a {
+  font-size: 13px;
+}
+.home-page .footer-bottom {
+  padding-top: 18px;
+  font-size: 12.5px;
+}
 /* Hiệu ứng hover cho nút Đặt trải nghiệm */
 .btn-block-dark {
     transition: all 0.3s ease;
@@ -3887,4 +4098,136 @@ gallery-thumbs .thumb-item img,
 /* Hiệu ứng đường gạch chân khi hover */
 .nav-menu a:hover::after {
     width: 100%;
+}
+
+/* Chỉ hiện gạch chân vàng cho mục đang active */
+.home-page .nav-link::after {
+  display: none;
+}
+.home-page .nav-link.active::after,
+.home-page .nav-link[aria-current="page"]::after {
+  display: block;
+}
+
+/* Tăng khoảng trống giữa mô tả banner và khung tìm kiếm */
+.home-page .hero {
+  min-height: 500px;
+}
+.home-page .hero-inner {
+  padding-top: 44px;
+  padding-bottom: 112px;
+}
+
+/* Dàn ngang khung tìm kiếm và tăng khoảng cách chữ */
+.home-page .search-panel {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+  padding: 18px 22px;
+}
+.home-page .search-title {
+  margin-bottom: 0;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+.home-page .search-grid {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr auto;
+  align-items: end;
+  gap: 16px;
+}
+.home-page .field {
+  gap: 7px;
+  padding-right: 16px;
+}
+.home-page .field:last-of-type {
+  border-right: 0;
+  padding-right: 0;
+}
+.home-page .field label {
+  font-size: 10px;
+  letter-spacing: 0.7px;
+}
+.home-page .field input,
+.home-page .field select {
+  min-height: 32px;
+  font-size: 13px;
+}
+.home-page .search-submit {
+  min-height: 42px;
+  padding: 0 20px;
+  font-size: 12px;
+}
+
+/* Nút tim tương tác & link thẻ */
+.home-page .product-visual-link {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+.home-page .heart {
+  border: 0;
+  cursor: pointer;
+  transition: transform 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.home-page .heart:hover {
+  transform: scale(1.1);
+}
+.home-page .heart.is-favorited {
+  background: #ba4b3b;
+  color: #fff;
+}
+.home-page .filter-pill {
+  cursor: pointer;
+}
+.home-toast {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 120;
+  padding: 11px 16px;
+  border-radius: 6px;
+  background: #103b2d;
+  color: #fff;
+  font-size: 12.5px;
+  box-shadow: 0 10px 26px rgba(10, 38, 28, 0.22);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(10px);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.home-toast.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (max-width: 900px) {
+  .home-page .search-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .home-page .field:nth-child(2) {
+    border-right: 0;
+  }
+  .home-page .search-submit {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 640px) {
+  .home-page .hero-inner {
+    padding-bottom: 220px;
+  }
+  .home-page .search-container {
+    bottom: -155px;
+  }
+  .home-page .search-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+  .home-page .field {
+    border-right: 0;
+    padding-right: 0;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border-light);
+}
+  }
 }
