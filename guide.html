@@ -13,7 +13,7 @@
     VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
   </div>
 
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="header-container">
       <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
         <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
@@ -24,11 +24,12 @@
         <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
         <a href="journey.html" class="nav-link">Hành trình</a>
         <a href="guide.html" class="nav-link active" aria-current="page">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
         <a href="about.html" class="nav-link">Về chúng tôi</a>
       </nav>
       <div class="header-actions">
         <a class="icon-btn" href="#tim-bai-viet" aria-label="Tìm bài viết"><i class="fa-solid fa-magnifying-glass"></i></a>
-        <a class="icon-btn" href="about.html#contact" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
         <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
           <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
@@ -38,7 +39,6 @@
   </header>
 
   <main>
-    <!-- Hero Banner -->
     <section class="guide-hero" style="background-image:url('images/amthuchoian-5.jpg')">
       <div class="container">
         <span class="section-label">— GÓC NHÌN VĂN HÓA BẢN ĐỊA</span>
@@ -51,7 +51,6 @@
       </div>
     </section>
 
-    <!-- Thanh tìm kiếm & bộ lọc chủ đề -->
     <section class="guide-filter-wrap" id="tim-bai-viet">
       <div class="container">
         <form class="guide-search-bar" id="guideSearchForm">
@@ -80,7 +79,6 @@
       </div>
     </section>
 
-    <!-- Bài viết nổi bật -->
     <section class="guide-section">
       <div class="container">
         <div class="guide-title-row">
@@ -102,14 +100,13 @@
             <p>Từ những khung cửi truyền thống đến nhịp sống hiện đại hôm nay, nghề dệt lụa vẫn là một phần ký ức văn hóa, kiên nhẫn và kinh nghiệm được gìn giữ qua nhiều thế hệ.</p>
             <div class="story-footer-row">
               <span>5 phút đọc</span>
-              <a href="products.html?category=craft#danh-sach" class="story-read-link">Đọc bài viết &rarr;</a>
+              <a href="guide-detail.html?id=7" class="story-read-link">Đọc bài viết &rarr;</a>
             </div>
           </div>
         </article>
       </div>
     </section>
 
-    <!-- Danh sách 8 bài viết mới nhất -->
     <section class="guide-section" id="danh-sach-bai-viet">
       <div class="container">
         <div class="guide-title-row">
@@ -122,7 +119,6 @@
         </div>
 
         <div class="stories-grid-3" id="guideArticlesGrid">
-          <!-- Bài 1 -->
           <article class="story-card" data-topic="craft" data-region="central" data-page="1">
             <div class="story-card-thumb">
               <img src="images/related-1.jpg" alt="Đèn lồng Hội An - Sắc màu được dệt nên từ đôi bàn tay khéo léo">
@@ -133,12 +129,11 @@
               <p>Đằng sau ánh sáng ấm áp mỗi tối phố cổ là những công đoạn thủ công tỉ mỉ từ tre, lụa và sự bền bỉ của nghệ nhân vùng đất di sản.</p>
               <div class="story-footer-row">
                 <span>4 phút đọc</span>
-                <a href="product-detail.html?id=7" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=1" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 2 -->
           <article class="story-card" data-topic="food" data-region="central" data-page="1">
             <div class="story-card-thumb">
               <img src="images/am-thuc-hoi-an.webp" alt="Ẩm thực Hội An - Hương vị lưu giữ ký ức phố cổ">
@@ -149,12 +144,11 @@
               <p>Cao lầu, mì Quảng hay những món bánh dân dã không chỉ là thức quà ngon miệng mà còn phản ánh lịch sử giao thoa văn hóa của vùng đất này.</p>
               <div class="story-footer-row">
                 <span>5 phút đọc</span>
-                <a href="product-detail.html?id=22" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=2" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 3 -->
           <article class="story-card" data-topic="culture" data-region="central" data-page="1">
             <div class="story-card-thumb">
               <img src="images/dayen-1.jpg" alt="Cố đô Huế - Dấu ấn vàng son qua từng công trình kiến trúc">
@@ -165,12 +159,11 @@
               <p>Những thành quách, lăng tẩm và không gian trầm mặc bên dòng Hương giang vẫn kể lại câu chuyện về chiều sâu lịch sử, mỹ học và nếp sống cung đình triều Nguyễn.</p>
               <div class="story-footer-row">
                 <span>6 phút đọc</span>
-                <a href="product-detail.html?id=31" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=3" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 4 -->
           <article class="story-card" data-topic="culture" data-region="south" data-page="1">
             <div class="story-card-thumb">
               <img src="images/related-4.jpg" alt="Chợ nổi Cái Răng - Nhịp sống đặc trưng của miền sông nước">
@@ -181,12 +174,11 @@
               <p>Khi mặt trời vừa ló rạng, những chiếc ghe hàng nối đuôi nhau tạo nên bức tranh sinh hoạt vừa mộc mạc vừa giàu bản sắc của người dân miền Tây.</p>
               <div class="story-footer-row">
                 <span>4 phút đọc</span>
-                <a href="product-detail.html?id=6" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=4" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 5 -->
           <article class="story-card" data-topic="tips" data-region="north" data-page="1">
             <div class="story-card-thumb">
               <img src="images/dinhyendt-3.jpg" alt="Đến thăm làng nghề - 5 điều nên biết trước chuyến đi">
@@ -197,12 +189,11 @@
               <p>Tìm hiểu trước thời gian hoạt động, cách trò chuyện với nghệ nhân và ứng xử tôn trọng không gian sản xuất sẽ giúp trải nghiệm của bạn trọn vẹn hơn.</p>
               <div class="story-footer-row">
                 <span>3 phút đọc</span>
-                <a href="journey.html" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=5" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 6 -->
           <article class="story-card" data-topic="culture" data-region="north" data-page="1">
             <div class="story-card-thumb">
               <img src="images/about-festival.jpg" alt="Tết Việt - Những phong tục lưu giữ ký ức gia đình">
@@ -213,12 +204,11 @@
               <p>Từ bánh chưng, mâm ngũ quả đến lời chúc đầu năm, mỗi nghi thức đều gắn liền với sự sum vầy và lòng biết ơn của người Việt qua nhiều thế hệ.</p>
               <div class="story-footer-row">
                 <span>5 phút đọc</span>
-                <a href="products.html?category=culture#danh-sach" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=6" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 7 -->
           <article class="story-card" data-topic="craft" data-region="north" data-page="2">
             <div class="story-card-thumb">
               <img src="images/pottery-main.jpg" alt="Gốm Bát Tràng - Hồn đất sét bên bờ sông Hồng">
@@ -229,12 +219,11 @@
               <p>Hành trình khám phá bí quyết chọn đất, tạo hình trên bàn xoay và phối men hỏa biến độc đáo của ngôi làng gốm hơn 700 năm tuổi.</p>
               <div class="story-footer-row">
                 <span>5 phút đọc</span>
-                <a href="product-detail.html?id=2" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=7" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
 
-          <!-- Bài 8 -->
           <article class="story-card" data-topic="nature" data-region="north" data-page="2">
             <div class="story-card-thumb">
               <img src="images/about-landscape.jpg" alt="Vịnh Hạ Long - Kỳ quan đá vôi giữa lòng di sản">
@@ -245,7 +234,7 @@
               <p>Đón ánh bình minh trên mặt biển ngọc bích, lắng nghe nhịp chèo làng chài và cảm nhận vẻ đẹp nguyên sơ của hàng nghìn đảo đá kỳ vĩ.</p>
               <div class="story-footer-row">
                 <span>4 phút đọc</span>
-                <a href="product-detail.html?id=4" class="story-read-link">Đọc tiếp &rarr;</a>
+                <a href="guide-detail.html?id=8" class="story-read-link">Đọc tiếp &rarr;</a>
               </div>
             </div>
           </article>
@@ -253,7 +242,6 @@
 
         <p id="guideEmptyState" class="empty-state" hidden>Không tìm thấy bài viết phù hợp với từ khóa hoặc chủ đề bạn chọn.</p>
 
-        <!-- Phân trang -->
         <div class="guide-pagination" id="guidePagination" aria-label="Phân trang bài viết">
           <button type="button" class="page-btn active" data-page="1">1</button>
           <button type="button" class="page-btn" data-page="2">2</button>
@@ -262,7 +250,6 @@
       </div>
     </section>
 
-    <!-- Dải cam kết biên tập -->
     <section class="editorial-strip">
       <div class="container">
         <div class="editorial-grid">
@@ -295,7 +282,6 @@
       </div>
     </section>
 
-    <!-- CTA Banner -->
     <section class="cta-banner" style="background-image:url('images/footer-banner.jpg')">
       <div class="container">
         <div class="cta-content">
@@ -308,38 +294,39 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <h5>Nét Việt</h5>
-          <p>Nền tảng kết nối du khách với văn hóa bản địa Việt Nam qua các trải nghiệm làng nghề, thủ công và đặc sản.</p>
-        </div>
-        <div class="footer-col">
-          <h5>Khám phá</h5>
-          <ul>
-            <li><a href="products.html">Tất cả trải nghiệm</a></li>
-            <li><a href="products.html?category=craft#danh-sach">Làng nghề truyền thống</a></li>
-            <li><a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Về Nét Việt</h5>
-          <ul>
-            <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
-            <li><a href="journey.html">Hành trình của bạn</a></li>
-            <li><a href="guide.html">Cẩm nang văn hóa</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Kết nối</h5>
-          <ul>
-            <li><a href="mailto:hello@netviet.example">Email: hello@netviet.example</a></li>
-            <li><span>Việt Nam</span></li>
-            <li><a href="#">Trở về đầu trang &uarr;</a></li>
-          </ul>
-        </div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <img src="images/logo-icon.jpg" alt="">
+          <span>Nét Việt</span>
+        </a>
+        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
       </div>
-      <div class="footer-bottom">&copy; 2026 Nét Việt – Sản phẩm học tập môn Phát triển ứng dụng thương mại điện tử. Nội dung và giá trên trang là dữ liệu minh họa.</div>
+      <div class="footer-column">
+        <h2>NÉT VIỆT</h2>
+        <a href="index.html">Trang chủ</a>
+        <a href="about.html">Về chúng tôi</a>
+        <a href="journey.html">Hành trình</a>
+        <a href="guide.html">Cẩm nang</a>
+      </div>
+      <div class="footer-column">
+        <h2>KHÁM PHÁ</h2>
+        <a href="products.html">Tất cả trải nghiệm</a>
+        <a href="products.html?category=craft#danh-sach">Làng nghề</a>
+        <a href="products.html?category=culture#danh-sach">Văn hóa</a>
+        <a href="products.html?category=nature#danh-sach">Thiên nhiên</a>
+        <a href="products.html?category=food#danh-sach">Ẩm thực</a>
+      </div>
+      <div class="footer-column">
+        <h2>HỖ TRỢ</h2>
+        <a href="mailto:hello@netviet.vn">hello@netviet.vn</a>
+        <a href="about.html#contact">Liên hệ</a>
+        <a href="policies.html">Chính sách</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+      <a href="#top">Lên đầu trang ↑</a>
     </div>
   </footer>
 
