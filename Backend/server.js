@@ -12,6 +12,7 @@ const diaryRoutes = require('./routes/diaryRoutes');
 const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
+const myJourneyRoutes = require('./routes/myJourneyRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -29,6 +30,8 @@ app.use('/api/diaries', diaryRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/my-journeys', myJourneyRoutes);
+
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
