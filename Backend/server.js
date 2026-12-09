@@ -7,6 +7,7 @@ const pool = require('./config/database');
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
+const adminBookingRoutes = require('./routes/adminBookingRoutes');
 const authRoutes = require('./routes/authRoutes');
 const diaryRoutes = require('./routes/diaryRoutes');
 const journeyRoutes = require('./routes/journeyRoutes');
@@ -29,6 +30,7 @@ app.use('/api/diaries', diaryRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
