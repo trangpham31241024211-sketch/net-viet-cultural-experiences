@@ -164,6 +164,9 @@ Kiểm tra lại trên cả máy local và giao diện triển khai sau khi Merg
 
 **Ảnh minh chứng kết quả sử lỗi:**
 
+![alt text](../images/bug-evidence/bug-003-ket-qua-cam-nang.png)
+![alt text](../images/bug-evidence/bug-003-ket-qua-chinh-sach.png)
+
 ### BUG-004: Lỗi mất định dạng giao diện trang Khám phá trải nghiệm và Chi tiết trải nghiệm sau khi Merge Pull Request sửa giao diện Cẩm nang, Chính sách
 
 | Trường thông tin | Nội dung |
@@ -204,8 +207,12 @@ Gỡ class active và thuộc tính aria-current="page" bị gắn nhầm trên 
 
 **Ảnh minh chứng lỗi**
 
+![alt text](../images/bug-evidence/bug-004-giao-dien-chi-tiet-trai-nghiem.png)
+![alt text](../images/bug-evidence/bug-004-giao-dien-kham-pha.png)
 **Ảnh minh chứng kết quả sửa lỗi:**
 
+![alt text](../images/bug-evidence/bug-004-ket-qua-chi-tiet-trai-nghiem.png)
+![alt text](../images/bug-evidence/bug-004-ket-qua-kham-pha.png)
 ## 4. Quy trình xử lý lỗi
 
 Nhóm thống nhất quy trình xử lý lỗi như sau:
