@@ -1409,3 +1409,125 @@ Các mục trên không được tính thành lỗi Backend hoặc lỗi mới t
 **Người kiểm thử:** Ngân
 
 **Ngày hoàn thành:** 10/12/2026
+
+## 9. Kiểm thử trang Chi tiết trải nghiệm
+
+### 9.1. Thông tin chung
+
+| Hạng mục | Thông tin |
+|----------|-----------|
+| Trang được kiểm thử | Chi tiết trải nghiệm |
+| Người kiểm thử | Ngân |
+| Người phụ trách Frontend | An |
+| Người phụ trách thiết kế Figma | Sương |
+| Phạm vi kiểm thử | Kiểm thử frontend: điều hướng, tương tác nút bấm, hiển thị gallery ảnh, khu vực đặt trải nghiệm, khu vực trải nghiệm liên quan, CTA cuối trang và responsive |
+
+---
+
+### 9.2. Kết quả kiểm thử chức năng frontend
+
+| Mã TC | Nội dung kiểm thử | Kết quả mong đợi | Kết quả thực tế | Trạng thái |
+|------|--------------------|------------------|-----------------|------------|
+| TC-DETAIL-01 | Mở trang Chi tiết trải nghiệm | Trang hiển thị đầy đủ thông tin trải nghiệm, hình ảnh, giá, khu vực đặt trải nghiệm và trải nghiệm liên quan | Trang hiển thị đúng bố cục tổng quan, có hình ảnh, thông tin trải nghiệm, giá, khu vực đặt trải nghiệm và trải nghiệm liên quan | PASS |
+| TC-DETAIL-02 | Nhấn nút **Xem tất cả** tại khu vực gallery ảnh | Mở popup/lightbox hiển thị ảnh trải nghiệm | Popup ảnh được mở thành công | PASS |
+| TC-DETAIL-03 | Trong popup ảnh, thử chuyển sang ảnh tiếp theo | Có thể chuyển qua các ảnh khác trong gallery | Không xem/chuyển được ảnh tiếp theo sau khi mở popup | FAIL |
+| TC-DETAIL-04 | Khu vực **Đặt trải nghiệm ngay** | Các thành phần như chọn ngày, số lượng, nút thao tác hiển thị và hoạt động bình thường | Khu vực đặt trải nghiệm hoạt động bình thường | PASS |
+| TC-DETAIL-05 | Nhấn **Thêm vào giỏ** | Nút hoạt động, giao diện phản hồi bình thường | Sau khi nhấn, thao tác vẫn ổn định; người dùng vẫn có thể tiếp tục chọn ngày | PASS |
+| TC-DETAIL-06 | Nhấn **Đặt trải nghiệm ngay** | Nút hoạt động, giao diện phản hồi bình thường | Sau khi nhấn, thao tác vẫn ổn định; người dùng vẫn có thể tiếp tục chọn ngày | PASS |
+| TC-DETAIL-07 | Kiểm tra validation/thông báo giao diện sau thao tác đặt trải nghiệm | Giao diện phản hồi ổn định, không phát sinh lỗi hiển thị bất thường | Sau khi nhấn **Thêm vào giỏ/Đặt trải nghiệm ngay**, giao diện vẫn hoạt động ổn định | PASS |
+| TC-DETAIL-08 | Nhấn vào một thẻ tại khu vực **Có thể bạn cũng sẽ thích** | Điều hướng sang trang chi tiết của trải nghiệm tương ứng | Điều hướng sang một thẻ/trang trải nghiệm khác, hoạt động bình thường | PASS |
+| TC-DETAIL-09 | Kiểm tra khu vực **Có thể bạn cũng sẽ thích** | Danh sách hiển thị đúng, thao tác được | Khu vực hoạt động ổn định | PASS |
+| TC-DETAIL-10 | Nhấn CTA ở footer **Tìm trải nghiệm của bạn** | Điều hướng tới trang khám phá trải nghiệm | Điều hướng tới trang **Khám phá trải nghiệm** | PASS |
+| TC-DETAIL-11 | Kiểm tra responsive trên thiết bị Mobile | Bố cục hình ảnh và nội dung co giãn hợp lý, căn chỉnh đúng | Hình ảnh và nội dung chưa căn chỉnh đúng theo responsive | FAIL |
+| TC-DETAIL-12 | Kiểm tra responsive tổng thể theo thiết kế Figma | Bố cục responsive bám sát thiết kế | Một số thành phần chưa căn chỉnh phù hợp với responsive/Figma | FAIL |
+
+---
+
+### 9.3. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng quan trang Chi tiết trải nghiệm**
+
+![Giao diện tổng quan](../images/test-evidence/experience%20details/chi%20tiet_1.jpeg)
+
+**Hình 2. Khu vực ảnh chính và ảnh thu nhỏ**
+
+![Ảnh chính và ảnh thu nhỏ](../images/test-evidence/experience%20details/%E1%BA%A3nh%20mini.png)
+
+**Hình 3. Popup gallery sau khi nhấn Xem tất cả**
+
+![Popup gallery](../images/test-evidence/experience%20details/xem%20t%E1%BA%A5t%20c%E1%BA%A3_after.png)
+
+Popup được mở nhưng không thể chuyển sang ảnh tiếp theo.
+
+**Hình 4. Khu vực Có thể bạn cũng sẽ thích**
+
+![Trải nghiệm liên quan](../images/test-evidence/experience%20details/if%20you%20like_1.png)
+
+**Hình 5. Điều hướng sang trang chi tiết trải nghiệm liên quan**
+
+![Điều hướng trải nghiệm liên quan](../images/test-evidence/experience%20details/if%20you%20like_2.png)
+
+**Hình 6. Khu vực lựa chọn số lượng người tham gia và tạm tính**
+
+![Số lượng tham gia](../images/test-evidence/experience%20details/s%E1%BB%91%20l%C6%B0%C6%A1ng%20tham%20gia.png)
+
+**Hình 7. Lỗi Responsive trên Mobile**
+
+![Responsive Mobile](../images/test-evidence/experience%20details/mobile.png)
+
+Hình ảnh, tiêu đề và một số thành phần giao diện bị cắt do bố cục chưa phù hợp với chiều rộng màn hình.
+
+**Hình 8. Lỗi Responsive trên Tablet**
+
+![Responsive Tablet](../images/test-evidence/experience%20details/tablet.png)
+
+Hình ảnh và nút Xem tất cả chưa được căn chỉnh phù hợp với kích thước màn hình.
+
+### 9.4. Bug ghi nhận
+
+#### BUG-DETAIL-001 – Không chuyển được ảnh tiếp theo trong popup gallery
+
+- **Liên quan test case:** TC-DETAIL-03  
+- **Mô tả lỗi:**  
+  Khi người dùng nhấn **Xem tất cả**, popup gallery được mở nhưng không thể xem/chuyển sang ảnh tiếp theo trong bộ ảnh.
+- **Kết quả mong đợi:**  
+  Người dùng có thể duyệt toàn bộ ảnh trong gallery bằng nút điều hướng hoặc thao tác tương ứng.
+- **Kết quả thực tế:**  
+  Popup chỉ hiển thị ảnh hiện tại, không chuyển được sang ảnh tiếp theo.
+- **Mức độ ưu tiên:** Trung bình  
+- **Mức độ nghiêm trọng:** Trung bình
+
+---
+
+#### BUG-DETAIL-002 – Giao diện responsive chưa căn chỉnh đúng
+
+- **Liên quan test case:** TC-DETAIL-11, TC-DETAIL-12  
+- **Mô tả lỗi:**  
+  Trên giao diện responsive, hình ảnh và nội dung chưa co giãn/căn chỉnh hợp lý, chưa bám sát thiết kế Figma.
+- **Kết quả mong đợi:**  
+  Bố cục mobile/tablet hiển thị cân đối, hình ảnh và nội dung không bị lệch hoặc vỡ bố cục.
+- **Kết quả thực tế:**  
+  Hình ảnh và nội dung hiển thị chưa đúng căn chỉnh responsive.
+- **Mức độ ưu tiên:** Cao  
+- **Mức độ nghiêm trọng:** Trung bình
+
+---
+
+### 9.5. Đánh giá nghiệm thu
+
+Kết quả kiểm thử cho thấy trang **Chi tiết trải nghiệm** đã hoạt động tốt ở nhiều chức năng frontend cơ bản như:
+- hiển thị thông tin trải nghiệm,
+- thao tác tại khu vực đặt trải nghiệm,
+- điều hướng tại phần trải nghiệm liên quan,
+- CTA cuối trang.
+
+Tuy nhiên, trang vẫn còn một số lỗi cần khắc phục trước khi nghiệm thu hoàn chỉnh:
+- chức năng xem ảnh trong popup gallery chưa cho phép chuyển qua ảnh tiếp theo;
+- giao diện responsive chưa căn chỉnh đúng theo thiết kế.
+
+**Kết luận nghiệm thu:** Chưa đạt điều kiện nghiệm thu hoàn toàn cho frontend trang Chi tiết trải nghiệm.
+
+**Khuyến nghị xử lý:**
+- kiểm tra lại logic điều hướng ảnh trong popup gallery;
+- rà soát CSS responsive trên mobile/tablet;
+- đối chiếu lại bố cục với thiết kế Figma để điều chỉnh khoảng cách, kích thước ảnh và căn lề nội dung.
