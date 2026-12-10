@@ -479,4 +479,75 @@ width: 10px; height: 10px; border-radius: 50%; background: var(--ad-green); bord
 @media (max-width: 980px) {
 .ad-bk-attention-grid, .ad-bk-filters-row1, .ad-bk-pay-grid { grid-template-columns: 1fr; }
 }
+/* ===== QUẢN LÝ THANH TOÁN & CHI TIẾT THANH TOÁN ===== */
+.ad-pay-att-row { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 12px; margin-bottom: 18px; }
+.ad-pay-3grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 12px 0 18px; }
+.ad-pay-info-banner {
+display: flex; align-items: center; gap: 10px;
+background: #edf5ef; border: 1px solid #cce2d2; border-radius: 12px;
+padding: 14px 16px; font-size: 0.8rem; color: #244f38;
+}
+.ad-pay-filter-bar {
+display: grid; grid-template-columns: 1.5fr 1fr 1fr 0.9fr 0.9fr auto; gap: 10px; align-items: end; margin-bottom: 14px;
+}
+.ad-pay-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+.ad-pay-summary-boxes {
+display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0;
+}
+.ad-pay-sum-box {
+border: 1px solid var(--ad-line); border-radius: 10px; padding: 12px 14px; background: #fbfcfa;
+}
+.ad-pay-sum-box.net { background: #eaf5ed; border-color: #bdddc6; }
+.ad-pay-sum-box small { display: block; font-size: 0.74rem; color: var(--ad-muted); margin-bottom: 4px; }
+.ad-pay-sum-box strong { font-size: 1.15rem; color: var(--ad-ink); }
+.ad-pay-channel-row { display: grid; grid-template-columns: 110px 1fr 48px; align-items: center; gap: 12px; font-size: 0.82rem; }
+@media (max-width: 980px) {
+.ad-pay-att-row, .ad-pay-3grid, .ad-pay-filter-bar, .ad-pay-summary-boxes { grid-template-columns: 1fr; }
+}
+/* ===== QUẢN LÝ NỘI DUNG WEBSITE ===== */
+.ad-cnt-tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--ad-line); margin-bottom: 18px; }
+.ad-cnt-tab {
+background: none; border: none; border-bottom: 2px solid transparent; padding: 10px 4px;
+font-family: inherit; font-size: 0.88rem; font-weight: 700; color: var(--ad-muted); cursor: pointer;
+}
+.ad-cnt-tab.active { color: var(--ad-green); border-bottom-color: var(--ad-green); }
+.ad-cnt-filter-bar { display: grid; grid-template-columns: 1fr 1fr 1.6fr; gap: 10px; margin-bottom: 16px; }
+.ad-cnt-banner-row {
+display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+border: 1px solid var(--ad-line); border-radius: 12px; padding: 14px 16px; background: #fcfdfb;
+}
+.ad-cnt-banner-left { display: flex; gap: 14px; align-items: center; flex: 1; min-width: 260px; }
+.ad-cnt-banner-thumb { width: 170px; height: 96px; border-radius: 10px; object-fit: cover; flex-shrink: 0; border: 1px solid var(--ad-line); }
+.ad-cnt-banner-actions { display: flex; flex-direction: column; gap: 6px; min-width: 106px; }
+.ad-cnt-articles-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ad-cnt-art-card {
+border: 1px solid var(--ad-line); border-radius: 12px; padding: 16px; background: #fcfdfb;
+display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+}
+.ad-cnt-art-top { display: flex; gap: 12px; align-items: flex-start; }
+.ad-cnt-art-thumb { width: 88px; height: 68px; border-radius: 9px; object-fit: cover; flex-shrink: 0; }
+.ad-cnt-dropzone {
+border: 1.5px dashed #b9d2c1; border-radius: 12px; background: #f8fbf9;
+padding: 26px 16px; text-align: center;
+}
+.ad-cnt-plus {
+width: 34px; height: 34px; border-radius: 50%; background: #e3f1e7; color: var(--ad-green);
+display: inline-flex; align-items: center; justify-content: center; font-weight: 800; margin-bottom: 8px;
+}
+.ad-cnt-guide-list { display: flex; flex-direction: column; gap: 10px; }
+.ad-cnt-guide-list > div { background: #f6f8f6; border-radius: 10px; padding: 10px 12px; }
+.ad-cnt-guide-list strong { display: block; font-size: 0.82rem; margin-bottom: 2px; }
+.ad-cnt-guide-list small { font-size: 0.74rem; color: var(--ad-muted); }
+.ad-editor-toolbar {
+display: flex; gap: 6px; flex-wrap: wrap; padding: 6px 8px; background: #f5f7f5;
+border: 1px solid var(--ad-line); border-bottom: none; border-radius: 9px 9px 0 0;
+}
+.ad-editor-toolbar button {
+background: #fff; border: 1px solid var(--ad-line); border-radius: 6px; padding: 4px 10px;
+font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit;
+}
+.ad-editor-toolbar + .ad-textarea { border-top-left-radius: 0; border-top-right-radius: 0; }
+@media (max-width: 980px) {
+.ad-cnt-filter-bar, .ad-cnt-articles-grid { grid-template-columns: 1fr; }
+}
 
