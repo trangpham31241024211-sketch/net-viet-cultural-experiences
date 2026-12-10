@@ -1139,3 +1139,273 @@ Cần ưu tiên xử lý dữ liệu chi tiết không nhất quán, lỗi tìm 
 Người kiểm thử: Ngân
 
 Ngày lập báo cáo: 08/12/2026
+
+
+---
+
+# BÁO CÁO KIỂM THỬ TRANG TÀI KHOẢN (ACCOUNT PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+|---|---|
+| Mã báo cáo | TEST-ACCOUNT-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Account – Đăng nhập, Tạo tài khoản, Quản trị |
+| Người kiểm thử | Ngân |
+| Người phụ trách Frontend | |
+| Người phụ trách thiết kế Figma | |
+| Ngày kiểm thử | 10/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra bố cục, biểu mẫu và trạng thái hiển thị của ba giao diện tài khoản.
+- Kiểm tra khả năng tương tác của các nút bấm, tab, checkbox, biểu tượng hiện/ẩn mật khẩu và liên kết điều hướng.
+- Kiểm tra cơ chế kiểm tra dữ liệu đầu vào và thông báo lỗi trên Frontend.
+- Kiểm tra khả năng hiển thị trên Desktop, Mobile và Tablet, đối chiếu với thiết kế Figma.
+- Ghi nhận các hạn chế về trải nghiệm người dùng và đề xuất hướng cải thiện.
+
+## 3. Phạm vi kiểm thử
+
+| **STT** | **Thành phần** | **Nội dung kiểm tra** |
+|---:|---|---|
+| 1 | Giao diện tổng thể và thanh chuyển đổi | Hiển thị ba biểu mẫu, biểu tượng tài khoản, trạng thái tab. |
+| 2 | Đăng nhập khách hàng | Trường nhập liệu, nút Đăng nhập, checkbox, hiện/ẩn mật khẩu, kiểm tra dữ liệu. |
+| 3 | Tạo tài khoản | Trường bắt buộc, định dạng email và số điện thoại, mật khẩu, xác nhận thông tin, nút gửi. |
+| 4 | Đăng nhập quản trị | Nhập liệu, nút bấm, checkbox, liên kết hỗ trợ và phản hồi 2FA. |
+| 5 | Khôi phục mật khẩu và liên kết hỗ trợ | Hộp thoại, phản hồi giao diện, Google, Facebook, liên hệ quản trị. |
+| 6 | Điều hướng và thao tác bàn phím | Chuyển đổi biểu mẫu, Tab, Enter và CTA cuối trang. |
+| 7 | Responsive và Figma | Bố cục trên các thiết bị và mức độ phù hợp thiết kế. |
+
+**Giới hạn phạm vi:** Không kiểm thử API, cơ sở dữ liệu, xác thực tài khoản, gửi email khôi phục thực tế, OAuth, xác thực 2FA thực tế, phiên đăng nhập hoặc phân quyền Backend. Các nút Google, Facebook và 2FA chỉ được đánh giá về phản hồi giao diện. Không ghi nhận lại các lỗi dùng chung của Header/Footer đã có trong các báo cáo trước.
+
+## 4. Các trường hợp kiểm thử
+
+### 4.1. Giao diện và điều hướng chung
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+|---|---|---|---|---|---|
+| TC-ACCOUNT-01 | Hiển thị các giao diện Account | Mở ba giao diện Đăng nhập, Tạo tài khoản, Quản trị. | Hiển thị đầy đủ tiêu đề, banner, biểu mẫu và nút chức năng. | Ba biểu mẫu hiển thị đầy đủ các thành phần chính. | Pass |
+| TC-ACCOUNT-02 | Biểu tượng tài khoản | Nhấn biểu tượng tài khoản trên Header. | Mở giao diện Account. | Điều hướng đúng theo xác nhận kiểm thử. | Pass |
+| TC-ACCOUNT-03 | Tab Đăng nhập | Nhấn tab Đăng nhập. | Hiển thị biểu mẫu đăng nhập và trạng thái tab tương ứng. | Hiển thị đúng biểu mẫu. | Pass |
+| TC-ACCOUNT-04 | Tab Tạo tài khoản | Nhấn tab Tạo tài khoản. | Hiển thị biểu mẫu đăng ký và trạng thái tab tương ứng. | Hiển thị đúng biểu mẫu. | Pass |
+| TC-ACCOUNT-05 | Tab Quản trị | Nhấn tab Quản trị. | Hiển thị biểu mẫu đăng nhập quản trị. | Hiển thị đúng biểu mẫu. | Pass |
+| TC-ACCOUNT-06 | Nội dung giới thiệu | Quan sát banner và tiêu đề ở từng tab. | Nội dung phù hợp với từng chức năng. | Banner khách hàng và quản trị có nội dung tương ứng. | Pass |
+
+### 4.2. Đăng nhập khách hàng
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+|---|---|---|---|---|---|
+| TC-ACCOUNT-07 | Nhập liệu | Nhập email và mật khẩu thử nghiệm. | Các trường cho phép nhập và chỉnh sửa dữ liệu. | Hoạt động bình thường theo xác nhận kiểm thử. | Pass |
+| TC-ACCOUNT-08 | Hiện/ẩn mật khẩu | Nhấn biểu tượng con mắt hai lần. | Chuyển đổi giữa trạng thái hiển thị và che mật khẩu. | Biểu tượng hoạt động tốt. | Pass |
+| TC-ACCOUNT-09 | Checkbox Ghi nhớ email | Tích và bỏ tích checkbox. | Trạng thái checkbox thay đổi đúng thao tác. | Hoạt động bình thường. | Pass |
+| TC-ACCOUNT-10 | Bỏ trống thông tin | Để trống email, mật khẩu và nhấn Đăng nhập. | Hiển thị cảnh báo trường bắt buộc. | Trình duyệt hiển thị “Please fill out this field”. | Pass |
+| TC-ACCOUNT-11 | Email sai định dạng | Nhập email thiếu ký tự @ và gửi biểu mẫu. | Hiển thị cảnh báo định dạng email không hợp lệ. | Trình duyệt hiển thị cảnh báo thiếu ký tự @. | Pass |
+| TC-ACCOUNT-12 | Nút Đăng nhập | Nhập dữ liệu thử nghiệm và nhấn nút. | Nút tiếp nhận thao tác và giao diện có phản hồi. | Tester xác nhận nút hoạt động; không đánh giá kết quả xác thực. | Pass |
+| TC-ACCOUNT-13 | Liên kết Quên mật khẩu | Nhấn Quên mật khẩu. | Mở hộp thoại khôi phục mật khẩu. | Hộp thoại hiển thị trường email và hai nút Đóng, Gửi yêu cầu. | Pass |
+| TC-ACCOUNT-14 | Hộp thoại khôi phục | Thử nút Đóng và Gửi yêu cầu với dữ liệu thử nghiệm. | Nút Đóng đóng hộp thoại; nút gửi có phản hồi trên giao diện. | Tester xác nhận có phản hồi thông báo và các nút hoạt động; không xác minh email thực tế. | Pass |
+| TC-ACCOUNT-15 | Nút Google | Nhấn nút Google. | Giao diện phản hồi khi người dùng thao tác. | Hiển thị “Cổng đăng nhập Google chưa được kích hoạt trong bản xem trước.” | Pass |
+| TC-ACCOUNT-16 | Nút Facebook | Nhấn nút Facebook. | Giao diện phản hồi khi người dùng thao tác. | Hiển thị thông báo tương tự Google về việc chưa kích hoạt. | Pass |
+| TC-ACCOUNT-17 | Liên kết Tạo tài khoản mới | Nhấn liên kết cuối biểu mẫu đăng nhập. | Chuyển sang biểu mẫu đăng ký. | Điều hướng đúng theo xác nhận kiểm thử. | Pass |
+
+### 4.3. Tạo tài khoản
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+|---|---|---|---|---|---|
+| TC-ACCOUNT-18 | Nhập liệu đăng ký | Nhập họ tên, email, số điện thoại và mật khẩu. | Các trường cho phép nhập, sửa dữ liệu. | Các trường nhận dữ liệu. | Pass |
+| TC-ACCOUNT-19 | Bỏ trống trường bắt buộc | Để trống các trường có dấu * và gửi biểu mẫu. | Hiển thị cảnh báo phù hợp. | Tester xác nhận có cảnh báo trường bắt buộc. | Pass |
+| TC-ACCOUNT-20 | Email sai định dạng | Nhập email không có định dạng hợp lệ. | Hiển thị cảnh báo tại trường email. | Viền trường chuyển đỏ, xuất hiện “Vui lòng nhập địa chỉ email hợp lệ.” | Pass |
+| TC-ACCOUNT-21 | Cảnh báo số điện thoại sai định dạng | Nhập số điện thoại chứa chữ cái và thực hiện kiểm tra biểu mẫu. | Trường không hợp lệ được đánh dấu hoặc có hướng dẫn sửa. | Trường nhận chữ cái và không hiển thị cảnh báo số điện thoại trong ảnh, trong khi email và mật khẩu có cảnh báo. Chưa xác minh trường hợp chỉ sai số điện thoại. | Fail |
+| TC-ACCOUNT-22 | Mật khẩu dưới 8 ký tự | Nhập mật khẩu ngắn hơn 8 ký tự. | Hiển thị cảnh báo về độ dài tối thiểu. | Có cảnh báo “Mật khẩu cần có ít nhất 8 ký tự”; trường hợp mật khẩu ngắn được tester xác nhận. | Pass |
+| TC-ACCOUNT-23 | Xác nhận mật khẩu | Thử bỏ trống và nhập mật khẩu xác nhận khác mật khẩu chính. | Hiển thị cảnh báo tương ứng. | Hiển thị “Vui lòng nhập lại mật khẩu” hoặc “Mật khẩu nhập lại chưa khớp.” | Pass |
+| TC-ACCOUNT-24 | Hiện/ẩn hai trường mật khẩu | Nhấn biểu tượng con mắt ở từng trường. | Mỗi trường có thể chuyển đổi trạng thái độc lập. | Ảnh thể hiện trạng thái che và hiện mật khẩu; tester xác nhận thao tác hoạt động. | Pass |
+| TC-ACCOUNT-25 | Checkbox xác nhận | Tích và bỏ tích checkbox xác nhận thông tin. | Checkbox thay đổi trạng thái. | Hiển thị đúng trạng thái đã tích và chưa tích. | Pass |
+| TC-ACCOUNT-26 | Không xác nhận thông tin | Điền dữ liệu phù hợp nhưng không tích checkbox; nhấn Tạo tài khoản. | Hiển thị cảnh báo yêu cầu xác nhận. | Hiển thị “Vui lòng xác nhận thông tin đăng ký trước khi tiếp tục.” | Pass |
+| TC-ACCOUNT-27 | Nút Tạo tài khoản | Nhập thông tin thử nghiệm, tích xác nhận và nhấn nút. | Nút tiếp nhận thao tác và hiển thị phản hồi. | Giao diện phản hồi “Failed to fetch”; không đánh giá việc tạo tài khoản trong Backend. | Pass |
+| TC-ACCOUNT-28 | Trình bày thông báo lỗi khi gửi form | Quan sát thông báo sau thao tác tạo tài khoản gặp lỗi. | Thông báo tiếng Việt dễ hiểu, nhận diện rõ trạng thái lỗi và hướng dẫn xử lý. | Hiển thị “Failed to fetch” bằng tiếng Anh trên nền xanh nhạt, không có hướng dẫn xử lý. | Fail |
+| TC-ACCOUNT-29 | Liên kết Đăng nhập | Nhấn Đăng nhập ở cuối biểu mẫu đăng ký. | Chuyển sang biểu mẫu đăng nhập. | Điều hướng đúng theo xác nhận kiểm thử. | Pass |
+
+### 4.4. Đăng nhập quản trị
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+|---|---|---|---|---|---|
+| TC-ACCOUNT-30 | Nhập liệu và hiện/ẩn mật khẩu | Nhập tên người dùng, mật khẩu; nhấn biểu tượng con mắt. | Nhập liệu và chuyển đổi trạng thái mật khẩu bình thường. | Tester xác nhận hoạt động đúng. | Pass |
+| TC-ACCOUNT-31 | Checkbox Ghi nhớ đăng nhập | Tích và bỏ tích checkbox. | Trạng thái thay đổi đúng. | Hoạt động bình thường theo xác nhận kiểm thử. | Pass |
+| TC-ACCOUNT-32 | Bỏ trống thông tin | Để trống tên người dùng và mật khẩu; nhấn Đăng nhập. | Hiển thị cảnh báo trường bắt buộc. | Hiển thị cảnh báo tương tự biểu mẫu đăng nhập khách hàng. | Pass |
+| TC-ACCOUNT-33 | Nút Đăng nhập quản trị | Nhập dữ liệu thử nghiệm và nhấn nút. | Nút tiếp nhận thao tác và có phản hồi giao diện. | Tester xác nhận nút hoạt động; không kiểm tra xác thực hay phân quyền. | Pass |
+| TC-ACCOUNT-34 | Quên mật khẩu quản trị | Nhấn Quên mật khẩu. | Hiển thị hộp thoại hoặc giao diện khôi phục. | Hiển thị tương tự chức năng khôi phục mật khẩu của khách hàng. | Pass |
+| TC-ACCOUNT-35 | Nút xác thực hai bước (2FA) | Nhấn nút 2FA. | Có phản hồi giao diện. | Hiển thị “Tính năng xác thực hai bước (2FA) đang ở chế độ mô phỏng bảo mật.” | Pass |
+| TC-ACCOUNT-36 | Liên hệ quản trị hệ thống | Nhấn liên kết hỗ trợ cuối biểu mẫu. | Điều hướng đến khu vực có thông tin và biểu mẫu liên hệ. | Chuyển đến khu vực liên hệ trên trang Về chúng tôi. | Pass |
+
+### 4.5. Tương tác, responsive và thiết kế
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** | **Trạng thái** |
+|---|---|---|---|---|---|
+| TC-ACCOUNT-37 | Điều hướng bằng phím Tab | Nhấn Tab qua các thành phần tương tác. | Có thể di chuyển giữa các trường và nút. | Tester xác nhận hoạt động bình thường. | Pass |
+| TC-ACCOUNT-38 | Gửi biểu mẫu bằng Enter | Nhấn Enter khi nhập liệu. | Biểu mẫu phản hồi thao tác theo quy tắc kiểm tra dữ liệu. | Tester xác nhận hoạt động bình thường. | Pass |
+| TC-ACCOUNT-39 | CTA cuối trang | Nhấn Tìm trải nghiệm của bạn. | Điều hướng đến chức năng khám phá trải nghiệm. | Tester xác nhận điều hướng đúng. | Pass |
+| TC-ACCOUNT-40 | Responsive Mobile | Kiểm tra các biểu mẫu trên điện thoại, cuộn để xem toàn bộ. | Biểu mẫu điều chỉnh theo chiều rộng, các trường và nút có thể tiếp cận. | Ảnh đăng ký thể hiện bố cục một cột; tester xác nhận các trường hợp Mobile còn lại hoạt động đúng. | Pass |
+| TC-ACCOUNT-41 | Responsive Tablet | Kiểm tra các biểu mẫu ở kích thước Tablet. | Bố cục phù hợp, không tràn hoặc chồng lấn. | Tester xác nhận Pass; chưa có ảnh Tablet riêng. | Pass |
+| TC-ACCOUNT-42 | Đối chiếu thiết kế Figma | So sánh ba biểu mẫu với thiết kế được phê duyệt. | Bố cục và thành phần phù hợp thiết kế. | Tester xác nhận Pass; chưa có ảnh Figma đối chứng. | Pass |
+| TC-ACCOUNT-43 | Căn chỉnh trường Email và Số điện thoại | Quan sát hai trường trên Desktop ở trạng thái thường và khi email báo lỗi. | Hai trường cùng hàng được căn chỉnh nhất quán, thông báo lỗi không làm lệch trường bên cạnh. | Hai ô nhập có vị trí dọc và chiều cao chưa đồng đều, rõ hơn khi email xuất hiện cảnh báo. | Fail |
+
+**Quy ước:** Pass tại các nút Google, Facebook, 2FA và các nút gửi biểu mẫu chỉ xác nhận khả năng tương tác, không đồng nghĩa chức năng xác thực hoàn chỉnh. Những trường hợp không có ảnh riêng được ghi nhận theo xác nhận của người kiểm thử.
+
+## 5. Hình ảnh minh chứng
+
+### 5.1. Minh chứng kiểm thử giao diện và chức năng
+
+**Hình 1. Giao diện đăng nhập khách hàng (TC-ACCOUNT-01, 03)**
+
+![Giao diện đăng nhập](../images/test-evidence/account/%C4%91%C4%83ng%20nh%E1%BA%ADp.jpeg)
+
+**Hình 2. Giao diện tạo tài khoản (TC-ACCOUNT-01, 04)**
+
+![Giao diện tạo tài khoản](../images/test-evidence/account/t%E1%BA%A1o%20t%C3%A0i%20kho%E1%BA%A3n.jpeg)
+
+**Hình 3. Giao diện đăng nhập quản trị (TC-ACCOUNT-01, 05)**
+
+![Giao diện quản trị](../images/test-evidence/account/qu%E1%BA%A3n%20tr%E1%BB%8B_admin.jpeg)
+
+**Hình 4. Cảnh báo email sai định dạng tại biểu mẫu đăng nhập (TC-ACCOUNT-11)**
+
+![Cảnh báo email](../images/test-evidence/account/%C4%91i%E1%BB%81n%20mail%20sai.png)
+
+**Hình 5. Hộp thoại khôi phục mật khẩu (TC-ACCOUNT-13, 14, 34)**
+
+![Khôi phục mật khẩu](../images/test-evidence/account/kh%C3%B4i%20ph%E1%BB%A5c.png)
+
+Hình minh họa hộp thoại chung; phản hồi khi gửi yêu cầu được ghi nhận theo xác nhận của tester.
+
+**Hình 6. Kiểm tra dữ liệu không hợp lệ tại biểu mẫu đăng ký (TC-ACCOUNT-20, 22, 23)**
+
+![Cảnh báo dữ liệu đăng ký](../images/test-evidence/account/%C4%91i%E1%BB%81n%20sai%20th%C3%B4ng%20tin.png)
+
+**Hình 7. Cảnh báo mật khẩu xác nhận không khớp (TC-ACCOUNT-23, 24)**
+
+![Kiểm tra mật khẩu](../images/test-evidence/account/ki%E1%BB%83m%20tra%20m%E1%BA%ADt%20kh%E1%BA%A9u.png)
+
+**Hình 8. Cảnh báo khi chưa xác nhận thông tin đăng ký (TC-ACCOUNT-25, 26)**
+
+![Cảnh báo checkbox](../images/test-evidence/account/checkbox.png)
+
+**Hình 9. Trang đích của liên kết Liên hệ quản trị hệ thống (TC-ACCOUNT-36)**
+
+![Liên hệ quản trị](../images/test-evidence/account/after%20lien%20h%E1%BB%87%20qu%E1%BA%A3n%20tr%E1%BB%8B.png)
+
+**Hình 10. Giao diện đăng ký trên Mobile (TC-ACCOUNT-40)**
+
+![Responsive Mobile](../images/test-evidence/account/mobile_responsive.png)
+
+### 5.2. Minh chứng lỗi cần khắc phục
+
+**Hình 11. Trường số điện thoại chứa chữ cái nhưng chưa hiển thị cảnh báo (TC-ACCOUNT-21, BUG-ACCOUNT-001)**
+
+![Số điện thoại sai định dạng](../images/test-evidence/account/sdt%20sai.png)
+
+**Hình 12. Thông báo Failed to fetch sau khi gửi biểu mẫu (TC-ACCOUNT-28, BUG-ACCOUNT-002)**
+
+![Thông báo lỗi khi tạo tài khoản](../images/test-evidence/account/t%E1%BA%A1o%20t%C3%A0i%20kho%E1%BA%A3n_test.png)
+
+**Hình 13. Căn chỉnh trường Email và Số điện thoại chưa đồng nhất (TC-ACCOUNT-43, BUG-ACCOUNT-003)**
+
+Sử dụng lại Hình 6, Hình 11 và Hình 12 để đối chiếu trạng thái có lỗi và trạng thái nhập liệu thông thường; không chèn lại ảnh trùng lặp.
+
+### 5.3. Minh chứng kết quả đã cải thiện
+
+Chưa có minh chứng sau khắc phục cho ba lỗi mới. Cập nhật ảnh và kết quả kiểm thử hồi quy sau khi Frontend hoàn thành chỉnh sửa. Các mã lỗi dưới đây có thể được bổ sung vào BUG_REPORT.md.
+
+## 6. Tổng hợp kết quả
+
+| **Chỉ tiêu** | **Số lượng** | **Tỷ lệ** |
+|---|---:|---:|
+| Tổng số trường hợp kiểm thử | 43 | 100% |
+| Pass | 40 | 93,02% |
+| Fail | 3 | 6,98% |
+| Blocked | 0 | 0% |
+| Not Tested | 0 | 0% |
+| Tổng số trường hợp đã thực hiện | 43 | 100% |
+
+Kết quả chỉ phản ánh phạm vi Frontend đã xác định; không đại diện cho kết quả kiểm thử Backend hay tích hợp hệ thống.
+
+## 8. Kết luận kiểm thử
+
+### 8.1. Tổng quan
+
+Giao diện Account đã hiển thị đầy đủ ba biểu mẫu. Các thành phần tương tác chính, chuyển đổi tab, hiện/ẩn mật khẩu, checkbox, cảnh báo trường bắt buộc và các liên kết hỗ trợ cơ bản có phản hồi. Còn ba vấn đề cần cải thiện liên quan đến kiểm tra định dạng số điện thoại, cách hiển thị thông báo lỗi và căn chỉnh biểu mẫu.
+
+### 8.2. Danh sách lỗi
+
+| **Mã lỗi** | **Test Case** | **Nội dung lỗi** | **Loại lỗi** | **Severity** | **Priority** |
+|---|---|---|---|---|---|
+| BUG-ACCOUNT-001 | TC-ACCOUNT-21 | Chưa hiển thị cảnh báo số điện thoại sai định dạng | Frontend Validation | Medium | P2 |
+| BUG-ACCOUNT-002 | TC-ACCOUNT-28 | Thông báo lỗi gửi biểu mẫu chưa thân thiện | UI/UX – Error Handling | Medium | P2 |
+| BUG-ACCOUNT-003 | TC-ACCOUNT-43 | Căn chỉnh Email và Số điện thoại chưa đồng nhất | UI/Layout | Low | P3 |
+
+### 8.3. Chi tiết lỗi và hướng khắc phục
+
+#### BUG-ACCOUNT-001 – Chưa hiển thị cảnh báo số điện thoại sai định dạng
+
+| **Nội dung** | **Chi tiết** |
+|---|---|
+| Vị trí | Biểu mẫu Tạo tài khoản – trường Số điện thoại. |
+| Bước tái hiện | Nhập số điện thoại chứa chữ cái; thực hiện kiểm tra biểu mẫu. |
+| Kết quả thực tế | Ảnh thể hiện trường chứa chữ cái nhưng không có viền đỏ hoặc thông báo riêng, trong khi các trường không hợp lệ khác có cảnh báo. |
+| Kết quả mong đợi | Số điện thoại là trường tùy chọn; nếu được nhập thì cần có cảnh báo phù hợp khi sai định dạng theo quy tắc nghiệp vụ. |
+| Ảnh hưởng | Người dùng có thể không nhận biết dữ liệu số điện thoại cần chỉnh sửa. |
+| Hướng khắc phục | Bổ sung kiểm tra định dạng phía Frontend, hiển thị thông báo ngay tại trường nhập. Sử dụng kiểu nhập phù hợp với số điện thoại; giữ khả năng nhập dấu + hoặc định dạng quốc tế nếu được hỗ trợ. |
+| Kiểm thử lại | Nhập dữ liệu hợp lệ ở tất cả trường khác, chỉ để sai số điện thoại; kiểm tra phản hồi. Thử thêm trường hợp bỏ trống số điện thoại. |
+| Minh chứng | Hình 11. |
+
+Không kết luận rằng Backend chấp nhận hoặc lưu số điện thoại không hợp lệ.
+
+#### BUG-ACCOUNT-002 – Thông báo lỗi gửi biểu mẫu chưa thân thiện
+
+| **Nội dung** | **Chi tiết** |
+|---|---|
+| Vị trí | Dưới nút Tạo tài khoản. |
+| Bước tái hiện | Gửi biểu mẫu đăng ký với dữ liệu thử nghiệm và quan sát phản hồi khi xảy ra lỗi. |
+| Kết quả thực tế | Hiển thị chuỗi kỹ thuật “Failed to fetch” bằng tiếng Anh trên nền xanh nhạt, không có hướng dẫn xử lý. |
+| Kết quả mong đợi | Hiển thị thông báo tiếng Việt, trạng thái lỗi rõ ràng, có hướng dẫn thử lại hoặc liên hệ hỗ trợ. |
+| Ảnh hưởng | Người dùng khó hiểu nguyên nhân và không biết nên thực hiện thao tác nào tiếp theo. |
+| Hướng khắc phục | Chuẩn hóa thông báo lỗi Frontend, sử dụng màu cảnh báo nhất quán và nội dung phù hợp, ví dụ: “Không thể gửi yêu cầu. Vui lòng thử lại sau.” |
+| Minh chứng | Hình 12. |
+
+Không xác định nguyên nhân kỹ thuật của Failed to fetch trong phạm vi báo cáo này.
+
+#### BUG-ACCOUNT-003 – Căn chỉnh Email và Số điện thoại chưa đồng nhất
+
+| **Nội dung** | **Chi tiết** |
+|---|---|
+| Vị trí | Biểu mẫu Tạo tài khoản trên Desktop. |
+| Bước tái hiện | Quan sát hai trường Email và Số điện thoại trước và sau khi email xuất hiện thông báo lỗi. |
+| Kết quả thực tế | Hai trường có vị trí dọc và chiều cao chưa đồng đều; khi email có thông báo lỗi, độ lệch rõ hơn. |
+| Kết quả mong đợi | Hai ô nhập cùng hàng được căn chỉnh theo cùng vị trí và chiều cao; vùng thông báo lỗi không làm dịch chuyển ô nhập bên cạnh. |
+| Ảnh hưởng | Làm giảm tính nhất quán và thẩm mỹ của biểu mẫu. |
+| Hướng khắc phục | Chuẩn hóa chiều cao input, căn các nhóm trường theo đầu hàng và bố trí vùng thông báo lỗi độc lập phía dưới. |
+| Minh chứng | Hình 6, Hình 11, Hình 12. |
+
+### 8.4. Các chức năng chưa tích hợp hoàn chỉnh và đề xuất cải tiến
+
+| **Nội dung** | **Hiện trạng** | **Đề xuất** |
+|---|---|---|
+| Google và Facebook | Nút có phản hồi nhưng thông báo chưa kích hoạt trong bản xem trước. | Khi chưa tích hợp, ghi rõ trạng thái chưa khả dụng; kiểm thử luồng OAuth trong đợt tích hợp riêng nếu thuộc yêu cầu. |
+| Xác thực hai bước (2FA) | Nút hiển thị thông báo mô phỏng. | Không mô tả là xác thực bảo mật đã hoàn thiện; kiểm thử luồng 2FA riêng khi được triển khai. |
+| Ngôn ngữ cảnh báo biểu mẫu | Một số cảnh báo mặc định của trình duyệt hiển thị tiếng Anh, trong khi form đăng ký sử dụng tiếng Việt. | Thống nhất thông báo tiếng Việt nếu yêu cầu UX quy định; lưu ý cảnh báo mặc định có thể phụ thuộc ngôn ngữ trình duyệt. |
+| Liên hệ quản trị | Điều hướng đến khu vực liên hệ chung. | Có thể bổ sung hướng dẫn dành riêng cho nhân sự quản trị nếu nghiệp vụ yêu cầu. |
+
+Các mục trên không được tính thành lỗi Backend hoặc lỗi mới trong thống kê Frontend.
+
+### 8.5. Kiểm thử hồi quy và đánh giá nghiệm thu
+
+- Kiểm thử lại TC-ACCOUNT-21, TC-ACCOUNT-28 và TC-ACCOUNT-43 sau khi khắc phục.
+- Kiểm tra các cảnh báo email, mật khẩu và checkbox để bảo đảm các thay đổi không làm ảnh hưởng chức năng đang hoạt động tốt.
+- Kiểm tra lại bố cục biểu mẫu sau khi bổ sung thông báo lỗi trên Desktop, Mobile và Tablet.
+- Kiểm tra các nút và liên kết hỗ trợ sau khi có thay đổi về giao diện.
+
+**Kết luận:** Frontend trang Account đáp ứng phần lớn các yêu cầu giao diện và tương tác trong phạm vi kiểm thử, với tỷ lệ Pass 93,02%. Đề xuất nghiệm thu có điều kiện sau khi ba lỗi Frontend được xử lý và kiểm thử lại; không sử dụng kết quả này để xác nhận nghiệm thu Backend hoặc các luồng xác thực hoàn chỉnh.
+
+**Người kiểm thử:** Ngân
+
+**Ngày hoàn thành:** 10/12/2026
