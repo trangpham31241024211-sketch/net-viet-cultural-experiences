@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chi tiết hành trình | Nét Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body.jd-page {
+      background-color: #eef3ee;
+      color: #163729;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Header đồng bộ dự phòng */
+    .jd-page .site-header { background: #ffffff; border-bottom: 1px solid #e6eae5; }
+    .jd-page .header-container {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .jd-page .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #143326; font-weight: 800; font-size: 1.25rem; }
+    .jd-page .logo-img { height: 36px; width: 36px; object-fit: cover; border-radius: 50%; }
+    .jd-page .nav-menu { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .jd-page .nav-link { text-decoration: none; color: #2c4036; font-weight: 600; font-size: 0.92rem; }
+    .jd-page .nav-link:hover, .jd-page .nav-link.active { color: #b35e27; }
+    .jd-page .header-actions { display: flex; align-items: center; gap: 16px; }
+    .jd-page .icon-btn, .jd-page .cart-link { position: relative; display: inline-flex; align-items: center; color: #143326; text-decoration: none; font-size: 1.05rem; }
+    .jd-page .cart-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .jd-page .cart-count-badge {
+      position: absolute; top: -7px; right: -9px; background: #b35e27; color: #fff;
+      font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .jd-container { max-width: 1140px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero Banner */
+    .jd-hero-wrap {
+      background: linear-gradient(180deg, #f8faf7 0%, #eef3ee 100%);
+      padding: 36px 0 28px;
+      border-bottom: 1px solid #dfe6df;
+    }
+    .jd-hero-grid {
+      display: grid;
+      grid-template-columns: 1.25fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .jd-eyebrow {
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em;
+      color: #c58b2a; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .jd-hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.8rem; line-height: 1.15; margin: 0 0 12px; color: #163729;
+    }
+    .jd-hero-title em { font-style: italic; color: #c08a2d; }
+    .jd-hero-lead { font-size: 1.15rem; font-weight: 600; color: #2d4c3e; margin: 0 0 10px; line-height: 1.45; }
+    .jd-hero-desc { font-size: 0.92rem; color: #5b6d64; margin: 0 0 18px; line-height: 1.6; }
+    .jd-hero-meta {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      font-size: 0.85rem; color: #43574d; font-weight: 600; margin-bottom: 24px;
+    }
+    .jd-hero-meta span { display: inline-flex; align-items: center; gap: 6px; }
+
+    /* 2 Nút chuyển Tab */
+    .jd-tab-buttons { display: flex; gap: 14px; flex-wrap: wrap; }
+    .jd-tab-btn {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 18px; border-radius: 12px;
+      border: 1px solid #d5ded6; background: #ffffff;
+      color: #163729; cursor: pointer; text-align: left;
+      transition: all 0.2s; min-width: 215px;
+    }
+    .jd-tab-btn strong { display: block; font-size: 0.94rem; }
+    .jd-tab-btn small { display: block; font-size: 0.76rem; opacity: 0.8; }
+    .jd-tab-btn.active {
+      background: #174934; color: #ffffff; border-color: #174934;
+      box-shadow: 0 6px 18px rgba(23, 73, 52, 0.2);
+    }
+
+    /* Ảnh + Travel Note bên phải Hero */
+    .jd-hero-visual { position: relative; padding-bottom: 18px; }
+    .jd-hero-photo {
+      width: 100%; height: 260px; object-fit: cover;
+      border-radius: 18px; border: 6px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(16, 45, 35, 0.14);
+      display: block;
+    }
+    .jd-travel-note {
+      position: absolute; right: 12px; bottom: 0;
+      background: #fffdf6; border: 1px solid #eadfbf;
+      border-radius: 10px; padding: 12px 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      transform: rotate(-3deg); max-width: 210px;
+    }
+    .jd-travel-note span { display: block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; color: #b88428; }
+    .jd-travel-note strong { font-family: 'Playfair Display', serif; font-size: 1rem; color: #163729; display: block; margin: 3px 0; }
+    .jd-travel-note small { font-size: 0.72rem; color: #6c7a72; }
+
+    /* Thanh tóm tắt tiến độ check-in */
+    .jd-progress-card {
+      background: #ffffff; border: 1px solid #e1e8e2; border-radius: 16px;
+      padding: 16px 22px; margin: 24px 0 30px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(16, 45, 35, 0.04);
+    }
+    .jd-progress-left { display: flex; align-items: center; gap: 16px; }
+    .jd-progress-thumb { width: 88px; height: 58px; object-fit: cover; border-radius: 10px; }
+    .jd-progress-left span.tag { font-size: 0.7rem; font-weight: 700; color: #b88428; letter-spacing: 0.06em; }
+    .jd-progress-left h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin: 2px 0 4px; }
+    .jd-progress-left p { margin: 0; font-size: 0.8rem; color: #5f7067; }
+    .jd-progress-right { min-width: 220px; text-align: right; }
+    .jd-progress-num { font-size: 1.35rem; font-weight: 800; color: #174934; }
+    .jd-progress-num small { font-size: 0.8rem; font-weight: 600; color: #6b7b73; margin-left: 6px; }
+    .jd-bar-bg { height: 7px; background: #e3ebe5; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .jd-bar-fill { height: 100%; background: #174934; border-radius: 99px; transition: width 0.3s; }
+
+    /* Tiêu đề từng Section */
+    .jd-section-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 22px;
+    }
+    .jd-section-head h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0 0 6px; color: #163729; }
+    .jd-section-head h2 em { font-style: italic; color: #c08a2d; }
+    .jd-section-head p { margin: 0; font-size: 0.9rem; color: #5c6e65; }
+    .jd-count-box {
+      background: #ffffff; border: 1px solid #dfe6df; border-radius: 12px;
+      padding: 10px 18px; text-align: center; flex-shrink: 0;
+    }
+    .jd-count-box strong { display: block; font-size: 1.4rem; color: #174934; font-family: 'Playfair Display', serif; }
+    .jd-count-box span { font-size: 0.68rem; font-weight: 700; letter-spacing: 0.06em; color: #6d7d75; }
+
+    /* TAB 1: Timeline Dấu chân hành trình */
+    .jd-day-group { margin-bottom: 32px; }
+    .jd-day-header {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .jd-day-badge {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-weight: 700; font-size: 1.05rem; color: #163729;
+    }
+    .jd-day-pill {
+      background: #174934; color: #ffffff; padding: 4px 12px;
+      border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+    }
+    .jd-day-date { font-size: 0.84rem; color: #6b7b73; font-weight: 600; }
+
+    .jd-timeline { position: relative; padding-left: 42px; display: flex; flex-direction: column; gap: 16px; }
+    .jd-timeline::before {
+      content: ""; position: absolute; left: 14px; top: 18px; bottom: 18px;
+      border-left: 2px dashed #c8d4ca;
+    }
+    .jd-stop-row { position: relative; }
+    .jd-dot {
+      position: absolute; left: -42px; top: 24px;
+      width: 28px; height: 28px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 700; z-index: 2;
+    }
+    .jd-dot.done { background: #174934; color: #ffffff; }
+    .jd-dot.next { background: #ffffff; color: #c08a2d; border: 2px solid #e5c384; }
+
+    .jd-stop-card {
+      background: #ffffff; border: 1px solid #e1e8e2; border-radius: 16px;
+      padding: 16px; display: flex; gap: 18px; align-items: flex-start;
+      box-shadow: 0 3px 12px rgba(16, 45, 35, 0.04);
+    }
+    .jd-stop-img-wrap { position: relative; flex-shrink: 0; }
+    .jd-stop-img { width: 170px; height: 118px; object-fit: cover; border-radius: 12px; display: block; }
+    .jd-stop-num {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(255, 255, 255, 0.92); color: #163729;
+      font-size: 0.72rem; font-weight: 800; padding: 3px 8px; border-radius: 99px;
+    }
+    .jd-stop-body { flex: 1; min-width: 0; }
+    .jd-stop-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+    .jd-stop-sub { font-size: 0.72rem; font-weight: 700; color: #c08a2d; letter-spacing: 0.05em; }
+    .jd-stop-title { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin: 3px 0 6px; color: #163729; }
+    .jd-status-pill {
+      font-size: 0.78rem; font-weight: 700; padding: 4px 12px; border-radius: 99px;
+      cursor: pointer; border: none; display: inline-flex; align-items: center; gap: 6px;
+    }
+    .jd-status-pill.done { background: #e8f5ec; color: #1f6f3b; }
+    .jd-status-pill.next { background: #fdf2e3; color: #b87324; }
+    .jd-stop-meta {
+      display: flex; flex-wrap: wrap; gap: 14px;
+      font-size: 0.82rem; color: #54665d; margin-bottom: 8px;
+    }
+    .jd-stop-desc { font-size: 0.88rem; color: #5b6d64; margin: 0 0 12px; line-height: 1.5; }
+    .jd-stop-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .jd-btn-outline, .jd-btn-warm {
+      padding: 7px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
+    }
+    .jd-btn-outline { background: #ffffff; border: 1px solid #d4ddd5; color: #163729; }
+    .jd-btn-warm { background: #fdf4e4; border: 1px solid #f0d7ac; color: #9c621d; }
+
+    .jd-quote-banner {
+      background: #fbf6e8; border: 1px solid #eee0ba; border-radius: 16px;
+      padding: 26px 20px; text-align: center; margin: 34px 0 56px;
+    }
+    .jd-quote-banner h3 { font-family: 'Playfair Display', serif; font-size: 1.35rem; margin: 6px 0; }
+    .jd-quote-banner p { margin: 0; font-size: 0.88rem; color: #5f6556; }
+
+    /* TAB 2: Tuyến đường, Chi phí & Thông tin cần biết */
+    .jd-info-block { margin-bottom: 42px; }
+    .jd-card-white {
+      background: #ffffff; border: 1px solid #e1e8e2; border-radius: 18px;
+      padding: 22px; box-shadow: 0 4px 16px rgba(16, 45, 35, 0.04);
+    }
+    .jd-route-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 22px; }
+    .jd-map-box {
+      background: linear-gradient(135deg, #c9d8be 0%, #9eb997 50%, #7d9e7c 100%);
+      border-radius: 14px; position: relative; min-height: 300px; overflow: hidden;
+      border: 1px solid #c3d0be;
+    }
+    .jd-map-pin {
+      position: absolute; transform: translate(-50%, -50%);
+      display: inline-flex; align-items: center; gap: 6px;
+      background: #ffffff; border: 2px solid #d49b2a; color: #163729;
+      padding: 4px 10px; border-radius: 99px; font-size: 0.78rem; font-weight: 700;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.18);
+    }
+    .jd-map-pin.active { background: #174934; color: #ffffff; border-color: #ffffff; }
+    .jd-map-pin .num {
+      width: 20px; height: 20px; border-radius: 50%; background: #d49b2a; color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 0.72rem;
+    }
+    .jd-map-pin.active .num { background: #ffffff; color: #174934; }
+
+    .jd-route-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
+    .jd-route-item {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 10px 12px; border-radius: 10px; border: 1px solid #e4ebe5;
+      background: #f9fbf9; cursor: pointer; text-align: left; width: 100%;
+    }
+    .jd-route-item.active { background: #e8f2eb; border-color: #174934; }
+    .jd-route-item-left { display: flex; align-items: center; gap: 10px; }
+    .jd-route-badge {
+      width: 26px; height: 26px; border-radius: 50%; background: #f3e5c7; color: #8c5a18;
+      font-size: 0.76rem; font-weight: 800; display: flex; align-items: center; justify-content: center;
+    }
+    .jd-route-item.active .jd-route-badge { background: #174934; color: #ffffff; }
+    .jd-route-detail {
+      background: #f5f8f5; border: 1px solid #e1e8e2; border-radius: 10px; padding: 12px 14px;
+      font-size: 0.84rem; color: #43574d;
+    }
+
+    /* Chi phí theo hạng mục */
+    .jd-budget-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 22px; }
+    .jd-budget-item { margin-bottom: 16px; }
+    .jd-budget-item:last-child { margin-bottom: 0; }
+    .jd-budget-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 0.9rem; }
+    .jd-budget-row small { display: block; font-size: 0.76rem; color: #6c7a72; }
+    .jd-budget-total-card { display: flex; flex-direction: column; justify-content: space-between; }
+    .jd-total-money { font-family: 'Playfair Display', serif; font-size: 2.1rem; font-weight: 800; color: #174934; margin: 6px 0 12px; }
+
+    /* Thông tin cần biết 2x2 */
+    .jd-tips-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 56px; }
+    .jd-tip-card { background: #ffffff; border: 1px solid #e1e8e2; border-radius: 16px; padding: 20px; }
+    .jd-tip-head { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .jd-tip-icon {
+      width: 36px; height: 36px; border-radius: 10px; background: #e8f2eb; color: #174934;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .jd-tip-card h3 { margin: 0; font-family: 'Playfair Display', serif; font-size: 1.15rem; }
+    .jd-tip-card ul { margin: 0; padding-left: 18px; font-size: 0.86rem; color: #54665d; line-height: 1.65; }
+
+    [hidden] { display: none !important; }
+
+    @media (max-width: 900px) {
+      .jd-page .nav-menu { display: none; }
+      .jd-hero-grid, .jd-route-grid, .jd-budget-grid, .jd-tips-grid { grid-template-columns: 1fr; }
+      .jd-stop-card { flex-direction: column; }
+      .jd-stop-img { width: 100%; height: 180px; }
+    }
+  </style>
+</head>
+<body class="jd-page">
+
+  <!-- Thanh thông báo -->
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <!-- Header đồng bộ -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link active" aria-current="page">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path>
+            <circle cx="10" cy="20" r="1"></circle>
+            <circle cx="18" cy="20" r="1"></circle>
+          </svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero giới thiệu hành trình -->
+    <section class="jd-hero-wrap">
+      <div class="jd-container jd-hero-grid">
+        <div>
+          <div class="jd-eyebrow">— CHẠM VÀO TỪNG DẤU CHÂN VĂN HÓA</div>
+          <h1 class="jd-hero-title" id="jd-hero-title">Sapa – <em>Theo dấu những mùa vàng</em></h1>
+          <p class="jd-hero-lead">Mỗi điểm đến, một câu chuyện.<br>Mỗi hành trình, một khám phá.</p>
+          <p class="jd-hero-desc" id="jd-hero-desc">Theo dõi từng điểm đến, thời gian trải nghiệm và những dấu ấn văn hóa của chuyến đi.</p>
+          <div class="jd-hero-meta" id="jd-hero-meta"></div>
+
+          <!-- 2 Nút chuyển đổi Tab -->
+          <div class="jd-tab-buttons">
+            <button type="button" class="jd-tab-btn active" data-tab="itinerary">
+              <i class="fa-solid fa-list-check"></i>
+              <span>
+                <strong>Chi tiết hành trình</strong>
+                <small>Lịch trình theo từng điểm đến</small>
+              </span>
+            </button>
+            <button type="button" class="jd-tab-btn" data-tab="info">
+              <i class="fa-regular fa-map"></i>
+              <span>
+                <strong>Thông tin hành trình</strong>
+                <small>Bản đồ, chi phí, lưu ý</small>
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div class="jd-hero-visual">
+          <img id="jd-hero-img" class="jd-hero-photo" src="images/about-landscape.jpg" alt="Sapa - Theo dấu những mùa vàng">
+          <div class="jd-travel-note">
+            <span>NÉT VIỆT • TRAVEL NOTES</span>
+            <strong id="jd-note-title">Sapa – Mùa vàng trên đại ngàn</strong>
+            <small id="jd-note-sub">Lào Cai • 2N1Đ</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="jd-container">
+      <!-- Thanh tiến độ check-in -->
+      <section class="jd-progress-card" aria-label="Tiến độ hành trình">
+        <div class="jd-progress-left">
+          <img id="jd-mini-img" class="jd-progress-thumb" src="images/about-landscape.jpg" alt="">
+          <div>
+            <span class="tag">HÀNH TRÌNH KHÁM PHÁ</span>
+            <h2 id="jd-mini-title">Sapa – Theo dấu những mùa vàng</h2>
+            <p id="jd-mini-meta"></p>
+          </div>
+        </div>
+        <div class="jd-progress-right">
+          <div class="jd-progress-num">
+            <span id="jd-checkin-text">3/4</span> <small>Điểm đã check-in</small>
+          </div>
+          <div class="jd-bar-bg">
+            <div class="jd-bar-fill" id="jd-checkin-bar" style="width: 75%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 1: CHI TIẾT HÀNH TRÌNH (TIMELINE) -->
+      <section id="tab-itinerary">
+        <div class="jd-section-head">
+          <div>
+            <div class="jd-eyebrow">— LỊCH TRÌNH TRẢI NGHIỆM</div>
+            <h2>Dấu chân <em>hành trình</em></h2>
+            <p>Danh sách các điểm đến được sắp xếp sẵn theo ngày và thứ tự tham quan. Mở Nhật ký hoặc Giải mã ngay tại mỗi điểm.</p>
+          </div>
+          <div class="jd-count-box">
+            <strong id="jd-stop-count-1">04</strong>
+            <span>ĐIỂM TRẢI NGHIỆM</span>
+          </div>
+        </div>
+
+        <div id="jd-timeline-container"></div>
+
+        <div class="jd-quote-banner">
+          <span style="color: #c58b2a;">✦</span>
+          <h3>Mỗi nơi đi qua đều có một câu chuyện để lưu giữ.</h3>
+          <p>Nhật ký và giải mã văn hóa được liên kết với từng địa điểm, giúp bạn ghi nhớ và hiểu sâu hơn về chuyến đi.</p>
+        </div>
+      </section>
+
+      <!-- TAB 2: THÔNG TIN HÀNH TRÌNH (BẢN ĐỒ + CHI PHÍ + LƯU Ý) -->
+      <section id="tab-info" hidden>
+        <!-- 01. Tuyến đường hành trình -->
+        <div class="jd-info-block">
+          <div class="jd-section-head">
+            <div>
+              <div class="jd-eyebrow">— 01 · CUNG ĐƯỜNG KHÁM PHÁ</div>
+              <h2>Tuyến đường <em>hành trình</em></h2>
+              <p>Khám phá vị trí các điểm đến và thứ tự trải nghiệm của chuyến đi. Chọn điểm trên bản đồ để xem thêm thông tin.</p>
+            </div>
+            <div class="jd-count-box">
+              <strong id="jd-stop-count-2">04</strong>
+              <span>ĐIỂM TRẢI NGHIỆM</span>
+            </div>
+          </div>
+
+          <div class="jd-card-white jd-route-grid">
+            <div>
+              <div style="display:flex; justify-content:space-between; margin-bottom:10px; font-size:0.86rem;">
+                <strong><i class="fa-regular fa-map"></i> Bản đồ tham khảo</strong>
+                <span style="color:#c08a2d;">— Tuyến di chuyển</span>
+              </div>
+              <div class="jd-map-box" id="jd-map-canvas">
+                <!-- Đường nối SVG minh họa -->
+                <svg viewBox="0 0 500 300" style="width:100%; height:100%; position:absolute; inset:0; pointer-events:none;">
+                  <path d="M 110 85 Q 200 130 220 155 T 320 185 T 405 215" fill="none" stroke="#f7e2a8" stroke-width="4" stroke-dasharray="8 6"/>
+                </svg>
+                <div id="jd-map-pins"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="jd-eyebrow" style="margin-bottom:4px;">TRẢI NGHIỆM TRÊN TUYẾN</div>
+              <h3 style="margin:0 0 12px; font-family:'Playfair Display', serif;">Thứ tự trải nghiệm</h3>
+              <div class="jd-route-list" id="jd-route-list"></div>
+              <div class="jd-route-detail" id="jd-route-detail"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 02. Chi phí theo hạng mục -->
+        <div class="jd-info-block">
+          <div class="jd-section-head">
+            <div>
+              <div class="jd-eyebrow">— 02 · PHÂN BỔ DỰ KIẾN</div>
+              <h2>Chi phí <em>theo hạng mục</em></h2>
+              <p>Tổng hợp chi phí dự kiến theo từng hạng mục để dễ dàng đối chiếu với ngân sách bạn đã đặt.</p>
+            </div>
+          </div>
+
+          <div class="jd-budget-grid">
+            <div class="jd-card-white">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+                <h3 style="margin:0; font-family:'Playfair Display', serif;">Chi tiết ngân sách</h3>
+                <span style="font-size:0.78rem; background:#f2f5f2; padding:4px 10px; border-radius:99px;">Xuất dữ liệu: 2 ngày 1 đêm</span>
+              </div>
+              <div id="jd-budget-bars"></div>
+            </div>
+
+            <div class="jd-card-white jd-budget-total-card">
+              <div>
+                <div class="jd-tip-icon" style="margin-bottom:12px;"><i class="fa-solid fa-wallet"></i></div>
+                <span style="font-size:0.76rem; font-weight:700; color:#6b7b73; letter-spacing:0.06em;">TỔNG CHI PHÍ DỰ KIẾN</span>
+                <div class="jd-total-money" id="jd-total-cost">2.880.000đ</div>
+                <div style="display:flex; justify-content:space-between; font-size:0.86rem; color:#54665d;">
+                  <span>Ngân sách đề ra</span>
+                  <strong id="jd-target-budget">3.000.000đ</strong>
+                </div>
+                <div class="jd-bar-bg" style="margin:10px 0 8px;">
+                  <div class="jd-bar-fill" id="jd-budget-bar" style="width:96%;"></div>
+                </div>
+              </div>
+              <div style="background:#fdf6e7; border:1px solid #f0dfba; border-radius:10px; padding:12px; font-size:0.82rem; color:#805a20; margin-top:14px;">
+                <i class="fa-regular fa-circle-check"></i> <span id="jd-budget-note">Ngân sách nằm trong mức dự kiến, bạn còn dư 120.000đ.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 03. Thông tin cần biết -->
+        <div class="jd-info-block">
+          <div class="jd-section-head">
+            <div>
+              <div class="jd-eyebrow">— 03 · HƯỚNG DẪN CHUẨN BỊ</div>
+              <h2>Thông tin <em>cần biết</em></h2>
+              <p>Những điều cần chuẩn bị về trang phục, thời tiết và lưu ý di chuyển để chuyến đi trọn vẹn hơn.</p>
+            </div>
+          </div>
+          <div class="jd-tips-grid" id="jd-tips-grid"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer đồng bộ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand footer-logo" href="index.html">
+          <img src="images/logo-icon.jpg" alt="" style="height: 32px; border-radius: 50%; vertical-align: middle;">
+          <span>Nét Việt</span>
+        </a>
+        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+      </div>
+      <div class="footer-column">
+        <h3>NÉT VIỆT</h3>
+        <a href="about.html">Về chúng tôi</a>
+        <a href="journey.html">Hành trình</a>
+        <a href="guide.html">Cẩm nang</a>
+      </div>
+      <div class="footer-column">
+        <h3>KHÁM PHÁ</h3>
+        <a href="products.html">Tất cả trải nghiệm</a>
+        <a href="products.html?category=craft#danh-sach">Làng nghề thủ công</a>
+        <a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a>
+      </div>
+      <div class="footer-column">
+        <h3>HỖ TRỢ</h3>
+        <a href="about.html#contact">Liên hệ</a>
+        <a href="policies.html">Chính sách &amp; hỗ trợ</a>
+        <a href="account.html">Tài khoản</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+      <p>Được xây dựng với tình yêu dành cho bản sắc Việt.</p>
+    </div>
+  </footer>
+
+  <script src="js/cart.js"></script>
+  <script src="js/journey-detail.js"></script>
+
+  <script src="js/layout.js"></script>
+</body>
+</html>

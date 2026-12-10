@@ -1131,6 +1131,7 @@ Các nội dung này là đề xuất cải tiến (Enhancement), không tính v
 - Bổ sung ảnh Figma đối chứng nếu cần; đối chiếu lại thiết kế sau chỉnh sửa và bổ sung hình ảnh sau khắc phục.
 
 ### 8.7. Đánh giá nghiệm thu
+
 Kết quả nghiệm thu: Chưa đạt điều kiện nghiệm thu toàn bộ chức năng Frontend.
 
 Cần ưu tiên xử lý dữ liệu chi tiết không nhất quán, lỗi tìm kiếm và lỗi responsive ảnh hưởng đến thao tác; đồng thời hoàn thiện Pagination và khôi phục trạng thái điều hướng; kiểm thử lại các trường hợp Fail và kiểm thử hồi quy trước khi nghiệm thu.
