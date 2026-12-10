@@ -294,6 +294,8 @@ const schedSection = document.getElementById('section-schedules');
 const schedCreateSection = document.getElementById('section-schedule-create');
 const bkSection = document.getElementById('section-bookings');
 const bkDetailSection = document.getElementById('section-booking-detail');
+const paySection = document.getElementById('section-payments');
+const payDetailSection = document.getElementById('section-payment-detail');
 const placeSection = document.getElementById('section-placeholder');
 function openSection(sectionKey, labelText) {
   const activeNav = sectionKey === 'experience-detail'
@@ -302,7 +304,9 @@ function openSection(sectionKey, labelText) {
       ? 'schedules'
       : sectionKey === 'booking-detail'
         ? 'bookings'
-        : sectionKey;
+        : sectionKey === 'payment-detail'
+          ? 'payments'
+          : sectionKey;
   navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
   dashSection.hidden = sectionKey !== 'dashboard';
   expSection.hidden = sectionKey !== 'experiences';
@@ -311,13 +315,16 @@ function openSection(sectionKey, labelText) {
   if (schedCreateSection) schedCreateSection.hidden = sectionKey !== 'schedule-create';
   if (bkSection) bkSection.hidden = sectionKey !== 'bookings';
   if (bkDetailSection) bkDetailSection.hidden = sectionKey !== 'booking-detail';
-  placeSection.hidden = ['dashboard', 'experiences', 'experience-detail', 'schedules', 'schedule-create', 'bookings', 'booking-detail'].includes(sectionKey);
+  if (paySection) paySection.hidden = sectionKey !== 'payments';
+  if (payDetailSection) payDetailSection.hidden = sectionKey !== 'payment-detail';
+  placeSection.hidden = ['dashboard', 'experiences', 'experience-detail', 'schedules', 'schedule-create', 'bookings', 'booking-detail', 'payments', 'payment-detail'].includes(sectionKey);
   if (!placeSection.hidden) {
     document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
   }
   if (sectionKey === 'experiences') renderExperienceManager();
   if (sectionKey === 'schedules') renderSchedulesManager();
   if (sectionKey === 'bookings') renderBookingsManager();
+  if (sectionKey === 'payments') renderPaymentsManager();
   document.getElementById('ad-sidebar').classList.remove('open');
 }
  navItems.forEach(btn => {
@@ -1482,5 +1489,441 @@ document.getElementById('bk-resched-form')?.addEventListener('submit', e => {
   saveAdminBookings();
   document.getElementById('bk-resched-modal').hidden = true;
   openBookingDetail(bk.code);
+});
+/* ===== QUẢN LÝ THANH TOÁN, HOÀN TIỀN/ĐỐI SOÁT & CHI TIẾT ===== */
+const PAY_ADMIN_KEY = 'netviet_admin_payments_v1';
+const DEFAULT_ADMIN_PAYMENTS = {
+  transactions: [
+    { code: 'PAY00128', bookingCode: 'NV00128', customer: { name: 'Nguyễn Văn An', email: 'nguyenvana@example.com', phone: '0900 000 128' }, date: '2026-12-02', time: '10:30', recordedTime: '02/12/2026 · 10:32', method: 'MoMo', gatewayRef: 'MOMO-DEMO-128', attempt: 1, amount: 920000, refundedAmount: 0, status: 'success', internalNote: '', logs: [{ title: 'Khởi tạo yêu cầu hoàn tiền RF00128', actor: 'Admin', time: '02/12/2026 12:20' }, { title: 'Ghi nhận thanh toán thành công', actor: 'Cổng thanh toán', time: '02/12/2026 10:32' }, { title: 'Khởi tạo yêu cầu thanh toán', actor: 'Hệ thống Nét Việt', time: '02/12/2026 10:30' }] },
+    { code: 'PAY00128-R0', bookingCode: 'NV00128', customer: { name: 'Nguyễn Văn An', email: 'nguyenvana@example.com', phone: '0900 000 128' }, date: '2026-12-02', time: '10:22', recordedTime: '02/12/2026 · 10:22', method: 'MoMo', gatewayRef: 'MOMO-ERR-128', attempt: 0, amount: 920000, refundedAmount: 0, status: 'failed', internalNote: '', logs: [{ title: 'Thanh toán thất bại (hết thời gian)', actor: 'Cổng thanh toán', time: '02/12/2026 10:22' }] },
+    { code: 'PAY00127', bookingCode: 'NV00127', customer: { name: 'Trần Thị Bình', email: 'tranthibinh@example.com', phone: '0900 000 127' }, date: '2026-12-02', time: '09:25', recordedTime: '02/12/2026 · 09:26', method: 'VNPay', gatewayRef: 'VNP-DEMO-127', attempt: 1, amount: 900000, refundedAmount: 0, status: 'success', internalNote: '', logs: [{ title: 'Thanh toán VNPay thành công', actor: 'Cổng thanh toán', time: '02/12/2026 09:26' }] },
+    { code: 'PAY00126', bookingCode: 'NV00126', customer: { name: 'Lê Văn Cường', email: 'levancuong@example.com', phone: '0900 000 126' }, date: '2026-12-01', time: '16:20', recordedTime: '01/12/2026 · 16:22', method: 'Chuyển khoản', gatewayRef: 'BANK-DEMO-126', attempt: 1, amount: 500000, refundedAmount: 500000, status: 'success', internalNote: 'Đã hoàn đủ 500.000đ.', logs: [{ title: 'Hoàn tất hoàn tiền 500.000đ', actor: 'Admin', time: '01/12/2026 18:00' }] },
+    { code: 'PAY00124', bookingCode: 'NV00124', customer: { name: 'Hoàng Minh Nghi', email: 'hoangminhnghi@example.com', phone: '0900 000 124' }, date: '2026-11-30', time: '11:10', recordedTime: '30/11/2026 · 11:10', method: 'Tại điểm', gatewayRef: 'ONSITE-124', attempt: 1, amount: 750000, refundedAmount: 0, status: 'pending', internalNote: '', logs: [{ title: 'Chờ thu tiền trực tiếp tại điểm', actor: 'Hệ thống', time: '30/11/2026 11:10' }] },
+    { code: 'PAY00123', bookingCode: 'NV00123', customer: { name: 'Đỗ Mỹ Hạnh', email: 'domyhanh@example.com', phone: '0900 000 123' }, date: '2026-11-30', time: '08:12', recordedTime: '30/11/2026 · 08:12', method: 'MoMo', gatewayRef: 'MOMO-WAIT-123', attempt: 1, amount: 420000, refundedAmount: 0, status: 'pending', internalNote: '', logs: [{ title: 'Chờ khách xác nhận MoMo', actor: 'Cổng thanh toán', time: '30/11/2026 08:12' }] },
+    { code: 'PAY00122', bookingCode: 'NV00122', customer: { name: 'Vũ Thu Hà', email: 'vuthuha@example.com', phone: '0900 000 122' }, date: '2026-11-29', time: '14:00', recordedTime: '29/11/2026 · 14:02', method: 'MoMo', gatewayRef: 'MOMO-DEMO-122', attempt: 1, amount: 900000, refundedAmount: 0, status: 'success', internalNote: '', logs: [{ title: 'Thanh toán MoMo thành công', actor: 'Cổng thanh toán', time: '29/11/2026 14:02' }] },
+    { code: 'PAY00121', bookingCode: 'NV00121', customer: { name: 'Bùi Văn Khoa', email: 'buivankhoa@example.com', phone: '0900 000 121' }, date: '2026-11-29', time: '13:20', recordedTime: '29/11/2026 · 13:20', method: 'VNPay', gatewayRef: 'VNP-ERR-121', attempt: 1, amount: 500000, refundedAmount: 0, status: 'failed', internalNote: '', logs: [{ title: 'VNPay báo giao dịch thất bại', actor: 'Cổng thanh toán', time: '29/11/2026 13:20' }] }
+  ],
+  refunds: [
+    { id: 'RF00128', bookingCode: 'NV00128', txCode: 'PAY00128', amount: 210000, type: 'Một phần', reason: 'Khách đề nghị hoàn phí chênh lệch', status: 'pending', createdAt: '02/12/2026 · 12:20' },
+    { id: 'RF00119', bookingCode: 'NV00119', txCode: 'PAY00119', amount: 350000, type: 'Một phần', reason: 'Giảm số khách tham gia trước ngày khởi hành', status: 'pending', createdAt: '02/12/2026 · 08:15' },
+    { id: 'RF00126', bookingCode: 'NV00126', txCode: 'PAY00126', amount: 500000, type: 'Toàn bộ', reason: 'Khách hủy đơn do đổi lịch bay', status: 'done', createdAt: '01/12/2026 · 17:10' }
+  ],
+  reconciles: [
+    { id: 'RC00127', txCode: 'PAY00127', issue: 'Chưa khớp thời điểm thanh toán với dữ liệu sao kê demo', expected: 900000, recorded: 900000, status: 'pending' },
+    { id: 'RC00122', txCode: 'PAY00122', issue: 'Mã tham chiếu cần xác minh bổ sung', expected: 900000, recorded: 900000, status: 'pending' },
+    { id: 'RC00123', txCode: 'PAY00123', issue: 'Khách báo đã chuyển tiền nhưng trạng thái vẫn chờ', expected: 420000, recorded: 0, status: 'pending' },
+    { id: 'RC00118', txCode: 'PAY00118', issue: 'Đã kiểm tra thông tin chuyển khoản mô phỏng', expected: 600000, recorded: 600000, status: 'checked' }
+  ],
+  recentLogs: [
+    { title: 'Tạo yêu cầu hoàn tiền RF00128', actor: 'Admin Nét Việt', time: '02/12/2026 · 12:20' },
+    { title: 'Gắn cờ đối soát RC00127', actor: 'Hệ thống', time: '02/12/2026 · 11:20' },
+    { title: 'Đã hoàn tất hoàn tiền mô phỏng RF00126', actor: 'Hệ thống', time: '01/12/2026 · 18:00' }
+  ]
+};
+let adminPayStore = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(PAY_ADMIN_KEY) || 'null');
+    if (saved && Array.isArray(saved.transactions) && Array.isArray(saved.reconciles)) return saved;
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_ADMIN_PAYMENTS));
+})();
+function saveAdminPayments() {
+  try { localStorage.setItem(PAY_ADMIN_KEY, JSON.stringify(adminPayStore)); } catch (e) {}
+}
+const PAY_STATUS_MAP = {
+  success: { label: 'Thành công', cls: 'ok' },
+  pending: { label: 'Chờ thanh toán', cls: 'warn' },
+  failed: { label: 'Thất bại', cls: 'danger' },
+  cancelled: { label: 'Đã hủy', cls: '' }
+};
+const REF_STATUS_MAP = {
+  pending: { label: 'Chờ duyệt', cls: 'warn' },
+  approved: { label: 'Đã duyệt', cls: 'warn' },
+  done: { label: 'Hoàn tất', cls: 'ok' },
+  rejected: { label: 'Từ chối', cls: 'danger' }
+};
+const METHOD_DOT_COLOR = { MoMo: '#a50064', VNPay: '#1b6ec2', 'Chuyển khoản': '#d97706', 'Tại điểm': '#16a34a' };
+let payTab = 'all';
+let payPage = 1;
+const PAY_PAGE_SIZE = 8;
+let payMode = 'tx';
+let currentPayCode = null;
+function pushPayLog(tx, title, actor = 'Admin Nét Việt') {
+  const now = new Date();
+  const stamp = `${now.toLocaleDateString('vi-VN')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  if (tx) tx.logs.unshift({ title, actor, time: stamp });
+  adminPayStore.recentLogs.unshift({ title, actor, time: stamp });
+  adminPayStore.recentLogs = adminPayStore.recentLogs.slice(0, 6);
+}
+function getFilteredPayments() {
+  const kw = (document.getElementById('pay-search')?.value || '').trim().toLowerCase();
+  const st = document.getElementById('pay-status-filter')?.value || 'all';
+  const md = document.getElementById('pay-method-filter')?.value || 'all';
+  const from = document.getElementById('pay-from')?.value || '';
+  const to = document.getElementById('pay-to')?.value || '';
+  return adminPayStore.transactions.filter(t => {
+    if (kw && ![t.code, t.bookingCode, t.customer.name, t.gatewayRef].join(' ').toLowerCase().includes(kw)) return false;
+    if (st !== 'all' && t.status !== st) return false;
+    if (md !== 'all' && t.method !== md) return false;
+    if (from && t.date < from) return false;
+    if (to && t.date > to) return false;
+    if (payTab !== 'all' && t.status !== payTab) return false;
+    return true;
+  });
+}
+function renderPaymentsManager() {
+  if (!paySection) return;
+  const txs = adminPayStore.transactions;
+  const successTxs = txs.filter(t => t.status === 'success');
+  const netRevenue = successTxs.reduce((s, t) => s + Math.max(0, t.amount - (t.refundedAmount || 0)), 0);
+  const pendingCount = txs.filter(t => t.status === 'pending').length;
+  const failedCount = txs.filter(t => t.status === 'failed').length;
+  document.getElementById('pay-kpi-grid').innerHTML = `
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-credit-card"></i></span>Tiền đã thu (ròng)</div><div class="ad-kpi-value">${netRevenue.toLocaleString('vi-VN')}đ</div><div class="ad-kpi-sub">Đã trừ hoàn tiền hoàn tất</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-circle-check"></i></span>Giao dịch thành công</div><div class="ad-kpi-value">${successTxs.length}</div><div class="ad-kpi-sub">Không tính lần thử thất bại</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Chờ thanh toán</div><div class="ad-kpi-value">${pendingCount}</div><div class="ad-kpi-sub">Chờ khách hoặc xác minh</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon" style="background:#fdeeee;color:#c53b2f;"><i class="fa-solid fa-triangle-exclamation"></i></span>Giao dịch thất bại</div><div class="ad-kpi-value">${failedCount}</div><div class="ad-kpi-sub">Chỉ thống kê lần thử</div></article>
+  `;
+  const refundsList = adminPayStore.refunds || [];
+  const reconcilesList = adminPayStore.reconciles || [];
+  const openRefunds = refundsList.filter(r => r.status === 'pending' || r.status === 'approved');
+  const openReconciles = reconcilesList.filter(c => c.status === 'pending');
+  const totalPendingRefundAmt = openRefunds.reduce((s, r) => s + r.amount, 0);
+  document.getElementById('pay-att-refund-count').textContent = openRefunds.length;
+  document.getElementById('pay-att-reconcile-count').textContent = openReconciles.length;
+  document.getElementById('btn-mode-tx').classList.toggle('active', payMode === 'tx');
+  document.getElementById('btn-mode-refund').classList.toggle('active', payMode === 'refund');
+  document.getElementById('pay-tx-pane').hidden = payMode !== 'tx';
+  document.getElementById('pay-refund-pane').hidden = payMode !== 'refund';
+  // Tab 1: Giao dịch thanh toán
+  const tabs = [['all', 'Tất cả'], ['success', 'Thành công'], ['pending', 'Chờ thanh toán'], ['failed', 'Thất bại'], ['cancelled', 'Đã hủy']];
+  document.getElementById('pay-tabs').innerHTML = tabs.map(([k, lbl]) =>
+    `<button type="button" class="ad-pill-tab ${payTab === k ? 'active' : ''}" data-pay-tab="${k}">${lbl}</button>`
+  ).join('');
+  const filtered = getFilteredPayments();
+  document.getElementById('pay-list-count').textContent = `${filtered.length} giao dịch trong kết quả`;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAY_PAGE_SIZE));
+  payPage = Math.min(payPage, totalPages);
+  const start = (payPage - 1) * PAY_PAGE_SIZE;
+  const paged = filtered.slice(start, start + PAY_PAGE_SIZE);
+  document.getElementById('pay-table-body').innerHTML = paged.length ? paged.map(t => {
+    const sm = PAY_STATUS_MAP[t.status] || PAY_STATUS_MAP.pending;
+    const [y, m, d] = t.date.split('-');
+    const refundTxt = t.refundedAmount > 0 ? `<strong style="color:#c53b2f;">Đã hoàn ${t.refundedAmount.toLocaleString('vi-VN')}đ</strong>` : '<span style="color:var(--ad-muted);">Chưa hoàn</span>';
+    return `
+      <tr>
+        <td><strong style="color:var(--ad-green);">${t.code}</strong><small style="display:block;color:var(--ad-muted);">${t.bookingCode}</small></td>
+        <td><strong>${t.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${t.bookingCode}</small></td>
+        <td>${d}/${m}/${y} · ${t.time}</td>
+        <td><span class="ad-pay-dot" style="background:${METHOD_DOT_COLOR[t.method] || '#666'};"></span>${t.method}</td>
+        <td><strong>${t.amount.toLocaleString('vi-VN')}đ</strong></td>
+        <td><span class="ad-pill ${sm.cls}">${sm.label}</span></td>
+        <td>${refundTxt}</td>
+        <td><button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-open-pay="${t.code}"><i class="fa-regular fa-eye"></i> Xem</button></td>
+      </tr>`;
+  }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--ad-muted);padding:22px;">Không có giao dịch phù hợp.</td></tr>';
+  document.getElementById('pay-range-info').textContent = `Hiển thị ${filtered.length ? start + 1 : 0}–${start + paged.length} trên ${filtered.length} lần thanh toán`;
+  const pagBtns = [];
+  if (filtered.length > PAY_PAGE_SIZE) {
+    pagBtns.push(`<button type="button" class="ad-page-btn" data-pay-page="${payPage - 1}" ${payPage === 1 ? 'disabled' : ''}>‹</button>`);
+    for (let p = 1; p <= totalPages; p++) pagBtns.push(`<button type="button" class="ad-page-btn ${p === payPage ? 'active' : ''}" data-pay-page="${p}">${p}</button>`);
+    pagBtns.push(`<button type="button" class="ad-page-btn" data-pay-page="${payPage + 1}" ${payPage === totalPages ? 'disabled' : ''}>›</button>`);
+  }
+  document.getElementById('pay-pagination').innerHTML = pagBtns.join('');
+  // Tab 2: Hoàn tiền & đối soát (3 thẻ tổng hợp + 2 bảng)
+  document.getElementById('pay-ref-summary-grid').innerHTML = `
+    <div class="ad-pay-sum-box"><small>Yêu cầu cần xử lý</small><strong>${openRefunds.length}</strong><small style="margin-top:4px;margin-bottom:0;">Bao gồm đã duyệt chưa hoàn</small></div>
+    <div class="ad-pay-sum-box"><small>Tổng đề nghị hoàn chưa hoàn tất</small><strong>${totalPendingRefundAmt.toLocaleString('vi-VN')}đ</strong><small style="margin-top:4px;margin-bottom:0;">Chưa phát tiền đã hoàn</small></div>
+    <div class="ad-pay-sum-box"><small>Đối soát còn mở</small><strong>${openReconciles.length}</strong><small style="margin-top:4px;margin-bottom:0;">Không tự đổi trạng thái giao dịch</small></div>
+  `;
+  document.getElementById('pay-refund-body').innerHTML = refundsList.map(r => {
+    const sm = REF_STATUS_MAP[r.status] || REF_STATUS_MAP.pending;
+    return `
+      <tr>
+        <td><strong>${r.id}</strong><small style="display:block;color:var(--ad-muted);">${r.bookingCode}</small></td>
+        <td><button type="button" class="ad-card-link" style="border:none;background:none;padding:0;cursor:pointer;" data-open-pay="${r.txCode}">${r.txCode}</button></td>
+        <td><strong>${r.amount.toLocaleString('vi-VN')}đ</strong></td>
+        <td>${r.type}</td>
+        <td><span class="ad-pill ${sm.cls}">${sm.label}</span></td>
+        <td style="color:var(--ad-muted);">${r.createdAt}</td>
+        <td><button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-open-refund-act="${r.id}">Chi tiết →</button></td>
+      </tr>`;
+  }).join('');
+  document.getElementById('pay-reconcile-body').innerHTML = reconcilesList.map(c => `
+    <tr>
+      <td><strong>${c.id}</strong><small style="display:block;color:var(--ad-muted);">${c.txCode}</small></td>
+      <td>${c.issue}</td>
+      <td><strong>${c.expected.toLocaleString('vi-VN')}đ</strong></td>
+      <td><strong>${c.recorded.toLocaleString('vi-VN')}đ</strong></td>
+      <td><span class="ad-pill ${c.status === 'checked' ? 'ok' : 'warn'}">${c.status === 'checked' ? 'Đã kiểm tra' : 'Cần đối soát'}</span></td>
+      <td><button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-open-reconcile-act="${c.id}">Kiểm tra →</button></td>
+    </tr>`).join('');
+  // Phân bổ theo phương thức thanh toán
+  const grossSuccess = successTxs.reduce((s, t) => s + t.amount, 0) || 1;
+  document.getElementById('pay-channels-box').innerHTML = ['MoMo', 'VNPay', 'Chuyển khoản', 'Tại điểm'].map(ch => {
+    const sum = successTxs.filter(t => t.method === ch).reduce((s, t) => s + t.amount, 0);
+    const pct = ((sum / grossSuccess) * 100).toFixed(1);
+    return `
+      <div class="ad-pay-channel-row">
+        <strong>${ch}</strong>
+        <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%;"></div></div>
+        <span style="text-align:right;font-weight:700;">${pct}%</span>
+      </div>`;
+  }).join('');
+  // Nhật ký thao tác gần đây
+  document.getElementById('pay-recent-logs').innerHTML = adminPayStore.recentLogs.map(l => `
+    <div class="ad-bk-tl-item">
+      <div><strong>${l.title}</strong><small>${l.actor}</small></div>
+      <span class="ad-bk-tl-time">${l.time}</span>
+    </div>`).join('');
+}
+function openPaymentDetail(code) {
+  const tx = adminPayStore.transactions.find(t => t.code === code);
+  if (!tx) return;
+  currentPayCode = code;
+  const sm = PAY_STATUS_MAP[tx.status] || PAY_STATUS_MAP.pending;
+  const [y, m, d] = tx.date.split('-');
+  const paidAmt = tx.status === 'success' ? tx.amount : 0;
+  const netAmt = Math.max(0, paidAmt - (tx.refundedAmount || 0));
+  document.getElementById('pay-det-hero').innerHTML = `
+    <div class="ad-bk-hero">
+      <div>
+        <span style="font-size:0.7rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN GIAO DỊCH</span>
+        <h2 style="font-family:'Playfair Display',serif; font-size:1.5rem; margin:4px 0;">${tx.code}</h2>
+        <small style="color:var(--ad-muted);">Booking: ${tx.bookingCode} · Khởi tạo: ${d}/${m}/${y} · ${tx.time} · ${tx.method}</small>
+      </div>
+      <div style="text-align:right;">
+        <span class="ad-pill ${sm.cls}">${sm.label}</span>
+        <strong style="display:block; font-size:1.45rem; margin:6px 0 2px;">${tx.amount.toLocaleString('vi-VN')}đ</strong>
+        <small style="color:var(--ad-muted);">Hoàn tiền hoàn tất: ${(tx.refundedAmount || 0).toLocaleString('vi-VN')}đ</small>
+      </div>
+    </div>`;
+  document.getElementById('pay-det-info').innerHTML = `
+    <div class="ad-card-head">
+      <div><h2><i class="fa-regular fa-credit-card" style="color:var(--ad-green);"></i> Thông tin &amp; thanh toán</h2><p>Thông tin tham chiếu và số tiền đã ghi nhận.</p></div>
+      <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Không lưu dữ liệu thẻ</span>
+    </div>
+    <div class="ad-form-grid-2" style="gap:14px 20px;">
+      <div><small style="color:var(--ad-muted);display:block;">Phương thức</small><strong>${tx.method}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Thời gian ghi nhận</small><strong>${tx.recordedTime}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Mã tham chiếu cổng</small><strong>${tx.gatewayRef}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Mã booking</small><strong>${tx.bookingCode}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Trạng thái thanh toán</small><strong>${sm.label}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Lần thử thanh toán</small><strong>Lần ${tx.attempt}</strong></div>
+    </div>
+    <div class="ad-pay-summary-boxes">
+      <div class="ad-pay-sum-box"><small>Tổng phải thu</small><strong>${tx.amount.toLocaleString('vi-VN')}đ</strong></div>
+      <div class="ad-pay-sum-box"><small>Đã ghi nhận</small><strong>${paidAmt.toLocaleString('vi-VN')}đ</strong></div>
+      <div class="ad-pay-sum-box"><small>Đã hoàn tất hoàn tiền</small><strong>${(tx.refundedAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
+      <div class="ad-pay-sum-box net"><small>Thực thu ròng</small><strong>${netAmt.toLocaleString('vi-VN')}đ</strong></div>
+    </div>
+    <div class="ad-notice-warn">Một booking có thể phát sinh nhiều lần thử thanh toán. Chỉ giao dịch thành công mới được ghi nhận vào số tiền đã thu; không tự chuyển giao dịch online thất bại sang thành công.</div>`;
+  const linkedBk = typeof adminBookings !== 'undefined' ? adminBookings.find(b => b.code === tx.bookingCode) : null;
+  document.getElementById('pay-det-booking').innerHTML = `
+    <div class="ad-card-head">
+      <div><h2>Booking và trải nghiệm liên quan</h2><p>Mỗi trải nghiệm có ngày, giờ và số khách riêng.</p></div>
+      <span class="ad-pill warn">${linkedBk ? (BK_STATUS_META[linkedBk.status]?.label || 'Chờ xác nhận') : 'Đã liên kết'}</span>
+    </div>
+    ${linkedBk ? linkedBk.items.map(it => `
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef2ee;gap:12px;">
+        <div class="ad-top-exp"><img src="${it.img}" alt=""><div><strong>${it.name}</strong><small style="display:block;color:var(--ad-muted);font-weight:400;">${it.place} · ${fmtDateVi(it.date)} · ${it.slot}</small></div></div>
+        <strong>${(it.unitPrice * it.guests).toLocaleString('vi-VN')}đ</strong>
+      </div>`).join('') : `<p style="color:var(--ad-muted);font-size:0.84rem;">Mã đặt chỗ liên kết: <strong>${tx.bookingCode}</strong></p>`}
+    <div style="margin-top:12px;"><button type="button" class="ad-btn-outline" id="btn-pay-open-bk"><i class="fa-solid fa-up-right-from-square"></i> Xem thông tin booking</button></div>`;
+  const relRefunds = adminPayStore.refunds.filter(r => r.txCode === tx.code || r.bookingCode === tx.bookingCode);
+  document.getElementById('pay-det-refunds').innerHTML = `
+    <div class="ad-card-head"><div><h2>Hoàn tiền và đối soát</h2><p>Các yêu cầu hoàn được ghi riêng, không tự tạo giao dịch chuyển tiền thật.</p></div></div>
+    ${relRefunds.length ? relRefunds.map(r => `
+      <div class="ad-kv-row"><span><strong>${r.id}</strong> · ${r.type} (${(REF_STATUS_MAP[r.status] || REF_STATUS_MAP.pending).label})</span><strong>${r.amount.toLocaleString('vi-VN')}đ</strong></div>
+    `).join('') : '<p style="font-size:0.82rem;color:var(--ad-muted);">Chưa có yêu cầu hoàn tiền nào cho giao dịch này.</p>'}
+    <button type="button" class="ad-btn-outline" id="btn-pay-open-refund-tab" style="margin-top:10px;">→ Mở khu vực hoàn tiền và đối soát</button>`;
+  document.getElementById('pay-det-timeline').innerHTML = tx.logs.map(l => `
+    <div class="ad-bk-tl-item"><div><strong>${l.title}</strong><small>${l.actor}</small></div><span class="ad-bk-tl-time">${l.time}</span></div>`
+  ).join('');
+  document.getElementById('pay-det-customer').innerHTML = `
+    <h2 style="font-size:0.95rem; margin:0 0 12px;"><i class="fa-regular fa-user" style="color:var(--ad-green);"></i> Người thanh toán</h2>
+    <div class="ad-bk-cust-box"><span class="ad-bk-avatar" style="width:36px;height:36px;">${initials(tx.customer.name)}</span><div><strong>${tx.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${tx.bookingCode}</small></div></div>
+    <div class="ad-kv-row"><span>Email liên hệ</span><strong>${tx.customer.email}</strong></div>
+    <div class="ad-kv-row"><span>Số điện thoại</span><strong>${tx.customer.phone}</strong></div>`;
+  document.getElementById('pay-det-note').value = tx.internalNote || '';
+  const markBtn = document.getElementById('btn-pay-mark-onsite');
+  if (markBtn) markBtn.disabled = !(tx.status === 'pending' && (tx.method === 'Tại điểm' || tx.method === 'Chuyển khoản'));
+  openSection('payment-detail');
+}
+// Sự kiện Quản lý thanh toán, Hoàn tiền/Đối soát & Chi tiết thanh toán
+['pay-search', 'pay-status-filter', 'pay-method-filter', 'pay-from', 'pay-to'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', () => { payPage = 1; renderPaymentsManager(); });
+  document.getElementById(id)?.addEventListener('change', () => { payPage = 1; renderPaymentsManager(); });
+});
+document.getElementById('pay-clear-filter')?.addEventListener('click', () => {
+  ['pay-search', 'pay-from', 'pay-to'].forEach(id => { document.getElementById(id).value = ''; });
+  ['pay-status-filter', 'pay-method-filter'].forEach(id => { document.getElementById(id).value = 'all'; });
+  payTab = 'all'; payPage = 1; renderPaymentsManager();
+});
+document.getElementById('btn-mode-tx')?.addEventListener('click', () => { payMode = 'tx'; renderPaymentsManager(); });
+document.getElementById('btn-mode-refund')?.addEventListener('click', () => { payMode = 'refund'; renderPaymentsManager(); });
+document.getElementById('pay-att-refund')?.addEventListener('click', () => { payMode = 'refund'; renderPaymentsManager(); });
+document.getElementById('pay-att-reconcile')?.addEventListener('click', () => { payMode = 'refund'; renderPaymentsManager(); });
+document.getElementById('pay-tabs')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay-tab]');
+  if (!b) return;
+  payTab = b.dataset.payTab; payPage = 1; renderPaymentsManager();
+});
+document.getElementById('pay-pagination')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-pay-page]');
+  if (!b || b.disabled) return;
+  payPage = Number(b.dataset.payPage); renderPaymentsManager();
+});
+document.getElementById('btn-pay-reset')?.addEventListener('click', () => {
+  if (!confirm('Đặt lại dữ liệu thanh toán demo về mặc định?')) return;
+  adminPayStore = JSON.parse(JSON.stringify(DEFAULT_ADMIN_PAYMENTS));
+  saveAdminPayments(); payTab = 'all'; payPage = 1; payMode = 'tx'; renderPaymentsManager();
+});
+document.getElementById('btn-pay-export')?.addEventListener('click', () => {
+  const rows = getFilteredPayments();
+  const lines = ['Ma giao dich,Booking,Khach hang,Ngay,Phuong thuc,So tien,Trang thai,Da hoan'].concat(
+    rows.map(t => `${t.code},${t.bookingCode},"${t.customer.name}",${t.date},"${t.method}",${t.amount},"${(PAY_STATUS_MAP[t.status] || PAY_STATUS_MAP.pending).label}",${t.refundedAmount || 0}`)
+  );
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'lich-su-thanh-toan-netviet.csv';
+  a.click();
+});
+document.body.addEventListener('click', e => {
+  const openPayBtn = e.target.closest('[data-open-pay]');
+  if (openPayBtn) return openPaymentDetail(openPayBtn.dataset.openPay);
+  const openRefBtn = e.target.closest('[data-open-refund-act]');
+  if (openRefBtn) {
+    const r = adminPayStore.refunds.find(x => x.id === openRefBtn.dataset.openRefundAct);
+    if (!r) return;
+    document.getElementById('pay-act-title').textContent = `Xử lý hoàn tiền ${r.id}`;
+    document.getElementById('pay-act-body').innerHTML = `
+      <div class="ad-kv-row"><span>Giao dịch / Booking</span><strong>${r.txCode} / ${r.bookingCode}</strong></div>
+      <div class="ad-kv-row"><span>Số tiền đề nghị (${r.type})</span><strong>${r.amount.toLocaleString('vi-VN')}đ</strong></div>
+      <div class="ad-kv-row"><span>Lý do</span><strong>${r.reason}</strong></div>
+      <div class="ad-bottom-actions">
+        <button type="button" class="ad-btn-outline" data-ref-action="reject" data-id="${r.id}" style="color:#c53b2f;border-color:#efc6c1;">Từ chối</button>
+        <button type="button" class="ad-btn-outline" data-ref-action="approve" data-id="${r.id}">Phê duyệt</button>
+        <button type="button" class="ad-btn-primary" data-ref-action="done" data-id="${r.id}">Hoàn tất hoàn tiền</button>
+      </div>`;
+    document.getElementById('pay-action-modal').hidden = false;
+  }
+  const refActBtn = e.target.closest('[data-ref-action]');
+  if (refActBtn) {
+    const r = adminPayStore.refunds.find(x => x.id === refActBtn.dataset.id);
+    if (!r) return;
+    const act = refActBtn.dataset.refAction;
+    r.status = act === 'reject' ? 'rejected' : act === 'approve' ? 'approved' : 'done';
+    const tx = adminPayStore.transactions.find(t => t.code === r.txCode);
+    if (act === 'done' && tx) tx.refundedAmount = Math.min(tx.amount, (tx.refundedAmount || 0) + r.amount);
+    pushPayLog(tx, `${act === 'done' ? 'Hoàn tất' : act === 'approve' ? 'Phê duyệt' : 'Từ chối'} yêu cầu hoàn tiền ${r.id}`);
+    saveAdminPayments();
+    document.getElementById('pay-action-modal').hidden = true;
+    renderPaymentsManager();
+  }
+  const openRecBtn = e.target.closest('[data-open-reconcile-act]');
+  if (openRecBtn) {
+    const c = adminPayStore.reconciles.find(x => x.id === openRecBtn.dataset.openReconcileAct);
+    if (!c) return;
+    document.getElementById('pay-act-title').textContent = `Đối soát ${c.id}`;
+    document.getElementById('pay-act-body').innerHTML = `
+      <div class="ad-kv-row"><span>Giao dịch liên quan</span><strong>${c.txCode}</strong></div>
+      <div class="ad-kv-row"><span>Vấn đề phát hiện</span><strong>${c.issue}</strong></div>
+      <div class="ad-kv-row"><span>Số cần thu / Ghi nhận</span><strong>${c.expected.toLocaleString('vi-VN')}đ / ${c.recorded.toLocaleString('vi-VN')}đ</strong></div>
+      <div class="ad-bottom-actions">
+        <button type="button" class="ad-btn-outline" id="btn-rec-view-tx" data-tx="${c.txCode}">Xem chi tiết giao dịch</button>
+        <button type="button" class="ad-btn-primary" data-rec-check="${c.id}">Đánh dấu đã kiểm tra</button>
+      </div>`;
+    document.getElementById('pay-action-modal').hidden = false;
+  }
+  const recCheckBtn = e.target.closest('[data-rec-check]');
+  if (recCheckBtn) {
+    const c = adminPayStore.reconciles.find(x => x.id === recCheckBtn.dataset.recCheck);
+    if (c) {
+      c.status = 'checked';
+      const tx = adminPayStore.transactions.find(t => t.code === c.txCode);
+      pushPayLog(tx, `Đánh dấu đã kiểm tra đối soát ${c.id}`);
+      saveAdminPayments();
+      document.getElementById('pay-action-modal').hidden = true;
+      renderPaymentsManager();
+    }
+  }
+  if (e.target.id === 'btn-rec-view-tx') {
+    document.getElementById('pay-action-modal').hidden = true;
+    openPaymentDetail(e.target.dataset.tx);
+  }
+  if (e.target.id === 'btn-close-pay-act') {
+    document.getElementById('pay-action-modal').hidden = true;
+  }
+  if (e.target.id === 'btn-pay-open-bk' && currentPayCode) {
+    const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+    if (tx && typeof openBookingDetail === 'function') openBookingDetail(tx.bookingCode);
+    else openSection('bookings');
+  }
+  if (e.target.id === 'btn-pay-open-refund-tab') {
+    payMode = 'refund'; openSection('payments');
+  }
+});
+document.getElementById('btn-pay-back')?.addEventListener('click', () => openSection('payments'));
+document.getElementById('btn-pay-print')?.addEventListener('click', () => window.print());
+document.getElementById('btn-pay-export-one')?.addEventListener('click', () => {
+  const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+  if (!tx) return;
+  const csv = `Ma giao dich,Booking,Khach hang,Phuong thuc,So tien,Trang thai\n${tx.code},${tx.bookingCode},"${tx.customer.name}","${tx.method}",${tx.amount},"${(PAY_STATUS_MAP[tx.status] || PAY_STATUS_MAP.pending).label}"`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
+  a.download = `${tx.code}.csv`;
+  a.click();
+});
+document.getElementById('btn-pay-mark-onsite')?.addEventListener('click', () => {
+  const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+  if (!tx || tx.status !== 'pending') return;
+  tx.status = 'success';
+  pushPayLog(tx, 'Admin ghi nhận đã thu tiền trực tiếp');
+  saveAdminPayments(); openPaymentDetail(tx.code);
+});
+document.getElementById('btn-pay-view-attempts')?.addEventListener('click', () => {
+  const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+  if (!tx) return;
+  document.getElementById('pay-search').value = tx.bookingCode;
+  payMode = 'tx'; payTab = 'all'; payPage = 1; openSection('payments');
+});
+document.getElementById('btn-pay-save-note')?.addEventListener('click', () => {
+  const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+  if (!tx) return;
+  tx.internalNote = document.getElementById('pay-det-note').value.trim();
+  pushPayLog(tx, 'Cập nhật ghi chú đối soát nội bộ');
+  saveAdminPayments(); openPaymentDetail(tx.code);
+});
+document.getElementById('btn-pay-create-refund')?.addEventListener('click', () => {
+  const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+  if (!tx) return;
+  document.getElementById('pay-ref-tx').value = tx.code;
+  document.getElementById('pay-ref-code').value = tx.code;
+  document.getElementById('pay-ref-amount').value = Math.max(0, tx.amount - (tx.refundedAmount || 0)) || tx.amount;
+  document.getElementById('pay-refund-modal').hidden = false;
+});
+['btn-close-pay-refund', 'btn-cancel-pay-refund'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', () => { document.getElementById('pay-refund-modal').hidden = true; });
+});
+document.getElementById('pay-refund-form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const tx = adminPayStore.transactions.find(t => t.code === document.getElementById('pay-ref-tx').value);
+  if (!tx) return;
+  const amt = Number(document.getElementById('pay-ref-amount').value) || 0;
+  const reason = document.getElementById('pay-ref-reason').value.trim();
+  const refId = `RF${String(Date.now()).slice(-5)}`;
+  const now = new Date();
+  adminPayStore.refunds.unshift({
+    id: refId, txCode: tx.code, bookingCode: tx.bookingCode,
+    type: amt >= tx.amount ? 'Toàn bộ' : 'Một phần',
+    amount: amt, reason, status: 'pending',
+    createdAt: `${now.toLocaleDateString('vi-VN')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`
+  });
+  pushPayLog(tx, `Tạo yêu cầu hoàn tiền ${refId} (${amt.toLocaleString('vi-VN')}đ)`);
+  saveAdminPayments();
+  document.getElementById('pay-refund-modal').hidden = true;
+  document.getElementById('pay-refund-form').reset();
+  openPaymentDetail(tx.code);
 });
 });
