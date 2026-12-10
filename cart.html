@@ -1,57 +1,764 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
- <meta charset="UTF-8">
- <meta name="viewport" content="width=device-width, initial-scale=1.0">
- <title>Giỏ hàng của bạn | Nét Việt</title>
- <link rel="stylesheet" href="css/style.css">
- <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Giỏ trải nghiệm của bạn | Nét Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body.cart-page-body {
+      background-color: #f6f7f4;
+      color: #173c2e;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Header đồng bộ dự phòng cho cart.html */
+    .cart-page-body .site-header {
+      background: #ffffff;
+      border-bottom: 1px solid #e6eae5;
+    }
+    .cart-page-body .header-container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+    .cart-page-body .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #143326;
+      font-weight: 800;
+      font-size: 1.25rem;
+    }
+    .cart-page-body .logo-img {
+      height: 36px;
+      width: 36px;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+    .cart-page-body .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      flex-wrap: wrap;
+    }
+    .cart-page-body .nav-link {
+      text-decoration: none;
+      color: #2c4036;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .cart-page-body .nav-link:hover {
+      color: #b35e27;
+    }
+    .cart-page-body .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+    .cart-page-body .icon-btn,
+    .cart-page-body .cart-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: #143326;
+      text-decoration: none;
+      font-size: 1.05rem;
+    }
+    .cart-page-body .cart-link svg {
+      width: 22px;
+      height: 22px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .cart-page-body .cart-count-badge {
+      position: absolute;
+      top: -7px;
+      right: -9px;
+      background: #b35e27;
+      color: #ffffff;
+      font-size: 0.7rem;
+      font-weight: 700;
+      min-width: 18px;
+      height: 18px;
+      padding: 0 4px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+
+    /* Phần nội dung chính Giỏ trải nghiệm */
+    .cart-page-main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 28px 20px 64px;
+      min-height: 70vh;
+    }
+    .cart-breadcrumb {
+      font-size: 0.85rem;
+      color: #6b7b73;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-breadcrumb a {
+      color: #6b7b73;
+      text-decoration: none;
+    }
+    .cart-breadcrumb a:hover {
+      color: #173c2e;
+    }
+    .cart-breadcrumb span.current {
+      color: #173c2e;
+      font-weight: 600;
+    }
+
+    .cart-hero-head {
+      margin-bottom: 26px;
+    }
+    .cart-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #c58b2a;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .cart-page-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: #143326;
+      margin: 0 0 6px;
+      font-weight: 700;
+    }
+    .cart-page-title em {
+      font-style: italic;
+      color: #b88428;
+    }
+    .cart-page-subtitle {
+      color: #5c6c64;
+      font-size: 0.95rem;
+      margin: 0;
+    }
+
+    /* Bố cục 2 cột */
+    .cart-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.7fr) minmax(300px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Khung trắng chung */
+    .cart-box {
+      background: #ffffff;
+      border: 1px solid #e4e8e3;
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(16, 45, 35, 0.04);
+    }
+
+    /* Header danh sách bên trái */
+    .cart-list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #ecefe9;
+      margin-bottom: 18px;
+    }
+    .cart-list-heading {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #143326;
+      margin: 0;
+    }
+    .cart-clear-btn {
+      background: none;
+      border: none;
+      color: #c94a38;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .cart-clear-btn:hover {
+      background: #fdf0ee;
+    }
+
+    /* Từng item card */
+    .cart-item-card {
+      display: flex;
+      gap: 14px;
+      padding: 18px 0;
+      border-bottom: 1px solid #ecefe9;
+    }
+    .cart-item-card:last-child {
+      border-bottom: none;
+      padding-bottom: 4px;
+    }
+
+    .cart-check-wrap {
+      padding-top: 26px;
+    }
+    .cart-checkbox {
+      width: 20px;
+      height: 20px;
+      accent-color: #173c2e;
+      cursor: pointer;
+      border-radius: 5px;
+    }
+
+    .cart-item-body {
+      flex: 1;
+      min-width: 0;
+    }
+    .cart-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 14px;
+    }
+    .cart-item-main {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+    }
+    .cart-item-thumb {
+      width: 112px;
+      height: 78px;
+      object-fit: cover;
+      border-radius: 10px;
+      flex-shrink: 0;
+      border: 1px solid #e7ebe6;
+    }
+    .cart-item-cat {
+      display: block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      color: #c58b2a;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+    .cart-item-name {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #143326;
+    }
+    .cart-item-name a {
+      color: inherit;
+      text-decoration: none;
+    }
+    .cart-item-name a:hover {
+      color: #b35e27;
+    }
+    .cart-item-meta {
+      font-size: 0.82rem;
+      color: #5e6d65;
+      line-height: 1.5;
+    }
+    .cart-item-meta div {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cart-unit-price {
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 800;
+      font-size: 1.05rem;
+      color: #143326;
+    }
+    .cart-unit-price small {
+      font-weight: 500;
+      font-size: 0.8rem;
+      color: #6b7b73;
+    }
+
+    /* Hàng chọn ngày, giờ, số lượng + thành tiền */
+    .cart-controls-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
+      gap: 12px;
+      align-items: end;
+      margin-bottom: 12px;
+    }
+    .cart-field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: #4f5f57;
+      margin-bottom: 5px;
+    }
+    .cart-input,
+    .cart-select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #d5dcd6;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-family: inherit;
+      color: #143326;
+      background: #ffffff;
+      box-sizing: border-box;
+    }
+    .cart-subtotal-box {
+      text-align: right;
+      white-space: nowrap;
+    }
+    .cart-subtotal-box small {
+      display: block;
+      font-size: 0.76rem;
+      color: #6b7b73;
+    }
+    .cart-subtotal-box strong {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #143326;
+    }
+
+    /* Hàng trạng thái chỗ trống + Chỉnh sửa / Xóa */
+    .cart-item-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .cart-slot-banner {
+      flex: 1;
+      min-width: 220px;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-slot-banner.is-ok {
+      background: #e9f5ec;
+      color: #216e39;
+    }
+    .cart-slot-banner.is-low {
+      background: #fdf2e6;
+      color: #a65c1b;
+    }
+    .cart-item-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .cart-action-link,
+    .cart-action-delete {
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 6px;
+    }
+    .cart-action-link {
+      color: #2d5a43;
+    }
+    .cart-action-delete {
+      color: #c94a38;
+    }
+
+    /* Cột phải: Tóm tắt */
+    .cart-sidebar {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: sticky;
+      top: 20px;
+    }
+    .summary-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin: 0 0 16px;
+      color: #143326;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      font-size: 0.9rem;
+      color: #4f5f57;
+      margin-bottom: 10px;
+    }
+    .summary-row strong {
+      color: #143326;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .summary-divider {
+      border: none;
+      border-top: 1px solid #ecefe9;
+      margin: 14px 0;
+    }
+    .summary-total-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 14px 0 18px;
+    }
+    .summary-total-row span {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #143326;
+    }
+    .summary-total-row strong {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: #143326;
+    }
+
+    .btn-checkout-primary {
+      width: 100%;
+      padding: 13px 18px;
+      background: #174934;
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 10px;
+      transition: background 0.2s;
+    }
+    .btn-checkout-primary:hover {
+      background: #103525;
+    }
+    .btn-continue-outline {
+      width: 100%;
+      padding: 11px 18px;
+      background: #ffffff;
+      color: #143326;
+      border: 1px solid #d5dcd6;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-sizing: border-box;
+    }
+    .btn-continue-outline:hover {
+      background: #f6f7f4;
+    }
+    .summary-note {
+      text-align: center;
+      font-size: 0.76rem;
+      color: #7c8b83;
+      margin: 10px 0 0;
+    }
+
+    /* Card Đưa vào hành trình */
+    .journey-shortcut-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      background: #ffffff;
+      border: 1px solid #e4e8e3;
+      border-radius: 14px;
+      padding: 16px 18px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .journey-shortcut-card:hover {
+      border-color: #174934;
+      box-shadow: 0 4px 12px rgba(23, 73, 52, 0.08);
+    }
+    .journey-shortcut-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #e9f3ec;
+      color: #174934;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .journey-shortcut-text strong {
+      display: block;
+      font-size: 0.94rem;
+      color: #143326;
+      margin-bottom: 3px;
+    }
+    .journey-shortcut-text small {
+      display: block;
+      font-size: 0.78rem;
+      color: #5e6d65;
+      line-height: 1.4;
+    }
+
+    /* Card Lưu ý */
+    .cart-notice-card {
+      background: #fdf8eb;
+      border: 1px solid #f2e2b8;
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+    .cart-notice-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #143326;
+      margin: 0 0 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .cart-notice-list {
+      margin: 0;
+      padding-left: 18px;
+      font-size: 0.82rem;
+      color: #5a5343;
+      line-height: 1.6;
+    }
+    .cart-notice-list li {
+      margin-bottom: 4px;
+    }
+
+    @media (max-width: 920px) {
+      .cart-page-body .nav-menu {
+        display: none;
+      }
+      .cart-layout {
+        grid-template-columns: 1fr;
+      }
+      .cart-sidebar {
+        position: static;
+      }
+      .cart-controls-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .cart-subtotal-box {
+        grid-column: span 2;
+        text-align: left;
+      }
+    }
+  </style>
 </head>
-<body>
- <!-- Header đơn giản -->
- <header class="site-header">
-   <div class="container header-inner" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0;">
-     <a class="brand" href="index.html" style="text-decoration: none; font-weight: 700; font-size: 1.3rem; color: #173c2e;">
-       <img src="images/logo-icon.jpg" alt="" style="height: 35px; vertical-align: middle;"> Nét Việt
-     </a>
-     <a href="products.html" style="text-decoration: none; color: #b35e27; font-weight: 600;">← Tiếp tục khám phá</a>
-   </div>
- </header>
- <main class="container" style="padding: 40px 15px; min-height: 65vh;">
-   <h1 style="margin-bottom: 25px; font-size: 1.8rem; color: #173c2e;">Giỏ hàng của bạn</h1>
-   <!-- Thông báo khi giỏ hàng trống -->
-   <div id="empty-cart-message" style="display: none; text-align: center; padding: 50px 20px;">
-     <p style="font-size: 1.2rem; color: #666; margin-bottom: 15px;">🛒 Giỏ hàng của bạn hiện đang trống.</p>
-     <a href="products.html" class="button button-gold" style="padding: 10px 20px; text-decoration: none; border-radius: 6px;">
-       Khám phá trải nghiệm ngay
-     </a>
-   </div>
-   <!-- Bảng danh sách giỏ hàng -->
-   <div id="cart-content-wrapper">
-     <div style="overflow-x: auto;">
-       <table style="width: 100%; border-collapse: collapse; margin-bottom: 25px;">
-         <thead>
-           <tr style="border-bottom: 2px solid #eee; text-align: left;">
-             <th style="padding: 12px;">Trải nghiệm</th>
-             <th style="padding: 12px;">Đơn giá</th>
-             <th style="padding: 12px; text-align: center;">Số lượng</th>
-             <th style="padding: 12px;">Thành tiền</th>
-             <th style="padding: 12px; text-align: center;">Xóa</th>
-           </tr>
-         </thead>
-         <tbody id="cart-items-body"></tbody>
-       </table>
-     </div>
-     <!-- Tổng tiền thanh toán -->
-     <div style="display: flex; justify-content: flex-end; align-items: center; gap: 20px; border-top: 2px solid #eee; padding-top: 20px;">
-       <span style="font-size: 1.2rem;">Tổng thanh toán: <strong id="cart-total-price" style="color: #b35e27; font-size: 1.5rem;">0 đ</strong></span>
-       <button onclick="alert('Cảm ơn bạn! Đơn đặt chỗ đã được gửi thành công.')" class="button button-gold" style="padding: 12px 25px; font-size: 1rem; border-radius: 6px; border: none; cursor: pointer;">
-         Tiến hành đặt chỗ
-       </button>
-     </div>
-   </div>
- </main>
- <script src="js/products.js"></script>
- <script src="js/cart.js"></script>
+<body class="cart-page-body">
+
+  <!-- Thanh thông báo -->
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <!-- Header đồng bộ toàn website -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm">
+          <i class="fa-solid fa-magnifying-glass"></i>
+        </a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản">
+          <i class="fa-regular fa-user"></i>
+        </a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path>
+            <circle cx="10" cy="20" r="1"></circle>
+            <circle cx="18" cy="20" r="1"></circle>
+          </svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="cart-page-main">
+    <!-- Breadcrumb & Tiêu đề -->
+    <nav class="cart-breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Trang chủ</a>
+      <span>›</span>
+      <span class="current">Giỏ trải nghiệm</span>
+    </nav>
+
+    <div class="cart-hero-head">
+      <div class="cart-eyebrow">HÀNH TRÌNH KHÁM PHÁ VĂN HÓA</div>
+      <h1 class="cart-page-title">Giỏ trải nghiệm <em>của bạn</em></h1>
+      <p class="cart-page-subtitle">Kiểm tra danh sách trải nghiệm, lịch tham gia và chi phí trước khi thanh toán.</p>
+    </div>
+
+    <!-- Thông báo khi giỏ hàng trống -->
+    <div id="empty-cart-message" class="cart-box" style="display: none; text-align: center; padding: 56px 20px;">
+      <p style="font-size: 1.15rem; color: #5e6d65; margin-bottom: 18px;">🛒 Giỏ trải nghiệm của bạn hiện đang trống.</p>
+      <a href="products.html" class="button button-gold" style="padding: 11px 22px; text-decoration: none; border-radius: 8px;">
+        Khám phá trải nghiệm ngay
+      </a>
+    </div>
+
+    <!-- Giao diện 2 cột khi giỏ có sản phẩm -->
+    <div id="cart-content-wrapper" class="cart-layout">
+      <!-- Cột trái: Danh sách trải nghiệm -->
+      <section class="cart-box" aria-label="Danh sách trải nghiệm trong giỏ">
+        <div class="cart-list-header">
+          <h2 class="cart-list-heading">
+            <i class="fa-regular fa-calendar-check"></i>
+            Danh sách trải nghiệm (<span id="cart-items-count">0</span>)
+          </h2>
+          <button type="button" class="cart-clear-btn" onclick="clearCart()">
+            <i class="fa-regular fa-trash-can"></i> Xóa tất cả
+          </button>
+        </div>
+
+        <div id="cart-items-body"></div>
+      </section>
+
+      <!-- Cột phải: Tóm tắt & Lưu ý -->
+      <aside class="cart-sidebar">
+        <div class="cart-box">
+          <h2 class="summary-title">Tóm tắt giỏ trải nghiệm</h2>
+
+          <div class="summary-row">
+            <span>Số trải nghiệm đã chọn</span>
+            <strong id="summary-selected-count">0</strong>
+          </div>
+          <div class="summary-row">
+            <span>Tổng lượt tham gia</span>
+            <strong id="summary-total-guests">0 lượt</strong>
+          </div>
+
+          <hr class="summary-divider">
+
+          <!-- Liệt kê từng trải nghiệm đang được tick -->
+          <div id="summary-selected-list"></div>
+
+          <hr class="summary-divider">
+
+          <div class="summary-total-row">
+            <span>Tạm tính</span>
+            <strong id="cart-total-price">0đ</strong>
+          </div>
+
+          <button type="button" class="btn-checkout-primary" onclick="proceedToCheckout()">
+            Thanh toán
+          </button>
+          <a href="products.html" class="btn-continue-outline">
+            <i class="fa-regular fa-compass"></i> Tiếp tục khám phá
+          </a>
+          <p class="summary-note">Giá được xác nhận lại ở bước Thanh toán.</p>
+        </div>
+
+        <!-- Đưa vào hành trình của tôi -->
+        <button type="button" class="journey-shortcut-card" onclick="addSelectedToJourney()">
+          <div class="journey-shortcut-icon">
+            <i class="fa-regular fa-calendar-plus"></i>
+          </div>
+          <div class="journey-shortcut-text">
+            <strong>Đưa vào hành trình của tôi</strong>
+            <small>Lưu các trải nghiệm đã chọn vào một hành trình đang lập để sắp xếp lịch trình chi tiết.</small>
+          </div>
+          <i class="fa-solid fa-chevron-right" style="color: #6b7b73; margin-left: auto;"></i>
+        </button>
+
+        <!-- Lưu ý -->
+        <div class="cart-notice-card">
+          <h3 class="cart-notice-title">
+            <span style="color: #d49b2a;">✦</span> Lưu ý
+          </h3>
+          <ul class="cart-notice-list">
+            <li>Giỏ trải nghiệm chỉ lưu thông tin tạm thời, <strong>không giữ chỗ</strong>.</li>
+            <li>Số chỗ trống được cập nhật theo từng lịch và có thể thay đổi.</li>
+            <li>Bạn có thể chỉnh sửa ngày, số lượng hoặc xóa trải nghiệm trước khi thanh toán.</li>
+          </ul>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Footer đồng bộ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand footer-logo" href="index.html">
+          <img src="images/logo-icon.jpg" alt="" style="height: 32px; border-radius: 50%; vertical-align: middle;">
+          <span>Nét Việt</span>
+        </a>
+        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+      </div>
+      <div class="footer-column">
+        <h3>NÉT VIỆT</h3>
+        <a href="about.html">Về chúng tôi</a>
+        <a href="journey.html">Hành trình</a>
+        <a href="guide.html">Cẩm nang</a>
+      </div>
+      <div class="footer-column">
+        <h3>KHÁM PHÁ</h3>
+        <a href="products.html">Tất cả trải nghiệm</a>
+        <a href="products.html?category=craft#danh-sach">Làng nghề thủ công</a>
+        <a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a>
+      </div>
+      <div class="footer-column">
+        <h3>HỖ TRỢ</h3>
+        <a href="about.html#contact">Liên hệ</a>
+        <a href="policies.html">Chính sách &amp; hỗ trợ</a>
+        <a href="account.html">Tài khoản</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+      <p>Được xây dựng với tình yêu dành cho bản sắc Việt.</p>
+    </div>
+  </footer>
+
+  <script src="js/products.js"></script>
+  <script src="js/cart.js"></script>
+
+  <script src="js/layout.js"></script>
 </body>
 </html>
