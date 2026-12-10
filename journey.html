@@ -6,7 +6,6 @@
   <meta name="description" content="Tự thiết kế hành trình khám phá văn hóa Việt cùng Nét Việt.">
   <title>Hành trình của bạn - Nét Việt</title>
   <link rel="stylesheet" href="css/style.css">
-  
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body class="about-page">
@@ -14,23 +13,23 @@
     VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
   </div>
 
-  <header class="site-header">
+  <header class="site-header" id="top">
     <div class="header-container">
       <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
         <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
         <span class="logo-text">Nét Việt</span>
       </a>
       <nav class="nav-menu" aria-label="Điều hướng chính">
-  <a href="index.html" class="nav-link">Trang chủ</a>
-  <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
-  <a href="journey.html" class="nav-link">Hành trình</a>
-  <a href="guide.html" class="nav-link active" aria-current="page">Cẩm nang</a>
-  <a href="policies.html" class="nav-link active" aria-current="page">Chính sách</a>
-  <a href="about.html" class="nav-link">Về chúng tôi</a>
-</nav>
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link active" aria-current="page">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
       <div class="header-actions">
         <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
-        <a class="icon-btn" href="about.html#contact" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
         <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
           <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
@@ -365,38 +364,39 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container">
-      <div class="footer-grid">
-        <div>
-          <h5>Nét Việt</h5>
-          <p>Nền tảng kết nối du khách với văn hóa bản địa Việt Nam qua các trải nghiệm làng nghề, thủ công và đặc sản.</p>
-        </div>
-        <div class="footer-col">
-          <h5>Khám phá</h5>
-          <ul>
-            <li><a href="products.html">Tất cả trải nghiệm</a></li>
-            <li><a href="products.html?category=craft#danh-sach">Làng nghề truyền thống</a></li>
-            <li><a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Về Nét Việt</h5>
-          <ul>
-            <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
-            <li><a href="hanh-trinh.html">Hành trình của bạn</a></li>
-            <li><a href="products.html#cam-nang">Nhật Kí Hành Trình</a></li>
-          </ul>
-        </div>
-        <div class="footer-col">
-          <h5>Kết nối</h5>
-          <ul>
-            <li><a href="mailto:hello@netviet.example">Email: hello@netviet.example</a></li>
-            <li><span>Việt Nam</span></li>
-            <li><a href="#">Trở về đầu trang &uarr;</a></li>
-          </ul>
-        </div>
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a class="brand" href="index.html">
+          <img src="images/logo-icon.jpg" alt="">
+          <span>Nét Việt</span>
+        </a>
+        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
       </div>
-      <div class="footer-bottom">&copy; 2026 Nét Việt – Sản phẩm học tập môn Phát triển ứng dụng thương mại điện tử. Nội dung và giá trên trang là dữ liệu minh họa.</div>
+      <div class="footer-column">
+        <h2>NÉT VIỆT</h2>
+        <a href="index.html">Trang chủ</a>
+        <a href="about.html">Về chúng tôi</a>
+        <a href="journey.html">Hành trình</a>
+        <a href="guide.html">Cẩm nang</a>
+      </div>
+      <div class="footer-column">
+        <h2>KHÁM PHÁ</h2>
+        <a href="products.html">Tất cả trải nghiệm</a>
+        <a href="products.html?category=craft#danh-sach">Làng nghề</a>
+        <a href="products.html?category=culture#danh-sach">Văn hóa</a>
+        <a href="products.html?category=nature#danh-sach">Thiên nhiên</a>
+        <a href="products.html?category=food#danh-sach">Ẩm thực</a>
+      </div>
+      <div class="footer-column">
+        <h2>HỖ TRỢ</h2>
+        <a href="mailto:hello@netviet.vn">hello@netviet.vn</a>
+        <a href="about.html#contact">Liên hệ</a>
+        <a href="policies.html">Chính sách</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+      <a href="#top">Lên đầu trang ↑</a>
     </div>
   </footer>
 

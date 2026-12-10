@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nhật ký hành trình | Nét Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body.diary-page {
+      background-color: #eef3ee;
+      color: #163729;
+      font-family: 'Manrope', sans-serif;
+    }
+
+    /* Header đồng bộ dự phòng */
+    .diary-page .site-header { background: #ffffff; border-bottom: 1px solid #e6eae5; }
+    .diary-page .header-container {
+      max-width: 1200px; margin: 0 auto; padding: 14px 20px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    }
+    .diary-page .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: #143326; font-weight: 800; font-size: 1.25rem; }
+    .diary-page .logo-img { height: 36px; width: 36px; object-fit: cover; border-radius: 50%; }
+    .diary-page .nav-menu { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .diary-page .nav-link { text-decoration: none; color: #2c4036; font-weight: 600; font-size: 0.92rem; }
+    .diary-page .nav-link:hover, .diary-page .nav-link.active { color: #b35e27; }
+    .diary-page .header-actions { display: flex; align-items: center; gap: 16px; }
+    .diary-page .icon-btn, .diary-page .cart-link { position: relative; display: inline-flex; align-items: center; color: #143326; text-decoration: none; font-size: 1.05rem; }
+    .diary-page .cart-link svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .diary-page .cart-count-badge {
+      position: absolute; top: -7px; right: -9px; background: #b35e27; color: #fff;
+      font-size: 0.7rem; font-weight: 700; min-width: 18px; height: 18px; padding: 0 4px;
+      border-radius: 999px; display: flex; align-items: center; justify-content: center;
+    }
+
+    .diary-container { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+
+    /* Hero */
+    .diary-hero {
+      background: linear-gradient(180deg, #f9fbf8 0%, #eef3ee 100%);
+      padding: 36px 0 32px;
+      border-bottom: 1px solid #dfe6df;
+    }
+    .diary-hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 0.95fr;
+      gap: 32px;
+      align-items: center;
+    }
+    .diary-eyebrow {
+      font-size: 0.76rem; font-weight: 700; letter-spacing: 0.08em;
+      color: #c58b2a; text-transform: uppercase; margin-bottom: 10px;
+    }
+    .diary-hero-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.75rem; line-height: 1.15; margin: 0 0 12px; color: #163729;
+    }
+    .diary-hero-title em { font-style: italic; color: #c08a2d; }
+    .diary-hero-lead { font-size: 1.12rem; font-weight: 600; color: #2d4c3e; margin: 0 0 10px; line-height: 1.45; }
+    .diary-hero-desc { font-size: 0.92rem; color: #5b6d64; margin: 0 0 18px; line-height: 1.6; }
+    .diary-hero-highlights {
+      display: flex; flex-wrap: wrap; gap: 16px;
+      font-size: 0.82rem; font-weight: 600; color: #445a4f;
+    }
+    .diary-hero-highlights span { display: inline-flex; align-items: center; gap: 6px; }
+    .diary-hero-highlights i { color: #c58b2a; }
+
+    .diary-hero-visual { position: relative; padding-bottom: 20px; }
+    .diary-hero-photo {
+      width: 100%; height: 245px; object-fit: cover;
+      border-radius: 18px; border: 6px solid #ffffff;
+      box-shadow: 0 14px 32px rgba(16, 45, 35, 0.14);
+      transform: rotate(-1.5deg);
+      display: block;
+    }
+    .diary-travel-note {
+      position: absolute; right: 10px; bottom: 0;
+      background: #fffdf6; border: 1px solid #eadfbf;
+      border-radius: 10px; padding: 12px 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      transform: rotate(-3deg); max-width: 215px;
+    }
+    .diary-travel-note span { display: block; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.08em; color: #b88428; }
+    .diary-travel-note strong { font-family: 'Playfair Display', serif; font-size: 1rem; color: #163729; display: block; margin: 3px 0; }
+    .diary-travel-note small { font-size: 0.72rem; color: #6c7a72; }
+
+    /* Thanh tiến độ check-in */
+    .diary-progress-card {
+      background: #ffffff; border: 1px solid #e1e8e2; border-radius: 16px;
+      padding: 16px 22px; margin: 24px 0 32px;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap;
+      box-shadow: 0 4px 14px rgba(16, 45, 35, 0.04);
+    }
+    .diary-progress-left { display: flex; align-items: center; gap: 16px; }
+    .diary-progress-thumb { width: 88px; height: 58px; object-fit: cover; border-radius: 10px; }
+    .diary-progress-left span.tag { font-size: 0.7rem; font-weight: 700; color: #b88428; letter-spacing: 0.06em; }
+    .diary-progress-left h2 { font-family: 'Playfair Display', serif; font-size: 1.25rem; margin: 2px 0 4px; }
+    .diary-progress-left p { margin: 0; font-size: 0.8rem; color: #5f7067; }
+    .diary-progress-right { min-width: 220px; text-align: right; }
+    .diary-progress-num { font-size: 1.35rem; font-weight: 800; color: #174934; }
+    .diary-progress-num small { font-size: 0.8rem; font-weight: 600; color: #6b7b73; margin-left: 6px; }
+    .diary-bar-bg { height: 7px; background: #e3ebe5; border-radius: 99px; overflow: hidden; margin-top: 6px; }
+    .diary-bar-fill { height: 100%; background: #174934; border-radius: 99px; transition: width 0.3s; }
+
+    /* Tiêu đề Sổ nhật ký & 2 nút hành động */
+    .diary-book-head {
+      display: flex; justify-content: space-between; align-items: flex-end; gap: 16px;
+      margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .diary-book-head h2 { font-family: 'Playfair Display', serif; font-size: 2rem; margin: 0 0 6px; color: #163729; }
+    .diary-book-head h2 em { font-style: italic; color: #c08a2d; }
+    .diary-book-head p { margin: 0; font-size: 0.9rem; color: #5c6e65; }
+    .diary-head-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn-diary-outline {
+      padding: 10px 16px; border-radius: 10px; border: 1px solid #cfd8d1;
+      background: #ffffff; color: #163729; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn-diary-primary {
+      padding: 10px 18px; border-radius: 10px; border: none;
+      background: #174934; color: #ffffff; font-weight: 700; font-size: 0.86rem; cursor: pointer;
+    }
+    .btn-diary-primary:hover { background: #113626; }
+
+    /* Khung bao cuốn sổ (nền xám rêu nhẹ) */
+    .diary-desk {
+      background: #e2e8e0;
+      border: 1px solid #d2dad1;
+      border-radius: 22px;
+      padding: 20px 26px 24px;
+      margin-bottom: 26px;
+    }
+    .diary-desk-top {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.08em; color: #67776e;
+      margin-bottom: 14px;
+    }
+
+    /* Cuốn sổ mở 2 trang */
+    .diary-book-spread {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 18px 36px rgba(18, 42, 31, 0.14);
+      background: #fcf7eb;
+      min-height: 470px;
+      position: relative;
+    }
+    .diary-page-sheet {
+      padding: 34px 32px 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+    }
+    .diary-page-left {
+      background: linear-gradient(90deg, #fcf7eb 88%, #f1e9d6 100%);
+      border-right: 1px solid #e2d8c2;
+    }
+    .diary-page-right {
+      background: linear-gradient(270deg, #fcf7eb 90%, #f3ecda 100%);
+    }
+
+    /* Trang bìa bên trái */
+    .diary-cover-inner {
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+    }
+    .diary-cover-kicker {
+      font-size: 0.74rem; font-weight: 700; letter-spacing: 0.12em;
+      color: #a97c2c; margin-bottom: 10px;
+    }
+    .diary-cover-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem; line-height: 1.2; margin: 0 0 22px; color: #163729;
+    }
+    .diary-cover-title em { display: block; font-style: italic; color: #c08a2d; }
+
+    /* Khung ảnh Polaroid (dùng chung cả trang bìa và trang kỷ niệm up ảnh) */
+    .polaroid-frame {
+      background: #ffffff;
+      padding: 10px 10px 14px;
+      border-radius: 6px;
+      box-shadow: 0 10px 24px rgba(25, 38, 30, 0.14);
+      position: relative;
+      max-width: 280px;
+      width: 100%;
+      margin: 0 auto;
+    }
+    .polaroid-frame.tilted-left { transform: rotate(-2deg); }
+    .polaroid-frame.tilted-right { transform: rotate(1.2deg); max-width: 340px; }
+    .polaroid-tape {
+      position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+      width: 72px; height: 22px; background: rgba(226, 211, 182, 0.85);
+      border-radius: 2px; z-index: 3;
+    }
+    .polaroid-upload-area {
+      position: relative;
+      width: 100%;
+      height: 190px;
+      background: #f3f5f1;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      border-radius: 2px;
+    }
+    .polaroid-upload-area img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .polaroid-upload-overlay {
+      position: absolute; inset: 0;
+      background: rgba(16, 45, 35, 0.56);
+      color: #ffffff;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+      font-size: 0.84rem; font-weight: 700;
+      opacity: 0; transition: opacity 0.2s;
+    }
+    .polaroid-upload-area:hover .polaroid-upload-overlay,
+    .polaroid-upload-area.is-empty .polaroid-upload-overlay {
+      opacity: 1;
+    }
+    .polaroid-upload-area.is-empty .polaroid-upload-overlay {
+      background: #f4efe2;
+      color: #6f5d3b;
+      border: 2px dashed #d3c29c;
+    }
+    .polaroid-caption {
+      text-align: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: #5e6a61;
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    /* Trang nhật ký điểm dừng */
+    .diary-stop-top {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .diary-stop-date { font-size: 0.8rem; font-weight: 700; color: #8c7b5c; letter-spacing: 0.04em; }
+    .diary-checkin-stamp {
+      padding: 4px 12px; border-radius: 99px; font-size: 0.7rem; font-weight: 800;
+      letter-spacing: 0.06em; cursor: pointer; border: 1.5px solid;
+      background: transparent;
+    }
+    .diary-checkin-stamp.done { border-color: #6b8e78; color: #2f6b47; background: #edf6ef; }
+    .diary-checkin-stamp.pending { border-color: #d6a456; color: #9c621d; background: #fdf4e4; }
+
+    .diary-quote-box {
+      font-family: 'Playfair Display', serif;
+      font-style: italic;
+      font-size: 1.12rem;
+      line-height: 1.65;
+      color: #253b31;
+      margin: 20px 0 12px;
+      cursor: pointer;
+      padding: 8px 10px;
+      border-radius: 8px;
+      transition: background 0.2s;
+    }
+    .diary-quote-box:hover { background: rgba(212, 180, 114, 0.14); }
+    .diary-stop-footer {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.78rem; color: #7a7362; border-top: 1px solid #ebe2ce; padding-top: 10px;
+    }
+
+    /* Thanh lật trang dưới sổ */
+    .diary-pagination {
+      display: flex; justify-content: center; align-items: center; gap: 18px;
+      margin-top: 18px;
+    }
+    .diary-nav-btn {
+      padding: 8px 16px; border-radius: 8px; border: 1px solid #cfd8d1;
+      background: #ffffff; color: #163729; font-size: 0.84rem; font-weight: 700; cursor: pointer;
+    }
+    .diary-nav-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .diary-dots { display: flex; gap: 7px; align-items: center; }
+    .diary-dot { width: 8px; height: 8px; border-radius: 99px; background: #bcc7bd; transition: all 0.2s; }
+    .diary-dot.active { width: 22px; background: #174934; }
+
+    /* 3 Thẻ hướng dẫn bên dưới */
+    .diary-features-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 56px;
+    }
+    .diary-feature-card {
+      background: #ffffff; border: 1px solid #e1e8e2; border-radius: 14px;
+      padding: 18px; display: flex; gap: 14px; align-items: flex-start;
+    }
+    .diary-feature-icon {
+      width: 34px; height: 34px; border-radius: 9px; background: #e8f2eb; color: #174934;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .diary-feature-card h3 { margin: 0 0 4px; font-size: 0.94rem; color: #163729; }
+    .diary-feature-card p { margin: 0; font-size: 0.8rem; color: #5f7067; line-height: 1.5; }
+
+    /* Modal Chỉnh sửa kỷ niệm */
+    .diary-modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 34, 26, 0.52);
+      display: flex; align-items: center; justify-content: center; padding: 20px; z-index: 999;
+    }
+    .diary-modal-backdrop[hidden] { display: none !important; }
+    .diary-modal {
+      background: #ffffff; border-radius: 18px; padding: 24px; max-width: 500px; width: 100%;
+      box-shadow: 0 20px 44px rgba(0,0,0,0.2);
+    }
+    .diary-modal h3 { font-family: 'Playfair Display', serif; margin: 0 0 14px; font-size: 1.4rem; }
+    .diary-form-group { margin-bottom: 14px; }
+    .diary-form-group label { display: block; font-size: 0.84rem; font-weight: 700; margin-bottom: 6px; color: #2b4539; }
+    .diary-form-group select,
+    .diary-form-group input[type="text"],
+    .diary-form-group textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #d3dcd5; border-radius: 8px;
+      font-family: inherit; font-size: 0.9rem; box-sizing: border-box;
+    }
+    .diary-modal-preview {
+      width: 100%; height: 150px; object-fit: cover; border-radius: 8px;
+      border: 1px solid #e1e8e2; margin-top: 8px; display: block;
+    }
+
+    @media (max-width: 900px) {
+      .diary-page .nav-menu { display: none; }
+      .diary-hero-grid, .diary-book-spread, .diary-features-grid { grid-template-columns: 1fr; }
+      .diary-page-left { border-right: none; border-bottom: 1px solid #e2d8c2; }
+    }
+    @media print {
+      .site-header, .announcement-bar, .site-footer, .diary-head-actions, .diary-pagination, .polaroid-upload-overlay {
+        display: none !important;
+      }
+    }
+  </style>
+</head>
+<body class="diary-page">
+
+  <!-- Thanh thông báo -->
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <!-- Header đồng bộ -->
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link active" aria-current="page">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path>
+            <circle cx="10" cy="20" r="1"></circle>
+            <circle cx="18" cy="20" r="1"></circle>
+          </svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero -->
+    <section class="diary-hero">
+      <div class="diary-container diary-hero-grid">
+        <div>
+          <div class="diary-eyebrow">— LƯU GIỮ DẤU CHÂN VĂN HÓA</div>
+          <h1 class="diary-hero-title">Nhật ký <em>hành trình</em></h1>
+          <p class="diary-hero-lead">Mỗi điểm đến, một kỷ niệm.<br>Mỗi hành trình, một câu chuyện.</p>
+          <p class="diary-hero-desc">Bạn lưu lại khoảnh khắc, Nét Việt giúp bạn kết nối chúng thành một cuốn sổ lưu niệm của riêng mình.</p>
+          <div class="diary-hero-highlights">
+            <span><i class="fa-solid fa-wand-magic-sparkles"></i> Chạm để check-in</span>
+            <span><i class="fa-regular fa-images"></i> Tự động tạo album</span>
+            <span><i class="fa-regular fa-bookmark"></i> Lưu giữ dài lâu</span>
+          </div>
+        </div>
+
+        <div class="diary-hero-visual">
+          <img class="diary-hero-photo" src="images/about-landscape.jpg" alt="Nhật ký hành trình Sapa">
+          <div class="diary-travel-note">
+            <span>NÉT VIỆT • TRAVEL DIARY</span>
+            <strong>Những dấu chân đáng nhớ</strong>
+            <small>SAPA • 2026</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="diary-container">
+      <!-- Thanh tiến độ -->
+      <section class="diary-progress-card">
+        <div class="diary-progress-left">
+          <img class="diary-progress-thumb" src="images/about-landscape.jpg" alt="">
+          <div>
+            <span class="tag">HÀNH TRÌNH ĐÃ ĐẶT • DỮ LIỆU MINH HỌA</span>
+            <h2 id="diary-journey-title">Sapa – Theo dấu những mùa vàng</h2>
+            <p id="diary-journey-meta">📍 Sa Pa, Lào Cai  •  📅 20 – 21/09/2026  •  ⏱️ 2 ngày 1 đêm</p>
+          </div>
+        </div>
+        <div class="diary-progress-right">
+          <div class="diary-progress-num">
+            <span id="diary-checkin-text">3/4</span> <small>điểm đã check-in</small>
+          </div>
+          <div class="diary-bar-bg">
+            <div class="diary-bar-fill" id="diary-checkin-bar" style="width: 75%;"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Sổ nhật ký hành trình -->
+      <section>
+        <div class="diary-book-head">
+          <div>
+            <div class="diary-eyebrow">— MỘT CUỐN SỔ CỦA RIÊNG BẠN</div>
+            <h2>Sổ nhật ký <em>hành trình</em></h2>
+            <p>Hình ảnh, lời kể và dấu check-in được tự động sắp xếp theo hành trình. Bấm vào khung ảnh Polaroid để tải ảnh của bạn lên.</p>
+          </div>
+          <div class="diary-head-actions">
+            <button type="button" class="btn-diary-outline" id="btn-edit-memory">
+              <i class="fa-solid fa-pen"></i> Chỉnh sửa kỷ niệm
+            </button>
+            <button type="button" class="btn-diary-primary" id="btn-save-diary">
+              <i class="fa-regular fa-floppy-disk"></i> Lưu kỷ niệm
+            </button>
+          </div>
+        </div>
+
+        <div class="diary-desk">
+          <div class="diary-desk-top">
+            <span>← NÉT VIỆT TRAVEL DIARY</span>
+            <span id="diary-page-label">TRANG 01–02</span>
+            <span>MADE OF MEMORIES →</span>
+          </div>
+
+          <div class="diary-book-spread" id="diary-book-spread"></div>
+
+          <div class="diary-pagination">
+            <button type="button" class="diary-nav-btn" id="btn-prev-spread">← Trang trước</button>
+            <div class="diary-dots" id="diary-dots"></div>
+            <button type="button" class="diary-nav-btn" id="btn-next-spread">Trang tiếp →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 thẻ hướng dẫn ở đáy -->
+      <section class="diary-features-grid">
+        <div class="diary-feature-card">
+          <div class="diary-feature-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div>
+          <div>
+            <h3>Nhật ký tự động cập nhật</h3>
+            <p>Mỗi lần bạn lưu một kỷ niệm tại điểm đến, trang sổ tương ứng sẽ được tạo và chèn đúng thứ tự.</p>
+          </div>
+        </div>
+        <div class="diary-feature-card">
+          <div class="diary-feature-icon"><i class="fa-regular fa-pen-to-square"></i></div>
+          <div>
+            <h3>Chỉnh sửa bất cứ lúc nào</h3>
+            <p>Dễ dàng bấm trực tiếp vào ảnh để tải ảnh mới hoặc sửa cảm nhận, dấu check-in ngay trong album.</p>
+          </div>
+        </div>
+        <div class="diary-feature-card" style="cursor:pointer;" onclick="window.print()" title="Nhấn để in hoặc xuất PDF">
+          <div class="diary-feature-icon"><i class="fa-solid fa-file-arrow-down"></i></div>
+          <div>
+            <h3>Lưu giữ và xem lại (Xuất PDF)</h3>
+            <p>Dữ liệu được lưu trên trình duyệt. Bạn có thể bấm vào đây để in hoặc chọn "Lưu thành PDF" cuốn nhật ký.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Input ẩn dùng để chọn ảnh từ máy khách hàng -->
+  <input type="file" id="diary-photo-input" accept="image/*" hidden>
+
+  <!-- Modal chỉnh sửa kỷ niệm -->
+  <div class="diary-modal-backdrop" id="diary-edit-modal" hidden>
+    <div class="diary-modal" role="dialog" aria-modal="true" aria-labelledby="modal-diary-title">
+      <h3 id="modal-diary-title">Chỉnh sửa trang nhật ký</h3>
+      <form id="diary-edit-form">
+        <div class="diary-form-group">
+          <label for="edit-stop-select">Điểm dừng trong hành trình</label>
+          <select id="edit-stop-select"></select>
+        </div>
+        <div class="diary-form-group">
+          <label for="edit-photo-file">Tải ảnh kỷ niệm mới (chọn từ máy)</label>
+          <input type="file" id="edit-photo-file" accept="image/*">
+          <img id="edit-photo-preview" class="diary-modal-preview" src="" alt="Xem trước ảnh kỷ niệm">
+        </div>
+        <div class="diary-form-group">
+          <label for="edit-caption-input">Tiêu đề nhỏ dưới ảnh Polaroid</label>
+          <input type="text" id="edit-caption-input" maxlength="60" required>
+        </div>
+        <div class="diary-form-group">
+          <label for="edit-story-input">Lời kể / Cảm nhận kỷ niệm</label>
+          <textarea id="edit-story-input" rows="4" maxlength="300" required></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px;">
+          <button type="button" class="btn-diary-outline" id="btn-close-modal">Đóng</button>
+          <button type="submit" class="btn-diary-primary">Cập nhật trang sổ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Footer đồng bộ -->
+  <footer class="site-footer">
+    <div class="container footer-grid">
+      <div class="footer-brand">
+        <a class="brand footer-logo" href="index.html">
+          <img src="images/logo-icon.jpg" alt="" style="height: 32px; border-radius: 50%; vertical-align: middle;">
+          <span>Nét Việt</span>
+        </a>
+        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+      </div>
+      <div class="footer-column">
+        <h3>NÉT VIỆT</h3>
+        <a href="about.html">Về chúng tôi</a>
+        <a href="journey.html">Hành trình</a>
+        <a href="guide.html">Cẩm nang</a>
+      </div>
+      <div class="footer-column">
+        <h3>KHÁM PHÁ</h3>
+        <a href="products.html">Tất cả trải nghiệm</a>
+        <a href="products.html?category=craft#danh-sach">Làng nghề thủ công</a>
+        <a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a>
+      </div>
+      <div class="footer-column">
+        <h3>HỖ TRỢ</h3>
+        <a href="about.html#contact">Liên hệ</a>
+        <a href="policies.html">Chính sách &amp; hỗ trợ</a>
+        <a href="account.html">Tài khoản</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+      <p>Được xây dựng với tình yêu dành cho bản sắc Việt.</p>
+    </div>
+  </footer>
+
+  <script src="js/cart.js"></script>
+  <script src="js/journey-diary.js"></script>
+</body>
+</html>
