@@ -800,6 +800,48 @@
             .footer-grid { grid-template-columns: 1fr; }
             .footer-bottom { flex-direction: column; align-items: flex-start; }
         }
+        /* CSS riêng cho chế độ Đăng nhập Quản trị (Admin) */
+       .auth-admin-2fa {
+           width: 100%;
+           min-height: 44px;
+           border: 1.5px solid #e5cfa3;
+           border-radius: var(--nv-radius-sm, 8px);
+           background: #fffdf8;
+           color: #163729;
+           font-size: 13.5px;
+           font-weight: 700;
+           display: inline-flex;
+           align-items: center;
+           justify-content: center;
+           gap: 8px;
+           cursor: pointer;
+           transition: background 0.15s ease, border-color 0.15s ease;
+       }
+       .auth-admin-2fa:hover {
+           background: #fdf6e6;
+           border-color: #c89b3c;
+       }
+       .auth-admin-note {
+           display: flex;
+           align-items: center;
+           justify-content: center;
+           gap: 6px;
+           margin: 14px 0 0;
+           font-size: 12px;
+           color: #78857e;
+       }
+       .auth-admin-support {
+           margin: 16px 0 0;
+           padding-top: 14px;
+           border-top: 1px solid #eef1ee;
+           text-align: center;
+           font-size: 12.5px;
+           color: #78857e;
+       }
+       .auth-admin-support a {
+           color: #174934;
+           font-weight: 700;
+       }
     </style>
 </head>
 <body class="account-page">
@@ -858,6 +900,7 @@
                         <div class="auth-mode-tabs" role="tablist" aria-label="Chế độ tài khoản">
                             <button class="auth-mode-tab" type="button" role="tab" aria-selected="true" data-auth-mode="login">Đăng nhập</button>
                             <button class="auth-mode-tab" type="button" role="tab" aria-selected="false" data-auth-mode="register">Tạo tài khoản</button>
+                            <button class="auth-mode-tab" type="button" role="tab" aria-selected="false" data-auth-mode="admin">Quản trị</button>
                         </div>
 
                         <!-- LOGIN VIEW -->
@@ -972,6 +1015,46 @@
                                 <p class="auth-switch">Đã có tài khoản? <a href="account.html?mode=login" data-auth-mode="login">Đăng nhập</a></p>
                             </form>
                         </section>
+                        <!-- ADMIN LOGIN VIEW -->
+                       <section class="auth-view" id="admin-view" data-auth-view="admin" aria-labelledby="admin-title" hidden>
+                           <p class="auth-eyebrow" style="color: #b88428;">CHÀO MỪNG TRỞ LẠI VỚI NÉT VIỆT ADMIN</p>
+                           <h2 class="auth-title" id="admin-title" tabindex="-1">Đăng nhập <em>quản trị</em></h2>
+                           <p class="auth-intro">Truy cập hệ thống quản trị để quản lý đặt chỗ, lịch tổ chức, nội dung và vận hành Nét Việt.</p>
+                           <form class="auth-form" id="admin-login-form" novalidate>
+                               <div class="auth-field">
+                                   <label for="admin-email">Tên người dùng <span class="required" aria-hidden="true">*</span></label>
+                                   <input id="admin-email" name="email" type="email" autocomplete="username" placeholder="admin@netviet.vn" maxlength="120" required>
+                                   <span class="auth-field-error" data-error-for="admin-email"></span>
+                               </div>
+                               <div class="auth-field">
+                                   <label for="admin-password">Mật khẩu <span class="required" aria-hidden="true">*</span></label>
+                                   <div class="auth-input-wrap">
+                                       <input id="admin-password" name="password" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu" required>
+                                       <button class="auth-password-toggle" type="button" data-password-toggle="admin-password" aria-label="Hiện mật khẩu" aria-pressed="false">
+                                           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></svg>
+                                       </button>
+                                   </div>
+                                   <span class="auth-field-error" data-error-for="admin-password"></span>
+                               </div>
+                               <div class="auth-options">
+                                   <label class="auth-check"><input type="checkbox" id="admin-remember"><span>Ghi nhớ đăng nhập</span></label>
+                                   <button class="auth-text-link" type="button" data-password-reset>Quên mật khẩu?</button>
+                               </div>
+                               <button class="auth-submit" type="submit" style="letter-spacing: 0.05em;">
+                                   <span>ĐĂNG NHẬP</span>
+                               </button>
+                               <p class="auth-feedback" id="admin-feedback" role="status" aria-live="polite"></p>
+                               <div class="auth-divider"><span>Hoặc xác thực bổ sung</span></div>
+                               <button class="auth-admin-2fa" type="button" id="btn-admin-2fa">
+                                   <span>🛡️ Xác thực hai bước (2FA)</span>
+                               </button>
+                               <p class="auth-admin-note">🔒 Khu vực dành cho nhân sự được cấp quyền.</p>
+                               <p class="auth-admin-support">
+                                   Cần hỗ trợ truy cập? <a href="about.html#contact">Liên hệ quản trị hệ thống</a>
+                               </p>
+                           </form>
+                       </section>
+
                     </div>
                 </section>
             </div>
