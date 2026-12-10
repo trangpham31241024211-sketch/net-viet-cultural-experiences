@@ -48,32 +48,62 @@
     /* ------------------------------------------------------------
        2. Mode Switching (Login / Register)
     ------------------------------------------------------------ */
-    const getModeFromUrl = () =>
-        new URLSearchParams(window.location.search).get("mode") === "register" ? "register" : "login";
-
-    const setMode = (mode, updateHistory = false) => {
-        const activeMode = mode === "register" ? "register" : "login";
-
-        views.forEach((view) => {
-            view.hidden = view.dataset.authView !== activeMode;
-        });
-        modeTabs.forEach((tab) => {
-            tab.setAttribute("aria-selected", String(tab.dataset.authMode === activeMode));
-        });
-
-        clearAllErrors(loginForm);
-        clearAllErrors(registerForm);
-        setFeedback(loginFeedback, "");
-        setFeedback(registerFeedback, "");
-
-        document.title = activeMode === "register" ? "Tạo tài khoản | Nét Việt" : "Đăng nhập | Nét Việt";
-
-        if (updateHistory) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("mode", activeMode);
-            window.history.pushState({ mode: activeMode }, "", url);
-        }
-    };
+    const artImg = $(".auth-art > img");
+   const artKicker = $(".auth-art-kicker");
+   const artHeading = $(".auth-art h1");
+   const artDesc = $(".auth-art-description");
+   const artNote = $(".auth-art-note");
+   const ART_CONTENT = {
+       customer: {
+           img: "images/about-landscape.jpg",
+           kicker: "Hành trình chạm đến bản sắc",
+           heading: "Mỗi vùng đất,<br><em>một câu chuyện.</em>",
+           desc: "Gặp gỡ con người bản địa, tự tay trải nghiệm làng nghề và khám phá những câu chuyện làm nên vẻ đẹp văn hóa Việt Nam.",
+           note: "Đi để hiểu. Trải nghiệm để nhớ."
+       },
+       admin: {
+           img: "images/about-heritage.jpg",
+           kicker: "HỆ THỐNG QUẢN TRỊ NÉT VIỆT",
+           heading: "Quản trị<br><em>Nét Việt</em>",
+           desc: "Quản lý đặt chỗ, lịch tổ chức, nội dung và vận hành toàn bộ hệ thống Nét Việt.",
+           note: "“Kết nối trải nghiệm Việt một cách bền vững.”"
+       }
+   };
+   const getModeFromUrl = () => {
+       const m = new URLSearchParams(window.location.search).get("mode");
+       if (m === "register" || m === "admin") return m;
+       return "login";
+   };
+   const setMode = (mode, updateHistory = false) => {
+       const activeMode = (mode === "register" || mode === "admin") ? mode : "login";
+       views.forEach((view) => {
+           view.hidden = view.dataset.authView !== activeMode;
+       });
+       modeTabs.forEach((tab) => {
+           tab.setAttribute("aria-selected", String(tab.dataset.authMode === activeMode));
+       });
+       // Đổi ảnh & nội dung cột bên trái khi chuyển sang Admin
+       const art = activeMode === "admin" ? ART_CONTENT.admin : ART_CONTENT.customer;
+       if (artImg) artImg.src = art.img;
+       if (artKicker) artKicker.textContent = art.kicker;
+       if (artHeading) artHeading.innerHTML = art.heading;
+       if (artDesc) artDesc.textContent = art.desc;
+       if (artNote) artNote.textContent = art.note;
+       clearAllErrors(loginForm);
+       clearAllErrors(registerForm);
+       clearAllErrors($("#admin-login-form"));
+       setFeedback(loginFeedback, "");
+       setFeedback(registerFeedback, "");
+       setFeedback($("#admin-feedback"), "");
+       if (activeMode === "register") document.title = "Tạo tài khoản | Nét Việt";
+       else if (activeMode === "admin") document.title = "Đăng nhập quản trị | Nét Việt";
+       else document.title = "Đăng nhập | Nét Việt";
+       if (updateHistory) {
+           const url = new URL(window.location.href);
+           url.searchParams.set("mode", activeMode);
+           window.history.pushState({ mode: activeMode }, "", url);
+       }
+   };
 
     modeTriggers.forEach((trigger) => {
         trigger.addEventListener("click", (e) => {
@@ -142,41 +172,29 @@
         if (e.target.matches("input")) setFieldError(e.target, "");
     });
 
-    loginForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        setFeedback(loginFeedback, "");
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!loginForm.reportValidity()) return;
 
-        const emailVal = loginEmail?.value.trim() || "";
-        const passInput = $("#login-password");
-        const passVal = passInput?.value || "";
-        let hasError = false;
+  const email = document.querySelector('#login-email').value.trim();
+  const password = document.querySelector('#login-password').value;
 
-        if (!isValidEmail(emailVal)) {
-            setFieldError(loginEmail, "Vui lòng nhập địa chỉ email hợp lệ.");
-            hasError = true;
-        }
-        if (!passVal) {
-            setFieldError(passInput, "Vui lòng nhập mật khẩu.");
-            hasError = true;
-        }
-        if (hasError) return;
-
-        try {
-            if (rememberEmail?.checked) {
-                window.localStorage.setItem(REMEMBERED_EMAIL_KEY, emailVal);
-            } else {
-                window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
-            }
-        } catch {
-            /* ignore */
-        }
-
-        setFeedback(
-            loginFeedback,
-            "Hệ thống đăng nhập đang ở chế độ trải nghiệm giao diện, chưa kết nối máy chủ xác thực.",
-            true
-        );
+  try {
+    const result = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
     });
+
+    // Lưu JWT Token và thông tin user vào trình duyệt
+    localStorage.setItem('netviet_token', result.data.token);
+    localStorage.setItem('netviet_user', JSON.stringify(result.data.user));
+
+    alert('Đăng nhập thành công!');
+    window.location.href = 'profile.html';
+  } catch (err) {
+    if (loginFeedback) loginFeedback.textContent = err.message;
+  }
+});
 
     $$("[data-social-provider]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -247,13 +265,24 @@
 
         if (hasError) return;
 
-        setFeedback(
-            registerFeedback,
-            "Đăng ký tài khoản đang ở chế độ trải nghiệm giao diện, chưa kết nối máy chủ.",
-            true
-        );
-    });
-
+               apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                full_name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: registerPassword.value
+            })
+        })
+        .then(res => {
+            localStorage.setItem('netviet_token', res.data.token);
+            localStorage.setItem('netviet_user', JSON.stringify(res.data.user));
+            alert('Đăng ký tài khoản thành công!');
+            window.location.href = 'profile.html';
+        })
+        .catch(err => {
+            setFeedback(registerFeedback, err.message, true);
+        });
+            }); 
     /* ------------------------------------------------------------
        7. Forgot Password Modal
     ------------------------------------------------------------ */
@@ -278,6 +307,7 @@
         resetModal.hidden = false;
         resetEmail?.focus();
     });
+    registerConfirm?.addEventListener("input", checkPasswordMatch);
 
     resetCancel?.addEventListener("click", closeResetModal);
     resetModal?.addEventListener("click", (e) => {
@@ -301,4 +331,53 @@
             true
         );
     });
+      /* ------------------------------------------------------------
+      8. Admin Login Form
+   ------------------------------------------------------------ */
+   const adminForm = $("#admin-login-form");
+   const adminEmail = $("#admin-email");
+   const adminPassword = $("#admin-password");
+   const adminFeedback = $("#admin-feedback");
+   adminForm?.addEventListener("input", (e) => {
+       if (e.target.matches("input")) setFieldError(e.target, "");
+   });
+   $("#btn-admin-2fa")?.addEventListener("click", () => {
+       setFeedback(adminFeedback, "Tính năng xác thực hai bước (2FA) đang ở chế độ mô phỏng bảo mật.", true);
+   });
+   adminForm?.addEventListener("submit", async (e) => {
+       e.preventDefault();
+       setFeedback(adminFeedback, "");
+       const emailVal = adminEmail?.value.trim() || "";
+       const passVal = adminPassword?.value || "";
+       let hasError = false;
+       if (!isValidEmail(emailVal)) {
+           setFieldError(adminEmail, "Vui lòng nhập email quản trị hợp lệ.");
+           hasError = true;
+       }
+       if (!passVal) {
+           setFieldError(adminPassword, "Vui lòng nhập mật khẩu.");
+           hasError = true;
+       }
+       if (hasError) return;
+       if (typeof apiRequest !== "function") {
+           setFeedback(adminFeedback, "Chưa kết nối được js/api.js hoặc máy chủ Backend.", false);
+           return;
+       }
+       try {
+           const result = await apiRequest("/auth/login", {
+               method: "POST",
+               body: JSON.stringify({ email: emailVal, password: passVal })
+           });
+           if (result.data?.user?.role !== "admin") {
+               setFeedback(adminFeedback, "Tài khoản này không có quyền Quản trị viên (Admin)!", false);
+               return;
+           }
+           localStorage.setItem("netviet_token", result.data.token);
+           localStorage.setItem("netviet_user", JSON.stringify(result.data.user));
+           alert("Đăng nhập quản trị thành công!");
+           window.location.href = "admin.html";
+       } catch (err) {
+           setFeedback(adminFeedback, err.message, false);
+       }
+   });
 })();

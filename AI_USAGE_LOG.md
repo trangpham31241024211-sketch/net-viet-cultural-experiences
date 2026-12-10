@@ -1,4 +1,3 @@
-
 ## Quy ước ghi nhật ký
 - Ghi nhận các lần sử dụng AI có ảnh hưởng đến kết quả dự án.
 - Ghi đúng công cụ và prompt đã thực sự sử dụng.
@@ -45,18 +44,12 @@
 - Kết quả kiểm tra: (Kết quả thực tế hoặc Chưa kiểm tra)
 - Minh chứng liên quan: (Link tài liệu, commit, test hoặc nguồn tham khảo nếu có)
 
-Nhật ký sử dụng AI
-Lê Anh Khoa
-
-# AI Usage Log — Dự án Nét Việt
-
-## Lần sử dụng 1: Phân tích yêu cầu dự án
+## Nhật ký sử dụng AI 1
 
 ### Công cụ
-
 Tên công cụ AI: ChatGPT
-### Mục đích
 
+### Mục đích
 Phân tích yêu cầu của Task 4 và xây dựng bản yêu cầu ban đầu cho website Nét Việt, bao gồm mục tiêu, phạm vi, nhóm người dùng, yêu cầu chức năng, yêu cầu phi chức năng và quy tắc nghiệp vụ.
 ### Prompt
 
@@ -75,7 +68,7 @@ Tiếp tục sử dụng bản yêu cầu làm cơ sở thảo luận. Các đ�
 
 Lê Anh Khoa
 
-## Lần sử dụng 2: Rà soát phạm vi và quy tắc nghiệp vụ
+## Nhật ký sử dụng AI 2
 
 ### Công cụ
 
@@ -100,7 +93,7 @@ Các quy tắc cần được kiểm tra ở cả trường hợp thành công v
 
 Lê Anh Khoa
 
-## Lần sử dụng 3: Phản biện bản REQUIREMENTS.md bằng Claude
+## Nhật ký sử dụng AI 3
 
 ### Công cụ
 
@@ -125,7 +118,7 @@ Sử dụng phản biện để rà soát và điều chỉnh bản yêu cầu. 
 
 Lê Anh Khoa
 
-## Lần sử dụng 4: Hoàn thiện yêu cầu sau phản biện
+## Nhật ký sử dụng AI 4
 
 ### Công cụ
 
@@ -150,7 +143,7 @@ Giữ lại các nghiệp vụ cốt lõi; đề xuất loại bỏ mã ưu đã
 
 Lê Anh Khoa
 
-## Lần sử dụng 5: Rà soát cấu trúc và tài liệu bàn giao
+## Nhật ký sử dụng AI 5
 
 ### Công cụ
 
@@ -175,7 +168,7 @@ Sử dụng tài liệu đã rà soát làm bản dự thảo bàn giao. Trướ
 
 Lê Anh Khoa
 
-## Lần sử dụng 6: Phát triển ba ý tưởng chức năng mới cho dự án Nét Việt
+## Nhật ký sử dụng AI 6
 
 ### Công cụ
 
@@ -214,7 +207,7 @@ Lê Anh Khoa
 
 ---
 
-## Lần sử dụng 7: Cập nhật bản dự thảo REQUIREMENTS.md theo các ý tưởng mới
+## Nhật ký sử dụng AI 7
 
 ### Công cụ
 
@@ -247,8 +240,7 @@ Sử dụng bản dự thảo làm cơ sở để tiếp tục rà soát và ho�
 
 Lê Anh Khoa
 
-# NHẬT KÝ SỬ DỤNG TRÍ TUỆ NHÂN TẠO (AI) BUỔI 2
-## DỰ ÁN WEBSITE NÉT VIỆT 
+# NHẬT KÝ SỬ DỤNG AI 8
 
 **Thành viên thực hiện:** Lê Bảo Ngọc  
 **Thời gian thực hiện:** 25/10/2026 – 04/11/2026  
@@ -298,7 +290,7 @@ Kết quả giúp tiết kiệm thời gian đọc và hệ thống hóa tài li
 
 ---
 
-## 2. Mô tả quy trình nghiệp vụ đặt lịch của khách hàng
+## Nhật ký sử dụng AI 9
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -340,7 +332,7 @@ Cách trình bày theo từng bước phù hợp để đọc hiểu và xây d�
 
 ---
 
-## 3. Khởi tạo bộ mã nguồn HTML/CSS cơ bản
+## Nhật ký sử dụng AI 10
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -386,7 +378,7 @@ AI hỗ trợ tạo nhanh cấu trúc ban đầu và tiết kiệm thời gian v
 
 ---
 
-## 4. Khắc phục lỗi môi trường khởi chạy và Debug trên VS Code
+## Nhật ký sử dụng AI 11
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -428,8 +420,7 @@ Giải pháp Live Server phù hợp với quá trình phát triển giao diện 
 
 ---
 
-## 5. Điều chỉnh logo và kích thước Footer
-
+## Nhật ký sử dụng AI 12
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
 - Ngày sử dụng: 27/10/2026
@@ -468,7 +459,7 @@ AI đưa ra nhiều phương án xử lý nhưng không phải phương án nào
 
 ---
 
-## 6. Xây dựng thư viện ảnh và Lightbox Slideshow
+## Nhật ký sử dụng AI 13
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -510,7 +501,7 @@ AI hỗ trợ xây dựng nhanh các thao tác tương tác và kết nối Java
 
 ---
 
-## 7. Cập nhật Header và Hero Banner theo thiết kế Figma
+## Nhật ký sử dụng AI 14
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -552,7 +543,7 @@ AI hỗ trợ chuyển các thay đổi từ Figma thành quy tắc HTML/CSS c�
 
 ---
 
-## 8. Chọn lọc và chú thích mã HTML của trang about.html
+## 8. Nhật ký sử dụng AI 15
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -594,7 +585,7 @@ Cách trình bày code trước, giải thích ngay bên dưới phù hợp vớ
 
 ---
 
-## 9. Chọn lọc và chú thích mã HTML của trang product-detail.html
+## Nhật ký sử dụng AI 16
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -636,7 +627,7 @@ Kết quả hỗ trợ xác định các thành phần quan trọng của trang 
 
 ---
 
-## 10. Phân tích và chú thích file JavaScript
+## Nhật ký sử dụng AI 17
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -678,7 +669,7 @@ AI hỗ trợ giải thích mối liên hệ giữa các sự kiện JavaScript,
 
 ---
 
-## 11. Phân tích và chú thích file CSS
+## Nhật ký sử dụng AI 18
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -719,3 +710,79 @@ AI hỗ trợ hệ thống hóa CSS theo từng khu vực giao diện, giúp vi�
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đã đối chiếu class gallery-thumbs trong HTML với selector CSS; chưa xác nhận việc chỉnh sửa và kiểm thử lại file CSS gốc.
 - Minh chứng liên quan: style.css, about.html, product-detail.html và tài liệu Word chú thích CSS.
+
+---
+
+## 12. Triển khai module AUTH cho Backend
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Lê Anh Khoa
+- Ngày sử dụng: 29/11/2026
+- Công cụ AI: Codex
+- Mục đích: Hỗ trợ triển khai đăng ký, đăng nhập, xác thực JWT/phân quyền và đổi mật khẩu cho Backend Nét Việt theo schema users hiện có.
+
+### 2. Prompt chính
+Triển khai riêng module AUTH bằng Node.js, Express, CommonJS, mysql2/promise, bcryptjs và jsonwebtoken; giữ nguyên server.js, không thay đổi schema/database, không đọc hoặc sửa .env thật, không làm Payment, Voucher hoặc Profile. Bổ sung kiểm tra đầu vào, JWT Bearer, xác minh trạng thái tài khoản từ DB và kiểm thử các trường hợp được yêu cầu.
+
+### 3. Kết quả nhận được
+Tạo controller, routes, middleware JWT và bộ kiểm thử; thêm bcryptjs/jsonwebtoken, lệnh test và hướng dẫn biến JWT vào .env.example. API dự kiến được trưởng nhóm mount tại /api/auth. Mật khẩu được hash; role đăng ký được gán customer ở server; dữ liệu trả về loại password_hash; đổi mật khẩu lấy user_id từ JWT.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `npm test` trong Backend; chạy `node --check` trên controller, middleware, routes, test và server.js; rà soát diff để giữ server.js nguyên trạng.
+- Kết quả: 8/8 kiểm thử đơn vị đạt, gồm đăng ký, email trùng, mật khẩu yếu, đăng nhập đúng/sai/tài khoản khóa, token thiếu/sai/hết hạn, phân quyền theo role DB, kiểm tra account_status mỗi request và đổi mật khẩu.
+- Giới hạn: Test dùng pool MySQL giả lập được tiêm vào handler; chưa kết nối hoặc chạy truy vấn trên MySQL thật. Các routes chưa được mount do server.js thuộc trách nhiệm trưởng nhóm. Chưa kiểm thử HTTP end-to-end.
+
+### 5. Đánh giá và giới hạn
+- JWT mặc định hết hạn sau 2 giờ; account_status được đọc từ DB mỗi request. Do schema không có token_version/session, token đã cấp vẫn dùng được đến khi hết hạn sau khi đổi mật khẩu.
+- bcrypt giới hạn đầu vào 72 byte; module từ chối mật khẩu dài hơn để tránh hai mật khẩu khác nhau bị cắt thành cùng đầu vào.
+- Cài dependency báo 2 cảnh báo moderate trong npm audit; chưa điều tra hoặc tự chạy lệnh sửa tự động.
+- Không dùng AI thứ hai để phản biện.
+
+### 6. Quyết định
+Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/database, .env thật hoặc API trải nghiệm. Trưởng nhóm cần cấu hình JWT_SECRET/JWT_EXPIRES_IN trong môi trường riêng, mount authRoutes tại /api/auth, rồi thực hiện kiểm thử tích hợp với DB có bảng users đúng schema.
+
+### 7. Bổ sung triển khai và hardening JWT
+- Phạm vi Authentication của Lê Anh Khoa trên branch `feature/be-khoa-auth-payment` gồm: đăng ký tài khoản với role customer do server gán; đăng nhập và mã hóa mật khẩu bằng bcryptjs; xác thực JWT HS256; middleware xác thực và phân quyền theo role hiện tại được truy vấn từ database; đổi mật khẩu sau khi xác minh mật khẩu hiện tại.
+- Hardening JWT: giới hạn cấu hình thời hạn token; khi xác minh, kiểm tra chữ ký, chỉ chấp nhận HS256, bắt buộc claim `exp`, và kiểm tra `sub` hoặc `user_id` là số nguyên dương an toàn. Middleware tiếp tục truy vấn tài khoản và `account_status` từ database; không dùng role trong token để phân quyền.
+- Kiểm thử cuối cùng: **13 tests passed, 0 failed**. Các test bao gồm chữ ký sai, token bị sửa, thiếu `exp`, thuật toán không được phép, user ID không hợp lệ và token hợp lệ.
+- Giới hạn xác minh: Bộ test dùng pool database giả lập; chưa kiểm thử tích hợp với MySQL thật. Không ghi JWT_SECRET, mật khẩu thật, token thật hoặc nội dung `.env` vào nhật ký.
+
+---
+
+## 13. Bảo vệ ảnh Diary bằng JWT
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Lê Anh Khoa
+- Ngày sử dụng: 08/12/2026
+- Công cụ AI: Codex
+- Mục đích: Chỉ phục vụ ảnh nhật ký cho chủ sở hữu đã đăng nhập, đồng thời giữ Avatar Profile công khai theo URL hiện tại.
+
+### 2. Prompt chính
+Triển khai endpoint ảnh Diary có JWT và kiểm tra quyền sở hữu ảnh cùng nhật ký; bỏ static công khai thư mục Diary nhưng giữ `/uploads/avatars`; hỗ trợ dữ liệu `image_url` cũ, trả URL API mới, kiểm tra path traversal/symlink, đặt header chống cache và bổ sung test. Không đổi schema, Profile, `.env`, không stage, commit hoặc push.
+
+### 3. Kết quả nhận được
+Static uploads được giới hạn ở `/uploads/avatars`. Endpoint `GET /api/diaries/photos/:photoId/image` truy vấn ảnh và nhật ký theo user từ JWT, xác minh tên file và đường dẫn thực tế trước khi gửi file. GET Diary và POST upload trả URL API có xác thực; DB mới lưu storage key, còn các bản ghi `/uploads/diary/<filename>` cũ vẫn được đọc và xóa qua helper an toàn. Không tìm thấy nơi hiển thị ảnh Diary ở frontend nên không tạo giao diện; contract dùng `fetch` với Bearer token và Blob/object URL được báo cho frontend tích hợp.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy toàn bộ `npm test` trong Backend; chạy `node --check` cho các file JavaScript thay đổi; kiểm tra trực tiếp static route Avatar/Diary qua HTTP loopback.
+- Kết quả: **46 tests passed, 0 failed, 0 skipped**; cú pháp các file thay đổi hợp lệ; URL Avatar trả nội dung và URL Diary dưới `/uploads/diary` trả 404 trong kiểm thử.
+- Nội dung chưa xác minh: Chưa kết nối MySQL thật hoặc kiểm thử frontend thực tế. Không chạy DDL.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Giải pháp chặn truy cập trực tiếp tới Diary ở static layer và xác thực quyền sở hữu trước khi stream. Avatar giữ nguyên đường dẫn công khai. Cần frontend tải ảnh bằng `fetch` có Bearer token vì thẻ `<img>` không tự gửi Authorization header.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Endpoint ảnh riêng tư, kiểm tra cả owner ảnh và owner diary, header `no-store`, tương thích URL lưu cũ và URL Avatar không đổi.
+- Nội dung điều chỉnh: Bản ghi mới lưu tên file làm storage key; API response tạo URL từ `photo_id`.
+- Nội dung loại bỏ: Không thay đổi schema, không chuyển Avatar sang riêng tư, không đưa JWT vào query string.
+- Trạng thái: Đã triển khai theo yêu cầu; chưa commit/push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Lê Anh Khoa.
+- Kết quả kiểm tra: Automated test suite và cú pháp JavaScript đạt; chưa xác minh MySQL thật hoặc tích hợp giao diện frontend.
+- Minh chứng liên quan: `Backend/server.js`, `Backend/routes/diaryRoutes.js`, `Backend/controllers/diaryController.js`, `Backend/middleware/uploadDiaryMiddleware.js`, `Backend/test/diary.test.js`.
