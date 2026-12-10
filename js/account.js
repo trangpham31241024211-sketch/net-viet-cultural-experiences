@@ -307,6 +307,7 @@ loginForm?.addEventListener('submit', async (event) => {
         resetModal.hidden = false;
         resetEmail?.focus();
     });
+    registerConfirm?.addEventListener("input", checkPasswordMatch);
 
     resetCancel?.addEventListener("click", closeResetModal);
     resetModal?.addEventListener("click", (e) => {
