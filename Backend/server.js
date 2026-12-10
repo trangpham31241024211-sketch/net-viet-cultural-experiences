@@ -14,6 +14,7 @@ const myExperienceRoutes = require('./routes/myExperienceRoutes');
 const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
+const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
 const adminAuthRoutes = require("./routes/adminAuthRoutes");
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -34,6 +35,7 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin', adminDashboardRoutes);
 app.use("/api/admin/auth", adminAuthRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
