@@ -164,6 +164,47 @@ Kiểm tra lại trên cả máy local và giao diện triển khai sau khi Merg
 
 **Ảnh minh chứng kết quả sử lỗi:**
 
+### BUG-004: Lỗi mất định dạng giao diện trang Khám phá trải nghiệm và Chi tiết trải nghiệm sau khi Merge Pull Request sửa giao diện Cẩm nang, Chính sách
+
+| Trường thông tin | Nội dung |
+|---|---|
+| Bug ID | BUG-004 |
+| Ngày phát hiện | 09/11/2026 |
+| Người phát hiện | Trang |
+| Khu vực chức năng | Trang Khám phá trải nghiệm (products.html), Trang Chi tiết trải nghiệm (product-detail.html) và file css/style.css |
+| Mức độ ưu tiên | Cao |
+| Người sửa lỗi | An |
+| Người kiểm tra giao diện | An |
+| Người review và Merge | Trang |
+| Người kiểm thử | Ngân |
+| Trạng thái | Verified |
+
+**Mô tả lỗi:**
+
+Sau khi Merge Pull Request của thành viên An vào nhánh chính, trang Khám phá trải nghiệm (`products.html`) và Chi tiết trải nghiệm (`products-detail.html`) bị quay về trạng thái giao diện ban đầu, không hiển thị danh sách trải nghiệm động được render từ dữ liệu JavaScript và các thao tác lọc, tìm kiếm không cập nhật được danh sách hiển thị.
+
+**Nguyên nhân:**
+
+- Trong quá trình gộp và chỉnh sửa file css/style.css ở PR #55 (commit bc25bac: 2427 insertions(+), 656 deletions(-)), nhiều quy tắc CSS dùng cho trang Chi tiết trải nghiệm (product-detail.html) như .gallery-main-img, .gallery-thumbs, .product-title, .product-location, .booking-card, .booking-header, .quantity-counter, .lightbox-modal, .header-container, .nav-menu bị xóa/thiếu khỏi css/style.css (sau PR #59 - f08b74f, các class như .booking-card, .product-meta-tag vẫn chưa có lại).
+- Cũng từ PR #55 và tiếp tục bị nhân lên ở PR #59, file css/style.css bị lỗi cắt cụt khối CSS khi resolve conflict làm hở ngoặc nhọn { chưa đóng (tại bc25bac là khối @media (max-width: 600px) { ở dòng 2783; đến origin/main sau f08b74f có 7 vị trí hở { tại các dòng 52, 95, 130, 147, 2843, 3038, 3065). Vì @media (max-width: 600px) không được đóng ngoặc }, toàn bộ cụm CSS của products.html (/* --- Experience discovery page --- */ - .explore-page) nằm phía sau bị trình duyệt hiểu nhầm là chỉ áp dụng cho màn hình <= 600px, dẫn đến mất toàn bộ giao diện trên màn hình desktop.
+- Ở phần header của products.html và product-detail.html, cả 3 liên kết (Khám phá trải nghiệm, Cẩm nang, Chính sách) đều đang gắn đồng thời class nav-link active và aria-current="page".
+
+**Hướng xử lý:**
+
+- Kiểm tra và đóng/sửa lại toàn bộ các khối CSS bị cắt ngang, thiếu dấu } trong css/style.css (đặc biệt các dòng 52, 95, 130, 147, 2843, 3038, 3065), đảm bảo khối @media (max-width: 600px) được đóng đúng trước khi khai báo các rule CSS phía sau.
+- Khôi phục đầy đủ các quy tắc CSS còn thiếu của trang Chi tiết trải nghiệm (product-detail.html) như .booking-card, .product-meta-tag, .lightbox-btn, phần header .header-container / .nav-menu mà không làm mất CSS của các trang Trang chủ, Hành trình, Cẩm nang, Chính sách và Chi tiết bài viết.
+Gỡ class active và thuộc tính aria-current="page" bị gắn nhầm trên các mục menu không tương ứng trong products.html và product-detail.html.
+- Kiểm thử lại hiển thị responsive (desktop, tablet, mobile) của tất cả các trang công khai (index.html, products.html, product-detail.html, journey.html, guide.html, guide-detail.html, policies.html) trước và sau khi Merge vào main.
+
+**Kết quả xử lý:**
+
+- Trang Khám phá trải nghiệm đã hiển thị lại đúng danh sách trải nghiệm động từ dữ liệu JavaScript.
+- Khối thông báo trạng thái rỗng và các chức năng tìm kiếm, lọc hoạt động bình thường.
+- Website đã được cập nhật và kiểm tra lại sau khi sửa lỗi.
+
+**Ảnh minh chứng lỗi**
+
+**Ảnh minh chứng kết quả sửa lỗi:**
 
 ## 4. Quy trình xử lý lỗi
 
