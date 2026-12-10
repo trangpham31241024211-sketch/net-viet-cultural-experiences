@@ -1439,6 +1439,435 @@
         <div id="pay-act-body"></div>
       </div>
     </div>
+     <!-- PHÂN HỆ 6A: QUẢN LÝ NỘI DUNG WEBSITE -->
+    <section id="section-contents" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý nội dung website</h1>
+          <p>Quản lý hình ảnh banner và các bài viết Cẩm nang hiển thị trên website Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <a href="guide.html" target="_blank" class="ad-btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-up-right-from-square"></i> Xem website
+          </a>
+          <button type="button" class="ad-btn-primary" id="btn-cnt-save-all">
+            <i class="fa-solid fa-check"></i> Lưu tất cả thay đổi
+          </button>
+        </div>
+      </div>
+      <!-- 2 Sub-tabs -->
+      <div class="ad-cnt-tabs">
+        <button type="button" class="ad-cnt-tab active" id="cnt-tab-banners">Quản lý banner</button>
+        <button type="button" class="ad-cnt-tab" id="cnt-tab-articles">Bài viết Cẩm nang</button>
+      </div>
+      <!-- 4 KPI Cards -->
+      <div class="ad-kpi-grid" id="cnt-kpi-grid"></div>
+      <!-- PANE 1: QUẢN LÝ BANNER -->
+      <div id="cnt-pane-banners">
+        <article class="ad-card" style="margin-bottom:18px;">
+          <div class="ad-card-head">
+            <div>
+              <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">HÌNH ẢNH &amp; THÔNG ĐIỆP</span>
+              <h2>Quản lý banner</h2>
+              <p>Chỉnh sửa hình ảnh, tiêu đề và nội dung giới thiệu ở đầu mỗi trang.</p>
+            </div>
+            <button type="button" class="ad-btn-primary" id="btn-cnt-add-banner">+ Thêm banner</button>
+          </div>
+          <div class="ad-cnt-filter-bar">
+            <select class="ad-input" id="cnt-banner-page">
+              <option value="all">Tất cả trang</option>
+              <option value="Trang chủ">Trang chủ</option>
+              <option value="Khám phá trải nghiệm">Khám phá trải nghiệm</option>
+              <option value="Hành trình">Hành trình</option>
+              <option value="Cẩm nang">Cẩm nang</option>
+              <option value="Về chúng tôi">Về chúng tôi</option>
+            </select>
+            <select class="ad-input" id="cnt-banner-status">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang hiển thị</option>
+              <option value="draft">Bản nháp</option>
+              <option value="hidden">Đã ẩn</option>
+            </select>
+            <input type="search" class="ad-input" id="cnt-banner-search" placeholder="Tìm theo tên banner...">
+          </div>
+          <div id="cnt-banners-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </article>
+      </div>
+      <!-- PANE 2: BÀI VIẾT CẨM NANG -->
+      <div id="cnt-pane-articles" hidden>
+        <article class="ad-card" style="margin-bottom:18px;">
+          <div class="ad-card-head">
+            <div>
+              <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">CẨM NANG VĂN HÓA NÉT VIỆT</span>
+              <h2>Bài viết Cẩm nang</h2>
+              <p>Quản lý danh sách câu chuyện văn hóa, làng nghề, ẩm thực hiển thị ở trang Cẩm nang.</p>
+            </div>
+            <button type="button" class="ad-btn-primary" id="btn-cnt-add-article">+ Thêm bài viết mới</button>
+          </div>
+          <div class="ad-cnt-filter-bar">
+            <select class="ad-input" id="cnt-art-topic">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Làng nghề">Làng nghề</option>
+              <option value="Ẩm thực">Ẩm thực</option>
+              <option value="Văn hóa">Văn hóa</option>
+              <option value="Thiên nhiên">Thiên nhiên</option>
+              <option value="Cẩm nang du lịch">Cẩm nang du lịch</option>
+            </select>
+            <select class="ad-input" id="cnt-art-region">
+              <option value="all">Tất cả vùng miền</option>
+              <option value="Miền Bắc">Miền Bắc</option>
+              <option value="Miền Trung">Miền Trung</option>
+              <option value="Miền Nam">Miền Nam</option>
+            </select>
+            <input type="search" class="ad-input" id="cnt-art-search" placeholder="Tìm theo tiêu đề bài viết...">
+          </div>
+          <div class="ad-cnt-articles-grid" id="cnt-articles-grid"></div>
+        </article>
+      </div>
+      <!-- Lịch sử cập nhật -->
+      <article class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">THEO DÕI THAY ĐỔI</span>
+            <h2>Lịch sử cập nhật</h2>
+          </div>
+          <button type="button" class="ad-card-link" id="btn-cnt-toggle-logs" style="border:none;background:none;cursor:pointer;">Xem tất cả</button>
+        </div>
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>Nội dung</th>
+                <th>Thao tác</th>
+                <th>Người thực hiện</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="cnt-logs-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+    <!-- PHÂN HỆ 6B: THÊM / SỬA BANNER -->
+    <section id="section-content-banner-form" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="cnt-banner-form-title">Thêm banner mới</h1>
+          <p>Tạo và thiết lập banner hiển thị trên các trang của website Nét Việt.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-cnt-back-banner">Quay lại danh sách</button>
+      </div>
+      <form id="cnt-banner-form">
+        <input type="hidden" id="cnt-bf-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Khối 1: Thông tin banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN CHUNG</span>
+                  <h2>Thông tin banner</h2>
+                  <p>Thiết lập vị trí và nội dung hiển thị của banner.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-name">Tên banner *</label>
+                <input type="text" class="ad-input" id="cnt-bf-name" required placeholder="Ví dụ: Banner Trang chủ">
+                <span class="ad-field-hint">Tên dùng để quản lý trong trang quản trị, không hiển thị cho người dùng.</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-bf-page">Trang hiển thị *</label>
+                  <select class="ad-input" id="cnt-bf-page" required>
+                    <option value="">Chọn trang hiển thị</option>
+                    <option value="Trang chủ">Trang chủ</option>
+                    <option value="Khám phá trải nghiệm">Khám phá trải nghiệm</option>
+                    <option value="Hành trình">Hành trình</option>
+                    <option value="Cẩm nang">Cẩm nang</option>
+                    <option value="Về chúng tôi">Về chúng tôi</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-bf-status">Trạng thái</label>
+                  <select class="ad-input" id="cnt-bf-status">
+                    <option value="active">Đang hiển thị</option>
+                    <option value="draft">Bản nháp</option>
+                    <option value="hidden">Đã ẩn</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+            <!-- Khối 2: Ảnh banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">HÌNH ẢNH HIỂN THỊ</span>
+                  <h2>Ảnh banner</h2>
+                  <p>Tải lên hình ảnh đại diện cho khu vực banner của trang.</p>
+                </div>
+              </div>
+              <div class="ad-cnt-dropzone" id="cnt-bf-dropzone">
+                <img id="cnt-bf-preview" src="" alt="" hidden style="max-height:170px; border-radius:10px; margin:0 auto 10px; display:block;">
+                <div class="ad-cnt-plus">+</div>
+                <strong>Tải ảnh banner lên</strong>
+                <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
+                <button type="button" class="ad-btn-outline" id="btn-cnt-bf-choose">Chọn hình ảnh</button>
+                <input type="file" id="cnt-bf-file" accept="image/*" hidden>
+                <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang tỷ lệ 16:9 hoặc theo kích thước banner thực tế.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-bf-alt">Văn bản thay thế (Alt text)</label>
+                <input type="text" class="ad-input" id="cnt-bf-alt" placeholder="Mô tả ngắn hình ảnh banner">
+                <span class="ad-field-hint">Hỗ trợ khả năng truy cập và tối ưu công cụ tìm kiếm.</span>
+              </div>
+            </article>
+            <!-- Khối 3: Nội dung hiển thị -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG ĐIỆP BANNER</span>
+                  <h2>Nội dung hiển thị</h2>
+                  <p>Nhập các thông tin chữ xuất hiện trên hình ảnh banner.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-eyebrow">Dòng chữ nhỏ phía trên</label>
+                <input type="text" class="ad-input" id="cnt-bf-eyebrow" placeholder="Ví dụ: KHÁM PHÁ VĂN HÓA BẢN ĐỊA">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-title">Tiêu đề chính *</label>
+                <input type="text" class="ad-input" id="cnt-bf-title" required placeholder="Nhập tiêu đề banner...">
+                <span class="ad-field-hint">Khuyến nghị tiêu đề ngắn gọn, dễ đọc và phù hợp với hình ảnh.</span>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-desc">Mô tả banner</label>
+                <textarea class="ad-textarea" id="cnt-bf-desc" rows="3" placeholder="Nhập nội dung giới thiệu ngắn..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label for="cnt-bf-btn-text">Nội dung nút</label><input type="text" class="ad-input" id="cnt-bf-btn-text" placeholder="Ví dụ: Khám phá ngay"></div>
+                <div class="ad-field"><label for="cnt-bf-btn-url">Đường dẫn nút</label><input type="text" class="ad-input" id="cnt-bf-btn-url" placeholder="Ví dụ: products.html"></div>
+              </div>
+            </article>
+            <!-- Khối 4: Cài đặt banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THIẾT LẬP HIỂN THỊ</span>
+                  <h2>Cài đặt banner</h2>
+                  <p>Thiết lập thời gian và thứ tự hiển thị banner.</p>
+                </div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label for="cnt-bf-start">Ngày bắt đầu hiển thị</label><input type="date" class="ad-input" id="cnt-bf-start"></div>
+                <div class="ad-field"><label for="cnt-bf-end">Ngày kết thúc</label><input type="date" class="ad-input" id="cnt-bf-end"></div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-order">Thứ tự hiển thị</label>
+                <input type="number" class="ad-input" id="cnt-bf-order" min="1" placeholder="Ví dụ: 1" value="1">
+                <span class="ad-field-hint">Áp dụng khi trang có nhiều banner.</span>
+              </div>
+            </article>
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-cnt-bf-cancel">Hủy bỏ</button>
+              <button type="button" class="ad-btn-outline" id="btn-cnt-bf-draft" style="background:#eef5f0; color:var(--ad-green); border-color:#c6decb;">Lưu bản nháp</button>
+              <button type="submit" class="ad-btn-primary" id="btn-cnt-bf-submit">Thêm banner</button>
+            </div>
+          </div>
+          <!-- Cột phải sticky -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 6px;">Hướng dẫn thiết lập</h2>
+              <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Một số lưu ý khi tạo banner mới trên website.</p>
+              <div class="ad-cnt-guide-list">
+                <div><strong>01. Chọn đúng trang</strong><small>Mỗi banner được gắn với một trang cụ thể trong website Nét Việt.</small></div>
+                <div><strong>02. Sử dụng ảnh chất lượng</strong><small>Ưu tiên ảnh ngang, rõ nét, phù hợp với chủ đề văn hóa và trải nghiệm.</small></div>
+                <div><strong>03. Nội dung ngắn gọn</strong><small>Tiêu đề và mô tả cần dễ đọc, không che khuất chủ thể trong ảnh.</small></div>
+              </div>
+            </article>
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Trạng thái xuất bản</h2>
+              <div class="ad-kv-row"><span>Trạng thái hiện tại</span><span class="ad-pill warn" id="cnt-bf-pub-badge">Đang hiển thị</span></div>
+              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Banner chỉ xuất hiện trên website khi được thiết lập hiển thị và đáp ứng thời gian xuất bản.</p>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+    <!-- PHÂN HỆ 6C: THÊM / SỬA BÀI VIẾT CẨM NANG MỚI -->
+    <section id="section-content-article-form" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="cnt-art-form-title">Thêm bài viết mới</h1>
+          <p>Tạo và biên tập bài viết Cẩm nang (Làng nghề, Ẩm thực, Văn hóa, Thiên nhiên) hiển thị trên trang Cẩm nang Nét Việt.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-cnt-back-article">Quay lại danh sách</button>
+      </div>
+      <form id="cnt-article-form">
+        <input type="hidden" id="cnt-af-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Khối 1: Thông tin bài viết (khớp thuộc tính trang guide.html) -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN CHUNG</span>
+                  <h2>Thông tin bài viết</h2>
+                  <p>Thiết lập chủ đề, vùng miền và trạng thái xuất bản của bài viết Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-title">Tiêu đề bài viết *</label>
+                <input type="text" class="ad-input" id="cnt-af-title" required placeholder="Ví dụ: Vịnh Hạ Long - Kỳ quan đá vôi giữa lòng di sản">
+                <span class="ad-field-hint">Hiển thị trực tiếp làm tiêu đề thẻ bài viết trong trang Cẩm nang.</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-af-topic">Chủ đề bài viết *</label>
+                  <select class="ad-input" id="cnt-af-topic" required>
+                    <option value="">Chọn chủ đề</option>
+                    <option value="Làng nghề">Làng nghề</option>
+                    <option value="Ẩm thực">Ẩm thực</option>
+                    <option value="Văn hóa">Văn hóa</option>
+                    <option value="Thiên nhiên">Thiên nhiên</option>
+                    <option value="Cẩm nang du lịch">Cẩm nang du lịch</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-af-region">Vùng miền *</label>
+                  <select class="ad-input" id="cnt-af-region" required>
+                    <option value="">Chọn vùng miền</option>
+                    <option value="Miền Bắc">Miền Bắc</option>
+                    <option value="Miền Trung">Miền Trung</option>
+                    <option value="Miền Nam">Miền Nam</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-af-readtime">Thời gian đọc (phút) *</label>
+                  <input type="number" class="ad-input" id="cnt-af-readtime" min="1" max="60" value="5" required>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-af-status">Trạng thái</label>
+                  <select class="ad-input" id="cnt-af-status">
+                    <option value="active">Đang hiển thị</option>
+                    <option value="draft">Bản nháp</option>
+                    <option value="hidden">Đã ẩn</option>
+                  </select>
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:600; cursor:pointer; margin-top:4px;">
+                <input type="checkbox" id="cnt-af-featured"> Đánh dấu là <strong>Bài viết nổi bật</strong> ở đầu trang Cẩm nang
+              </label>
+            </article>
+            <!-- Khối 2: Nội dung bài viết -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">BIÊN TẬP NỘI DUNG</span>
+                  <h2>Nội dung bài viết</h2>
+                  <p>Nhập tóm tắt và nội dung chi tiết cho câu chuyện văn hóa trên trang Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-subtitle">Tiêu đề phụ / Nhãn đầu bài</label>
+                <input type="text" class="ad-input" id="cnt-af-subtitle" placeholder="Ví dụ: CÂU CHUYỆN DI SẢN MIỀN TRUNG">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-excerpt">Mô tả ngắn (hiển thị trên thẻ Cẩm nang) *</label>
+                <textarea class="ad-textarea" id="cnt-af-excerpt" rows="2" required placeholder="Nhập đoạn giới thiệu ngắn 2–3 dòng thu hút người đọc..."></textarea>
+                <span class="ad-field-hint">Đoạn mô tả tóm tắt này được dùng ở danh sách bài viết trang Cẩm nang.</span>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-body">Nội dung chi tiết *</label>
+                <div class="ad-editor-toolbar" id="cnt-af-toolbar">
+                  <button type="button" data-fmt="bold"><strong>B</strong></button>
+                  <button type="button" data-fmt="italic"><em>I</em></button>
+                  <button type="button" data-fmt="underline"><u>U</u></button>
+                  <button type="button" data-fmt="h1">H1</button>
+                  <button type="button" data-fmt="h2">H2</button>
+                  <button type="button" data-fmt="list">Danh sách</button>
+                  <button type="button" data-fmt="quote">Trích dẫn</button>
+                </div>
+                <textarea class="ad-textarea" id="cnt-af-body" rows="7" required placeholder="Nhập nội dung chi tiết bài viết Cẩm nang tại đây..."></textarea>
+                <span class="ad-field-hint">Nội dung nên được chia thành các đoạn rõ ràng để dễ đọc trên website.</span>
+              </div>
+            </article>
+            <!-- Khối 3: Ảnh bìa bài viết -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">HÌNH ẢNH MINH HỌA</span>
+                  <h2>Ảnh bìa bài viết</h2>
+                  <p>Tải lên ảnh đại diện hiển thị trên thẻ bài viết ở trang Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-cnt-dropzone" id="cnt-af-dropzone">
+                <img id="cnt-af-preview" src="" alt="" hidden style="max-height:170px; border-radius:10px; margin:0 auto 10px; display:block;">
+                <div class="ad-cnt-plus">+</div>
+                <strong>Tải hình ảnh lên</strong>
+                <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
+                <button type="button" class="ad-btn-outline" id="btn-cnt-af-choose">Chọn hình ảnh</button>
+                <input type="file" id="cnt-af-file" accept="image/*" hidden>
+                <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang rõ nét.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-af-img-alt">Mô tả hình ảnh (Alt text)</label>
+                <input type="text" class="ad-input" id="cnt-af-img-alt" placeholder="Nhập mô tả cho hình ảnh...">
+              </div>
+            </article>
+            <!-- Khối 4: Thông tin bổ sung & SEO -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">TỐI ƯU HIỂN THỊ</span>
+                  <h2>Thông tin bổ sung</h2>
+                  <p>Thiết lập trải nghiệm liên kết, từ khóa tìm kiếm và thông tin SEO cho bài viết.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-link">Đường dẫn trải nghiệm liên kết (nút Đọc tiếp →)</label>
+                <input type="text" class="ad-input" id="cnt-af-link" placeholder="Ví dụ: product-detail.html?id=4" value="product-detail.html?id=2">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-keywords">Từ khóa</label>
+                <input type="text" class="ad-input" id="cnt-af-keywords" placeholder="Ví dụ: Nét Việt, văn hóa bản địa, làng nghề Bát Tràng">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-seo">Mô tả SEO</label>
+                <textarea class="ad-textarea" id="cnt-af-seo" rows="2" placeholder="Nhập mô tả ngắn cho công cụ tìm kiếm..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label>Người biên tập</label><input type="text" class="ad-input" id="cnt-af-author" readonly value="Admin"></div>
+                <div class="ad-field"><label>Ngày cập nhật</label><input type="text" class="ad-input" id="cnt-af-updated" readonly></div>
+              </div>
+            </article>
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-cnt-af-cancel">Hủy bỏ</button>
+              <button type="button" class="ad-btn-outline" id="btn-cnt-af-draft" style="background:#eef5f0; color:var(--ad-green); border-color:#c6decb;">Lưu bản nháp</button>
+              <button type="submit" class="ad-btn-primary" id="btn-cnt-af-submit">Lưu bài viết</button>
+            </div>
+          </div>
+          <!-- Cột phải sticky -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 6px;">Hướng dẫn biên tập</h2>
+              <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Một số lưu ý khi tạo bài viết Cẩm nang cho Nét Việt.</p>
+              <div class="ad-cnt-guide-list">
+                <div><strong>01. Chọn đúng chủ đề &amp; vùng miền</strong><small>Phân loại đúng Làng nghề, Ẩm thực, Văn hóa, Thiên nhiên hay Cẩm nang du lịch để bộ lọc hoạt động chuẩn.</small></div>
+                <div><strong>02. Viết nội dung rõ ràng</strong><small>Sử dụng ngôn ngữ gần gũi, chân thực và thống nhất với tinh thần Nét Việt.</small></div>
+                <div><strong>03. Chọn hình ảnh phù hợp</strong><small>Ưu tiên hình ảnh gắn với văn hóa, con người và gắn kèm trải nghiệm liên kết.</small></div>
+              </div>
+            </article>
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Trạng thái xuất bản</h2>
+              <div class="ad-kv-row"><span>Trạng thái hiện tại</span><span class="ad-pill warn" id="cnt-af-pub-badge">Đang hiển thị</span></div>
+              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Bài viết được lưu ở trạng thái Bản nháp sẽ chưa xuất hiện trên trang Cẩm nang.</p>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
      <section id="section-placeholder" hidden>
        <div class="ad-card" style="text-align:center; padding:56px 20px;">
          <div class="ad-kpi-icon green" style="width:54px; height:54px; font-size:1.3rem; margin:0 auto 14px;">
