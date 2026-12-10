@@ -70,11 +70,11 @@ Nguyên nhân cụ thể khiến hai trang Cẩm nang và Chính sách không hi
 
 **Ảnh minh chứng lỗi**
 
-![alt text](../images/evidence/bug-report/bug-001-giao-dien-loi.png)
+![alt text](../images/bug-evidence/bug-001-giao-dien-loi.png)
 
 **Ảnh minh chứng kết quả sử lỗi:**
 
-![alt text](../images/evidence/bug-report/bug-001-ket-qua.png)
+![alt text](../images/bug-evidence/bug-001-ket-qua.png)
 
 ### BUG-002: Lỗi trang Khám phá trải nghiệm quay về trạng thái ban đầu sau khi Merge Pull Request
 
@@ -115,11 +115,55 @@ Tên định danh (`id`) của phần tử chứa danh sách trải nghiệm và
 
 **Ảnh minh chứng lỗi**
 
-![alt text](../images/evidence/bug-report/bug-002-giao-dien-loi.png)
+![alt text](../images/bug-evidence/bug-002-giao-dien-loi.png)
 
 **Ảnh minh chứng kết quả sửa lỗi:**
 
-![alt text](../images/evidence/bug-report/bug-002-ket-qua.png)
+![alt text](../images/bug-evidence/bug-002-ket-qua.png)
+
+### BUG-003: Lỗi mất định dạng giao diện trang Cẩm nang và Chính sách sau khi Merge Pull Request chỉnh sửa trang chủ
+
+| Trường thông tin | Nội dung |
+|---|---|
+| Bug ID | BUG-003 |
+| Ngày phát hiện | 08/12/2026 |
+| Người phát hiện | Trang |
+| Khu vực chức năng | Trang Cẩm nang (guide.html), Trang Chính sách (policies.html), Trang Hành trình (journey.html) và file css/style.css  |
+| Mức độ ưu tiên | Cao |
+| Người sửa lỗi | An |
+| Người kiểm tra giao diện | An |
+| Người review và Merge | Trang |
+| Người kiểm thử | Ngân |
+| Trạng thái | Verified |
+
+**Mô tả lỗi:**
+
+Sau khi Merge Pull Request chỉnh sửa các lỗi trang chủ sau kiểm thử (liên quan đến đợt merge PR #52 - commit 00c7d00 và PR #53 - commit aec14a2), khi truy cập trang Cẩm nang (guide.html) và trang Chính sách (policies.html), thanh Header vẫn hiển thị nhưng toàn bộ phần nội dung bên dưới bị mất định dạng CSS: các ô nhập liệu, danh sách chọn, nút lọc chủ đề, thẻ bài viết và bố cục trang bị rơi về giao diện mặc định thô của trình duyệt, các khối nội dung xếp dọc mất căn lề. 
+
+**Nguyên nhân:**
+
+Trong quá trình chỉnh sửa và gộp mã nguồn cho trang chủ (commit 00c7d00 / PR #52 và commit aec14a2 / PR #53), file css/style.css bị ghi đè/loại bỏ mất 2.037 dòng CSS (308 insertions(+), 2037 deletions(-)), làm mất các lớp định dạng dùng riêng cho trang Chính sách (.policy-hero, .policy-layout, .policy-card...), trang Cẩm nang (.guide-hero, .featured-story-card, .story-card...) và trang Hành trình. 
+
+**Hướng xử lý:**
+
+- Đối chiếu lịch sử thay đổi của file css/style.css trước và sau các commit 00c7d00, aec14a2.
+- Khôi phục lại đầy đủ các khối CSS của trang Chính sách (policies.html), trang Cẩm nang (guide.html) và trang Hành trình (journey.html) vào lại file css/style.css mà vẫn giữ nguyên các phần vừa chỉnh sửa cho trang chủ.
+- Kiểm tra lại hiển thị, bộ lọc chủ đề/vùng miền và bố cục trên cả guide.html và policies.html sau khi cập nhật (PR #55, commit bc25bac).
+Kiểm tra lại trên cả máy local và giao diện triển khai sau khi Merge vào main.
+
+**Kết quả xử lý:**
+
+- Đã khôi phục đầy đủ các quy tắc CSS cho trang Cẩm nang, Chính sách và Hành trình trong css/style.css (commit bc25bac - PR #55).
+- Trang Cẩm nang (guide.html) và trang Chính sách (policies.html) hiển thị đúng bố cục, màu sắc, thanh tìm kiếm/lọc chủ đề và danh sách thẻ bài viết như thiết kế ban đầu.
+- Các phần chỉnh sửa của trang chủ từ đợt kiểm thử trước vẫn được giữ nguyên.
+
+**Ảnh minh chứng lỗi**
+
+![alt text](../images/bug-evidence/bug-003-giao-dien-cam-nang.png)
+![alt text](../images/bug-evidence/bug-003-giao-dien-chinh-sach.png)
+
+**Ảnh minh chứng kết quả sử lỗi:**
+
 
 ## 4. Quy trình xử lý lỗi
 
