@@ -286,26 +286,40 @@ document.addEventListener('DOMContentLoaded', () => {
      document.querySelectorAll('.ad-pill-tab[data-subtab]').forEach(t => t.classList.toggle('active', t === tab));
    });
  });
- const navItems = document.querySelectorAll('.ad-nav-item[data-section]');
- const dashSection = document.getElementById('section-dashboard');
- const expSection = document.getElementById('section-experiences');
- const expDetailSection = document.getElementById('section-experience-detail');
- const placeSection = document.getElementById('section-placeholder');
- function openSection(sectionKey, labelText) {
-   const activeNav = sectionKey === 'experience-detail' ? 'experiences' : sectionKey;
-   navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
-   dashSection.hidden = sectionKey !== 'dashboard';
-   expSection.hidden = sectionKey !== 'experiences';
-   expDetailSection.hidden = sectionKey !== 'experience-detail';
-   placeSection.hidden = ['dashboard', 'experiences', 'experience-detail'].includes(sectionKey);
-   if (!placeSection.hidden) {
-     document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
-   }
-   if (sectionKey === 'experiences') {
-     renderExperienceManager();
-   }
-   document.getElementById('ad-sidebar').classList.remove('open');
- }
+const navItems = document.querySelectorAll('.ad-nav-item[data-section]');
+const dashSection = document.getElementById('section-dashboard');
+const expSection = document.getElementById('section-experiences');
+const expDetailSection = document.getElementById('section-experience-detail');
+const schedSection = document.getElementById('section-schedules');
+const schedCreateSection = document.getElementById('section-schedule-create');
+const bkSection = document.getElementById('section-bookings');
+const bkDetailSection = document.getElementById('section-booking-detail');
+const placeSection = document.getElementById('section-placeholder');
+function openSection(sectionKey, labelText) {
+  const activeNav = sectionKey === 'experience-detail'
+    ? 'experiences'
+    : sectionKey === 'schedule-create'
+      ? 'schedules'
+      : sectionKey === 'booking-detail'
+        ? 'bookings'
+        : sectionKey;
+  navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
+  dashSection.hidden = sectionKey !== 'dashboard';
+  expSection.hidden = sectionKey !== 'experiences';
+  expDetailSection.hidden = sectionKey !== 'experience-detail';
+  if (schedSection) schedSection.hidden = sectionKey !== 'schedules';
+  if (schedCreateSection) schedCreateSection.hidden = sectionKey !== 'schedule-create';
+  if (bkSection) bkSection.hidden = sectionKey !== 'bookings';
+  if (bkDetailSection) bkDetailSection.hidden = sectionKey !== 'booking-detail';
+  placeSection.hidden = ['dashboard', 'experiences', 'experience-detail', 'schedules', 'schedule-create', 'bookings', 'booking-detail'].includes(sectionKey);
+  if (!placeSection.hidden) {
+    document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
+  }
+  if (sectionKey === 'experiences') renderExperienceManager();
+  if (sectionKey === 'schedules') renderSchedulesManager();
+  if (sectionKey === 'bookings') renderBookingsManager();
+  document.getElementById('ad-sidebar').classList.remove('open');
+}
  navItems.forEach(btn => {
    btn.addEventListener('click', () => openSection(btn.dataset.section, btn.textContent.trim()));
  });
@@ -597,4 +611,349 @@ document.addEventListener('DOMContentLoaded', () => {
      openSection('experiences');
    }
  });
+ /* ===== QUẢN LÝ LỊCH & SỨC CHỨA ===== */
+const SCHED_ADMIN_KEY = 'netviet_admin_schedules_v1';
+const DEFAULT_SCHED_SHIFTS = [
+  { id: 1, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-01', start: '08:30', end: '12:00', capacity: 15, booked: 8, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 2, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-01', start: '14:00', end: '15:30', capacity: 15, booked: 13, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
+  { id: 3, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-02', start: '08:00', end: '10:00', capacity: 15, booked: 6, status: 'open', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 4, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-02', start: '15:00', end: '17:30', capacity: 15, booked: 15, status: 'full', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 5, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-03', start: '08:00', end: '10:30', capacity: 15, booked: 9, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 6, expId: 5, name: 'Vào bếp cùng người Huế', category: 'Ẩm thực', location: 'Huế', date: '2026-12-03', start: '14:00', end: '17:00', capacity: 15, booked: 13, status: 'almost_full', durationText: '3 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 7, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-04', start: '08:30', end: '10:30', capacity: 15, booked: 14, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
+  { id: 8, expId: 4, name: 'Ngắm bình minh trên vịnh Hạ Long', category: 'Thiên nhiên', location: 'Quảng Ninh', date: '2026-12-05', start: '06:00', end: '09:00', capacity: 15, booked: 10, status: 'open', durationText: '4 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 9, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-05', start: '08:00', end: '10:00', capacity: 15, booked: 15, status: 'full', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 10, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-06', start: '08:00', end: '10:30', capacity: 15, booked: 5, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
+  { id: 11, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-07', start: '14:00', end: '16:00', capacity: 15, booked: 0, status: 'closed', durationText: '2 giờ', note: 'Tổ chức hằng ngày' }
+];
+let adminShifts = (() => {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SCHED_ADMIN_KEY) || 'null');
+    if (Array.isArray(saved) && saved.length) return saved;
+  } catch (e) {}
+  return DEFAULT_SCHED_SHIFTS.map(s => ({ ...s }));
+})();
+function saveAdminShifts() {
+  try { localStorage.setItem(SCHED_ADMIN_KEY, JSON.stringify(adminShifts)); } catch (e) {}
+}
+const SCHED_STATUS_META = {
+  open: { label: 'Đang mở', cls: 'ok' },
+  almost_full: { label: 'Sắp đầy', cls: 'warn' },
+  full: { label: 'Đã đầy', cls: 'danger' },
+  closed: { label: 'Đã đóng', cls: '' }
+};
+let schedTab = 'all';
+let schedPage = 1;
+const SCHED_PAGE_SIZE = 6;
+let schedWeekStart = new Date('2026-12-01T00:00:00');
+function toIsoDate(d) {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function getFilteredShifts() {
+  const month = document.getElementById('sched-filter-month')?.value || 'all';
+  const cat = document.getElementById('sched-filter-cat')?.value || 'all';
+  const status = document.getElementById('sched-filter-status')?.value || 'all';
+  const kw = (document.getElementById('sched-filter-search')?.value || '').trim().toLowerCase();
+  return adminShifts.filter(s =>
+    (month === 'all' || s.date.startsWith(month)) &&
+    (cat === 'all' || s.category === cat) &&
+    (status === 'all' || s.status === status) &&
+    (!kw || s.name.toLowerCase().includes(kw) || s.location.toLowerCase().includes(kw))
+  );
+}
+function renderSchedulesManager() {
+  if (!schedSection) return;
+  const list = getFilteredShifts();
+  const activeExps = new Set(list.filter(s => s.status !== 'closed').map(s => s.expId)).size;
+  const totalBooked = list.reduce((sum, s) => sum + s.booked, 0);
+  const totalCap = list.reduce((sum, s) => sum + s.capacity, 0);
+  const fillPct = totalCap ? Math.round((totalBooked / totalCap) * 100) : 0;
+  document.getElementById('sched-kpi-grid').innerHTML = `
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-calendar-check"></i></span>Trải nghiệm đang mở lịch</div><div class="ad-kpi-value">${activeExps}</div><div class="ad-kpi-sub up">Đang hoạt động trong kỳ</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-solid fa-ticket"></i></span>Tổng lượt đặt</div><div class="ad-kpi-value">${totalBooked}</div><div class="ad-kpi-sub">Lượt đặt theo bộ lọc</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-solid fa-users"></i></span>Tổng sức chứa</div><div class="ad-kpi-value">${totalCap}</div><div class="ad-kpi-sub">Chỗ được mở bán theo lịch</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-solid fa-chart-pie"></i></span>Tỷ lệ lấp đầy</div><div class="ad-kpi-value">${fillPct}%</div><div class="ad-bar-track" style="margin-top:10px;"><div class="ad-bar-fill" style="width:${fillPct}%;"></div></div></article>
+  `;
+  // Lịch tuần 7 ngày
+  const dayNames = ['Chủ nhật', 'Thứ hai', 'Thứ ba', 'Thứ tư', 'Thứ năm', 'Thứ sáu', 'Thứ bảy'];
+  const endWeek = new Date(schedWeekStart);
+  endWeek.setDate(endWeek.getDate() + 6);
+  const sd = String(schedWeekStart.getDate()).padStart(2, '0');
+  const ed = String(endWeek.getDate()).padStart(2, '0');
+  const mm = String(schedWeekStart.getMonth() + 1).padStart(2, '0');
+  document.getElementById('sched-week-label').textContent = `${sd} - ${ed} tháng ${Number(mm)}, ${schedWeekStart.getFullYear()}`;
+  document.getElementById('sched-cal-footer').textContent = `Hiển thị lịch trình tuần từ ngày ${sd}/${mm} đến ${ed}/${mm}/${schedWeekStart.getFullYear()}`;
+  const cols = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(schedWeekStart);
+    d.setDate(d.getDate() + i);
+    const iso = toIsoDate(d);
+    const dayShifts = list.filter(s => s.date === iso);
+    cols.push(`
+      <div class="ad-cal-day">
+        <div class="ad-cal-day-head"><span>${dayNames[d.getDay()]}</span><strong>${String(d.getDate()).padStart(2, '0')}</strong></div>
+        ${dayShifts.map(s => `
+          <button type="button" class="ad-cal-shift ${s.status}" data-edit-shift="${s.id}">
+            <strong>${s.name}</strong>
+            <span>${s.start} - ${s.end}</span>
+            <span>${s.status === 'closed' ? 'Đóng lịch' : `${s.booked}/${s.capacity} chỗ`}</span>
+          </button>`).join('') || '<p style="font-size:0.74rem; color:var(--ad-muted); text-align:center; margin-top:18px;">Không có ca</p>'}
+      </div>`);
+  }
+  document.getElementById('sched-cal-grid').innerHTML = cols.join('');
+  // Tabs + Bảng ca
+  const counts = {
+    all: list.length,
+    open: list.filter(s => s.status === 'open').length,
+    almost_full: list.filter(s => s.status === 'almost_full').length,
+    full: list.filter(s => s.status === 'full').length,
+    closed: list.filter(s => s.status === 'closed').length
+  };
+  const tabs = [['all', 'Tất cả ca'], ['open', 'Đang mở'], ['almost_full', 'Sắp đầy'], ['full', 'Đã đầy'], ['closed', 'Đã đóng']];
+  document.getElementById('sched-status-tabs').innerHTML = tabs.map(([k, lbl]) =>
+    `<button type="button" class="ad-pill-tab ${schedTab === k ? 'active' : ''}" data-sched-tab="${k}">${lbl} (${counts[k]})</button>`
+  ).join('');
+  const tabList = schedTab === 'all' ? list : list.filter(s => s.status === schedTab);
+  const totalPages = Math.max(1, Math.ceil(tabList.length / SCHED_PAGE_SIZE));
+  schedPage = Math.min(schedPage, totalPages);
+  const startIdx = (schedPage - 1) * SCHED_PAGE_SIZE;
+  const paged = tabList.slice(startIdx, startIdx + SCHED_PAGE_SIZE);
+  document.getElementById('sched-table-body').innerHTML = paged.length ? paged.map(s => {
+    const rem = Math.max(0, s.capacity - s.booked);
+    const meta = SCHED_STATUS_META[s.status] || SCHED_STATUS_META.open;
+    const [y, m, d] = s.date.split('-');
+    return `
+      <tr>
+        <td><strong>${s.name}</strong><small style="display:block;color:var(--ad-muted);">${s.category} · ${s.location}</small></td>
+        <td>${d}/${m}/${y}</td>
+        <td>${s.start} – ${s.end}</td>
+        <td>${s.capacity} chỗ</td>
+        <td>${String(s.booked).padStart(2, '0')}</td>
+        <td style="font-weight:700;">${String(rem).padStart(2, '0')}</td>
+        <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+        <td><button type="button" class="ad-card-link" style="border:none;background:none;cursor:pointer;" data-edit-shift="${s.id}">Chỉnh sửa</button></td>
+      </tr>`;
+  }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--ad-muted);padding:20px;">Không có ca trải nghiệm phù hợp.</td></tr>';
+  document.getElementById('sched-range-info').textContent = `Hiển thị ${tabList.length ? startIdx + 1 : 0}–${startIdx + paged.length} trong tổng số ${tabList.length} ca`;
+  const pagBtns = [];
+  if (tabList.length > SCHED_PAGE_SIZE) {
+    pagBtns.push(`<button type="button" class="ad-page-btn" data-sched-page="${schedPage - 1}" ${schedPage === 1 ? 'disabled' : ''}>‹</button>`);
+    for (let p = 1; p <= totalPages; p++) {
+      pagBtns.push(`<button type="button" class="ad-page-btn ${p === schedPage ? 'active' : ''}" data-sched-page="${p}">${p}</button>`);
+    }
+    pagBtns.push(`<button type="button" class="ad-page-btn" data-sched-page="${schedPage + 1}" ${schedPage === totalPages ? 'disabled' : ''}>›</button>`);
+  }
+  document.getElementById('sched-pagination').innerHTML = pagBtns.join('');
+  // Thẻ theo dõi sức chứa theo trải nghiệm
+  const capMap = new Map();
+  list.forEach(s => {
+    if (!capMap.has(s.expId)) capMap.set(s.expId, { name: s.name, location: s.location, durationText: s.durationText, note: s.note, cap: 0, booked: 0 });
+    const item = capMap.get(s.expId);
+    item.cap += s.capacity;
+    item.booked += s.booked;
+  });
+  document.getElementById('sched-cap-grid').innerHTML = Array.from(capMap.values()).slice(0, 4).map(g => {
+    const rem = Math.max(0, g.cap - g.booked);
+    const pct = g.cap ? Math.round((g.booked / g.cap) * 100) : 0;
+    return `
+      <div class="ad-cap-card">
+        <div class="ad-card-head" style="margin-bottom:6px;">
+          <div><strong style="font-size:0.94rem;">${g.name}</strong><p>${g.location}</p></div>
+          <span class="ad-pill ${pct >= 85 ? 'warn' : 'ok'}">${pct >= 85 ? 'Sắp đầy' : 'Đang mở lịch'}</span>
+        </div>
+        <div class="ad-cap-metrics">
+          <div><strong>${g.cap}</strong><span>Sức chứa tối đa</span></div>
+          <div><strong>${String(g.booked).padStart(2, '0')}</strong><span>Đã đặt</span></div>
+          <div><strong>${String(rem).padStart(2, '0')}</strong><span>Còn trống</span></div>
+        </div>
+        <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%;"></div></div>
+        <div style="display:flex;justify-content:space-between;font-size:0.78rem;margin-top:6px;"><span>Tỷ lệ lấp đầy</span><strong>${pct}%</strong></div>
+        <div class="ad-cap-note">Thời lượng ${g.durationText} · ${g.note}</div>
+      </div>`;
+  }).join('');
+}
+// Sự kiện lọc, đổi tuần, tab, phân trang, xuất CSV
+document.getElementById('btn-sched-filter')?.addEventListener('click', () => { schedPage = 1; renderSchedulesManager(); });
+document.getElementById('sched-filter-search')?.addEventListener('input', () => { schedPage = 1; renderSchedulesManager(); });
+document.getElementById('sched-prev-week')?.addEventListener('click', () => { schedWeekStart.setDate(schedWeekStart.getDate() - 7); renderSchedulesManager(); });
+document.getElementById('sched-next-week')?.addEventListener('click', () => { schedWeekStart.setDate(schedWeekStart.getDate() + 7); renderSchedulesManager(); });
+document.getElementById('sched-today-btn')?.addEventListener('click', () => { schedWeekStart = new Date('2026-12-01T00:00:00'); renderSchedulesManager(); });
+document.getElementById('sched-status-tabs')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-sched-tab]');
+  if (!btn) return;
+  schedTab = btn.dataset.schedTab;
+  schedPage = 1;
+  renderSchedulesManager();
+});
+document.getElementById('sched-pagination')?.addEventListener('click', e => {
+  const btn = e.target.closest('[data-sched-page]');
+  if (!btn || btn.disabled) return;
+  schedPage = Number(btn.dataset.schedPage);
+  renderSchedulesManager();
+});
+document.getElementById('btn-sched-export')?.addEventListener('click', () => {
+  const rows = getFilteredShifts();
+  const lines = ['Trải nghiệm,Danh mục,Địa điểm,Ngày,Khung giờ,Sức chứa,Đã đặt,Còn trống,Trạng thái'].concat(
+    rows.map(s => `"${s.name}","${s.category}","${s.location}",${s.date},${s.start}-${s.end},${s.capacity},${s.booked},${Math.max(0, s.capacity - s.booked)},"${(SCHED_STATUS_META[s.status] || SCHED_STATUS_META.open).label}"`)
+  );
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+  a.download = 'lich-va-suc-chua-netviet.csv';
+  a.click();
+});
+// Modal Chỉnh sửa ca
+document.body.addEventListener('click', e => {
+  const btn = e.target.closest('[data-edit-shift]');
+  if (!btn) return;
+  const s = adminShifts.find(x => x.id === Number(btn.dataset.editShift));
+  if (!s) return;
+  document.getElementById('sched-edit-id').value = s.id;
+  document.getElementById('sched-edit-exp').value = s.name;
+  document.getElementById('sched-edit-date').value = s.date;
+  document.getElementById('sched-edit-start').value = s.start;
+  document.getElementById('sched-edit-end').value = s.end;
+  document.getElementById('sched-edit-cap').value = s.capacity;
+  document.getElementById('sched-edit-booked').value = s.booked;
+  document.getElementById('sched-edit-status').value = s.status;
+  document.getElementById('sched-edit-modal').hidden = false;
+});
+['btn-close-sched-modal', 'btn-cancel-sched-modal'].forEach(id => {
+  document.getElementById(id)?.addEventListener('click', () => { document.getElementById('sched-edit-modal').hidden = true; });
+});
+document.getElementById('sched-edit-form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const s = adminShifts.find(x => x.id === Number(document.getElementById('sched-edit-id').value));
+  if (!s) return;
+  s.date = document.getElementById('sched-edit-date').value;
+  s.start = document.getElementById('sched-edit-start').value;
+  s.end = document.getElementById('sched-edit-end').value;
+  s.capacity = Math.max(1, Number(document.getElementById('sched-edit-cap').value));
+  s.booked = Math.min(s.capacity, Math.max(0, Number(document.getElementById('sched-edit-booked').value)));
+  s.status = document.getElementById('sched-edit-status').value;
+  saveAdminShifts();
+  document.getElementById('sched-edit-modal').hidden = true;
+  renderSchedulesManager();
+});
+// Màn Thêm lịch mới + Live Preview (đọc danh sách trải nghiệm từ adminExps có sẵn)
+let createSchedSlots = [{ start: '08:00', end: '10:00' }, { start: '14:00', end: '16:00' }];
+function sessionLabel(t) {
+  const h = Number((t || '08:00').split(':')[0]);
+  return h < 12 ? 'Buổi sáng' : h < 18 ? 'Buổi chiều' : 'Buổi tối';
+}
+function updateSchedPreview() {
+  const sel = document.getElementById('sched-form-exp');
+  const opt = sel?.selectedOptions[0];
+  if (opt) {
+    document.getElementById('sched-form-loc').value = opt.dataset.location || '';
+    document.getElementById('sched-prev-title').textContent = opt.textContent;
+    document.getElementById('sched-prev-img').src = opt.dataset.img || 'images/pottery-main.jpg';
+  }
+  const sd = document.getElementById('sched-form-start').value;
+  const ed = document.getElementById('sched-form-end').value;
+  if (sd && ed) {
+    const [sy, sm, sday] = sd.split('-');
+    const [ey, em, eday] = ed.split('-');
+    document.getElementById('sched-prev-dates').textContent = `${sday}/${sm} – ${eday}/${em}/${ey}`;
+  }
+  const daysText = Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active')).map(b => b.dataset.short).join(', ') || 'Chưa chọn';
+  document.getElementById('sched-prev-days').textContent = daysText;
+  document.getElementById('sched-prev-days-box').textContent = daysText;
+  document.getElementById('sched-prev-slot-count').textContent = `${createSchedSlots.length} khung giờ`;
+  document.getElementById('sched-prev-cap').textContent = `${document.getElementById('sched-form-max').value || 15} khách`;
+  document.getElementById('sched-prev-break').textContent = `${document.getElementById('sched-form-break').value || 0} phút`;
+  document.getElementById('sched-prev-slots-list').innerHTML = createSchedSlots.map(sl =>
+    `<div style="display:flex;justify-content:space-between;"><strong>${sl.start} - ${sl.end}</strong><span style="color:var(--ad-muted);">${sessionLabel(sl.start)}</span></div>`
+  ).join('');
+}
+function renderCreateSlots() {
+  document.getElementById('sched-slots-container').innerHTML = createSchedSlots.map((sl, i) => `
+    <div class="ad-slot-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <strong>Khung giờ ${String(i + 1).padStart(2, '0')}</strong>
+        <div style="display:flex;gap:8px;align-items:center;">
+          <span class="ad-pill warn">${sessionLabel(sl.start)}</span>
+          ${createSchedSlots.length > 1 ? `<button type="button" class="ad-card-link" style="border:none;background:none;color:#c53b2f;cursor:pointer;" data-rm-slot="${i}">Xóa</button>` : ''}
+        </div>
+      </div>
+      <div class="ad-form-grid-2">
+        <div class="ad-field"><label>Giờ bắt đầu</label><input type="time" class="ad-input sched-slot-start" data-idx="${i}" value="${sl.start}" required></div>
+        <div class="ad-field"><label>Giờ kết thúc</label><input type="time" class="ad-input sched-slot-end" data-idx="${i}" value="${sl.end}" required></div>
+      </div>
+    </div>`).join('');
+  updateSchedPreview();
+}
+document.getElementById('btn-open-create-sched')?.addEventListener('click', () => {
+  const expSelect = document.getElementById('sched-form-exp');
+  expSelect.innerHTML = adminExps.map(x =>
+    `<option value="${x.id}" data-location="${x.location}" data-cat="${x.category}" data-duration="${x.duration}" data-img="${x.image}">${x.name}</option>`
+  ).join('');
+  renderCreateSlots();
+  openSection('schedule-create');
+});
+document.getElementById('btn-back-sched-list')?.addEventListener('click', () => openSection('schedules'));
+document.getElementById('btn-cancel-create-sched')?.addEventListener('click', () => openSection('schedules'));
+document.getElementById('sched-weekdays')?.addEventListener('click', e => {
+  const b = e.target.closest('.ad-weekday-btn');
+  if (b) { b.classList.toggle('active'); updateSchedPreview(); }
+});
+document.getElementById('btn-add-sched-slot')?.addEventListener('click', () => {
+  createSchedSlots.push({ start: '18:00', end: '20:00' });
+  renderCreateSlots();
+});
+document.getElementById('sched-slots-container')?.addEventListener('click', e => {
+  const b = e.target.closest('[data-rm-slot]');
+  if (!b) return;
+  createSchedSlots.splice(Number(b.dataset.rmSlot), 1);
+  renderCreateSlots();
+});
+document.getElementById('sched-slots-container')?.addEventListener('input', e => {
+  if (e.target.classList.contains('sched-slot-start')) { createSchedSlots[Number(e.target.dataset.idx)].start = e.target.value; updateSchedPreview(); }
+  if (e.target.classList.contains('sched-slot-end')) { createSchedSlots[Number(e.target.dataset.idx)].end = e.target.value; updateSchedPreview(); }
+});
+['sched-form-exp', 'sched-form-start', 'sched-form-end', 'sched-form-max', 'sched-form-break'].forEach(id => {
+  document.getElementById(id)?.addEventListener('input', updateSchedPreview);
+  document.getElementById(id)?.addEventListener('change', updateSchedPreview);
+});
+document.querySelectorAll('input[name="sched-form-status"]').forEach(r => {
+  r.addEventListener('change', () => {
+    document.querySelectorAll('.ad-radio-card').forEach(c => c.classList.remove('selected'));
+    r.closest('.ad-radio-card').classList.add('selected');
+  });
+});
+document.getElementById('sched-create-form')?.addEventListener('submit', e => {
+  e.preventDefault();
+  const daysSet = new Set(Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active')).map(b => Number(b.dataset.day)));
+  if (!daysSet.size) return alert('Vui lòng chọn ít nhất 1 ngày hoạt động trong tuần!');
+  const opt = document.getElementById('sched-form-exp').selectedOptions[0];
+  const maxCap = Math.max(1, Number(document.getElementById('sched-form-max').value) || 15);
+  const startD = new Date(document.getElementById('sched-form-start').value + 'T00:00:00');
+  const endD = new Date(document.getElementById('sched-form-end').value + 'T00:00:00');
+  const st = document.querySelector('input[name="sched-form-status"]:checked').value;
+  let added = 0;
+  for (let d = new Date(startD); d <= endD && added < 14; d.setDate(d.getDate() + 1)) {
+    if (!daysSet.has(d.getDay())) continue;
+    const iso = toIsoDate(d);
+    createSchedSlots.forEach(sl => {
+      adminShifts.push({
+        id: Date.now() + added + Math.floor(Math.random() * 1000),
+        expId: Number(opt.value),
+        name: opt.textContent,
+        category: opt.dataset.cat || 'Làng nghề',
+        location: opt.dataset.location || '',
+        date: iso,
+        start: sl.start,
+        end: sl.end,
+        capacity: maxCap,
+        booked: 0,
+        status: st === 'draft' ? 'closed' : 'open',
+        durationText: opt.dataset.duration || '2,5 giờ',
+        note: document.getElementById('sched-form-name').value.trim() || 'Theo lịch định kỳ'
+      });
+      added += 1;
+    });
+  }
+  saveAdminShifts();
+  alert(`Đã lưu lịch mới và tạo ${added} ca trải nghiệm!`);
+  openSection('schedules');
+});
 });
