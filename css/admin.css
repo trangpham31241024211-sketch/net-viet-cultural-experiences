@@ -724,3 +724,508 @@ font-size: 0.76rem; font-weight: 600; cursor: pointer; font-family: inherit;
     grid-template-columns: 1fr;
   }
 }
+/* =====================================================
+   KIỂM DUYỆT ĐÁNH GIÁ - NÉT VIỆT ADMIN
+===================================================== */
+
+.ad-review-overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(260px, 1fr);
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.ad-review-reminder {
+  background: #f0f6ef;
+  border-color: #dce9da;
+}
+
+.ad-review-filter {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 0.8fr 1.2fr auto;
+  gap: 10px;
+  align-items: end;
+  padding: 14px;
+  margin-bottom: 14px;
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  background: #f7faf7;
+}
+
+.ad-review-filter .ad-field {
+  margin-bottom: 0;
+  min-width: 0;
+}
+
+.ad-review-tabs {
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+
+.ad-review-rating {
+  display: flex;
+  align-items: center;
+  gap: 26px;
+  padding: 12px 4px;
+}
+
+.ad-review-rating-main {
+  min-width: 105px;
+  text-align: center;
+}
+
+.ad-review-rating-main strong {
+  display: block;
+  font-size: 2.5rem;
+  color: var(--ad-green);
+}
+
+.ad-review-rating-bars {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ad-review-rating-row {
+  display: grid;
+  grid-template-columns: 45px minmax(50px, 1fr) 38px;
+  gap: 9px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--ad-muted);
+}
+
+.ad-review-track {
+  height: 7px;
+  background: #e9efea;
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.ad-review-track span {
+  display: block;
+  height: 100%;
+  background: #d99b25;
+  border-radius: inherit;
+}
+
+.ad-review-pending-number {
+  font-size: 1.7rem;
+  font-weight: 800;
+  color: #d28a16;
+  margin-top: 18px;
+}
+
+.ad-review-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 9px;
+  border-radius: 99px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.ad-review-status.pending {
+  background: #fff4dd;
+  color: #a96800;
+}
+
+.ad-review-status.approved {
+  background: #e8f4e9;
+  color: #237342;
+}
+
+.ad-review-status.hidden {
+  background: #eef1ef;
+  color: #637168;
+}
+
+.ad-review-status.rejected {
+  background: #fcebea;
+  color: #b42318;
+}
+
+.ad-review-user {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 145px;
+}
+
+.ad-review-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #e7f1e9;
+  color: var(--ad-green);
+  font-weight: 800;
+}
+
+.ad-review-user strong,
+.ad-review-user small {
+  display: block;
+}
+
+.ad-review-user strong {
+  font-size: 0.76rem;
+}
+
+.ad-review-user small {
+  color: var(--ad-muted);
+  font-size: 0.67rem;
+}
+
+.ad-review-stars {
+  color: #e5a126;
+  white-space: nowrap;
+  letter-spacing: 1px;
+}
+
+.ad-review-content-cell {
+  max-width: 210px;
+  color: var(--ad-muted);
+  font-size: 0.75rem;
+  line-height: 1.45;
+}
+
+.ad-review-view-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ad-green);
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ad-review-view-btn:hover {
+  text-decoration: underline;
+}
+
+.ad-review-hero {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 16px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.ad-review-hero small {
+  display: block;
+  color: var(--ad-muted);
+  font-size: 0.72rem;
+  margin-bottom: 5px;
+}
+
+.ad-review-hero strong {
+  font-size: 1rem;
+}
+
+.ad-review-detail-card {
+  margin-bottom: 16px;
+}
+
+.ad-review-detail-aside {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  position: sticky;
+  top: 76px;
+}
+
+.ad-review-score-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.ad-review-score-item {
+  border: 1px solid var(--ad-line);
+  border-radius: 10px;
+  padding: 13px;
+  background: #fcfdfb;
+}
+
+.ad-review-score-item small {
+  display: block;
+  color: var(--ad-muted);
+  margin-bottom: 8px;
+}
+
+.ad-review-score-item strong {
+  display: block;
+  color: var(--ad-green);
+  font-size: 1.05rem;
+}
+
+.ad-review-text-box {
+  padding: 14px;
+  border: 1px solid var(--ad-line);
+  border-radius: 9px;
+  background: #fbfcfb;
+  line-height: 1.7;
+  font-size: 0.84rem;
+  white-space: pre-line;
+}
+
+.ad-review-photo-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ad-review-photo-grid img {
+  display: block;
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 9px;
+  border: 1px solid var(--ad-line);
+}
+
+.ad-review-action-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.ad-review-action-stack button {
+  width: 100%;
+  justify-content: center;
+}
+
+.ad-review-rules {
+  margin: 12px 0 0;
+  padding-left: 18px;
+  color: var(--ad-muted);
+  font-size: 0.76rem;
+  line-height: 1.8;
+}
+
+.ad-review-empty {
+  text-align: center;
+  color: var(--ad-muted);
+  padding: 28px 12px;
+}
+
+.ad-review-log {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--ad-line);
+}
+
+.ad-review-log:last-child {
+  border-bottom: none;
+}
+
+.ad-review-log strong {
+  display: block;
+  font-size: 0.8rem;
+}
+
+.ad-review-log small {
+  color: var(--ad-muted);
+  font-size: 0.72rem;
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .ad-review-filter {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ad-review-overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 760px) {
+  .ad-review-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-review-detail-aside {
+    position: static;
+  }
+
+  .ad-review-score-list {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-review-photo-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .ad-review-rating {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 520px) {
+  .ad-review-filter {
+    grid-template-columns: 1fr;
+  }
+}
+/* ===== HÀNH TRÌNH GIẢI MÃ (SCOPED) ===== */
+#section-quizzes .ad-qz-filter {
+  display: grid;
+  grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr)) auto;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+#section-quizzes .ad-qz-filter .ad-input,
+#section-quizzes #quiz-filter-btn {
+  height: 38px;
+}
+
+#section-quizzes .ad-qz-actions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+#section-quizzes .ad-icon-btn {
+  width: 30px;
+  height: 30px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid var(--ad-line, #e3e8e3);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ad-muted, #607067);
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+#section-quizzes .ad-icon-btn:hover {
+  border-color: var(--ad-green, #0f3d2e);
+  color: var(--ad-green, #0f3d2e);
+  background: #f2f7f4;
+}
+
+#section-quizzes .ad-icon-btn.danger:hover {
+  border-color: #d94c38;
+  color: #d94c38;
+  background: #fdf2f0;
+}
+
+/* Chi tiết hành trình */
+.ad-qz-hero {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.ad-qz-hero img {
+  width: 220px;
+  height: 136px;
+  object-fit: cover;
+  border-radius: 12px;
+  flex-shrink: 0;
+}
+
+.ad-qz-challenge-card {
+  border: 1px solid var(--ad-line, #e3e8e3);
+  border-radius: 12px;
+  padding: 16px 18px;
+  background: #fff;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ad-qz-challenge-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ad-qz-num {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #fbf4e6;
+  color: #9b6b18;
+  font-weight: 700;
+  font-size: 0.8rem;
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+.ad-qz-answer-preview {
+  padding: 9px 12px;
+  border-radius: 8px;
+  background: #f5f7f5;
+  font-size: 0.82rem;
+  color: var(--ad-ink, #1b2a24);
+}
+
+.ad-qz-clue-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--ad-line, #e3e8e3);
+  border-radius: 10px;
+  background: #fff;
+}
+
+/* Form tạo / sửa thử thách */
+.ad-qz-opt-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--ad-line, #e3e8e3);
+  border-radius: 10px;
+  background: #fff;
+}
+
+.ad-qz-opt-row.is-correct {
+  border-color: var(--ad-green, #0f3d2e);
+  background: #f3f8f5;
+}
+
+.ad-qz-preview-opt {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border: 1px solid var(--ad-line, #e3e8e3);
+  border-radius: 8px;
+  font-size: 0.82rem;
+  background: #fff;
+}
+
+.ad-qz-preview-opt.is-correct {
+  border-color: var(--ad-green, #0f3d2e);
+  background: #eaf1ec;
+  font-weight: 600;
+}
+
+@media (max-width: 1024px) {
+  #section-quizzes .ad-qz-filter {
+    grid-template-columns: 1fr 1fr;
+  }
+  #section-quizzes #quiz-filter-btn {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 600px) {
+  #section-quizzes .ad-qz-filter {
+    grid-template-columns: 1fr;
+  }
+}
+
