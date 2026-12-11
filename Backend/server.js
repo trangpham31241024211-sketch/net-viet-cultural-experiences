@@ -18,6 +18,7 @@ const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 
 const app = express();
@@ -55,6 +56,8 @@ app.use('/api/my-experiences', myExperienceRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/vouchers', voucherRoutes);
+app.use('/api/admin/schedules', adminScheduleRoutes);
 app.use('/api/reviews', reviewRoutes);
 
 // Kiểm tra Backend
