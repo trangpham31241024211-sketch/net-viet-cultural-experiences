@@ -1,4 +1,4 @@
-const swaggerUi = require('swagger-ui-express');
+﻿const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const express = require('express');
 const path = require('path');
@@ -10,29 +10,30 @@ const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminExperienceRoutes = require('./routes/adminExperienceRoutes');
 const adminBookingRoutes = require('./routes/adminBookingRoutes');
-const authRoutes = require('./routes/authRoutes');
+const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const diaryRoutes = require('./routes/diaryRoutes');
 const myExperienceRoutes = require('./routes/myExperienceRoutes');
 const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
 app.use(cors());
 app.use(express.json());
-app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 // Chỉ public thư mục avatar, không public toàn bộ uploads
 app.use('/uploads/avatars', express.static(path.join(__dirname, 'uploads', 'avatars')));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // API Routes
 app.use('/api/auth', authRoutes);
+app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api', scheduleRoutes);
 app.use('/api/experiences', experienceRoutes);
 app.use('/api/users', userRoutes);
 app.use('/api/admin/experiences', adminExperienceRoutes);
-
+app.use('/api/payment', paymentRoutes);
 app.use('/api/diaries', diaryRoutes);
 app.use('/api/my-experiences', myExperienceRoutes);
 app.use('/api/journeys', journeyRoutes);
@@ -63,11 +64,7 @@ app.get('/api/test-db', async (req, res) => {
     }
 });
 // Khởi động server
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-});
+// Khởi động server
 if (require.main === module) {
     app.listen(PORT, () => {
         console.log(`Server is running at http://localhost:${PORT}`);
