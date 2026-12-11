@@ -1868,6 +1868,224 @@
         </div>
       </form>
     </section>
+        <!-- PHÂN HỆ 6A: KIỂM DUYỆT ĐÁNH GIÁ -->
+    <section id="section-reviews" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Nội dung &amp; Tương tác &rsaquo; <strong style="color:var(--ad-ink);">Kiểm duyệt đánh giá</strong>
+      </div>
+
+      <!-- TIÊU ĐỀ -->
+      <div class="ad-page-head">
+        <div>
+          <h1><i class="fa-regular fa-star" style="color:var(--ad-green); font-size:1.35rem;"></i> Kiểm duyệt đánh giá</h1>
+          <p>Quản lý và kiểm duyệt phản hồi của khách hàng về các trải nghiệm trên Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <span class="ad-update-note">Dữ liệu đánh giá mô phỏng</span>
+          <button type="button" class="ad-btn-outline" id="btn-review-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu demo
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 THẺ THỐNG KÊ -->
+      <div class="ad-kpi-grid" id="review-kpi-grid"></div>
+
+      <!-- TỔNG QUAN ĐÁNH GIÁ -->
+      <div class="ad-review-overview">
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Đánh giá từ khách hàng</h2>
+              <p>Phân bố số sao của các đánh giá.</p>
+            </div>
+            <span class="ad-update-note" id="review-total-note"></span>
+          </div>
+          <div id="review-rating-overview"></div>
+        </article>
+
+        <article class="ad-card ad-review-reminder">
+          <div class="ad-card-head">
+            <div>
+              <h2>Lưu ý kiểm duyệt</h2>
+              <p>Kiểm tra tính xác thực, ngôn từ và mức độ phù hợp trước khi hiển thị.</p>
+            </div>
+          </div>
+          <div id="review-pending-note"></div>
+        </article>
+      </div>
+
+      <!-- DANH SÁCH ĐÁNH GIÁ -->
+      <article class="ad-card ad-review-list">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách đánh giá</h2>
+            <p>Theo dõi và kiểm duyệt đánh giá của khách hàng.</p>
+          </div>
+        </div>
+
+        <!-- BỘ LỌC -->
+        <div class="ad-review-filter">
+          <div class="ad-field">
+            <label for="review-search">Tìm kiếm</label>
+            <input type="search" class="ad-input" id="review-search"
+              placeholder="Tên khách hàng, mã đánh giá, nội dung...">
+          </div>
+
+          <div class="ad-field">
+            <label for="review-status-filter">Trạng thái</label>
+            <select class="ad-input" id="review-status-filter">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Chờ duyệt</option>
+              <option value="approved">Đã duyệt</option>
+              <option value="hidden">Đã ẩn</option>
+              <option value="rejected">Đã từ chối</option>
+            </select>
+          </div>
+
+          <div class="ad-field">
+            <label for="review-star-filter">Số sao</label>
+            <select class="ad-input" id="review-star-filter">
+              <option value="all">Tất cả số sao</option>
+              <option value="5">5 sao</option>
+              <option value="4">4 sao</option>
+              <option value="3">3 sao</option>
+              <option value="2">2 sao</option>
+              <option value="1">1 sao</option>
+            </select>
+          </div>
+
+          <div class="ad-field">
+            <label for="review-experience-filter">Trải nghiệm</label>
+            <select class="ad-input" id="review-experience-filter">
+              <option value="all">Tất cả trải nghiệm</option>
+            </select>
+          </div>
+
+          <button type="button" class="ad-btn-primary" id="review-filter-btn">Lọc kết quả</button>
+        </div>
+
+        <!-- TAB TRẠNG THÁI -->
+        <div class="ad-pill-tabs ad-review-tabs" id="review-tabs">
+          <button type="button" class="ad-pill-tab active" data-review-tab="all">Tất cả</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="pending">Chờ duyệt</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="approved">Đã duyệt</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="hidden">Đã ẩn</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="rejected">Đã từ chối</button>
+        </div>
+
+        <!-- BẢNG ĐÁNH GIÁ -->
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="review-select-all" aria-label="Chọn tất cả đánh giá"></th>
+                <th>Khách hàng</th>
+                <th>Trải nghiệm</th>
+                <th>Đánh giá</th>
+                <th>Nội dung</th>
+                <th>Ngày gửi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="review-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="ad-table-footer">
+          <span id="review-range-info"></span>
+          <div class="ad-pagination" id="review-pagination"></div>
+        </div>
+      </article>
+
+      <!-- PHÂN HỆ 6B: CHI TIẾT ĐÁNH GIÁ -->
+      <section id="review-detail-panel" hidden>
+        <div class="ad-page-head">
+          <div>
+            <h1>Chi tiết đánh giá</h1>
+            <p>Xem nội dung khách hàng chia sẻ và thực hiện kiểm duyệt đánh giá.</p>
+          </div>
+
+          <button type="button" class="ad-btn-outline" id="btn-review-back">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+          </button>
+        </div>
+
+        <!-- THÔNG TIN MÃ ĐÁNH GIÁ -->
+        <article class="ad-card ad-review-hero" id="review-detail-hero"></article>
+
+        <div class="ad-detail-grid">
+          <!-- CỘT TRÁI -->
+          <div>
+            <article class="ad-card ad-review-detail-card" id="review-detail-customer"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-experience"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-scores"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-content"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-photos"></article>
+
+            <article class="ad-card ad-review-detail-card">
+              <div class="ad-card-head">
+                <div>
+                  <h2>Lịch sử xử lý</h2>
+                  <p>Các thao tác đã thực hiện đối với đánh giá.</p>
+                </div>
+              </div>
+              <div class="ad-bk-timeline" id="review-detail-logs"></div>
+            </article>
+          </div>
+
+          <!-- CỘT PHẢI -->
+          <aside class="ad-review-detail-aside">
+            <article class="ad-card" id="review-detail-summary"></article>
+
+            <article class="ad-card">
+              <h2>Kiểm duyệt đánh giá</h2>
+
+              <div class="ad-field">
+                <label for="review-moderation-status">Cập nhật trạng thái</label>
+                <select class="ad-input" id="review-moderation-status">
+                  <option value="pending">Chờ kiểm duyệt</option>
+                  <option value="approved">Đã duyệt</option>
+                  <option value="hidden">Ẩn đánh giá</option>
+                  <option value="rejected">Từ chối hiển thị</option>
+                </select>
+              </div>
+
+              <div class="ad-field">
+                <label for="review-admin-note">Ghi chú của quản trị viên</label>
+                <textarea class="ad-textarea" id="review-admin-note" rows="4"
+                  placeholder="Nhập lý do duyệt, từ chối hoặc ghi chú xử lý nội bộ..."></textarea>
+                <small class="ad-field-hint">Ghi chú nội bộ, không hiển thị với khách hàng.</small>
+              </div>
+
+              <div class="ad-review-action-stack">
+                <button type="button" class="ad-btn-primary" id="btn-review-approve">
+                  <i class="fa-solid fa-check"></i> Duyệt đánh giá
+                </button>
+                <button type="button" class="ad-btn-outline" id="btn-review-hide">
+                  Ẩn đánh giá
+                </button>
+                <button type="button" class="ad-btn-danger-outline" id="btn-review-reject">
+                  Từ chối hiển thị
+                </button>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <h2>Nguyên tắc kiểm duyệt</h2>
+              <ul class="ad-review-rules">
+                <li>Đánh giá phải liên quan đến trải nghiệm thực tế.</li>
+                <li>Không chứa nội dung xúc phạm hoặc thông tin cá nhân nhạy cảm.</li>
+                <li>Không tự ý chỉnh sửa nội dung khách hàng.</li>
+                <li>Chỉ đánh giá được duyệt và cho phép công khai mới hiển thị trên website.</li>
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </section>
+</section>
      <section id="section-placeholder" hidden>
        <div class="ad-card" style="text-align:center; padding:56px 20px;">
          <div class="ad-kpi-icon green" style="width:54px; height:54px; font-size:1.3rem; margin:0 auto 14px;">
