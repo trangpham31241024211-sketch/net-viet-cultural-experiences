@@ -1,278 +1,364 @@
 ﻿/**
  * DỰ ÁN: NÉT VIỆT
  * File: js/cart.js
- * Phụ trách: Nguyễn Phúc Như
- * Nhiệm vụ: Xử lý thêm, sửa lịch/số lượng, chọn thanh toán, xóa và tính tổng tiền giỏ hàng
+ * Xử lý giỏ hàng theo từng dòng vé / mức giá / lịch trải nghiệm.
  */
 const CART_KEY = 'netviet_cart';
-const DEFAULT_TIME_SLOTS = ['09:00 - 11:00', '09:00 - 12:00', '14:00 - 16:00', '15:30 - 17:30'];
-
+const JOURNEY_KEY = 'netviet_journey_draft';
+const CHECKOUT_KEY = 'netviet_checkout_items';
 function getDefaultDate() {
   const d = new Date();
   d.setDate(d.getDate() + 3);
-  return d.toISOString().split('T')[0];
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
 }
-
 function formatVND(amount) {
   const num = Number(amount) || 0;
   return num.toLocaleString('vi-VN') + 'đ';
 }
-
-// 1. Lấy giỏ hàng từ localStorage
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
+function createCartLineId() {
+  if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+    return crypto.randomUUID().replace(/[^a-zA-Z0-9_-]/g, '');
+  }
+  return `line${Date.now()}${Math.random().toString(36).slice(2, 10)}`;
+}
+function getProduct(productId) {
+  const pId = parseInt(productId, 10);
+  return typeof getProductById === 'function'
+    ? getProductById(pId)
+    : (typeof products !== 'undefined'
+        ? products.find(product => parseInt(product.id, 10) === pId)
+        : null);
+}
+// 1. Lấy giỏ hàng
 function getCart() {
   try {
     const data = localStorage.getItem(CART_KEY);
-    return data ? JSON.parse(data) : [];
-  } catch (e) {
+    const cart = data ? JSON.parse(data) : [];
+    if (!Array.isArray(cart)) return [];
+    let changed = false;
+    const normalized = cart.map(item => {
+      if (item.lineId) return item;
+      changed = true;
+      return {
+        ...item,
+        lineId: createCartLineId()
+      };
+    });
+    // Bổ sung lineId cho dữ liệu giỏ hàng cũ.
+    if (changed) {
+      localStorage.setItem(CART_KEY, JSON.stringify(normalized));
+    }
+    return normalized;
+  } catch (error) {
+    console.error('Không thể đọc giỏ hàng:', error);
     return [];
   }
 }
-
-// Cập nhật số lượng hiển thị trên biểu tượng giỏ hàng ở các trang có header
+// 2. Cập nhật badge giỏ hàng
 function updateCartBadge() {
   const badge = document.getElementById('cart-count-badge');
   if (!badge) return;
-
-  const count = getCart().reduce((total, item) => total + (Number(item.quantity) || 0), 0);
+  const count = getCart().reduce(
+    (total, item) => total + (Number(item.quantity) || 0),
+    0
+  );
   badge.textContent = String(count);
-
   const cartLink = badge.closest('a');
-  if (cartLink) cartLink.setAttribute('aria-label', `Giỏ hàng, ${count} sản phẩm`);
+  if (cartLink) {
+    cartLink.setAttribute('aria-label', `Giỏ hàng, ${count} sản phẩm`);
+  }
 }
-
-// 2. Lưu giỏ hàng vào localStorage
+// 3. Lưu giỏ hàng
 function saveCart(cart) {
   localStorage.setItem(CART_KEY, JSON.stringify(cart));
   updateCartBadge();
 }
-
-// Bổ sung thông tin chi tiết từ products.js nếu item trong localStorage chưa có
+// 4. Bổ sung thông tin hiển thị từ products.js
+// Không tự tạo ngày, giờ hoặc số chỗ còn trống.
 function enrichProductInfo(item) {
-  const pId = parseInt(item.id, 10);
-  const product = typeof getProductById === 'function'
-    ? getProductById(pId)
-    : (typeof products !== 'undefined' ? products.find(p => parseInt(p.id, 10) === pId) : null);
-
+  const product = getProduct(item.id);
+  const bookingMeta = item.bookingMeta || {};
   return {
     ...item,
+    lineId: item.lineId || createCartLineId(),
     price: Number(item.price ?? product?.price ?? 0),
     quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
     categoryName: item.categoryName || product?.categoryName || 'Trải nghiệm văn hóa',
     location: item.location || product?.location || 'Việt Nam',
-    duration: item.duration || product?.duration || '2 giờ',
+    duration: item.duration || product?.duration || 'Chưa cập nhật',
     image: item.image || product?.image || 'images/pottery-main.jpg',
     selected: item.selected !== false,
-    bookingMeta: {
-      date: item.bookingMeta?.date || getDefaultDate(),
-      timeSlot: item.bookingMeta?.timeSlot || DEFAULT_TIME_SLOTS[0],
-      availableSlots: item.bookingMeta?.availableSlots ?? ((pId % 4) + 3),
-      ...(item.bookingMeta || {})
-    }
+    bookingMeta: { ...bookingMeta }
   };
 }
-
-// 3. Thêm sản phẩm vào giỏ (xử lý cộng dồn số lượng)
+// 5. Thêm trải nghiệm vào giỏ
+// Tương thích lời gọi cũ: addToCart(productId, quantity).
+// Đặt vé từ booking-detail.js cần truyền options.bookingMeta.
 function addToCart(productId, quantity = 1, options = {}) {
   const pId = parseInt(productId, 10);
-  const qty = parseInt(quantity, 10) || 1;
-  const silent = Boolean(options && options.silent);
-  const bookingMeta = options && options.bookingMeta ? options.bookingMeta : null;
-
-  let cart = getCart();
-  const existingIndex = cart.findIndex(item => parseInt(item.id, 10) === pId);
-
+  const qty = Math.max(1, parseInt(quantity, 10) || 1);
+  const silent = Boolean(options?.silent);
+  const bookingMeta = options?.bookingMeta
+    ? { ...options.bookingMeta }
+    : null;
+  const product = getProduct(pId);
+  if (!product) {
+    if (!silent) alert('Không tìm thấy thông tin trải nghiệm!');
+    return false;
+  }
+  const priceId = bookingMeta?.priceId ?? bookingMeta?.price_id ?? null;
+  const scheduleId = bookingMeta?.scheduleId ?? bookingMeta?.schedule_id ?? null;
+  const bookingDate = bookingMeta?.date ?? bookingMeta?.experienceDate ?? null;
+  // Chỉ gộp khi cùng trải nghiệm, cùng loại vé, cùng lịch và cùng ngày.
+  const existingIndex = getCart().findIndex(item => {
+    const currentMeta = item.bookingMeta || {};
+    const currentPriceId = currentMeta.priceId ?? currentMeta.price_id ?? null;
+    const currentScheduleId = currentMeta.scheduleId ?? currentMeta.schedule_id ?? null;
+    const currentDate = currentMeta.date ?? currentMeta.experienceDate ?? null;
+    return (
+      parseInt(item.id, 10) === pId &&
+      String(currentPriceId ?? '') === String(priceId ?? '') &&
+      String(currentScheduleId ?? '') === String(scheduleId ?? '') &&
+      String(currentDate ?? '') === String(bookingDate ?? '')
+    );
+  });
+  const cart = getCart();
   if (existingIndex !== -1) {
-    cart[existingIndex].quantity = (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
+    cart[existingIndex].quantity =
+      (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
     cart[existingIndex].selected = true;
-    if (bookingMeta) {
-      cart[existingIndex].bookingMeta = {
-        ...(cart[existingIndex].bookingMeta || {}),
-        ...bookingMeta
-      };
-    }
   } else {
-    const product = typeof getProductById === 'function'
-      ? getProductById(pId)
-      : (typeof products !== 'undefined' ? products.find(p => parseInt(p.id, 10) === pId) : null);
-    if (!product) {
-      if (!silent) alert('Không tìm thấy thông tin trải nghiệm!');
-      return;
-    }
     cart.push({
+      lineId: createCartLineId(),
       id: product.id,
       name: product.name,
-      price: product.price,
+      price: Number(options?.price ?? bookingMeta?.unitPrice ?? product.price ?? 0),
       image: product.image,
       categoryName: product.categoryName,
       location: product.location,
       duration: product.duration,
       quantity: qty,
       selected: true,
-      bookingMeta: {
-        date: getDefaultDate(),
-        timeSlot: DEFAULT_TIME_SLOTS[0],
-        availableSlots: (pId % 4) + 3,
-        ...(bookingMeta || {})
-      }
+      requiresBookingSelection: !(
+        priceId && scheduleId && bookingDate
+      ),
+      bookingMeta: bookingMeta || {}
     });
   }
-
   saveCart(cart);
   if (typeof renderCart === 'function') renderCart();
   if (!silent) {
-    alert('Đã thêm trải nghiệm vào giỏ trải nghiệm của bạn!');
+    alert('Đã thêm trải nghiệm vào giỏ hàng!');
   }
+  return true;
 }
-
-// 4. Bật/tắt tick chọn trải nghiệm để tính tiền
-function toggleSelectItem(productId) {
-  const pId = parseInt(productId, 10);
+// 6. Tìm dòng giỏ hàng theo lineId
+function findCartItem(cart, lineId) {
+  return cart.find(item => String(item.lineId) === String(lineId));
+}
+// 7. Chọn / bỏ chọn một dòng
+function toggleSelectItem(lineId) {
   const cart = getCart();
-  const item = cart.find(p => parseInt(p.id, 10) === pId);
-  if (item) {
-    item.selected = !(item.selected !== false);
-    saveCart(cart);
-    renderCart();
-  }
+  const item = findCartItem(cart, lineId);
+  if (!item) return;
+  item.selected = !(item.selected !== false);
+  saveCart(cart);
+  renderCart();
 }
-
-// 5. Cập nhật ngày tham gia hoặc khung giờ ngay trên giỏ
-function updateCartItemMeta(productId, field, value) {
-  const pId = parseInt(productId, 10);
+// 8. Cập nhật thông tin một dòng
+function updateCartItemMeta(lineId, field, value) {
   const cart = getCart();
-  const item = cart.find(p => parseInt(p.id, 10) === pId);
-  if (item) {
-    item.bookingMeta = item.bookingMeta || {};
-    item.bookingMeta[field] = value;
-    saveCart(cart);
-    renderCart();
-  }
+  const item = findCartItem(cart, lineId);
+  if (!item) return;
+  item.bookingMeta = item.bookingMeta || {};
+  item.bookingMeta[field] = value;
+  saveCart(cart);
+  renderCart();
 }
-
-// 6. Đổi số lượng trực tiếp từ dropdown
-function setCartQuantity(productId, newQty) {
-  const pId = parseInt(productId, 10);
+// 9. Cập nhật số lượng
+function setCartQuantity(lineId, newQty) {
   const qty = Math.max(1, parseInt(newQty, 10) || 1);
   const cart = getCart();
-  const item = cart.find(p => parseInt(p.id, 10) === pId);
-  if (item) {
-    item.quantity = qty;
-    saveCart(cart);
-    renderCart();
-  }
+  const item = findCartItem(cart, lineId);
+  if (!item) return;
+  item.quantity = qty;
+  saveCart(cart);
+  renderCart();
 }
-
-// Giữ lại hàm cũ để tương thích nếu có chỗ khác gọi
-function updateQuantity(productId, change) {
-  const pId = parseInt(productId, 10);
-  let cart = getCart();
-  const item = cart.find(p => parseInt(p.id, 10) === pId);
-  if (item) {
-    item.quantity = (parseInt(item.quantity, 10) || 0) + change;
-    if (item.quantity <= 0) {
-      cart = cart.filter(p => parseInt(p.id, 10) !== pId);
-    }
-    saveCart(cart);
-    renderCart();
+// Giữ tương thích với nơi khác có thể gọi updateQuantity.
+function updateQuantity(lineId, change) {
+  const cart = getCart();
+  const item = findCartItem(cart, lineId);
+  if (!item) return;
+  const newQty = (parseInt(item.quantity, 10) || 1) + Number(change);
+  if (newQty <= 0) {
+    removeFromCart(lineId);
+    return;
   }
+  item.quantity = newQty;
+  saveCart(cart);
+  renderCart();
 }
-
-// 7. Xóa 1 trải nghiệm khỏi giỏ
-function removeFromCart(productId) {
-  const pId = parseInt(productId, 10);
-  if (confirm('Bạn có chắc chắn muốn xóa trải nghiệm này khỏi giỏ?')) {
-    const cart = getCart().filter(p => parseInt(p.id, 10) !== pId);
-    saveCart(cart);
-    renderCart();
+// 10. Xóa một dòng
+function removeFromCart(lineId) {
+  if (!confirm('Bạn có chắc chắn muốn xóa trải nghiệm này khỏi giỏ?')) {
+    return;
   }
+  const cart = getCart().filter(
+    item => String(item.lineId) !== String(lineId)
+  );
+  saveCart(cart);
+  renderCart();
 }
-
-// 8. Xóa tất cả trải nghiệm trong giỏ
+// 11. Xóa toàn bộ giỏ
 function clearCart() {
   if (getCart().length === 0) return;
-  if (confirm('Bạn có chắc chắn muốn xóa toàn bộ trải nghiệm trong giỏ không?')) {
-    saveCart([]);
-    renderCart();
+  if (!confirm('Bạn có chắc chắn muốn xóa toàn bộ trải nghiệm trong giỏ không?')) {
+    return;
   }
+  saveCart([]);
+  renderCart();
 }
-
-// 9. Xử lý nút Thanh toán & Đưa vào hành trình
+// 12. Kiểm tra thông tin đặt chỗ trước khi thanh toán
+function validateCheckoutItems(items) {
+  for (const item of items) {
+    const meta = item.bookingMeta || {};
+    const priceId = meta.priceId ?? meta.price_id;
+    const scheduleId = meta.scheduleId ?? meta.schedule_id;
+    const date = meta.date ?? meta.experienceDate;
+    if (!priceId || !scheduleId || !date) {
+      return {
+        valid: false,
+        message: `Trải nghiệm "${item.name}" chưa có đầy đủ loại vé, lịch và ngày tham gia. Vui lòng quay lại trang đặt chỗ để chọn lại.`
+      };
+    }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(String(date))) {
+      return {
+        valid: false,
+        message: `Ngày tham gia của "${item.name}" không hợp lệ.`
+      };
+    }
+    if (!Number.isInteger(Number(priceId)) || !Number.isInteger(Number(scheduleId))) {
+      return {
+        valid: false,
+        message: `Thông tin loại vé hoặc lịch của "${item.name}" không hợp lệ.`
+      };
+    }
+  }
+  return { valid: true };
+}
+// 13. Chuyển sang thanh toán
 function proceedToCheckout() {
   const selectedItems = getCart()
     .map(enrichProductInfo)
     .filter(item => item.selected !== false);
-
   if (selectedItems.length === 0) {
-    alert('Vui lòng tick chọn ít nhất 1 trải nghiệm để tiến hành thanh toán!');
+    alert('Vui lòng chọn ít nhất một trải nghiệm để tiến hành thanh toán!');
     return;
   }
-
-  const total = selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  alert(`Xác nhận thanh toán ${selectedItems.length} trải nghiệm với tổng tạm tính ${formatVND(total)}!`);
+  const validation = validateCheckoutItems(selectedItems);
+  if (!validation.valid) {
+    alert(validation.message);
+    return;
+  }
+  // Chỉ lưu các dòng được chọn. Backend vẫn tự tính lại giá.
+  const checkoutItems = selectedItems.map(item => ({
+    id: item.id,
+    name: item.name,
+    image: item.image,
+    location: item.location,
+    price: Number(item.price) || 0,
+    quantity: item.quantity,
+    bookingMeta: item.bookingMeta
+  }));
+  localStorage.setItem(CHECKOUT_KEY, JSON.stringify(checkoutItems));
+  window.location.href = 'payment.html?source=cart';
 }
-
+// 14. Đưa các trải nghiệm đã chọn vào hành trình
 function addSelectedToJourney() {
   const selectedItems = getCart()
     .map(enrichProductInfo)
     .filter(item => item.selected !== false);
-
   if (selectedItems.length === 0) {
-    alert('Vui lòng tick chọn ít nhất 1 trải nghiệm để đưa vào hành trình!');
+    alert('Vui lòng chọn ít nhất một trải nghiệm để đưa vào hành trình!');
     return;
   }
-
-  localStorage.setItem('netviet_journey_draft', JSON.stringify(selectedItems));
+  localStorage.setItem(JOURNEY_KEY, JSON.stringify(selectedItems));
   window.location.href = 'journey.html';
 }
-
-// 10. Hiển thị danh sách giỏ trải nghiệm & Tóm tắt bên phải
+// 15. Hiển thị giỏ hàng
 function renderCart() {
   const container = document.getElementById('cart-items-body');
   const emptyMsg = document.getElementById('empty-cart-message');
   const contentWrapper = document.getElementById('cart-content-wrapper');
   const countElem = document.getElementById('cart-items-count');
-
   const selectedCountElem = document.getElementById('summary-selected-count');
   const totalGuestsElem = document.getElementById('summary-total-guests');
   const selectedListElem = document.getElementById('summary-selected-list');
   const totalPriceElem = document.getElementById('cart-total-price');
-
   if (!container) return;
-
-  const rawCart = getCart();
-  if (rawCart.length === 0) {
+  const cart = getCart().map(enrichProductInfo);
+  if (cart.length === 0) {
     if (emptyMsg) emptyMsg.style.display = 'block';
     if (contentWrapper) contentWrapper.style.display = 'none';
+    if (countElem) countElem.textContent = '0';
+    if (selectedCountElem) selectedCountElem.textContent = '0';
+    if (totalGuestsElem) totalGuestsElem.textContent = '0 lượt';
+    if (selectedListElem) {
+      selectedListElem.innerHTML =
+        '<p style="font-size:0.85rem;color:#7c8b83;margin:0;">Chưa chọn trải nghiệm nào.</p>';
+    }
+    if (totalPriceElem) totalPriceElem.textContent = formatVND(0);
     return;
   }
-
   if (emptyMsg) emptyMsg.style.display = 'none';
   if (contentWrapper) contentWrapper.style.display = 'grid';
-
-  const cart = rawCart.map(enrichProductInfo);
   if (countElem) countElem.textContent = String(cart.length);
-
-  // Vẽ các card trải nghiệm ở cột trái
   container.innerHTML = cart.map(item => {
+    const meta = item.bookingMeta || {};
     const subtotal = item.price * item.quantity;
     const isSelected = item.selected !== false;
-    const slots = Number(item.bookingMeta.availableSlots) || 6;
-    const isLowSlot = slots <= 5;
-
+    const lineId = escapeHTML(item.lineId);
+    const priceLabel = meta.priceLabel || meta.price_label || 'Loại vé chưa chọn';
+    const date = meta.date || meta.experienceDate || '';
+    const timeSlot = meta.timeSlot ||
+      (meta.startTime && meta.endTime
+        ? `${meta.startTime} - ${meta.endTime}`
+        : '');
+    const hasBookingInfo = Boolean(
+      (meta.priceId || meta.price_id) &&
+      (meta.scheduleId || meta.schedule_id) &&
+      date
+    );
     const maxOpt = Math.max(10, item.quantity);
     let qtyOptions = '';
     for (let i = 1; i <= maxOpt; i++) {
-      qtyOptions += `<option value="${i}" ${i === item.quantity ? 'selected' : ''}>${i} người lớn</option>`;
+      qtyOptions += `<option value="${i}" ${i === item.quantity ? 'selected' : ''}>${i} khách</option>`;
     }
-
-    const slotList = DEFAULT_TIME_SLOTS.includes(item.bookingMeta.timeSlot)
-      ? DEFAULT_TIME_SLOTS
-      : [item.bookingMeta.timeSlot, ...DEFAULT_TIME_SLOTS];
-
-    const timeOptions = slotList.map(slot =>
-      `<option value="${slot}" ${slot === item.bookingMeta.timeSlot ? 'selected' : ''}>${slot}</option>`
-    ).join('');
-
+    const bookingInfoHTML = hasBookingInfo
+      ? `
+        <div><i class="fa-solid fa-ticket"></i> Loại vé: ${escapeHTML(priceLabel)}</div>
+        <div><i class="fa-regular fa-calendar"></i> Ngày tham gia: ${escapeHTML(date)}</div>
+        <div><i class="fa-regular fa-clock"></i> Lịch: ${escapeHTML(timeSlot || 'Theo lịch đã chọn')}</div>
+      `
+      : `
+        <div class="cart-booking-warning" style="color:#b45309;">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          Chưa chọn loại vé và lịch tham gia.
+        </div>
+      `;
     return `
       <article class="cart-item-card">
         <div class="cart-check-wrap">
@@ -280,71 +366,70 @@ function renderCart() {
             type="checkbox"
             class="cart-checkbox"
             ${isSelected ? 'checked' : ''}
-            aria-label="Chọn ${item.name}"
-            onchange="toggleSelectItem(${item.id})"
+            aria-label="Chọn ${escapeHTML(item.name)}"
+            onchange="toggleSelectItem('${lineId}')"
           >
         </div>
-
         <div class="cart-item-body">
           <div class="cart-item-top">
             <div class="cart-item-main">
-              <img class="cart-item-thumb" src="${item.image}" alt="${item.name}">
+              <img
+                class="cart-item-thumb"
+                src="${escapeHTML(item.image)}"
+                alt="${escapeHTML(item.name)}"
+              >
               <div>
-                <span class="cart-item-cat">${item.categoryName}</span>
+                <span class="cart-item-cat">${escapeHTML(item.categoryName)}</span>
                 <h3 class="cart-item-name">
-                  <a href="product-detail.html?id=${item.id}">${item.name}</a>
+                  <a href="product-detail.html?id=${encodeURIComponent(item.id)}">${escapeHTML(item.name)}</a>
                 </h3>
                 <div class="cart-item-meta">
-                  <div><i class="fa-solid fa-location-dot"></i> ${item.location}</div>
-                  <div><i class="fa-regular fa-clock"></i> Thời lượng: ${item.duration}</div>
+                  <div><i class="fa-solid fa-location-dot"></i> ${escapeHTML(item.location)}</div>
+                  <div><i class="fa-regular fa-clock"></i> Thời lượng: ${escapeHTML(item.duration)}</div>
+                  ${bookingInfoHTML}
                 </div>
               </div>
             </div>
-
             <div class="cart-unit-price">
-              ${formatVND(item.price)} <small>/người</small>
+              ${formatVND(item.price)} <small>/khách</small>
             </div>
           </div>
-
           <div class="cart-controls-row">
             <div class="cart-field">
-              <label>Ngày tham gia</label>
-              <input
-                type="date"
-                class="cart-input"
-                value="${item.bookingMeta.date}"
-                onchange="updateCartItemMeta(${item.id}, 'date', this.value)"
-              >
-            </div>
-            <div class="cart-field">
-              <label>Khung giờ</label>
-              <select class="cart-select" onchange="updateCartItemMeta(${item.id}, 'timeSlot', this.value)">
-                ${timeOptions}
-              </select>
-            </div>
-            <div class="cart-field">
               <label>Số lượng</label>
-              <select class="cart-select" onchange="setCartQuantity(${item.id}, this.value)">
+              <select
+                class="cart-select"
+                onchange="setCartQuantity('${lineId}', this.value)"
+              >
                 ${qtyOptions}
               </select>
             </div>
             <div class="cart-subtotal-box">
-              <small>Thành tiền</small>
+              <small>Thành tiền tạm tính</small>
               <strong>${formatVND(subtotal)}</strong>
             </div>
           </div>
-
           <div class="cart-item-footer">
-            <div class="cart-slot-banner ${isLowSlot ? 'is-low' : 'is-ok'}">
-              <i class="fa-regular ${isLowSlot ? 'fa-hourglass-half' : 'fa-circle-check'}"></i>
-              <span>${isLowSlot ? `Chỉ còn <strong>${slots} chỗ</strong> cho khung giờ đã chọn.` : `Còn <strong>${slots} chỗ</strong> cho khung giờ đã chọn.`}</span>
+            <div class="cart-slot-banner ${hasBookingInfo ? 'is-ok' : 'is-low'}">
+              <i class="fa-regular ${hasBookingInfo ? 'fa-circle-check' : 'fa-hourglass-half'}"></i>
+              <span>
+                ${hasBookingInfo
+                  ? 'Đã có thông tin loại vé và lịch. Máy chủ sẽ kiểm tra lại khi thanh toán.'
+                  : 'Cần hoàn tất thông tin đặt chỗ trước khi thanh toán.'}
+              </span>
             </div>
-
             <div class="cart-item-actions">
-              <a href="product-detail.html?id=${item.id}" class="cart-action-link">
-                <i class="fa-solid fa-pen"></i> Chỉnh sửa
+              <a
+                href="booking-detail.html?id=${encodeURIComponent(item.id)}"
+                class="cart-action-link"
+              >
+                <i class="fa-solid fa-pen"></i> Đặt / chọn lại vé
               </a>
-              <button type="button" class="cart-action-delete" onclick="removeFromCart(${item.id})">
+              <button
+                type="button"
+                class="cart-action-delete"
+                onclick="removeFromCart('${lineId}')"
+              >
                 <i class="fa-regular fa-trash-can"></i> Xóa
               </button>
             </div>
@@ -353,39 +438,51 @@ function renderCart() {
       </article>
     `;
   }).join('');
-
-  // Cập nhật cột Tóm tắt bên phải (CHỈ tính các mục được tick)
   const selectedItems = cart.filter(item => item.selected !== false);
-  const totalGuests = selectedItems.reduce((sum, item) => sum + item.quantity, 0);
-  const totalMoney = selectedItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
-
-  if (selectedCountElem) selectedCountElem.textContent = String(selectedItems.length);
-  if (totalGuestsElem) totalGuestsElem.textContent = `${totalGuests} lượt`;
-
+  const totalGuests = selectedItems.reduce(
+    (sum, item) => sum + item.quantity,
+    0
+  );
+  const totalMoney = selectedItems.reduce(
+    (sum, item) => sum + item.price * item.quantity,
+    0
+  );
+  if (selectedCountElem) {
+    selectedCountElem.textContent = String(selectedItems.length);
+  }
+  if (totalGuestsElem) {
+    totalGuestsElem.textContent = `${totalGuests} lượt`;
+  }
   if (selectedListElem) {
     selectedListElem.innerHTML = selectedItems.length > 0
       ? selectedItems.map(item => `
           <div class="summary-row">
-            <span>${item.name}</span>
+            <span>
+              ${escapeHTML(item.name)}
+              <small style="display:block;color:#7c8b83;">
+                ${escapeHTML(item.bookingMeta?.priceLabel || item.bookingMeta?.price_label || '')}
+                × ${item.quantity}
+              </small>
+            </span>
             <strong>${formatVND(item.price * item.quantity)}</strong>
           </div>
         `).join('')
-      : '<p style="font-size: 0.85rem; color: #7c8b83; margin: 0;">Chưa chọn trải nghiệm nào.</p>';
+      : '<p style="font-size:0.85rem;color:#7c8b83;margin:0;">Chưa chọn trải nghiệm nào.</p>';
   }
-
-  if (totalPriceElem) totalPriceElem.textContent = formatVND(totalMoney);
+  if (totalPriceElem) {
+    totalPriceElem.textContent = formatVND(totalMoney);
+  }
 }
-
-// Khởi chạy khi mở trang
+// 16. Khởi chạy
 document.addEventListener('DOMContentLoaded', () => {
   updateCartBadge();
   renderCart();
 });
-
-// Đồng bộ badge nếu giỏ hàng thay đổi ở tab khác
-window.addEventListener('storage', (event) => {
+// Đồng bộ khi giỏ hàng thay đổi ở tab khác
+window.addEventListener('storage', event => {
   if (event.key === CART_KEY) {
     updateCartBadge();
     renderCart();
   }
 });
+

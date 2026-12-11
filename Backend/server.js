@@ -1,4 +1,4 @@
-const swaggerUi = require('swagger-ui-express');
+﻿const swaggerUi = require('swagger-ui-express');
 const swaggerSpec = require('./config/swagger');
 const express = require('express');
 const path = require('path');
@@ -16,6 +16,7 @@ const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
 const adminAuthRoutes = require("./routes/adminAuthRoutes");
+const paymentRoutes = require('./routes/paymentRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -37,6 +38,7 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/admin/bookings', adminBookingRoutes);
 app.use('/api/admin', adminDashboardRoutes);
 app.use("/api/admin/auth", adminAuthRoutes);
+app.use('/api/payment', paymentRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({

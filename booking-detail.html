@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
@@ -92,7 +92,7 @@
                 <div class="exp-meta-line">
                   <span id="expLocationText"><i class="fa-solid fa-location-dot"></i> Bát Tràng, Gia Lâm, Hà Nội</span>
                   <span id="expDurationText"><i class="fa-regular fa-clock"></i> 2 giờ</span>
-                  <span><i class="fa-solid fa-users"></i> 2 – 15 người/đoàn</span>
+                  <span><i class="fa-solid fa-users"></i> Số lượng theo lựa chọn vé</span>
                   <span id="expRatingText"><i class="fa-solid fa-star"></i> 4.8/5</span>
                 </div>
                 <div class="exp-tags-row">
@@ -105,67 +105,32 @@
 
             <!-- 01. Chọn lịch tham gia -->
             <article class="booking-card">
-              <h2 class="booking-step-heading">01. Chọn lịch tham gia</h2>
-              <div class="schedule-inputs-grid">
-                <div class="booking-field">
-                  <label for="bookingDate">Ngày tham gia *</label>
-                  <input type="date" id="bookingDate" value="2026-12-15">
-                </div>
-                <div class="booking-field">
-                  <label for="bookingTimeSlot">Khung giờ *</label>
-                  <select id="bookingTimeSlot">
-                    <option value="09:00 - 11:00" selected>09:00 - 11:00</option>
-                    <option value="14:00 - 16:00">14:00 - 16:00</option>
-                    <option value="16:30 - 18:30">16:30 - 18:30</option>
-                  </select>
-                </div>
-              </div>
-              <div class="slot-status-banner" id="slotAvailabilityBanner">
-                <i class="fa-solid fa-circle-check"></i>
-                <span>Còn 6 chỗ cho khung giờ đã chọn.</span>
-              </div>
-            </article>
+  <h2 class="booking-step-heading">01. Chọn lịch tham gia</h2>
+  <div class="schedule-inputs-grid">
+    <div class="booking-field">
+      <label for="bookingDate">Ngày tham gia *</label>
+      <input type="date" id="bookingDate">
+    </div>
+    <div class="booking-field">
+      <label for="bookingTimeSlot">Lịch hoạt động *</label>
+      <select id="bookingTimeSlot" disabled>
+        <option value="">Đang tải lịch hoạt động...</option>
+      </select>
+    </div>
+  </div>
+  <div class="slot-status-banner" id="slotAvailabilityBanner">
+    <i class="fa-solid fa-circle-info"></i>
+    <span>Lịch tham gia sẽ được kiểm tra theo ngày và lịch hoạt động của trải nghiệm.</span>
+  </div>
+</article>
 
             <!-- 02. Số lượng tham gia -->
             <article class="booking-card">
-              <h2 class="booking-step-heading">02. Số lượng tham gia</h2>
-
-              <div class="guest-row">
-                <div class="guest-info-left">
-                  <span class="guest-icon-box"><i class="fa-regular fa-user"></i></span>
-                  <div>
-                    <div class="guest-type-title">Người lớn</div>
-                    <div class="guest-type-age">Từ 12 tuổi trở lên</div>
-                  </div>
-                </div>
-                <div class="guest-controls-right">
-                  <span class="guest-unit-price" id="adultUnitPriceLabel">350.000đ/người</span>
-                  <div class="qty-stepper">
-                    <button type="button" class="qty-btn" id="adultMinusBtn" aria-label="Giảm số người lớn">-</button>
-                    <span class="qty-value" id="adultQtyDisplay">2</span>
-                    <button type="button" class="qty-btn" id="adultPlusBtn" aria-label="Tăng số người lớn">+</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="guest-row">
-                <div class="guest-info-left">
-                  <span class="guest-icon-box"><i class="fa-solid fa-child-reaching"></i></span>
-                  <div>
-                    <div class="guest-type-title">Trẻ em</div>
-                    <div class="guest-type-age">Từ 4 – 11 tuổi</div>
-                  </div>
-                </div>
-                <div class="guest-controls-right">
-                  <span class="guest-unit-price" id="childUnitPriceLabel">200.000đ/người</span>
-                  <div class="qty-stepper">
-                    <button type="button" class="qty-btn" id="childMinusBtn" aria-label="Giảm số trẻ em">-</button>
-                    <span class="qty-value" id="childQtyDisplay">0</span>
-                    <button type="button" class="qty-btn" id="childPlusBtn" aria-label="Tăng số trẻ em">+</button>
-                  </div>
-                </div>
-              </div>
-            </article>
+  <h2 class="booking-step-heading">02. Số lượng tham gia</h2>
+  <div id="priceOptionsContainer">
+    <p>Đang tải các mức giá...</p>
+  </div>
+</article>
 
             <!-- 03. Thông tin trước khi tham gia -->
             <article class="booking-card">
@@ -263,14 +228,7 @@
             </div>
 
             <div class="summary-bill-title">Chi tiết hóa đơn</div>
-            <div class="summary-bill-line">
-              <span id="summaryAdultCalcLabel">Người lớn (350.000đ &times; 2)</span>
-              <span id="summaryAdultSubtotal">700.000đ</span>
-            </div>
-            <div class="summary-bill-line">
-              <span id="summaryChildCalcLabel">Trẻ em (200.000đ &times; 0)</span>
-              <span id="summaryChildSubtotal">0đ</span>
-            </div>
+            <div id="summaryPriceLines"><p>Chưa có lựa chọn vé.</p></div>
 
             <div class="summary-total-row">
               <span>Tạm tính</span>
@@ -339,6 +297,7 @@
   </footer>
 
   <script src="js/products.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/cart.js" defer></script>
   <script src="js/booking-detail.js" defer></script>
