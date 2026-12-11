@@ -10,13 +10,13 @@ const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminExperienceRoutes = require('./routes/adminExperienceRoutes');
 const adminBookingRoutes = require('./routes/adminBookingRoutes');
-const authRoutes = require('./routes/authRoutes');
 const diaryRoutes = require('./routes/diaryRoutes');
 const myExperienceRoutes = require('./routes/myExperienceRoutes');
 const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+const voucherRoutes = require('./routes/voucherRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -38,6 +38,7 @@ app.use('/api/my-experiences', myExperienceRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/vouchers', voucherRoutes);
 app.use('/api/admin/schedules', adminScheduleRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
@@ -63,11 +64,7 @@ app.get('/api/test-db', async (req, res) => {
     }
 });
 // Khởi động server
-const PORT = process.env.PORT || 3000;
 
-app.listen(PORT, () => {
-    console.log(`Server is running at http://localhost:${PORT}`);
-});
 if (require.main === module) {
     app.listen(PORT, () => {
         console.log(`Server is running at http://localhost:${PORT}`);
