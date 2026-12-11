@@ -16,92 +16,6 @@
       font-family: 'Manrope', sans-serif;
     }
 
-    /* Header đồng bộ dự phòng cho cart.html */
-    .cart-page-body .site-header {
-      background: #ffffff;
-      border-bottom: 1px solid #e6eae5;
-    }
-    .cart-page-body .header-container {
-      max-width: 1200px;
-      margin: 0 auto;
-      padding: 14px 20px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 20px;
-    }
-    .cart-page-body .logo {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      text-decoration: none;
-      color: #143326;
-      font-weight: 800;
-      font-size: 1.25rem;
-    }
-    .cart-page-body .logo-img {
-      height: 36px;
-      width: 36px;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-    .cart-page-body .nav-menu {
-      display: flex;
-      align-items: center;
-      gap: 22px;
-      flex-wrap: wrap;
-    }
-    .cart-page-body .nav-link {
-      text-decoration: none;
-      color: #2c4036;
-      font-weight: 600;
-      font-size: 0.92rem;
-    }
-    .cart-page-body .nav-link:hover {
-      color: #b35e27;
-    }
-    .cart-page-body .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-    }
-    .cart-page-body .icon-btn,
-    .cart-page-body .cart-link {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      color: #143326;
-      text-decoration: none;
-      font-size: 1.05rem;
-    }
-    .cart-page-body .cart-link svg {
-      width: 22px;
-      height: 22px;
-      fill: none;
-      stroke: currentColor;
-      stroke-width: 2;
-      stroke-linecap: round;
-      stroke-linejoin: round;
-    }
-    .cart-page-body .cart-count-badge {
-      position: absolute;
-      top: -7px;
-      right: -9px;
-      background: #b35e27;
-      color: #ffffff;
-      font-size: 0.7rem;
-      font-weight: 700;
-      min-width: 18px;
-      height: 18px;
-      padding: 0 4px;
-      border-radius: 999px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      line-height: 1;
-    }
-
     /* Phần nội dung chính Giỏ trải nghiệm */
     .cart-page-main {
       max-width: 1200px;
@@ -560,9 +474,6 @@
     }
 
     @media (max-width: 920px) {
-      .cart-page-body .nav-menu {
-        display: none;
-      }
       .cart-layout {
         grid-template-columns: 1fr;
       }
@@ -581,42 +492,13 @@
 </head>
 <body class="cart-page-body">
 
-  <!-- Thanh thông báo -->
-  <div class="announcement-bar">
-    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
-  </div>
-
-  <!-- Header đồng bộ toàn website -->
+  <!-- Header đơn giản -->
   <header class="site-header">
-    <div class="header-container">
-      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
-        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
-        <span class="logo-text">Nét Việt</span>
+    <div class="container header-inner" style="display: flex; justify-content: space-between; align-items: center; padding: 15px 0;">
+      <a class="brand" href="index.html" style="text-decoration: none; font-weight: 700; font-size: 1.3rem; color: #173c2e;">
+        <img src="images/logo-icon.jpg" alt="" style="height: 35px; vertical-align: middle;"> Nét Việt
       </a>
-      <nav class="nav-menu" aria-label="Điều hướng chính">
-        <a href="index.html" class="nav-link">Trang chủ</a>
-        <a href="products.html" class="nav-link">Khám phá trải nghiệm</a>
-        <a href="journey.html" class="nav-link">Hành trình</a>
-        <a href="guide.html" class="nav-link">Cẩm nang</a>
-        <a href="policies.html" class="nav-link">Chính sách</a>
-        <a href="about.html" class="nav-link">Về chúng tôi</a>
-      </nav>
-      <div class="header-actions">
-        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm">
-          <i class="fa-solid fa-magnifying-glass"></i>
-        </a>
-        <a class="icon-btn" href="account.html" aria-label="Tài khoản">
-          <i class="fa-regular fa-user"></i>
-        </a>
-        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path>
-            <circle cx="10" cy="20" r="1"></circle>
-            <circle cx="18" cy="20" r="1"></circle>
-          </svg>
-          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
-        </a>
-      </div>
+      <a href="products.html" style="text-decoration: none; color: #b35e27; font-weight: 600;">← Tiếp tục khám phá</a>
     </div>
   </header>
 
@@ -720,41 +602,6 @@
       </aside>
     </div>
   </main>
-
-  <!-- Footer đồng bộ -->
-  <footer class="site-footer">
-    <div class="container footer-grid">
-      <div class="footer-brand">
-        <a class="brand footer-logo" href="index.html">
-          <img src="images/logo-icon.jpg" alt="" style="height: 32px; border-radius: 50%; vertical-align: middle;">
-          <span>Nét Việt</span>
-        </a>
-        <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
-      </div>
-      <div class="footer-column">
-        <h3>NÉT VIỆT</h3>
-        <a href="about.html">Về chúng tôi</a>
-        <a href="journey.html">Hành trình</a>
-        <a href="guide.html">Cẩm nang</a>
-      </div>
-      <div class="footer-column">
-        <h3>KHÁM PHÁ</h3>
-        <a href="products.html">Tất cả trải nghiệm</a>
-        <a href="products.html?category=craft#danh-sach">Làng nghề thủ công</a>
-        <a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a>
-      </div>
-      <div class="footer-column">
-        <h3>HỖ TRỢ</h3>
-        <a href="about.html#contact">Liên hệ</a>
-        <a href="policies.html">Chính sách &amp; hỗ trợ</a>
-        <a href="account.html">Tài khoản</a>
-      </div>
-    </div>
-    <div class="container footer-bottom">
-      <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
-      <p>Được xây dựng với tình yêu dành cho bản sắc Việt.</p>
-    </div>
-  </footer>
 
   <script src="js/products.js"></script>
   <script src="js/cart.js"></script>
