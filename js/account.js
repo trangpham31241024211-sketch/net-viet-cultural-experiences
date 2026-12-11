@@ -1,159 +1,383 @@
 (() => {
     "use strict";
 
-    const views = [...document.querySelectorAll("[data-auth-view]")];
-    const modeLinks = [...document.querySelectorAll("[data-auth-mode]")];
-    const loginForm = document.querySelector("#login-form");
-    const registerForm = document.querySelector("#register-form");
-    const loginFeedback = document.querySelector("#login-feedback");
-    const registerFeedback = document.querySelector("#register-feedback");
-    const confirmPassword = document.querySelector("#register-confirm");
-    const password = document.querySelector("#register-password");
-    const menuToggle = document.querySelector(".auth-menu-toggle");
-    const mainNav = document.querySelector("#main-nav");
-    const loginEmail = document.querySelector("#login-email");
-    const rememberEmail = document.querySelector("#remember-email");
     const REMEMBERED_EMAIL_KEY = "netviet_account_remembered_email_v1";
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
-    const getModeFromUrl = () => new URLSearchParams(window.location.search).get("mode") === "register"
-        ? "register"
-        : "login";
+    const views = $$("[data-auth-view]");
+    const modeTriggers = $$("[data-auth-mode]");
+    const modeTabs = $$(".auth-mode-tab[data-auth-mode]");
+    const loginForm = $("#login-form");
+    const registerForm = $("#register-form");
+    const loginFeedback = $("#login-feedback");
+    const registerFeedback = $("#register-feedback");
+    const loginEmail = $("#login-email");
+    const rememberEmail = $("#remember-email");
+    const registerPassword = $("#register-password");
+    const registerConfirm = $("#register-confirm");
+    const menuToggle = $(".auth-menu-toggle");
+    const mainNav = $("#main-nav");
 
-    const clearFeedback = () => {
-        [loginFeedback, registerFeedback].forEach((feedback) => {
-            if (feedback) feedback.textContent = "";
-        });
+    const EYE_OPEN_SVG = '<path d="M2.5 12s3.2-6 9.5-6 9.5 6 9.5 6-3.2 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/>';
+    const EYE_CLOSED_SVG = '<path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.3 0-9.5-7-9.5-7a19.3 19.3 0 0 1 4.18-5.11M9.9 4.24A10.4 10.4 0 0 1 12 4c6.3 0 9.5 8 9.5 8a19.3 19.3 0 0 1-2.55 3.63"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24M2 2l20 20"/>';
+
+    /* ------------------------------------------------------------
+       1. Helpers: Validation & Feedback
+    ------------------------------------------------------------ */
+    const setFieldError = (input, message = "") => {
+        if (!input) return;
+        const errorEl = $(`[data-error-for="${input.id}"]`);
+        input.setAttribute("aria-invalid", message ? "true" : "false");
+        if (errorEl) errorEl.textContent = message;
     };
 
-    const setMode = (mode, updateHistory = false) => {
-        const activeMode = mode === "register" ? "register" : "login";
-        views.forEach((view) => {
-            view.hidden = view.dataset.authView !== activeMode;
-        });
-        clearFeedback();
-        document.title = activeMode === "register"
-            ? "Tạo tài khoản | Nét Việt"
-            : "Đăng nhập | Nét Việt";
-
-        if (updateHistory) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("mode", activeMode);
-            window.history.pushState({ mode: activeMode }, "", url);
-        }
+    const clearAllErrors = (form) => {
+        if (!form) return;
+        $$("input", form).forEach((input) => setFieldError(input, ""));
     };
 
-    modeLinks.forEach((link) => {
-        link.addEventListener("click", (event) => {
-            if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-            event.preventDefault();
-            setMode(link.dataset.authMode, true);
-            document.querySelector(`#${link.dataset.authMode}-title`)?.focus({ preventScroll: true });
+    const setFeedback = (el, message, isInfo = false) => {
+        if (!el) return;
+        el.classList.toggle("is-info", isInfo);
+        el.textContent = message;
+    };
+
+    const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+
+    /* ------------------------------------------------------------
+       2. Mode Switching (Login / Register)
+    ------------------------------------------------------------ */
+    const artImg = $(".auth-art > img");
+   const artKicker = $(".auth-art-kicker");
+   const artHeading = $(".auth-art h1");
+   const artDesc = $(".auth-art-description");
+   const artNote = $(".auth-art-note");
+   const ART_CONTENT = {
+       customer: {
+           img: "images/about-landscape.jpg",
+           kicker: "Hành trình chạm đến bản sắc",
+           heading: "Mỗi vùng đất,<br><em>một câu chuyện.</em>",
+           desc: "Gặp gỡ con người bản địa, tự tay trải nghiệm làng nghề và khám phá những câu chuyện làm nên vẻ đẹp văn hóa Việt Nam.",
+           note: "Đi để hiểu. Trải nghiệm để nhớ."
+       },
+       admin: {
+           img: "images/about-heritage.jpg",
+           kicker: "HỆ THỐNG QUẢN TRỊ NÉT VIỆT",
+           heading: "Quản trị<br><em>Nét Việt</em>",
+           desc: "Quản lý đặt chỗ, lịch tổ chức, nội dung và vận hành toàn bộ hệ thống Nét Việt.",
+           note: "“Kết nối trải nghiệm Việt một cách bền vững.”"
+       }
+   };
+   const getModeFromUrl = () => {
+       const m = new URLSearchParams(window.location.search).get("mode");
+       if (m === "register" || m === "admin") return m;
+       return "login";
+   };
+   const setMode = (mode, updateHistory = false) => {
+       const activeMode = (mode === "register" || mode === "admin") ? mode : "login";
+       views.forEach((view) => {
+           view.hidden = view.dataset.authView !== activeMode;
+       });
+       modeTabs.forEach((tab) => {
+           tab.setAttribute("aria-selected", String(tab.dataset.authMode === activeMode));
+       });
+       // Đổi ảnh & nội dung cột bên trái khi chuyển sang Admin
+       const art = activeMode === "admin" ? ART_CONTENT.admin : ART_CONTENT.customer;
+       if (artImg) artImg.src = art.img;
+       if (artKicker) artKicker.textContent = art.kicker;
+       if (artHeading) artHeading.innerHTML = art.heading;
+       if (artDesc) artDesc.textContent = art.desc;
+       if (artNote) artNote.textContent = art.note;
+       clearAllErrors(loginForm);
+       clearAllErrors(registerForm);
+       clearAllErrors($("#admin-login-form"));
+       setFeedback(loginFeedback, "");
+       setFeedback(registerFeedback, "");
+       setFeedback($("#admin-feedback"), "");
+       if (activeMode === "register") document.title = "Tạo tài khoản | Nét Việt";
+       else if (activeMode === "admin") document.title = "Đăng nhập quản trị | Nét Việt";
+       else document.title = "Đăng nhập | Nét Việt";
+       if (updateHistory) {
+           const url = new URL(window.location.href);
+           url.searchParams.set("mode", activeMode);
+           window.history.pushState({ mode: activeMode }, "", url);
+       }
+   };
+
+    modeTriggers.forEach((trigger) => {
+        trigger.addEventListener("click", (e) => {
+            if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+            e.preventDefault();
+            const targetMode = trigger.dataset.authMode;
+            setMode(targetMode, true);
+            $(`#${targetMode}-title`)?.focus({ preventScroll: true });
         });
     });
 
     window.addEventListener("popstate", () => setMode(getModeFromUrl()));
     setMode(getModeFromUrl());
 
+    /* ------------------------------------------------------------
+       3. Remembered Email & Mobile Nav
+    ------------------------------------------------------------ */
     try {
-        const rememberedEmail = window.localStorage.getItem(REMEMBERED_EMAIL_KEY);
-        if (rememberedEmail && loginEmail && rememberEmail) {
-            loginEmail.value = rememberedEmail;
+        const savedEmail = window.localStorage.getItem(REMEMBERED_EMAIL_KEY);
+        if (savedEmail && loginEmail && rememberEmail) {
+            loginEmail.value = savedEmail;
             rememberEmail.checked = true;
         }
-    } catch (error) {
-        console.error("Không thể đọc tùy chọn ghi nhớ email.", error);
-        if (loginFeedback) loginFeedback.textContent = "Không thể đọc email đã ghi nhớ trên thiết bị này.";
+    } catch {
+        /* ignore storage restrictions */
     }
 
     if (menuToggle && mainNav) {
-        const closeMenu = () => {
-            menuToggle.setAttribute("aria-expanded", "false");
-            menuToggle.setAttribute("aria-label", "Mở menu");
-            mainNav.classList.remove("is-open");
+        const setMenuOpen = (open) => {
+            menuToggle.setAttribute("aria-expanded", String(open));
+            menuToggle.setAttribute("aria-label", open ? "Đóng menu" : "Mở menu");
+            mainNav.classList.toggle("is-open", open);
         };
-
         menuToggle.addEventListener("click", () => {
-            const isExpanded = menuToggle.getAttribute("aria-expanded") === "true";
-            menuToggle.setAttribute("aria-expanded", String(!isExpanded));
-            menuToggle.setAttribute("aria-label", isExpanded ? "Mở menu" : "Đóng menu");
-            mainNav.classList.toggle("is-open", !isExpanded);
+            setMenuOpen(menuToggle.getAttribute("aria-expanded") !== "true");
         });
-        mainNav.addEventListener("click", (event) => {
-            if (event.target.closest("a")) closeMenu();
+        mainNav.addEventListener("click", (e) => {
+            if (e.target.closest("a")) setMenuOpen(false);
         });
         window.addEventListener("resize", () => {
-            if (window.innerWidth > 680) closeMenu();
+            if (window.innerWidth > 768) setMenuOpen(false);
         });
     }
 
-    document.querySelectorAll("[data-password-toggle]").forEach((toggle) => {
+    /* ------------------------------------------------------------
+       4. Password Toggle (Eye / Eye-Off)
+    ------------------------------------------------------------ */
+    $$("[data-password-toggle]").forEach((toggle) => {
         toggle.addEventListener("click", () => {
             const input = document.getElementById(toggle.dataset.passwordToggle);
+            const svg = $("svg", toggle);
             if (!input) return;
-            const shouldShow = input.type === "password";
-            input.type = shouldShow ? "text" : "password";
-            toggle.setAttribute("aria-pressed", String(shouldShow));
-            toggle.setAttribute("aria-label", shouldShow ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+
+            const show = input.type === "password";
+            input.type = show ? "text" : "password";
+            toggle.setAttribute("aria-pressed", String(show));
+            toggle.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+            if (svg) svg.innerHTML = show ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
         });
     });
 
-    const validatePasswordMatch = () => {
-        if (!password || !confirmPassword) return;
-        confirmPassword.setCustomValidity(
-            confirmPassword.value && confirmPassword.value !== password.value
-                ? "Mật khẩu nhập lại chưa khớp."
-                : ""
-        );
-        confirmPassword.toggleAttribute(
-            "aria-invalid",
-            Boolean(confirmPassword.value && confirmPassword.value !== password.value)
-        );
+    /* ------------------------------------------------------------
+       5. Login Form Submission
+    ------------------------------------------------------------ */
+    loginForm?.addEventListener("input", (e) => {
+        if (e.target.matches("input")) setFieldError(e.target, "");
+    });
+
+loginForm?.addEventListener('submit', async (event) => {
+  event.preventDefault();
+  if (!loginForm.reportValidity()) return;
+
+  const email = document.querySelector('#login-email').value.trim();
+  const password = document.querySelector('#login-password').value;
+
+  try {
+    const result = await apiRequest('/auth/login', {
+      method: 'POST',
+      body: JSON.stringify({ email, password })
+    });
+
+    // Lưu JWT Token và thông tin user vào trình duyệt
+    localStorage.setItem('netviet_token', result.data.token);
+    localStorage.setItem('netviet_user', JSON.stringify(result.data.user));
+
+    alert('Đăng nhập thành công!');
+    window.location.href = 'profile.html';
+  } catch (err) {
+    if (loginFeedback) loginFeedback.textContent = err.message;
+  }
+});
+
+    $$("[data-social-provider]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+            setFeedback(
+                loginFeedback,
+                `Cổng đăng nhập ${btn.dataset.socialProvider} chưa được kích hoạt trong bản xem trước.`,
+                true
+            );
+        });
+    });
+
+    /* ------------------------------------------------------------
+       6. Register Form Validation & Submission
+    ------------------------------------------------------------ */
+    const checkPasswordMatch = () => {
+        if (!registerPassword || !registerConfirm) return true;
+        if (registerConfirm.value && registerConfirm.value !== registerPassword.value) {
+            setFieldError(registerConfirm, "Mật khẩu nhập lại chưa khớp.");
+            return false;
+        }
+        setFieldError(registerConfirm, "");
+        return true;
     };
 
-    password?.addEventListener("input", validatePasswordMatch);
-    confirmPassword?.addEventListener("input", validatePasswordMatch);
+    registerPassword?.addEventListener("input", () => {
+        setFieldError(registerPassword, "");
+        checkPasswordMatch();
+    });
+    registerConfirm?.addEventListener("input", checkPasswordMatch);
 
-    loginForm?.addEventListener("submit", (event) => {
-        event.preventDefault();
-        if (!loginForm.reportValidity()) return;
+    registerForm?.addEventListener("input", (e) => {
+        if (e.target.matches("input") && e.target !== registerConfirm) {
+            setFieldError(e.target, "");
+        }
+    });
 
-        try {
-            if (rememberEmail?.checked && loginEmail?.value.trim()) {
-                window.localStorage.setItem(REMEMBERED_EMAIL_KEY, loginEmail.value.trim());
-            } else {
-                window.localStorage.removeItem(REMEMBERED_EMAIL_KEY);
-            }
-        } catch (error) {
-            console.error("Không thể lưu tùy chọn ghi nhớ email.", error);
-            if (loginFeedback) loginFeedback.textContent = "Không thể lưu tùy chọn ghi nhớ email trên thiết bị này.";
+    registerForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        setFeedback(registerFeedback, "");
+
+        const nameInput = $("#register-name");
+        const emailInput = $("#register-email");
+        const consentInput = $("#register-consent");
+        let hasError = false;
+
+        if (!nameInput?.value.trim()) {
+            setFieldError(nameInput, "Vui lòng nhập họ và tên.");
+            hasError = true;
+        }
+        if (!isValidEmail(emailInput?.value || "")) {
+            setFieldError(emailInput, "Vui lòng nhập địa chỉ email hợp lệ.");
+            hasError = true;
+        }
+        if ((registerPassword?.value.length || 0) < 8) {
+            setFieldError(registerPassword, "Mật khẩu cần có ít nhất 8 ký tự.");
+            hasError = true;
+        }
+        if (!registerConfirm?.value) {
+            setFieldError(registerConfirm, "Vui lòng nhập lại mật khẩu.");
+            hasError = true;
+        } else if (!checkPasswordMatch()) {
+            hasError = true;
+        }
+        if (consentInput && !consentInput.checked) {
+            setFeedback(registerFeedback, "Vui lòng xác nhận thông tin đăng ký trước khi tiếp tục.");
+            hasError = true;
+        }
+
+        if (hasError) return;
+
+               apiRequest('/auth/register', {
+            method: 'POST',
+            body: JSON.stringify({
+                full_name: nameInput.value.trim(),
+                email: emailInput.value.trim(),
+                password: registerPassword.value
+            })
+        })
+        .then(res => {
+            localStorage.setItem('netviet_token', res.data.token);
+            localStorage.setItem('netviet_user', JSON.stringify(res.data.user));
+            alert('Đăng ký tài khoản thành công!');
+            window.location.href = 'profile.html';
+        })
+        .catch(err => {
+            setFeedback(registerFeedback, err.message, true);
+        });
+            }); 
+    /* ------------------------------------------------------------
+       7. Forgot Password Modal
+    ------------------------------------------------------------ */
+    const resetModal = $("#reset-modal");
+    const resetForm = $("#reset-form");
+    const resetEmail = $("#reset-email");
+    const resetFeedback = $("#reset-feedback");
+    const resetCancel = $("#reset-cancel");
+
+    const closeResetModal = () => {
+        if (!resetModal) return;
+        resetModal.hidden = true;
+        setFieldError(resetEmail, "");
+        setFeedback(resetFeedback, "");
+    };
+
+    $("[data-password-reset]")?.addEventListener("click", () => {
+        if (!resetModal) return;
+        if (resetEmail && loginEmail?.value.trim()) {
+            resetEmail.value = loginEmail.value.trim();
+        }
+        resetModal.hidden = false;
+        resetEmail?.focus();
+    });
+    registerConfirm?.addEventListener("input", checkPasswordMatch);
+
+    resetCancel?.addEventListener("click", closeResetModal);
+    resetModal?.addEventListener("click", (e) => {
+        if (e.target === resetModal) closeResetModal();
+    });
+    document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && resetModal && !resetModal.hidden) closeResetModal();
+    });
+
+    resetForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const emailVal = resetEmail?.value.trim() || "";
+        if (!isValidEmail(emailVal)) {
+            setFieldError(resetEmail, "Vui lòng nhập địa chỉ email hợp lệ.");
             return;
         }
-
-        if (loginFeedback) {
-            loginFeedback.textContent = "Chưa thể đăng nhập vì hệ thống tài khoản chưa kết nối máy chủ. Mật khẩu không được gửi đi hoặc lưu lại.";
-        }
+        setFieldError(resetEmail, "");
+        setFeedback(
+            resetFeedback,
+            `Nếu email ${emailVal} tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu sẽ được gửi (chế độ xem trước).`,
+            true
+        );
     });
-
-    document.querySelectorAll("[data-social-provider]").forEach((button) => {
-        button.addEventListener("click", () => {
-            if (loginFeedback) {
-                loginFeedback.textContent = `Đăng nhập với ${button.dataset.socialProvider} chưa khả dụng vì chưa kết nối nhà cung cấp.`;
-            }
-        });
-    });
-
-    document.querySelector("[data-password-reset]")?.addEventListener("click", () => {
-        if (loginFeedback) {
-            loginFeedback.textContent = "Khôi phục mật khẩu chưa khả dụng vì hệ thống tài khoản chưa kết nối máy chủ.";
-        }
-    });
-
-    registerForm?.addEventListener("submit", (event) => {
-        event.preventDefault();
-        validatePasswordMatch();
-        if (!registerForm.reportValidity()) return;
-        if (registerFeedback) {
-            registerFeedback.textContent = "Chưa thể tạo tài khoản vì hệ thống chưa kết nối máy chủ. Thông tin của bạn không được gửi đi hoặc lưu lại.";
-        }
-    });
+      /* ------------------------------------------------------------
+      8. Admin Login Form
+   ------------------------------------------------------------ */
+   const adminForm = $("#admin-login-form");
+   const adminEmail = $("#admin-email");
+   const adminPassword = $("#admin-password");
+   const adminFeedback = $("#admin-feedback");
+   adminForm?.addEventListener("input", (e) => {
+       if (e.target.matches("input")) setFieldError(e.target, "");
+   });
+   $("#btn-admin-2fa")?.addEventListener("click", () => {
+       setFeedback(adminFeedback, "Tính năng xác thực hai bước (2FA) đang ở chế độ mô phỏng bảo mật.", true);
+   });
+   adminForm?.addEventListener("submit", async (e) => {
+       e.preventDefault();
+       setFeedback(adminFeedback, "");
+       const emailVal = adminEmail?.value.trim() || "";
+       const passVal = adminPassword?.value || "";
+       let hasError = false;
+       if (!isValidEmail(emailVal)) {
+           setFieldError(adminEmail, "Vui lòng nhập email quản trị hợp lệ.");
+           hasError = true;
+       }
+       if (!passVal) {
+           setFieldError(adminPassword, "Vui lòng nhập mật khẩu.");
+           hasError = true;
+       }
+       if (hasError) return;
+       if (typeof apiRequest !== "function") {
+           setFeedback(adminFeedback, "Chưa kết nối được js/api.js hoặc máy chủ Backend.", false);
+           return;
+       }
+       try {
+           const result = await apiRequest("/auth/login", {
+               method: "POST",
+               body: JSON.stringify({ email: emailVal, password: passVal })
+           });
+           if (result.data?.user?.role !== "admin") {
+               setFeedback(adminFeedback, "Tài khoản này không có quyền Quản trị viên (Admin)!", false);
+               return;
+           }
+           localStorage.setItem("netviet_token", result.data.token);
+           localStorage.setItem("netviet_user", JSON.stringify(result.data.user));
+           alert("Đăng nhập quản trị thành công!");
+           window.location.href = "admin.html";
+       } catch (err) {
+           setFeedback(adminFeedback, err.message, false);
+       }
+   });
 })();
