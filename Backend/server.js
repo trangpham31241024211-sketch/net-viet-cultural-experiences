@@ -18,6 +18,8 @@ const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
 const paymentRoutes = require('./routes/paymentRoutes');
+const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
+const myJourneyRoutes = require('./routes/myJourneyRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -40,6 +42,9 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/admin/schedules', adminScheduleRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin', adminDashboardRoutes);
+app.use('/api/my-journeys', myJourneyRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
