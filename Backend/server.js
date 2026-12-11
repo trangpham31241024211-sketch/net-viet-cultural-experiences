@@ -4,7 +4,6 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const pool = require('./config/database');
-
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
@@ -20,7 +19,7 @@ const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
 const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
-
+const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -59,7 +58,7 @@ app.use('/api/cart', cartRoutes);
 app.use('/api/vouchers', voucherRoutes);
 app.use('/api/admin/schedules', adminScheduleRoutes);
 app.use('/api/reviews', reviewRoutes);
-
+app.use('/api/admin/puzzles', adminPuzzleRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
