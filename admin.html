@@ -1868,224 +1868,376 @@
         </div>
       </form>
     </section>
-        <!-- PHÂN HỆ 6A: KIỂM DUYỆT ĐÁNH GIÁ -->
-    <section id="section-reviews" hidden>
+        <!-- PHÂN HỆ 7A: QUẢN LÝ HÀNH TRÌNH GIẢI MÃ -->
+    <section id="section-quizzes" hidden>
       <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
-        Nội dung &amp; Tương tác &rsaquo; <strong style="color:var(--ad-ink);">Kiểm duyệt đánh giá</strong>
+        Nội dung &amp; Tương tác &rsaquo; <strong style="color:var(--ad-ink);">Hành trình giải mã</strong>
       </div>
-
-      <!-- TIÊU ĐỀ -->
       <div class="ad-page-head">
         <div>
-          <h1><i class="fa-regular fa-star" style="color:var(--ad-green); font-size:1.35rem;"></i> Kiểm duyệt đánh giá</h1>
-          <p>Quản lý và kiểm duyệt phản hồi của khách hàng về các trải nghiệm trên Nét Việt.</p>
+          <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">QUẢN TRỊ GIẢI MÃ VĂN HÓA</span>
+          <h1>Quản lý hành trình giải mã</h1>
+          <p>Quản lý câu đố, nội dung khám phá và phần thưởng gắn với trải nghiệm văn hóa Nét Việt.</p>
         </div>
         <div class="ad-head-controls">
-          <span class="ad-update-note">Dữ liệu đánh giá mô phỏng</span>
-          <button type="button" class="ad-btn-outline" id="btn-review-reset">
+          <button type="button" class="ad-btn-outline" id="btn-quiz-reset">
             <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu demo
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-quiz-create">
+            <i class="fa-solid fa-plus"></i> Tạo hành trình giải mã
           </button>
         </div>
       </div>
 
-      <!-- 4 THẺ THỐNG KÊ -->
-      <div class="ad-kpi-grid" id="review-kpi-grid"></div>
+      <div class="ad-kpi-grid" id="quiz-kpi-grid"></div>
 
-      <!-- TỔNG QUAN ĐÁNH GIÁ -->
-      <div class="ad-review-overview">
-        <article class="ad-card">
-          <div class="ad-card-head">
-            <div>
-              <h2>Đánh giá từ khách hàng</h2>
-              <p>Phân bố số sao của các đánh giá.</p>
-            </div>
-            <span class="ad-update-note" id="review-total-note"></span>
-          </div>
-          <div id="review-rating-overview"></div>
-        </article>
-
-        <article class="ad-card ad-review-reminder">
-          <div class="ad-card-head">
-            <div>
-              <h2>Lưu ý kiểm duyệt</h2>
-              <p>Kiểm tra tính xác thực, ngôn từ và mức độ phù hợp trước khi hiển thị.</p>
-            </div>
-          </div>
-          <div id="review-pending-note"></div>
-        </article>
-      </div>
-
-      <!-- DANH SÁCH ĐÁNH GIÁ -->
-      <article class="ad-card ad-review-list">
+      <article class="ad-card" style="margin-bottom:18px;">
         <div class="ad-card-head">
           <div>
-            <h2>Danh sách đánh giá</h2>
-            <p>Theo dõi và kiểm duyệt đánh giá của khách hàng.</p>
+            <h2>Danh sách hành trình giải mã</h2>
+            <p>Quản lý nội dung, trạng thái xuất bản và tiến độ của từng trải nghiệm văn hóa.</p>
           </div>
+          <button type="button" class="ad-btn-outline" id="quiz-clear-btn">Đặt lại bộ lọc</button>
         </div>
 
-        <!-- BỘ LỌC -->
-        <div class="ad-review-filter">
-          <div class="ad-field">
-            <label for="review-search">Tìm kiếm</label>
-            <input type="search" class="ad-input" id="review-search"
-              placeholder="Tên khách hàng, mã đánh giá, nội dung...">
-          </div>
-
-          <div class="ad-field">
-            <label for="review-status-filter">Trạng thái</label>
-            <select class="ad-input" id="review-status-filter">
-              <option value="all">Tất cả trạng thái</option>
-              <option value="pending">Chờ duyệt</option>
-              <option value="approved">Đã duyệt</option>
-              <option value="hidden">Đã ẩn</option>
-              <option value="rejected">Đã từ chối</option>
-            </select>
-          </div>
-
-          <div class="ad-field">
-            <label for="review-star-filter">Số sao</label>
-            <select class="ad-input" id="review-star-filter">
-              <option value="all">Tất cả số sao</option>
-              <option value="5">5 sao</option>
-              <option value="4">4 sao</option>
-              <option value="3">3 sao</option>
-              <option value="2">2 sao</option>
-              <option value="1">1 sao</option>
-            </select>
-          </div>
-
-          <div class="ad-field">
-            <label for="review-experience-filter">Trải nghiệm</label>
-            <select class="ad-input" id="review-experience-filter">
-              <option value="all">Tất cả trải nghiệm</option>
-            </select>
-          </div>
-
-          <button type="button" class="ad-btn-primary" id="review-filter-btn">Lọc kết quả</button>
+        <div class="ad-qz-filter">
+          <input type="search" class="ad-input" id="quiz-search" placeholder="Tìm tên hành trình hoặc trải nghiệm...">
+          <select class="ad-input" id="quiz-region-filter">
+            <option value="all">Tất cả khu vực</option>
+            <option value="Miền Bắc">Miền Bắc</option>
+            <option value="Miền Trung">Miền Trung</option>
+            <option value="Miền Nam">Miền Nam</option>
+          </select>
+          <select class="ad-input" id="quiz-type-filter">
+            <option value="all">Mọi loại hình</option>
+            <option value="Làng nghề truyền thống">Làng nghề truyền thống</option>
+            <option value="Ẩm thực &amp; di sản">Ẩm thực &amp; di sản</option>
+            <option value="Thiên nhiên &amp; bản địa">Thiên nhiên &amp; bản địa</option>
+          </select>
+          <select class="ad-input" id="quiz-status-filter">
+            <option value="all">Mọi trạng thái</option>
+            <option value="published">Đang xuất bản</option>
+            <option value="draft">Bản nháp</option>
+            <option value="hidden">Tạm ẩn</option>
+          </select>
+          <button type="button" class="ad-btn-primary" id="quiz-filter-btn">Lọc</button>
         </div>
 
-        <!-- TAB TRẠNG THÁI -->
-        <div class="ad-pill-tabs ad-review-tabs" id="review-tabs">
-          <button type="button" class="ad-pill-tab active" data-review-tab="all">Tất cả</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="pending">Chờ duyệt</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="approved">Đã duyệt</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="hidden">Đã ẩn</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="rejected">Đã từ chối</button>
-        </div>
+        <div class="ad-pill-tabs" id="quiz-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
 
-        <!-- BẢNG ĐÁNH GIÁ -->
         <div class="ad-table-wrap">
           <table class="ad-table">
             <thead>
               <tr>
-                <th><input type="checkbox" id="review-select-all" aria-label="Chọn tất cả đánh giá"></th>
-                <th>Khách hàng</th>
-                <th>Trải nghiệm</th>
-                <th>Đánh giá</th>
-                <th>Nội dung</th>
-                <th>Ngày gửi</th>
+                <th>Hành trình giải mã</th>
+                <th>Trải nghiệm liên kết</th>
+                <th>Số câu hỏi</th>
                 <th>Trạng thái</th>
+                <th>Lượt tham gia</th>
+                <th>Hoàn thành</th>
+                <th>Cập nhật</th>
                 <th>Thao tác</th>
               </tr>
             </thead>
-            <tbody id="review-table-body"></tbody>
+            <tbody id="quiz-table-body"></tbody>
           </table>
         </div>
-
         <div class="ad-table-footer">
-          <span id="review-range-info"></span>
-          <div class="ad-pagination" id="review-pagination"></div>
+          <span id="quiz-range-info">Hiển thị 0 hành trình</span>
         </div>
       </article>
 
-      <!-- PHÂN HỆ 6B: CHI TIẾT ĐÁNH GIÁ -->
-      <section id="review-detail-panel" hidden>
-        <div class="ad-page-head">
-          <div>
-            <h1>Chi tiết đánh giá</h1>
-            <p>Xem nội dung khách hàng chia sẻ và thực hiện kiểm duyệt đánh giá.</p>
+      <div class="ad-grid-half">
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Hiệu quả khám phá văn hóa</h2>
+              <p>Số liệu mô phỏng dựa trên các lượt tham gia giải mã.</p>
+            </div>
           </div>
+          <div class="ad-quiz-stats" id="quiz-eff-stats"></div>
+          <div id="quiz-eff-bars" style="margin-top:14px; display:flex; flex-direction:column; gap:10px;"></div>
+        </article>
 
-          <button type="button" class="ad-btn-outline" id="btn-review-back">
-            <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
-          </button>
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Hoạt động biên tập gần đây</h2>
+              <p>Lịch sử chỉnh sửa và xuất bản nội dung.</p>
+            </div>
+          </div>
+          <div class="ad-bk-timeline" id="quiz-activity-logs"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PHÂN HỆ 7B: CHI TIẾT HÀNH TRÌNH GIẢI MÃ -->
+    <section id="section-quiz-detail" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Nội dung &amp; Tương tác &rsaquo; Hành trình giải mã &rsaquo; <strong style="color:var(--ad-ink);">Chi tiết hành trình</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Chi tiết hành trình giải mã</h1>
+          <p>Quản lý thử thách theo trình tự, đáp án, manh mối và trạng thái xuất bản.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-qz-back">← Danh sách</button>
+          <button type="button" class="ad-btn-primary" id="btn-qz-add-challenge">+ Thêm thử thách</button>
+        </div>
+      </div>
+
+      <article class="ad-card" id="qz-det-hero" style="margin-bottom:18px;"></article>
+      <div class="ad-kpi-grid" id="qz-det-kpis"></div>
+
+      <div class="ad-detail-grid">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <h2>Các thử thách trong hành trình</h2>
+                <p>Thứ tự hiển thị trên trang người dùng. Có thể di chuyển lên / xuống.</p>
+              </div>
+              <button type="button" class="ad-btn-primary" id="btn-qz-add-challenge-2">+ Thêm thử thách</button>
+            </div>
+            <div id="qz-challenges-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </article>
+
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <h2>Chiếc hộp manh mối</h2>
+                <p>Mỗi thử thách hoàn thành sẽ mở một mảnh ghép văn hóa (gợi ý).</p>
+              </div>
+            </div>
+            <div id="qz-clues-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+            <button type="button" class="ad-btn-outline" id="btn-qz-add-clue">+ Thêm manh mối</button>
+
+            <div style="margin-top:16px; padding:14px; border-radius:10px; background:#fbf4e6; border:1px solid #f0dfb9;">
+              <label for="qz-end-message" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:4px;">Thông điệp kết thúc hành trình</label>
+              <textarea class="ad-textarea" id="qz-end-message" rows="2"></textarea>
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button type="button" class="ad-btn-outline" id="btn-qz-save-msg">Lưu thông điệp</button>
+              </div>
+            </div>
+          </article>
         </div>
 
-        <!-- THÔNG TIN MÃ ĐÁNH GIÁ -->
-        <article class="ad-card ad-review-hero" id="review-detail-hero"></article>
+        <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+          <article class="ad-card">
+            <h2 style="font-size:0.98rem; margin:0 0 10px;">Xuất bản &amp; kiểm tra</h2>
+            <div id="qz-pub-note" style="padding:10px 12px; border-radius:8px; background:#eef6f0; font-size:0.8rem; color:var(--ad-green); margin-bottom:12px;"></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="ad-btn-primary" id="btn-qz-publish" style="justify-content:center;">Đang xuất bản · Kiểm tra lại</button>
+              <button type="button" class="ad-btn-outline" id="btn-qz-draft">Tạm ẩn / Lưu nháp</button>
+              <button type="button" class="ad-btn-danger-outline" id="btn-qz-delete-journey">Xóa hành trình này</button>
+            </div>
+          </article>
 
+          <article class="ad-card">
+            <h2 style="font-size:0.98rem; margin:0 0 10px;">Cơ chế giải mã</h2>
+            <div class="ad-toggle-row" style="margin-bottom:10px;">
+              <div>
+                <strong style="display:block; font-size:0.84rem;">Thực hành theo thứ tự</strong>
+                <small style="color:var(--ad-muted);">Hoàn thành bước trước mới mở bước sau</small>
+              </div>
+              <label class="ad-switch">
+                <input type="checkbox" id="qz-cfg-ordered" checked>
+                <span class="ad-slider"></span>
+              </label>
+            </div>
+            <div class="ad-field">
+              <label for="qz-cfg-attempts">Số lượt thử mỗi câu</label>
+              <input type="number" class="ad-input" id="qz-cfg-attempts" min="1" max="10" value="3">
+            </div>
+            <button type="button" class="ad-btn-outline" id="btn-qz-save-cfg" style="width:100%; justify-content:center;">Lưu cấu hình</button>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PHÂN HỆ 7C: TẠO / SỬA THỬ THÁCH (CÂU ĐỐ, ĐÁP ÁN & GỢI Ý) -->
+    <section id="section-quiz-challenge-form" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Admin &rsaquo; Hành trình giải mã &rsaquo; <strong style="color:var(--ad-ink);">Biên tập thử thách</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="qzf-page-title">Tạo thử thách hành trình</h1>
+          <p>Thiết lập loại câu hỏi, đáp án đúng, gợi ý và xem trước giống giao diện người dùng.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-qzf-back">← Về hành trình</button>
+      </div>
+
+      <form id="qz-challenge-form">
+        <input type="hidden" id="qzf-id">
         <div class="ad-detail-grid">
-          <!-- CỘT TRÁI -->
-          <div>
-            <article class="ad-card ad-review-detail-card" id="review-detail-customer"></article>
-            <article class="ad-card ad-review-detail-card" id="review-detail-experience"></article>
-            <article class="ad-card ad-review-detail-card" id="review-detail-scores"></article>
-            <article class="ad-card ad-review-detail-card" id="review-detail-content"></article>
-            <article class="ad-card ad-review-detail-card" id="review-detail-photos"></article>
-
-            <article class="ad-card ad-review-detail-card">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <article class="ad-card">
               <div class="ad-card-head">
                 <div>
-                  <h2>Lịch sử xử lý</h2>
-                  <p>Các thao tác đã thực hiện đối với đánh giá.</p>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">01 · CẤU HÌNH CƠ BẢN</span>
+                  <h2>Thông tin thử thách</h2>
                 </div>
               </div>
-              <div class="ad-bk-timeline" id="review-detail-logs"></div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label>Hành trình giải mã</label>
+                  <input type="text" class="ad-input" id="qzf-journey-name" readonly>
+                </div>
+                <div class="ad-field">
+                  <label for="qzf-type">Loại thử thách *</label>
+                  <select class="ad-input" id="qzf-type">
+                    <option value="Trắc nghiệm">Trắc nghiệm lựa chọn</option>
+                    <option value="Quan sát ảnh">Quan sát hình ảnh</option>
+                    <option value="Sắp xếp">Sắp xếp quy trình</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-title">Tên thử thách *</label>
+                <input type="text" class="ad-input" id="qzf-title" required placeholder="Ví dụ: Đi tìm bí mật của đất sét">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-question">Nội dung câu hỏi *</label>
+                <textarea class="ad-textarea" id="qzf-question" rows="3" required placeholder="Nhập câu hỏi hiển thị cho người chơi..."></textarea>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-hint">Gợi ý / Hướng dẫn cho người chơi</label>
+                <input type="text" class="ad-input" id="qzf-hint" placeholder="Ví dụ: Hãy nhớ lại bước xử lý đất trước khi nung...">
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="qzf-level">Mức độ</label>
+                  <select class="ad-input" id="qzf-level">
+                    <option value="Dễ">Dễ</option>
+                    <option value="Trung bình">Trung bình</option>
+                    <option value="Khó">Khó</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="qzf-clue">Manh mối mở khóa</label>
+                  <input type="text" class="ad-input" id="qzf-clue" placeholder="Ví dụ: Manh mối 01">
+                </div>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">02 · ĐÁP ÁN VÀ CẤU HÌNH</span>
+                  <h2>Thiết lập câu trả lời</h2>
+                  <p>Chọn nút tròn bên trái để đánh dấu <strong>đáp án đúng</strong>.</p>
+                </div>
+              </div>
+              <div id="qzf-options-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+              <button type="button" class="ad-btn-outline" id="btn-qzf-add-opt">+ Thêm phương án</button>
+            </article>
+
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">03 · PHẢN HỒI NGƯỜI DÙNG</span>
+                  <h2>Thông báo và giải thích</h2>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-fb-correct">Phản hồi khi trả lời đúng</label>
+                <input type="text" class="ad-input" id="qzf-fb-correct" placeholder="Chính xác! Bạn đã khám phá ra bí mật đầu tiên.">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-fb-wrong">Phản hồi khi trả lời sai</label>
+                <input type="text" class="ad-input" id="qzf-fb-wrong" placeholder="Chưa chính xác, hãy xem lại gợi ý nhé!">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-explain">Giải thích kiến thức văn hóa *</label>
+                <textarea class="ad-textarea" id="qzf-explain" rows="3" required placeholder="Giải thích ý nghĩa văn hóa sau khi người chơi trả lời..."></textarea>
+              </div>
+              <div class="ad-bottom-actions">
+                <button type="button" class="ad-btn-outline" id="btn-qzf-cancel">Hủy</button>
+                <button type="submit" class="ad-btn-primary">Lưu thử thách</button>
+              </div>
             </article>
           </div>
 
-          <!-- CỘT PHẢI -->
-          <aside class="ad-review-detail-aside">
-            <article class="ad-card" id="review-detail-summary"></article>
-
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
             <article class="ad-card">
-              <h2>Kiểm duyệt đánh giá</h2>
-
-              <div class="ad-field">
-                <label for="review-moderation-status">Cập nhật trạng thái</label>
-                <select class="ad-input" id="review-moderation-status">
-                  <option value="pending">Chờ kiểm duyệt</option>
-                  <option value="approved">Đã duyệt</option>
-                  <option value="hidden">Ẩn đánh giá</option>
-                  <option value="rejected">Từ chối hiển thị</option>
-                </select>
+              <div class="ad-card-head" style="margin-bottom:10px;">
+                <h2 style="font-size:0.98rem;">Xem trước thử thách</h2>
+                <span class="ad-pill ok">Cập nhật trực tiếp</span>
               </div>
-
-              <div class="ad-field">
-                <label for="review-admin-note">Ghi chú của quản trị viên</label>
-                <textarea class="ad-textarea" id="review-admin-note" rows="4"
-                  placeholder="Nhập lý do duyệt, từ chối hoặc ghi chú xử lý nội bộ..."></textarea>
-                <small class="ad-field-hint">Ghi chú nội bộ, không hiển thị với khách hàng.</small>
-              </div>
-
-              <div class="ad-review-action-stack">
-                <button type="button" class="ad-btn-primary" id="btn-review-approve">
-                  <i class="fa-solid fa-check"></i> Duyệt đánh giá
-                </button>
-                <button type="button" class="ad-btn-outline" id="btn-review-hide">
-                  Ẩn đánh giá
-                </button>
-                <button type="button" class="ad-btn-danger-outline" id="btn-review-reject">
-                  Từ chối hiển thị
-                </button>
+              <div style="padding:14px; border:1px solid var(--ad-line); border-radius:10px; background:#fafaf7;">
+                <span id="qzf-prev-badge" style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THỬ THÁCH · TRẮC NGHIỆM</span>
+                <h3 id="qzf-prev-title" style="margin:4px 0 8px; font-family:'Playfair Display', serif; font-size:1.1rem;">Tên thử thách</h3>
+                <p id="qzf-prev-question" style="font-size:0.83rem; color:var(--ad-muted); margin:0 0 12px;">Nội dung câu hỏi...</p>
+                <div id="qzf-prev-options" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="qzf-prev-hint" style="margin-top:10px; padding:8px 10px; border-radius:8px; background:#eef5f0; font-size:0.78rem; color:var(--ad-green);"></div>
               </div>
             </article>
 
             <article class="ad-card">
-              <h2>Nguyên tắc kiểm duyệt</h2>
-              <ul class="ad-review-rules">
-                <li>Đánh giá phải liên quan đến trải nghiệm thực tế.</li>
-                <li>Không chứa nội dung xúc phạm hoặc thông tin cá nhân nhạy cảm.</li>
-                <li>Không tự ý chỉnh sửa nội dung khách hàng.</li>
-                <li>Chỉ đánh giá được duyệt và cho phép công khai mới hiển thị trên website.</li>
-              </ul>
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Kiểm tra nội dung</h2>
+              <div id="qzf-validation-box" style="font-size:0.8rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:6px;"></div>
             </article>
           </aside>
         </div>
-      </section>
+      </form>
     </section>
-</section>
+
+    <!-- MODAL TẠO HÀNH TRÌNH GIẢI MÃ MỚI -->
+    <div class="ad-modal-backdrop" id="quiz-create-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-create-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="quiz-create-title">Tạo hành trình giải mã mới</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-quiz-modal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="quiz-create-form">
+          <div class="ad-field">
+            <label for="qz-new-title">Tên hành trình giải mã *</label>
+            <input type="text" class="ad-input" id="qz-new-title" required placeholder="Ví dụ: Bí mật gốm Chu Đậu">
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field">
+              <label for="qz-new-exp">Trải nghiệm liên kết *</label>
+              <input type="text" class="ad-input" id="qz-new-exp" required placeholder="Ví dụ: Trải nghiệm làm gốm Bát Tràng">
+            </div>
+            <div class="ad-field">
+              <label for="qz-new-region">Khu vực *</label>
+              <select class="ad-input" id="qz-new-region">
+                <option value="Miền Bắc">Miền Bắc</option>
+                <option value="Miền Trung">Miền Trung</option>
+                <option value="Miền Nam">Miền Nam</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field">
+              <label for="qz-new-type">Loại hình</label>
+              <select class="ad-input" id="qz-new-type">
+                <option value="Làng nghề truyền thống">Làng nghề truyền thống</option>
+                <option value="Ẩm thực &amp; di sản">Ẩm thực &amp; di sản</option>
+                <option value="Thiên nhiên &amp; bản địa">Thiên nhiên &amp; bản địa</option>
+              </select>
+            </div>
+            <div class="ad-field">
+              <label for="qz-new-status">Trạng thái</label>
+              <select class="ad-input" id="qz-new-status">
+                <option value="draft">Bản nháp</option>
+                <option value="published">Đang xuất bản</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-field">
+            <label for="qz-new-desc">Mô tả ngắn</label>
+            <textarea class="ad-textarea" id="qz-new-desc" rows="2" placeholder="Giới thiệu ngắn về hành trình giải mã..."></textarea>
+          </div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-quiz-modal">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Tạo hành trình</button>
+          </div>
+        </form>
+      </div>
+    </div>
      <section id="section-placeholder" hidden>
        <div class="ad-card" style="text-align:center; padding:56px 20px;">
          <div class="ad-kpi-icon green" style="width:54px; height:54px; font-size:1.3rem; margin:0 auto 14px;">
