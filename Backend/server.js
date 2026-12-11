@@ -17,6 +17,8 @@ const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
 const adminAuthRoutes = require("./routes/adminAuthRoutes");
 const paymentRoutes = require('./routes/paymentRoutes');
+const authRoutes = require('./routes/authRoutes');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -24,6 +26,7 @@ app.use(cors());
 app.use(express.json());
 // Chỉ public thư mục avatar, không public toàn bộ uploads
 app.use('/uploads/avatars', express.static(path.join(__dirname, 'uploads', 'avatars')));
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -39,6 +42,7 @@ app.use('/api/admin/bookings', adminBookingRoutes);
 app.use('/api/admin', adminDashboardRoutes);
 app.use("/api/admin/auth", adminAuthRoutes);
 app.use('/api/payment', paymentRoutes);
+
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
@@ -69,3 +73,8 @@ if (require.main === module) {
     });
 }
 module.exports = app;
+const PORT = process.env.PORT || 3000;
+
+app.listen(PORT, () => {
+    console.log(`Server is running at http://localhost:${PORT}`);
+});
