@@ -1868,6 +1868,249 @@
         </div>
       </form>
     </section>
+        <!-- PHÂN HỆ 8A: QUẢN LÝ MÃ GIẢM GIÁ -->
+    <section id="section-vouchers" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Kinh doanh &amp; Báo cáo &rsaquo; <strong style="color:var(--ad-ink);">Mã giảm giá</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý mã giảm giá</h1>
+          <p>Quản lý các chương trình ưu đãi, mã voucher và theo dõi tình trạng sử dụng.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-vc-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại demo
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-vc-create">
+            <i class="fa-solid fa-plus"></i> Thêm mã giảm giá
+          </button>
+        </div>
+      </div>
+
+      <div class="ad-kpi-grid" id="vc-kpi-grid"></div>
+
+      <article class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách mã giảm giá</h2>
+            <p>Quản lý và theo dõi toàn bộ mã ưu đãi trên hệ thống.</p>
+          </div>
+          <span class="ad-pill ok" id="vc-total-badge">0 mã</span>
+        </div>
+
+        <div class="ad-vc-filter">
+          <input type="search" class="ad-input" id="vc-search" placeholder="Tìm mã voucher hoặc tên chương trình...">
+          <select class="ad-input" id="vc-status-filter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="upcoming">Sắp diễn ra</option>
+            <option value="paused">Tạm tắt</option>
+            <option value="expired">Hết hạn</option>
+          </select>
+          <select class="ad-input" id="vc-type-filter">
+            <option value="all">Tất cả hình thức</option>
+            <option value="percent">Giảm theo %</option>
+            <option value="fixed">Giảm số tiền cố định</option>
+          </select>
+          <button type="button" class="ad-btn-outline" id="vc-filter-btn">Lọc dữ liệu</button>
+        </div>
+
+        <div class="ad-pill-tabs" id="vc-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>MÃ VOUCHER</th>
+                <th>CHƯƠNG TRÌNH ƯU ĐÃI</th>
+                <th>MỨC GIẢM</th>
+                <th>THỜI HẠN</th>
+                <th>LƯỢT SỬ DỤNG</th>
+                <th>TRẠNG THÁI</th>
+                <th>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="vc-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="ad-table-footer">
+          <span id="vc-range-info">Hiển thị 0 mã giảm giá</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- PHÂN HỆ 8B: THÊM / SỬA MÃ GIẢM GIÁ -->
+    <section id="section-voucher-form" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Kinh doanh &amp; Báo cáo &rsaquo; Mã giảm giá &rsaquo; <strong style="color:var(--ad-ink);" id="vc-form-breadcrumb">Thêm mã giảm giá</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="vc-form-title">Thêm mã giảm giá</h1>
+          <p>Thiết lập thông tin voucher, mức giảm và phạm vi áp dụng cho chương trình ưu đãi.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-vc-back">Quay lại danh sách</button>
+      </div>
+
+      <form id="vc-form">
+        <input type="hidden" id="vcf-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- 01 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thông tin chương trình</h2><p>Nhập thông tin cơ bản của mã giảm giá.</p></div>
+                <span class="ad-section-num">01</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-code">Mã voucher *</label>
+                <input type="text" class="ad-input" id="vcf-code" required placeholder="Ví dụ: NETVIET20" style="text-transform:uppercase;">
+                <span class="ad-field-hint">Viết liền không dấu, tự động in hoa khi lưu.</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-name">Tên chương trình ưu đãi *</label>
+                <input type="text" class="ad-input" id="vcf-name" required placeholder="Ví dụ: Giảm 20% cho hành trình khám phá">
+              </div>
+              <div class="ad-field">
+                <label for="vcf-desc">Mô tả chương trình</label>
+                <textarea class="ad-textarea" id="vcf-desc" rows="2" placeholder="Mô tả ngắn gọn về điều kiện hoặc đối tượng áp dụng..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-category">Loại voucher</label>
+                  <select class="ad-input" id="vcf-category">
+                    <option value="Ưu đãi trải nghiệm">Ưu đãi trải nghiệm</option>
+                    <option value="Ưu đãi đặc biệt">Ưu đãi đặc biệt</option>
+                    <option value="Ưu đãi thành viên">Ưu đãi thành viên</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-status">Trạng thái khởi tạo</label>
+                  <select class="ad-input" id="vcf-status">
+                    <option value="active">Đang hoạt động</option>
+                    <option value="upcoming">Sắp diễn ra</option>
+                    <option value="paused">Tạm tắt</option>
+                    <option value="expired">Hết hạn</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thiết lập mức ưu đãi</h2><p>Xác định giá trị giảm và điều kiện sử dụng voucher.</p></div>
+                <span class="ad-section-num">02</span>
+              </div>
+              <div class="ad-vc-type-grid">
+                <label class="ad-vc-radio-card selected">
+                  <input type="radio" name="vcf-discount-type" value="percent" checked>
+                  <div><strong>Giảm theo phần trăm</strong><small>Ví dụ: Giảm 20% giá trị đơn hàng</small></div>
+                </label>
+                <label class="ad-vc-radio-card">
+                  <input type="radio" name="vcf-discount-type" value="fixed">
+                  <div><strong>Giảm số tiền cố định</strong><small>Ví dụ: Giảm trực tiếp 100.000đ</small></div>
+                </label>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-value">Giá trị giảm *</label>
+                  <input type="number" class="ad-input" id="vcf-value" min="1" required placeholder="20">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-max-discount">Giảm tối đa (VNĐ)</label>
+                  <input type="number" class="ad-input" id="vcf-max-discount" min="0" placeholder="Ví dụ: 200000">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-min-order">Giá trị đơn hàng tối thiểu (VNĐ) *</label>
+                  <input type="number" class="ad-input" id="vcf-min-order" min="0" required value="500000">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-max-uses">Tổng lượt sử dụng tối đa</label>
+                  <input type="number" class="ad-input" id="vcf-max-uses" min="1" value="200">
+                </div>
+              </div>
+            </article>
+
+            <!-- 03 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thời gian áp dụng</h2><p>Thiết lập thời điểm bắt đầu và kết thúc chương trình.</p></div>
+                <span class="ad-section-num">03</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-start">Ngày bắt đầu *</label>
+                  <input type="date" class="ad-input" id="vcf-start" required>
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-end">Ngày kết thúc *</label>
+                  <input type="date" class="ad-input" id="vcf-end" required>
+                </div>
+              </div>
+            </article>
+
+            <!-- 04 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Phạm vi áp dụng</h2><p>Xác định đối tượng và sản phẩm được sử dụng ưu đãi.</p></div>
+                <span class="ad-section-num">04</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-audience">Đối tượng áp dụng</label>
+                <input type="text" class="ad-input" id="vcf-audience" value="Tất cả khách hàng">
+              </div>
+              <div class="ad-field">
+                <label>Áp dụng cho</label>
+                <div class="ad-vc-scope-grid">
+                  <label><input type="checkbox" id="vcf-scope-exp" checked> Toàn bộ trải nghiệm</label>
+                  <label><input type="checkbox" id="vcf-scope-journey" checked> Toàn bộ hành trình</label>
+                </div>
+              </div>
+            </article>
+
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-vcf-cancel">Hủy bỏ</button>
+              <button type="submit" class="ad-btn-primary" id="btn-vcf-submit">Tạo mã giảm giá</button>
+            </div>
+          </div>
+
+          <!-- Cột phải: Xem trước Voucher Live -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <div class="ad-card-head" style="margin-bottom:12px;">
+                <h2 style="font-size:0.95rem;">Xem trước voucher</h2>
+                <span class="ad-pill ok">Live Preview</span>
+              </div>
+              <div class="ad-vc-preview-ticket">
+                <div class="ad-vc-preview-top">
+                  <small>NÉT VIỆT</small>
+                  <strong id="vc-prev-val">20%</strong>
+                  <span>ƯU ĐÃI DÀNH CHO BẠN</span>
+                </div>
+                <div class="ad-vc-preview-bottom">
+                  <div class="ad-vc-preview-code" id="vc-prev-code">NETVIET20</div>
+                  <div id="vc-prev-name" style="font-size:0.86rem; font-weight:600; margin-bottom:4px;">Giảm 20% cho hành trình khám phá</div>
+                  <small id="vc-prev-cond" style="display:block; color:var(--ad-muted);">Đơn tối thiểu 500.000đ</small>
+                  <small id="vc-prev-exp" style="display:block; color:var(--ad-muted); margin-top:4px;">Hạn dùng: 31/12/2026</small>
+                </div>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <h2 style="font-size:0.95rem; margin:0 0 10px;">Lưu ý khi tạo voucher</h2>
+              <ul style="margin:0; padding-left:18px; font-size:0.78rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:6px;">
+                <li>Mã voucher nên ngắn gọn, không dấu và dễ nhớ.</li>
+                <li>Kiểm tra kỹ mức giảm tối đa với loại giảm theo %.</li>
+                <li>Có thể bật/tắt nhanh mã ngay tại bảng danh sách.</li>
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
      <section id="section-placeholder" hidden>
        <div class="ad-card" style="text-align:center; padding:56px 20px;">
          <div class="ad-kpi-icon green" style="width:54px; height:54px; font-size:1.3rem; margin:0 auto 14px;">
