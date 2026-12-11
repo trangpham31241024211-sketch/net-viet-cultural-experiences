@@ -260,127 +260,125 @@ document.addEventListener('DOMContentLoaded', () => {
          <td><span class="ad-pill ${s.type}">${s.status}</span></td>
        </tr>
      `;
-   }).join('');
- }
- function renderDashboard(days) {
-   currentDays = Number(days) || 30;
-   const data = DASHBOARD_BY_DAYS[currentDays] || DASHBOARD_BY_DAYS[30];
-   renderKPIs(data);
-   renderRevenueChart(data);
-   document.getElementById('ad-status-subtitle').textContent = `${data.bookings} booking trong ${currentDays} ngày gần nhất.`;
-   renderDonut('ad-status-donut', data.status, data.bookings, false);
-   renderDonut('ad-region-donut', data.regions, data.bookings, true);
-   document.getElementById('ad-period-select').value = String(currentDays);
-   document.querySelectorAll('.ad-range-pill').forEach(p => {
-     p.classList.toggle('active', Number(p.dataset.days) === currentDays);
-   });
- }
- // Sự kiện lọc ngày, chuyển tab, tìm kiếm, Sidebar & Đăng xuất
- document.getElementById('ad-period-select').addEventListener('change', e => renderDashboard(e.target.value));
- document.querySelectorAll('.ad-range-pill').forEach(pill => {
-   pill.addEventListener('click', () => renderDashboard(pill.dataset.days));
- });
- document.getElementById('ad-refresh-btn').addEventListener('click', () => renderDashboard(currentDays));
- document.querySelectorAll('.ad-pill-tab[data-subtab]').forEach(tab => {
-   tab.addEventListener('click', () => {
-     document.querySelectorAll('.ad-pill-tab[data-subtab]').forEach(t => t.classList.toggle('active', t === tab));
-   });
- });
-const navItems = document.querySelectorAll('.ad-nav-item[data-section]');
-const dashSection = document.getElementById('section-dashboard');
-const expSection = document.getElementById('section-experiences');
-const expDetailSection = document.getElementById('section-experience-detail');
-const schedSection = document.getElementById('section-schedules');
-const schedCreateSection = document.getElementById('section-schedule-create');
-const bkSection = document.getElementById('section-bookings');
-const bkDetailSection = document.getElementById('section-booking-detail');
-const paySection = document.getElementById('section-payments');
-const payDetailSection = document.getElementById('section-payment-detail');
-const cntSection = document.getElementById('section-contents');
-const quizSection = document.getElementById('section-quizzes');
-const quizDetailSection = document.getElementById('section-quiz-detail');
-const quizChallengeSection = document.getElementById('section-quiz-challenge-form');
-const cntBannerSection = document.getElementById('section-content-banner-form');
-const cntArticleSection = document.getElementById('section-content-article-form');
-const placeSection = document.getElementById('section-placeholder');
-function openSection(sectionKey, labelText) {
-  const activeNav = sectionKey === 'experience-detail'
-    ? 'experiences'
-    : sectionKey === 'schedule-create'
-      ? 'schedules'
-      : sectionKey === 'booking-detail'
-        ? 'bookings'
-        : sectionKey === 'payment-detail'
-          ? 'payments'
-          : ['content-banner-form', 'content-article-form'].includes(sectionKey)
-            ? 'contents'
-            : ['quiz-detail', 'quiz-challenge-form'].includes(sectionKey)
-            ? 'quizzes'
-            : sectionKey;
-  navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
-  dashSection.hidden = sectionKey !== 'dashboard';
-  expSection.hidden = sectionKey !== 'experiences';
-  expDetailSection.hidden = sectionKey !== 'experience-detail';
-  if (schedSection) schedSection.hidden = sectionKey !== 'schedules';
-  if (schedCreateSection) schedCreateSection.hidden = sectionKey !== 'schedule-create';
-  if (bkSection) bkSection.hidden = sectionKey !== 'bookings';
-  if (bkDetailSection) bkDetailSection.hidden = sectionKey !== 'booking-detail';
-  if (paySection) paySection.hidden = sectionKey !== 'payments';
-  if (payDetailSection) payDetailSection.hidden = sectionKey !== 'payment-detail';
-  if (cntSection) cntSection.hidden = sectionKey !== 'contents';
-  if (cntBannerSection) cntBannerSection.hidden = sectionKey !== 'content-banner-form';
-  if (cntArticleSection) cntArticleSection.hidden = sectionKey !== 'content-article-form';
-  if (quizSection) quizSection.hidden = sectionKey !== 'quizzes';
-  if (quizDetailSection) quizDetailSection.hidden = sectionKey !== 'quiz-detail';
-  if (quizChallengeSection) quizChallengeSection.hidden = sectionKey !== 'quiz-challenge-form';
-  placeSection.hidden = [
-    'dashboard', 'experiences', 'experience-detail',
-    'schedules', 'schedule-create',
-    'bookings', 'booking-detail',
-    'payments', 'payment-detail',
-    'contents', 'content-banner-form', 'content-article-form',
-    'quizzes', 'quiz-detail', 'quiz-challenge-form'
-  ].includes(sectionKey);
-  if (!placeSection.hidden) {
-    document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
+    }).join('');
   }
-  if (sectionKey === 'experiences') renderExperienceManager();
-  if (sectionKey === 'schedules') renderSchedulesManager();
-  if (sectionKey === 'bookings') renderBookingsManager();
-  if (sectionKey === 'payments') renderPaymentsManager();
-  if (sectionKey === 'contents') renderContentsManager();
-  if (sectionKey === 'quizzes') renderQuizzesManager();
-  document.getElementById('ad-sidebar').classList.remove('open');
-}
- navItems.forEach(btn => {
-   btn.addEventListener('click', () => openSection(btn.dataset.section, btn.textContent.trim()));
- });
- document.querySelectorAll('[data-jump]').forEach(link => {
-   link.addEventListener('click', e => {
-     e.preventDefault();
-     const target = link.getAttribute('data-jump');
-     const navBtn = document.querySelector(`.ad-nav-item[data-section="${target}"]`);
-     if (navBtn) navBtn.click();
-   });
- });
- document.getElementById('ad-menu-toggle').addEventListener('click', () => {
-   document.getElementById('ad-sidebar').classList.toggle('open');
- });
- document.addEventListener('keydown', e => {
-   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-     e.preventDefault();
-     document.getElementById('ad-global-search')?.focus();
-   }
- });
- document.getElementById('ad-logout-btn').addEventListener('click', () => {
-   if (confirm('Bạn có chắc muốn đăng xuất khỏi trang Quản trị?')) {
-     localStorage.removeItem('netviet_token');
-     localStorage.removeItem('netviet_user');
-     window.location.href = 'account.html?mode=admin';
-   }
- });
- renderStaticBlocks();
- renderDashboard(30);
+  function renderDashboard(days) {
+    currentDays = Number(days) || 30;
+    const data = DASHBOARD_BY_DAYS[currentDays] || DASHBOARD_BY_DAYS[30];
+    renderKPIs(data);
+    renderRevenueChart(data);
+    document.getElementById('ad-status-subtitle').textContent = `${data.bookings} booking trong ${currentDays} ngày gần nhất.`;
+    renderDonut('ad-status-donut', data.status, data.bookings, false);
+    renderDonut('ad-region-donut', data.regions, data.bookings, true);
+    document.getElementById('ad-period-select').value = String(currentDays);
+    document.querySelectorAll('.ad-range-pill').forEach(p => {
+      p.classList.toggle('active', Number(p.dataset.days) === currentDays);
+    });
+  }
+  // Sự kiện lọc ngày, chuyển tab, tìm kiếm, Sidebar & Đăng xuất
+  document.getElementById('ad-period-select').addEventListener('change', e => renderDashboard(e.target.value));
+  document.querySelectorAll('.ad-range-pill').forEach(pill => {
+    pill.addEventListener('click', () => renderDashboard(pill.dataset.days));
+  });
+  document.getElementById('ad-refresh-btn').addEventListener('click', () => renderDashboard(currentDays));
+  document.querySelectorAll('.ad-pill-tab[data-subtab]').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.ad-pill-tab[data-subtab]').forEach(t => t.classList.toggle('active', t === tab));
+    });
+  });
+  const navItems = document.querySelectorAll('.ad-nav-item[data-section]');
+  const dashSection = document.getElementById('section-dashboard');
+  const expSection = document.getElementById('section-experiences');
+  const expDetailSection = document.getElementById('section-experience-detail');
+  const schedSection = document.getElementById('section-schedules');
+  const schedCreateSection = document.getElementById('section-schedule-create');
+  const bkSection = document.getElementById('section-bookings');
+  const bkDetailSection = document.getElementById('section-booking-detail');
+  const paySection = document.getElementById('section-payments');
+  const payDetailSection = document.getElementById('section-payment-detail');
+  const cntSection = document.getElementById('section-contents');
+  const cntBannerSection = document.getElementById('section-content-banner-form');
+  const cntArticleSection = document.getElementById('section-content-article-form');
+  const voucherSection = document.getElementById('section-vouchers');
+  const voucherFormSection = document.getElementById('section-voucher-form');
+  const placeSection = document.getElementById('section-placeholder');
+  function openSection(sectionKey, labelText) {
+    const activeNav = sectionKey === 'experience-detail'
+      ? 'experiences'
+      : sectionKey === 'schedule-create'
+        ? 'schedules'
+        : sectionKey === 'booking-detail'
+          ? 'bookings'
+          : sectionKey === 'payment-detail'
+            ? 'payments'
+            : ['content-banner-form', 'content-article-form'].includes(sectionKey)
+              ? 'contents'
+              : sectionKey === 'voucher-form'
+                ? 'vouchers'
+                : sectionKey;
+    navItems.forEach(item => item.classList.toggle('active', item.dataset.section === activeNav));
+    dashSection.hidden = sectionKey !== 'dashboard';
+    expSection.hidden = sectionKey !== 'experiences';
+    expDetailSection.hidden = sectionKey !== 'experience-detail';
+    if (schedSection) schedSection.hidden = sectionKey !== 'schedules';
+    if (schedCreateSection) schedCreateSection.hidden = sectionKey !== 'schedule-create';
+    if (bkSection) bkSection.hidden = sectionKey !== 'bookings';
+    if (bkDetailSection) bkDetailSection.hidden = sectionKey !== 'booking-detail';
+    if (paySection) paySection.hidden = sectionKey !== 'payments';
+    if (payDetailSection) payDetailSection.hidden = sectionKey !== 'payment-detail';
+    if (cntSection) cntSection.hidden = sectionKey !== 'contents';
+    if (cntBannerSection) cntBannerSection.hidden = sectionKey !== 'content-banner-form';
+    if (cntArticleSection) cntArticleSection.hidden = sectionKey !== 'content-article-form';
+    if (voucherSection) voucherSection.hidden = sectionKey !== 'vouchers';
+    if (voucherFormSection) voucherFormSection.hidden = sectionKey !== 'voucher-form';
+    placeSection.hidden = [
+      'dashboard', 'experiences', 'experience-detail',
+      'schedules', 'schedule-create',
+      'bookings', 'booking-detail',
+      'payments', 'payment-detail',
+      'contents', 'content-banner-form', 'content-article-form',
+      'vouchers', 'voucher-form'
+    ].includes(sectionKey);
+    if (!placeSection.hidden) {
+      document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
+    }
+    if (sectionKey === 'experiences') renderExperienceManager();
+    if (sectionKey === 'schedules') renderSchedulesManager();
+    if (sectionKey === 'bookings') renderBookingsManager();
+    if (sectionKey === 'payments') renderPaymentsManager();
+    if (sectionKey === 'contents') renderContentsManager();
+    if (sectionKey === 'vouchers') renderVouchersManager();
+    document.getElementById('ad-sidebar').classList.remove('open');
+  }
+  navItems.forEach(btn => {
+    btn.addEventListener('click', () => openSection(btn.dataset.section, btn.textContent.trim()));
+  });
+  document.querySelectorAll('[data-jump]').forEach(link => {
+    link.addEventListener('click', e => {
+      e.preventDefault();
+      const target = link.getAttribute('data-jump');
+      const navBtn = document.querySelector(`.ad-nav-item[data-section="${target}"]`);
+      if (navBtn) navBtn.click();
+    });
+  });
+  document.getElementById('ad-menu-toggle').addEventListener('click', () => {
+    document.getElementById('ad-sidebar').classList.toggle('open');
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      document.getElementById('ad-global-search')?.focus();
+    }
+  });
+  document.getElementById('ad-logout-btn').addEventListener('click', () => {
+    if (confirm('Bạn có chắc muốn đăng xuất khỏi trang Quản trị?')) {
+      localStorage.removeItem('netviet_token');
+      localStorage.removeItem('netviet_user');
+      window.location.href = 'account.html?mode=admin';
+    }
+  });
+  renderStaticBlocks();
+  renderDashboard(30);
   /* ===== QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH & CHI TIẾT) ===== */
   const EXP_ADMIN_KEY = 'netviet_admin_experiences_v1';
   const DEFAULT_ADMIN_EXPERIENCES = [
@@ -470,7 +468,7 @@ function openSection(sectionKey, labelText) {
      `).join('')
       : '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy trải nghiệm nào phù hợp.</td></tr>';
     document.getElementById('exp-page-info').textContent = filtered.length
-      ? `Hiển thị ${start + 1}-${Math.min(start + REVIEW_PAGE_SIZE, filtered.length)} trong ${filtered.length} đánh giá`
+      ? `Hiển thị ${start + 1}–${Math.min(start + EXP_PER_PAGE, filtered.length)} trên tổng số ${filtered.length} trải nghiệm`
       : 'Hiển thị 0 trải nghiệm';
     let pgHtml = `<button type="button" class="ad-page-btn" ${expPage <= 1 ? 'disabled' : ''} data-exp-page="${expPage - 1}">Trước</button>`;
     for (let p = 1; p <= totalPages; p++) {
@@ -2298,1738 +2296,250 @@ function openSection(sectionKey, labelText) {
       }
     }
   });
-});
-/* =====================================================
-   PHÂN HỆ KIỂM DUYỆT ĐÁNH GIÁ
-===================================================== */
 
-const REVIEW_ADMIN_KEY = 'netviet_admin_reviews_v1';
-
-const DEFAULT_ADMIN_REVIEWS = [
-  {
-    id: 128,
-    code: 'DG-2026-0128',
-    bookingCode: 'NV-2026-0842',
-
-    customer: {
-      name: 'Nguyễn Minh Anh',
-      email: 'minhanh@example.com',
-      phone: '09xx xxx 258'
-    },
-
-    experience: 'Trải nghiệm làm gốm Bát Tràng',
-    location: 'Bát Tràng, Gia Lâm, Hà Nội',
-    participationDate: '2026-12-15',
-    submittedAt: '2026-12-16',
-
-    rating: 5,
-
-    criteria: {
-      guide: 4,
-      culture: 5,
-      organization: 5,
-      value: 4
-    },
-
-    content: 'Trải nghiệm làm gốm ở Bát Tràng rất thú vị. Mình được tìm hiểu về quy trình làm gốm truyền thống và tự tay tạo ra sản phẩm của riêng mình.',
-
-    memory: 'Khoảnh khắc đáng nhớ nhất là lúc tự tay xoay bàn xoay và tạo hình chiếc bát đầu tiên.',
-
-    public: true,
-
-    photos: [
-      'images/pottery-main.jpg',
-      'images/related-1.jpg',
-      'images/about-heritage.jpg'
-    ],
-
-    status: 'pending',
-    adminNote: '',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Nguyễn Minh Anh',
-        time: '16/12/2026 · 09:30'
-      },
-      {
-        title: 'Đánh giá được ghi nhận',
-        actor: 'Hệ thống',
-        time: '16/12/2026 · 09:31'
-      },
-      {
-        title: 'Chờ kiểm duyệt',
-        actor: 'Hệ thống',
-        time: '16/12/2026 · 09:31'
-      }
-    ]
-  },
-
-  {
-    id: 127,
-    code: 'DG-2026-0127',
-    bookingCode: 'NV-2026-0841',
-
-    customer: {
-      name: 'Trần Hoàng Nam',
-      email: 'nam@example.com',
-      phone: '09xx xxx 123'
-    },
-
-    experience: 'Ẩm thực Huế',
-    location: 'TP. Huế',
-    participationDate: '2026-12-13',
-    submittedAt: '2026-12-14',
-
-    rating: 5,
-
-    criteria: {
-      guide: 5,
-      culture: 5,
-      organization: 5,
-      value: 5
-    },
-
-    content: 'Món ăn ngon, người hướng dẫn thân thiện và nhiệt tình. Mình có cơ hội tìm hiểu thêm về ẩm thực Huế.',
-
-    memory: 'Được tự tay chế biến món ăn truyền thống.',
-
-    public: true,
-    photos: ['images/about-festival.jpg'],
-
-    status: 'approved',
-    adminNote: 'Nội dung phù hợp.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Trần Hoàng Nam',
-        time: '14/12/2026 · 10:20'
-      },
-      {
-        title: 'Đánh giá đã được duyệt',
-        actor: 'Admin',
-        time: '14/12/2026 · 11:00'
-      }
-    ]
-  },
-
-  {
-    id: 126,
-    code: 'DG-2026-0126',
-    bookingCode: 'NV-2026-0839',
-
-    customer: {
-      name: 'Lê Thu Hà',
-      email: 'ha@example.com',
-      phone: '09xx xxx 456'
-    },
-
-    experience: 'Dệt lụa Vạn Phúc',
-    location: 'Hà Nội',
-    participationDate: '2026-12-12',
-    submittedAt: '2026-12-13',
-
-    rating: 4,
-
-    criteria: {
-      guide: 4,
-      culture: 5,
-      organization: 4,
-      value: 3
-    },
-
-    content: 'Được tìm hiểu quy trình dệt truyền thống và có thêm kiến thức về nghề dệt lụa.',
-
-    memory: 'Được quan sát các công đoạn dệt lụa truyền thống.',
-
-    public: true,
-    photos: ['images/about-heritage.jpg'],
-
-    status: 'hidden',
-    adminNote: 'Ẩn theo yêu cầu kiểm tra nội dung.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Lê Thu Hà',
-        time: '13/12/2026 · 14:00'
-      },
-      {
-        title: 'Đánh giá được ẩn',
-        actor: 'Admin',
-        time: '14/12/2026 · 09:00'
-      }
-    ]
-  },
-
-  {
-    id: 125,
-    code: 'DG-2026-0125',
-    bookingCode: 'NV-2026-0835',
-
-    customer: {
-      name: 'Phạm Gia Bảo',
-      email: 'baopham@example.com',
-      phone: '09xx xxx 789'
-    },
-
-    experience: 'Tham quan làng nón',
-    location: 'Huế',
-    participationDate: '2026-12-10',
-    submittedAt: '2026-12-12',
-
-    rating: 3,
-
-    criteria: {
-      guide: 3,
-      culture: 4,
-      organization: 3,
-      value: 2
-    },
-
-    content: 'Thời gian tham quan hơi ngắn, cần thêm thời gian để tìm hiểu sâu hơn.',
-
-    memory: 'Được quan sát nghệ nhân làm nón.',
-
-    public: false,
-    photos: [],
-
-    status: 'rejected',
-    adminNote: 'Nội dung cần được xác minh thêm.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Phạm Gia Bảo',
-        time: '12/12/2026 · 08:30'
-      },
-      {
-        title: 'Đánh giá bị từ chối hiển thị',
-        actor: 'Admin',
-        time: '12/12/2026 · 10:00'
-      }
-    ]
-  },
-
-  {
-    id: 124,
-    code: 'DG-2026-0124',
-    bookingCode: 'NV-2026-0830',
-
-    customer: {
-      name: 'Ngọc Khánh Linh',
-      email: 'linh@example.com',
-      phone: '09xx xxx 654'
-    },
-
-    experience: 'Làm gốm Bát Tràng',
-    location: 'Hà Nội',
-    participationDate: '2026-12-09',
-    submittedAt: '2026-12-11',
-
-    rating: 2,
-
-    criteria: {
-      guide: 2,
-      culture: 3,
-      organization: 2,
-      value: 2
-    },
-
-    content: 'Nội dung phản hồi cần được kiểm tra thêm.',
-
-    memory: '',
-
-    public: false,
-    photos: [],
-
-    status: 'pending',
-    adminNote: '',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Ngọc Khánh Linh',
-        time: '11/12/2026 · 15:00'
-      },
-      {
-        title: 'Chờ kiểm duyệt',
-        actor: 'Hệ thống',
-        time: '11/12/2026 · 15:01'
-      }
-    ]
-  }
-];
-
-/* Đọc dữ liệu đã lưu trên trình duyệt */
-
-let adminReviews = (() => {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(REVIEW_ADMIN_KEY) || 'null'
-    );
-
-    if (Array.isArray(saved)) return saved;
-  } catch (e) { }
-
-  return JSON.parse(JSON.stringify(DEFAULT_ADMIN_REVIEWS));
-})();
-
-/* Lưu dữ liệu */
-
-function saveAdminReviews() {
-  try {
-    localStorage.setItem(
-      REVIEW_ADMIN_KEY,
-      JSON.stringify(adminReviews)
-    );
-  } catch (e) {
-    alert('Không thể lưu dữ liệu đánh giá trên trình duyệt.');
-  }
-}
-
-/* Trạng thái đánh giá */
-
-const REVIEW_STATUS_MAP = {
-  pending: {
-    label: 'Chờ duyệt',
-    cls: 'pending'
-  },
-  approved: {
-    label: 'Đã duyệt',
-    cls: 'approved'
-  },
-  hidden: {
-    label: 'Đã ẩn',
-    cls: 'hidden'
-  },
-  rejected: {
-    label: 'Đã từ chối',
-    cls: 'rejected'
-  }
-};
-
-let reviewTab = 'all';
-let reviewPage = 1;
-let currentReviewId = null;
-
-const REVIEW_PAGE_SIZE = 6;
-function renderReviewStatistics() {
-  const total = adminReviews.length;
-
-  const pending = adminReviews.filter(
-    r => r.status === 'pending'
-  ).length;
-
-  const approved = adminReviews.filter(
-    r => r.status === 'approved'
-  ).length;
-
-  const hidden = adminReviews.filter(
-    r => r.status === 'hidden'
-  ).length;
-
-  const rejected = adminReviews.filter(
-    r => r.status === 'rejected'
-  ).length;
-
-  const visibleReviews = adminReviews.filter(
-    r => r.status === 'approved' && r.public
-  );
-
-  const average = visibleReviews.length
-    ? (
-        visibleReviews.reduce((sum, r) => sum + r.rating, 0) /
-        visibleReviews.length
-      ).toFixed(1)
-    : '0.0';
-
-  const kpis = [
-    {
-      label: 'Tổng đánh giá',
-      value: total,
-      icon: 'fa-star',
-      cls: 'gold',
-      sub: 'Tổng số đánh giá ghi nhận'
-    },
-    {
-      label: 'Chờ duyệt',
-      value: pending,
-      icon: 'fa-clock',
-      cls: 'gold',
-      sub: 'Đang chờ kiểm tra'
-    },
-    {
-      label: 'Đã duyệt',
-      value: approved,
-      icon: 'fa-circle-check',
-      cls: 'green',
-      sub: 'Đã được chấp thuận'
-    },
-    {
-      label: 'Đã ẩn / Từ chối',
-      value: hidden + rejected,
-      icon: 'fa-eye-slash',
-      cls: 'gold',
-      sub: `${hidden} đã ẩn · ${rejected} từ chối`
-    }
+  /* ===== QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER) ===== */
+  const VC_ADMIN_KEY = 'netviet_admin_vouchers_v1';
+  const DEFAULT_VOUCHERS = [
+    { id: 1, code: 'NETVIET20', category: 'Ưu đãi trải nghiệm', name: 'Giảm 20% cho hành trình khám phá', desc: 'Áp dụng cho hành trình và trải nghiệm văn hóa được chọn.', type: 'percent', value: 20, maxDiscount: 200000, minOrder: 500000, uses: 128, maxUses: 200, startDate: '2026-11-01', endDate: '2026-12-31', status: 'active', audience: 'Tất cả khách hàng' },
+    { id: 2, code: 'CHAOMUNG100', category: 'Ưu đãi đặc biệt', name: 'Ưu đãi 100.000đ cho đơn hàng', desc: 'Dành cho thành viên khi đặt trải nghiệm lần đầu.', type: 'fixed', value: 100000, maxDiscount: 0, minOrder: 800000, uses: 85, maxUses: 150, startDate: '2026-11-15', endDate: '2027-01-15', status: 'active', audience: 'Thành viên mới' },
+    { id: 3, code: 'TET2027', category: 'Ưu đãi đặc biệt', name: 'Đón Tết Việt – Nhận ưu đãi mới', desc: 'Áp dụng cho trải nghiệm mùa xuân và hành trình gia đình.', type: 'percent', value: 20, maxDiscount: 300000, minOrder: 600000, uses: 0, maxUses: 300, startDate: '2027-01-01', endDate: '2027-02-15', status: 'upcoming', audience: 'Tất cả khách hàng' },
+    { id: 4, code: 'FIRST15', category: 'Ưu đãi thành viên', name: 'Giảm 15% cho trải nghiệm đầu tiên', desc: 'Khám phá nét đẹp văn hóa bản địa cùng Nét Việt.', type: 'percent', value: 15, maxDiscount: 150000, minOrder: 400000, uses: 145, maxUses: 150, startDate: '2026-09-01', endDate: '2026-10-30', status: 'expired', audience: 'Khách hàng mới' },
+    { id: 5, code: 'VANPHUC30', category: 'Ưu đãi trải nghiệm', name: 'Ưu đãi làng lụa Vạn Phúc', desc: 'Áp dụng cho trải nghiệm dệt lụa truyền thống.', type: 'percent', value: 30, maxDiscount: 180000, minOrder: 600000, uses: 42, maxUses: 100, startDate: '2026-11-20', endDate: '2026-12-25', status: 'paused', audience: 'Tất cả khách hàng' }
   ];
 
-  document.getElementById('review-kpi-grid').innerHTML =
-    kpis.map(k => `
-      <article class="ad-card">
-        <div class="ad-kpi-label">
-          <span class="ad-kpi-icon ${k.cls}">
-            <i class="fa-solid ${k.icon}"></i>
-          </span>
-          ${k.label}
-        </div>
-        <div class="ad-kpi-value">${k.value}</div>
-        <div class="ad-kpi-sub">${k.sub}</div>
-      </article>
-    `).join('');
-
-  document.getElementById('review-total-note').textContent =
-    `${total} lượt đánh giá`;
-
-  document.getElementById('review-pending-note').innerHTML = `
-    <div class="ad-review-pending-number">${pending}</div>
-    <p style="font-size:0.78rem;color:var(--ad-muted);">
-      Đánh giá đang chờ xử lý
-    </p>
-    <p style="font-size:0.76rem;color:var(--ad-muted);">
-      Hãy kiểm tra nội dung và quyền công khai trước khi duyệt.
-    </p>
-  `;
-
-  /* Điểm trung bình và phân bố số sao */
-
-  const ratingTotal = visibleReviews.length;
-
-  const ratingAverage = ratingTotal
-    ? (
-        visibleReviews.reduce((sum, r) => sum + r.rating, 0) /
-        ratingTotal
-      ).toFixed(1)
-    : '0.0';
-
-  const ratingBars = [5, 4, 3, 2, 1].map(star => {
-    const count = visibleReviews.filter(
-      r => r.rating === star
-    ).length;
-
-    const percent = ratingTotal
-      ? Math.round(count / ratingTotal * 100)
-      : 0;
-
-    return `
-      <div class="ad-review-rating-row">
-        <span>${star} sao</span>
-        <div class="ad-review-track">
-          <span style="width:${percent}%"></span>
-        </div>
-        <strong>${percent}%</strong>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('review-rating-overview').innerHTML = `
-    <div class="ad-review-rating">
-      <div class="ad-review-rating-main">
-        <strong>${ratingAverage}</strong>
-        <span class="ad-review-stars">★★★★★</span>
-        <small style="display:block;color:var(--ad-muted);">
-          ${ratingTotal} đánh giá đã duyệt và công khai
-        </small>
-      </div>
-      <div class="ad-review-rating-bars">
-        ${ratingBars}
-      </div>
-    </div>
-  `;
-}
-function getFilteredReviews() {
-  const keyword = (
-    document.getElementById('review-search')?.value || ''
-  ).trim().toLowerCase();
-
-  const status = (
-    document.getElementById('review-status-filter')?.value || 'all'
-  );
-
-  const star = (
-    document.getElementById('review-star-filter')?.value || 'all'
-  );
-
-  const experience = (
-    document.getElementById('review-experience-filter')?.value || 'all'
-  );
-
-  return adminReviews.filter(review => {
-
-    const searchText = [
-      review.code,
-      review.bookingCode,
-      review.customer.name,
-      review.customer.email,
-      review.experience,
-      review.content
-    ].join(' ').toLowerCase();
-
-    const matchKeyword =
-      !keyword || searchText.includes(keyword);
-
-    const matchStatus =
-      status === 'all' || review.status === status;
-
-    const matchTab =
-      reviewTab === 'all' || review.status === reviewTab;
-
-    const matchStar =
-      star === 'all' || review.rating === Number(star);
-
-    const matchExperience =
-      experience === 'all' ||
-      review.experience === experience;
-
-    return (
-      matchKeyword &&
-      matchStatus &&
-      matchTab &&
-      matchStar &&
-      matchExperience
-    );
-  });
-}
-function renderReviewTable() {
-  const filtered = getFilteredReviews();
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filtered.length / REVIEW_PAGE_SIZE)
-  );
-
-  reviewPage = Math.min(reviewPage, totalPages);
-
-  const start = (reviewPage - 1) * REVIEW_PAGE_SIZE;
-
-  const paged = filtered.slice(
-    start,
-    start + REVIEW_PAGE_SIZE
-  );
-
-  const tbody = document.getElementById('review-table-body');
-
-  if (!paged.length) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="8">
-          <div class="ad-review-empty">
-            Không tìm thấy đánh giá phù hợp.
-          </div>
-        </td>
-      </tr>
-    `;
-  } else {
-    tbody.innerHTML = paged.map(review => {
-      const status =
-        REVIEW_STATUS_MAP[review.status] ||
-        REVIEW_STATUS_MAP.pending;
-
-      const stars =
-        '★'.repeat(review.rating) +
-        '☆'.repeat(5 - review.rating);
-
-      return `
-        <tr>
-          <td>
-            <input type="checkbox"
-              class="review-row-check"
-              value="${review.id}">
-          </td>
-
-          <td>
-            <div class="ad-review-user">
-              <span class="ad-review-avatar">
-                ${review.customer.name.charAt(0)}
-              </span>
-              <div>
-                <strong>${review.customer.name}</strong>
-                <small>${review.customer.email}</small>
-              </div>
-            </div>
-          </td>
-
-          <td>
-            <strong>${review.experience}</strong>
-            <small style="display:block;color:var(--ad-muted);">
-              ${review.location}
-            </small>
-          </td>
-
-          <td>
-            <span class="ad-review-stars">${stars}</span>
-          </td>
-
-          <td>
-            <div class="ad-review-content-cell">
-              ${review.content.slice(0, 75)}
-              ${review.content.length > 75 ? '...' : ''}
-            </div>
-          </td>
-
-          <td>${review.submittedAt}</td>
-
-          <td>
-            <span class="ad-review-status ${status.cls}">
-              ${status.label}
-            </span>
-          </td>
-
-          <td>
-            <button type="button"
-              class="ad-review-view-btn"
-              data-open-review="${review.id}">
-              Xem chi tiết
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  /* Thông tin phân trang */
-
-  document.getElementById('review-range-info').textContent =
-    filtered.length
-      ? `Hiển thị start+1-{Math.min(start + REVIEW_PAGE_SIZE, filtered.length)} trong ${filtered.length} đánh giá`
-      : 'Không có đánh giá';
-
-  const pagination =
-    document.getElementById('review-pagination');
-
-  pagination.innerHTML = `
-    <button type="button" class="ad-page-btn"
-      data-review-page="${reviewPage - 1}"
-      ${reviewPage === 1 ? 'disabled' : ''}>
-      Trước
-    </button>
-
-    <button type="button" class="ad-page-btn active">
-      ${reviewPage}
-    </button>
-
-    <button type="button" class="ad-page-btn"
-      data-review-page="${reviewPage + 1}"
-      ${reviewPage === totalPages ? 'disabled' : ''}>
-      Sau
-    </button>
-  `;
-
-  /* Cập nhật trạng thái tab */
-
-  document.querySelectorAll('[data-review-tab]').forEach(tab => {
-    tab.classList.toggle(
-      'active',
-      tab.dataset.reviewTab === reviewTab
-    );
-  });
-}
-function renderReviewsManager() {
-  if (!reviewSection) return;
-
-  /* Nạp danh sách trải nghiệm vào bộ lọc */
-
-  const experienceSelect =
-    document.getElementById('review-experience-filter');
-
-  const currentExperience = experienceSelect.value;
-
-  const experiences = [
-    ...new Set(adminReviews.map(r => r.experience))
-  ];
-
- experienceSelect.innerHTML = `
-  <option value="all">Tất cả trải nghiệm</option>
-  ${experiences.map(name => `
-    <option value="${name}">${name}</option>
-  `).join('')}
-`;
-
-  experienceSelect.value = experiences.includes(currentExperience)
-    ? currentExperience
-    : 'all';
-
-  renderReviewStatistics();
-  renderReviewTable();
-}
-function openReviewDetail(reviewId) {
-  const review = adminReviews.find(
-    r => r.id === Number(reviewId)
-  );
-
-  if (!review) {
-    alert('Không tìm thấy đánh giá.');
-    return;
-  }
-
-  currentReviewId = review.id;
-
-  const status =
-    REVIEW_STATUS_MAP[review.status] ||
-    REVIEW_STATUS_MAP.pending;
-
-  const stars =
-    `${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`;
-
-  /* Thông tin mã đánh giá */
-
-  document.getElementById('review-detail-hero').innerHTML = `
-    <div>
-      <small>MÃ ĐÁNH GIÁ</small>
-      <strong>${review.code}</strong>
-      <p style="font-size:0.72rem;color:var(--ad-muted);">
-        Gửi ngày ${review.submittedAt} · Booking ${review.bookingCode}
-      </p>
-    </div>
-
-    <div>
-      <small>TRẠNG THÁI KIỂM DUYỆT</small>
-      <span class="ad-review-status ${status.cls}">
-        ${status.label}
-      </span>
-    </div>
-
-    <div>
-      <small>ĐÁNH GIÁ TỔNG THỂ</small>
-      <strong class="ad-review-stars">${stars}</strong>
-      <p style="font-size:0.72rem;color:var(--ad-muted);">
-        ${review.rating}/5 sao
-      </p>
-    </div>
-  `;
-
-  /* Thông tin khách hàng */
-
-  document.getElementById('review-detail-customer').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Thông tin khách hàng</h2>
-        <p>Thông tin tài khoản gửi đánh giá.</p>
-      </div>
-    </div>
-
-    <div class="ad-review-user">
-      <span class="ad-review-avatar">
-        ${review.customer.name.charAt(0)}
-      </span>
-      <div>
-        <strong>${review.customer.name}</strong>
-        <small>${review.customer.email}</small>
-        <small>${review.customer.phone}</small>
-      </div>
-    </div>
-  `;
-
-  /* Thông tin trải nghiệm */
-
-  document.getElementById('review-detail-experience').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Thông tin trải nghiệm</h2>
-        <p>Trải nghiệm khách hàng đã hoàn thành và gửi đánh giá.</p>
-      </div>
-    </div>
-
-    <h3>${review.experience}</h3>
-    <p style="color:var(--ad-muted);font-size:0.8rem;">
-      ${review.location}
-    </p>
-
-    <div class="ad-kv-row">
-      <span>Mã booking</span>
-      <strong>${review.bookingCode}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày tham gia</span>
-      <strong>${review.participationDate}</strong>
-    </div>
-  `;
-
-  /* Điểm đánh giá chi tiết */
-
-  const criteriaLabels = [
-    ['guide', 'Chất lượng hướng dẫn'],
-    ['culture', 'Giá trị văn hóa'],
-    ['organization', 'Tổ chức trải nghiệm'],
-    ['value', 'Mức độ tương xứng với chi phí']
-  ];
-
-  document.getElementById('review-detail-scores').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Đánh giá chi tiết</h2>
-        <p>Điểm đánh giá theo từng khía cạnh của trải nghiệm.</p>
-      </div>
-    </div>
-
-    <div class="ad-review-score-list">
-      ${criteriaLabels.map(([key, label]) => `
-        <div class="ad-review-score-item">
-          <small>${label}</small>
-          <strong>
-            ${review.criteria[key]}/5
-            <span class="ad-review-stars">
-              ${'★'.repeat(review.criteria[key])}${'☆'.repeat(5 - review.criteria[key])}
-            </span>
-          </strong>
-        </div>
-      `).join('')}
-    </div>
-  `;
-
-  /* Nội dung cảm nhận */
-
-  document.getElementById('review-detail-content').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Nội dung cảm nhận</h2>
-        <p>Nội dung khách hàng chia sẻ sau khi tham gia trải nghiệm.</p>
-      </div>
-    </div>
-
-    <h4>Chia sẻ cảm nhận</h4>
-    <div class="ad-review-text-box">${review.content}</div>
-
-    <h4>Khoảnh khắc văn hóa đáng nhớ</h4>
-    <div class="ad-review-text-box">
-      ${review.memory || 'Khách hàng không chia sẻ nội dung này.'}
-    </div>
-
-    <div class="ad-toggle-row" style="margin-top:14px;">
-      <div>
-        <strong>Cho phép hiển thị đánh giá công khai</strong>
-        <small style="display:block;color:var(--ad-muted);">
-          ${review.public ? 'Khách hàng đồng ý công khai.' : 'Khách hàng không đồng ý công khai.'}
-        </small>
-      </div>
-      <strong>${review.public ? 'Đồng ý công khai' : 'Không công khai'}</strong>
-    </div>
-  `;
-
-  /* Hình ảnh đính kèm */
-
-  document.getElementById('review-detail-photos').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Hình ảnh trải nghiệm</h2>
-        <p>Hình ảnh khách hàng tải lên kèm theo đánh giá.</p>
-      </div>
-      <span class="ad-update-note">
-        ${(review.photos || []).length} hình ảnh
-      </span>
-    </div>
-
-    ${
-      review.photos && review.photos.length
-        ? `<div class="ad-review-photo-grid">
-            ${review.photos.map((src, index) => `
-              <img src="${src}" alt="Hình ảnh đánh giá ${index + 1}"
-                onerror="this.style.display='none'">
-            `).join('')}
-          </div>`
-        : '<div class="ad-review-empty">Không có hình ảnh đính kèm.</div>'
-    }
-  `;
-
-  /* Tóm tắt đánh giá */
-
-  document.getElementById('review-detail-summary').innerHTML = `
-    <h2>Tóm tắt đánh giá</h2>
-
-    <div style="text-align:center;padding:14px 0;">
-      <strong style="font-size:2.3rem;color:var(--ad-green);">
-        ${review.rating}.0
-      </strong>
-      <div class="ad-review-stars">${stars}</div>
-      <small style="color:var(--ad-muted);">
-        ${review.rating}/5 sao
-      </small>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Mã đánh giá</span>
-      <strong>${review.code}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày gửi</span>
-      <strong>${review.submittedAt}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày tham gia</span>
-      <strong>${review.participationDate}</strong>
-    </div>
-  `;
-
-  /* Lịch sử xử lý */
-
-  document.getElementById('review-detail-logs').innerHTML =
-    (review.logs || []).length
-      ? review.logs.map(log => `
-          <div class="ad-review-log">
-            <strong>${log.title}</strong>
-            <small>${log.actor} · ${log.time}</small>
-          </div>
-        `).join('')
-      : '<div class="ad-review-empty">Chưa có lịch sử xử lý.</div>';
-
-  /* Cập nhật trạng thái và ghi chú */
-
-  document.getElementById('review-moderation-status').value =
-    review.status;
-
-  document.getElementById('review-admin-note').value =
-    review.adminNote || '';
-
-  /* Chuyển sang màn hình chi tiết */
-
-  openSection('review-detail', 'Kiểm duyệt đánh giá');
-
-  reviewDetailPanel.hidden = false;
-}
-function updateReviewStatus(newStatus) {
-  const review = adminReviews.find(
-    r => r.id === currentReviewId
-  );
-
-  if (!review) return;
-
-  const statusInfo = REVIEW_STATUS_MAP[newStatus];
-
-  if (!statusInfo) return;
-
-  const note = document.getElementById(
-    'review-admin-note'
-  ).value.trim();
-
-  const actionLabels = {
-    approved: 'Đã duyệt đánh giá',
-    hidden: 'Đã ẩn đánh giá',
-    rejected: 'Đã từ chối hiển thị đánh giá',
-    pending: 'Chuyển về trạng thái chờ kiểm duyệt'
-  };
-
-  const confirmMessage = {
-    approved: 'Bạn có chắc muốn duyệt đánh giá này?',
-    hidden: 'Bạn có chắc muốn ẩn đánh giá này?',
-    rejected: 'Bạn có chắc muốn từ chối hiển thị đánh giá này?',
-    pending: 'Bạn có chắc muốn chuyển đánh giá về trạng thái chờ duyệt?'
-  };
-
-  if (!confirm(confirmMessage[newStatus])) return;
-
-  review.status = newStatus;
-  review.adminNote = note;
-
-  const now = new Date();
-
-  const time = now.toLocaleString('vi-VN');
-
-  review.logs = review.logs || [];
-
-  review.logs.unshift({
-    title: actionLabels[newStatus],
-    actor: 'Admin Nét Việt',
-    time
-  });
-
-  saveAdminReviews();
-
-  alert(`Đã cập nhật trạng thái: ${statusInfo.label}`);
-
-  renderReviewStatistics();
-  openReviewDetail(review.id);
-}
-/* =====================================================
-   SỰ KIỆN TƯƠNG TÁC KIỂM DUYỆT ĐÁNH GIÁ
-===================================================== */
-
-/* Tìm kiếm */
-
-document.getElementById('review-search')
-  .addEventListener('input', () => {
-    reviewPage = 1;
-    renderReviewTable();
-  });
-
-/* Lọc trạng thái, số sao, trải nghiệm */
-
-document.getElementById('review-filter-btn')
-  .addEventListener('click', () => {
-    reviewPage = 1;
-    renderReviewTable();
-  });
-
-/* Chuyển tab trạng thái */
-
-document.getElementById('review-tabs')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-review-tab]');
-
-    if (!button) return;
-
-    reviewTab = button.dataset.reviewTab;
-    reviewPage = 1;
-
-    document.getElementById('review-status-filter').value = 'all';
-
-    renderReviewTable();
-  });
-
-/* Xem chi tiết đánh giá */
-
-document.getElementById('review-table-body')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-open-review]');
-
-    if (!button) return;
-
-    openReviewDetail(button.dataset.openReview);
-  });
-
-/* Phân trang */
-
-document.getElementById('review-pagination')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-review-page]');
-
-    if (!button || button.disabled) return;
-
-    reviewPage = Number(button.dataset.reviewPage);
-
-    renderReviewTable();
-  });
-
-/* Quay lại danh sách */
-
-document.getElementById('btn-review-back')
-  .addEventListener('click', () => {
-    openSection('reviews', 'Kiểm duyệt đánh giá');
-  });
-
-/* Duyệt đánh giá */
-
-document.getElementById('btn-review-approve')
-  .addEventListener('click', () => {
-    updateReviewStatus('approved');
-  });
-
-/* Ẩn đánh giá */
-
-document.getElementById('btn-review-hide')
-  .addEventListener('click', () => {
-    updateReviewStatus('hidden');
-  });
-
-/* Từ chối hiển thị */
-
-document.getElementById('btn-review-reject')
-  .addEventListener('click', () => {
-    updateReviewStatus('rejected');
-  });
-
-/* Cập nhật trạng thái bằng danh sách chọn */
-
-document.getElementById('review-moderation-status')
-  .addEventListener('change', e => {
-    if (e.target.value !== 'pending') {
-      document.getElementById('review-admin-note').focus();
-    }
-  });
-
-/* Chọn tất cả checkbox trong trang hiện tại */
-
-document.getElementById('review-select-all')
-  .addEventListener('change', e => {
-    document.querySelectorAll('.review-row-check')
-      .forEach(input => {
-        input.checked = e.target.checked;
-      });
-  });
-
-/* Đặt lại dữ liệu demo */
-
-document.getElementById('btn-review-reset')
-  .addEventListener('click', () => {
-    if (!confirm('Bạn có chắc muốn đặt lại dữ liệu đánh giá demo?')) {
-      return;
-    }
-  }
-});
-
-  /* ===== QUẢN LÝ HÀNH TRÌNH GIẢI MÃ (CÂU ĐỐ, ĐÁP ÁN & GỢI Ý) ===== */
-  const QUIZ_ADMIN_KEY = 'netviet_admin_quizzes_v1';
-  const DEFAULT_QUIZZES = [
-    {
-      id: 1,
-      code: 'GM001',
-      title: 'Chạm đất, nặn nên câu chuyện',
-      desc: 'Hành trình khám phá làng gốm: từng giọt mồ hôi trên bàn xoay và nét men.',
-      category: 'Làng nghề truyền thống',
-      experience: 'Trải nghiệm làm gốm Bát Tràng',
-      region: 'Miền Bắc',
-      status: 'published',
-      plays: 126,
-      completionRate: 78,
-      updatedAt: '04/12/2026',
-      img: 'images/pottery-main.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Mỗi trải nghiệm, một mảnh ghép. Mỗi hành trình, một câu chuyện trọn vẹn.',
-      clues: [
-        { id: 1, title: 'Manh mối 01 - Bí mật của đất', desc: 'Hiểu hồn của đất sét nguyên bản Bát Tràng' },
-        { id: 2, title: 'Manh mối 02 - Bàn tay người thợ', desc: 'Khám phá kỹ thuật vuốt tạo hình trên bàn xoay' }
-      ],
-      challenges: [
-        {
-          id: 101,
-          type: 'Trắc nghiệm',
-          title: 'Đi tìm bí mật của đất sét',
-          level: 'Dễ',
-          question: 'Trước khi trở thành một món đồ gốm hoàn chỉnh, đất sét cần được xử lý như thế nào để có thể tạo hình?',
-          hint: 'Chọn một phương án đúng nhất về khâu làm sạch đất.',
-          clue: 'Manh mối 01',
-          options: [
-            'Phơi khô hoàn toàn rồi đưa trực tiếp vào lò nung',
-            'Làm sạch, nhào luyện kỹ để loại bỏ tạp chất',
-            'Trộn thêm sơn màu trước khi tạo hình',
-            'Để nguyên đất lấy từ tự nhiên'
-          ],
-          correctIndex: 1,
-          fbCorrect: 'Chính xác! Bạn đã khám phá ra bí mật đầu tiên.',
-          fbWrong: 'Chưa chính xác, hãy xem lại cách chuẩn bị đất sét nhé!',
-          explain: 'Đất sét được xử lý để loại bỏ tạp chất, đạt độ dẻo phù hợp trước khi tạo hình.'
-        },
-        {
-          id: 102,
-          type: 'Quan sát ảnh',
-          title: 'Bí mật phía sau bàn xoay',
-          level: 'Trung bình',
-          question: 'Trong quá trình tạo hình trên bàn xoay, người thợ cần giữ đôi tay và lực tác động như thế nào để sản phẩm cân đối?',
-          hint: 'Quan sát sự phối hợp của hai bàn tay khi bàn xoay quay đều.',
-          clue: 'Manh mối 02',
-          options: [
-            'Giữ lực ấn thật mạnh một bên thành gốm',
-            'Đặt tay nhẹ nhàng và giữ lực đều tay',
-            'Ngừng bàn xoay liên tục để nắn lại'
-          ],
-          correctIndex: 1,
-          fbCorrect: 'Tuyệt vời! Bạn đã hiểu nhịp điệu của bàn xoay.',
-          fbWrong: 'Thử quan sát lại cách nghệ nhân giữ tâm bàn xoay nhé!',
-          explain: 'Lực đều tay giúp thành gốm mỏng, tròn và không bị méo khi nung.'
-        }
-      ]
-    },
-    {
-      id: 2,
-      code: 'GM002',
-      title: 'Ánh sáng từ bàn tay phố Hội',
-      desc: 'Giải mã nghề làm đèn lồng thủ công và ý nghĩa sắc màu phố cổ.',
-      category: 'Làng nghề truyền thống',
-      experience: 'Làm đèn lồng Hội An',
-      region: 'Miền Trung',
-      status: 'published',
-      plays: 86,
-      completionRate: 71,
-      updatedAt: '03/12/2026',
-      img: 'images/related-1.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Ánh đèn lồng lưu giữ ký ức trăm năm của phố Hội.',
-      clues: [{ id: 1, title: 'Manh mối 01 - Khung tre uốn cong', desc: 'Tre già ngâm nước chống mối mọt' }],
-      challenges: [
-        {
-          id: 201,
-          type: 'Trắc nghiệm',
-          title: 'Chất liệu khung đèn lồng',
-          level: 'Dễ',
-          question: 'Loại vật liệu nào thường được chọn để uốn khung đèn lồng Hội An bền đẹp?',
-          hint: 'Vật liệu tự nhiên có độ dẻo dai cao.',
-          clue: 'Manh mối 01',
-          options: ['Tre già đã xử lý', 'Nhựa dẻo tổng hợp', 'Sắt đặc'],
-          correctIndex: 0,
-          fbCorrect: 'Chuẩn xác! Tre già giúp khung đèn nhẹ và bền.',
-          fbWrong: 'Chưa đúng rồi, thử nghĩ đến chất liệu truyền thống nhé!',
-          explain: 'Tre được ngâm nước muối chống mối mọt trước khi vót nan làm khung.'
-        }
-      ]
-    },
-    {
-      id: 3,
-      code: 'GM004',
-      title: 'Bí mật ruộng bậc thang',
-      desc: 'Tìm hiểu tri thức canh tác vùng cao Tây Bắc.',
-      category: 'Thiên nhiên & bản địa',
-      experience: 'Khám phá ruộng bậc thang',
-      region: 'Miền Bắc',
-      status: 'draft',
-      plays: 0,
-      completionRate: 0,
-      updatedAt: '02/12/2026',
-      img: 'images/about-landscape.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Từng thửa ruộng là dấu ấn hài hòa giữa con người và núi rừng.',
-      clues: [],
-      challenges: []
-    }
-  ];
-
-  let adminQuizzes = (() => {
+  let adminVouchers = (() => {
     try {
-      const saved = JSON.parse(localStorage.getItem(QUIZ_ADMIN_KEY) || 'null');
+      const saved = JSON.parse(localStorage.getItem(VC_ADMIN_KEY) || 'null');
       if (Array.isArray(saved) && saved.length) return saved;
     } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_QUIZZES));
+    return JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
   })();
 
-  let quizLogs = [
-    { title: 'Cập nhật thử thách "Đi tìm bí mật của đất sét"', time: '04/12/2026 · 09:10 · Admin' },
-    { title: 'Xuất bản hành trình "Ánh sáng từ bàn tay phố Hội"', time: '03/12/2026 · 14:22 · Admin' },
-    { title: 'Tạo bản nháp "Bí mật ruộng bậc thang"', time: '02/12/2026 · 11:35 · Admin' }
-  ];
-
-  const QUIZ_STATUS_META = {
-    published: { label: 'Đang xuất bản', cls: 'ok' },
-    draft: { label: 'Bản nháp', cls: 'warn' },
-    hidden: { label: 'Tạm ẩn', cls: '' }
+  const VC_STATUS_META = {
+    active: { label: 'Đang hoạt động', cls: 'ok' },
+    upcoming: { label: 'Sắp diễn ra', cls: 'warn' },
+    paused: { label: 'Tạm tắt', cls: '' },
+    expired: { label: 'Hết hạn', cls: 'danger' }
   };
 
-  let quizActiveTab = 'all';
-  let currentQuizId = null;
-  let editingChallengeId = null;
-  let formOptions = [];
-  let formCorrectIdx = 0;
+  let vcActiveTab = 'all';
 
-  function saveQuizzes() {
-    try { localStorage.setItem(QUIZ_ADMIN_KEY, JSON.stringify(adminQuizzes)); } catch (e) { }
+  function saveVouchers() {
+    try { localStorage.setItem(VC_ADMIN_KEY, JSON.stringify(adminVouchers)); } catch (e) { }
   }
 
-  function pushQuizLog(title) {
-    const now = new Date();
-    const t = `${now.toLocaleDateString('vi-VN')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')} · Admin`;
-    quizLogs.unshift({ title, time: t });
-    if (quizLogs.length > 6) quizLogs.pop();
+  function formatVoucherValue(v) {
+    return v.type === 'percent' ? `${v.value}%` : `${Number(v.value).toLocaleString('vi-VN')}đ`;
   }
 
-  function renderQuizzesManager() {
-    if (!quizSection) return;
-    const totalChallenges = adminQuizzes.reduce((s, q) => s + q.challenges.length, 0);
-    const pubCnt = adminQuizzes.filter(q => q.status === 'published').length;
-    const draftCnt = adminQuizzes.length - pubCnt;
+  function renderVouchersManager() {
+    if (!voucherSection) return;
+    const activeCnt = adminVouchers.filter(v => v.status === 'active').length;
+    const upcomingCnt = adminVouchers.filter(v => v.status === 'upcoming').length;
+    const otherCnt = adminVouchers.filter(v => v.status === 'paused' || v.status === 'expired').length;
 
-    document.getElementById('quiz-kpi-grid').innerHTML = [
-      { icon: 'fa-puzzle-piece', cls: 'green', label: 'Hành trình giải mã', val: String(adminQuizzes.length).padStart(2, '0'), sub: 'Được gắn với trải nghiệm' },
-      { icon: 'fa-list-check', cls: 'gold', label: 'Tổng thử thách', val: String(totalChallenges).padStart(2, '0'), sub: 'Gồm các loại hình đang hỗ trợ' },
-      { icon: 'fa-circle-check', cls: 'green', label: 'Đang xuất bản', val: String(pubCnt).padStart(2, '0'), sub: 'Hiển thị trên trang người dùng' },
-      { icon: 'fa-pen-to-square', cls: 'gold', label: 'Bản nháp / Tạm ẩn', val: String(draftCnt).padStart(2, '0'), sub: 'Cần rà soát hoặc biên tập' }
-    ].map(k => `
-      <article class="ad-card">
-        <div class="ad-kpi-label"><span class="ad-kpi-icon ${k.cls}"><i class="fa-solid ${k.icon}"></i></span>${k.label}</div>
-        <div class="ad-kpi-value">${k.val}</div>
-        <div class="ad-kpi-sub">${k.sub}</div>
-      </article>
-    `).join('');
-
-    const counts = {
-      all: adminQuizzes.length,
-      published: pubCnt,
-      draft: adminQuizzes.filter(q => q.status === 'draft').length,
-      hidden: adminQuizzes.filter(q => q.status === 'hidden').length
-    };
-    const tabDefs = [['all', 'Tất cả'], ['published', 'Đang xuất bản'], ['draft', 'Bản nháp'], ['hidden', 'Tạm ẩn']];
-    document.getElementById('quiz-tabs').innerHTML = tabDefs.map(([k, lbl]) =>
-      `<button type="button" class="ad-pill-tab ${quizActiveTab === k ? 'active' : ''}" data-quiz-tab="${k}">${lbl} (${counts[k]})</button>`
-    ).join('');
-
-    const kw = (document.getElementById('quiz-search')?.value || '').trim().toLowerCase();
-    const reg = document.getElementById('quiz-region-filter')?.value || 'all';
-    const type = document.getElementById('quiz-type-filter')?.value || 'all';
-    const st = document.getElementById('quiz-status-filter')?.value || 'all';
-
-    const list = adminQuizzes.filter(q =>
-      (quizActiveTab === 'all' || q.status === quizActiveTab) &&
-      (reg === 'all' || q.region === reg) &&
-      (type === 'all' || q.category === type) &&
-      (st === 'all' || q.status === st) &&
-      (!kw || q.title.toLowerCase().includes(kw) || q.experience.toLowerCase().includes(kw) || q.code.toLowerCase().includes(kw))
-    );
-
-    document.getElementById('quiz-table-body').innerHTML = list.length ? list.map(q => {
-      const meta = QUIZ_STATUS_META[q.status] || QUIZ_STATUS_META.draft;
-      return `
-        <tr>
-          <td>
-            <div class="ad-top-exp">
-              <img src="${q.img}" alt="${q.title}">
-              <div>
-                <strong style="display:block;">${q.title}</strong>
-                <small style="color:var(--ad-muted);">${q.code} · ${q.category}</small>
-              </div>
-            </div>
-          </td>
-          <td><strong>${q.experience}</strong><small style="display:block; color:var(--ad-muted);">${q.region}</small></td>
-          <td><strong>${String(q.challenges.length).padStart(2, '0')}</strong><small style="display:block; color:var(--ad-muted);">thử thách</small></td>
-          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
-          <td><strong>${q.plays}</strong><small style="display:block; color:var(--ad-muted);">lượt tham gia</small></td>
-          <td>${q.plays ? `<strong>${q.completionRate}%</strong>` : '—'}</td>
-          <td style="color:var(--ad-muted);">${q.updatedAt}</td>
-          <td>
-            <div class="ad-qz-actions">
-              <button type="button" class="ad-icon-btn" title="Chi tiết &amp; câu đố" data-qz-open="${q.id}"><i class="fa-regular fa-eye"></i></button>
-              <button type="button" class="ad-icon-btn" title="Nhân bản" data-qz-dup="${q.id}"><i class="fa-regular fa-copy"></i></button>
-              <button type="button" class="ad-icon-btn danger" title="Xóa" data-qz-del="${q.id}"><i class="fa-regular fa-trash-can"></i></button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('') : '<tr><td colspan="8" style="text-align:center; padding:24px; color:var(--ad-muted);">Không có hành trình giải mã nào phù hợp.</td></tr>';
-
-    document.getElementById('quiz-range-info').textContent = `Hiển thị ${list.length} / ${adminQuizzes.length} hành trình`;
-
-    const totalPlays = adminQuizzes.reduce((s, q) => s + q.plays, 0);
-    document.getElementById('quiz-eff-stats').innerHTML = `
-      <div class="ad-quiz-stat"><strong>${totalPlays}</strong><small>Lượt tham gia giải mã</small></div>
-      <div class="ad-quiz-stat"><strong>74%</strong><small>Tỷ lệ hoàn thành TB</small></div>
-      <div class="ad-quiz-stat"><strong>${pubCnt}</strong><small>Hành trình đang mở</small></div>
-    `;
-    document.getElementById('quiz-eff-bars').innerHTML = adminQuizzes.filter(q => q.plays > 0).slice(0, 3).map(q => `
-      <div>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
-          <span>${q.experience}</span><strong>${q.completionRate}%</strong>
-        </div>
-        <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${q.completionRate}%;"></div></div>
-      </div>
-    `).join('');
-
-    document.getElementById('quiz-activity-logs').innerHTML = quizLogs.map(l => `
-      <div class="ad-bk-tl-item">
-        <strong>${l.title}</strong>
-        <small>${l.time}</small>
-      </div>
-    `).join('');
-  }
-
-  function renderQuizDetail(quizId) {
-    currentQuizId = quizId;
-    const q = adminQuizzes.find(x => x.id === quizId);
-    if (!q) return openSection('quizzes');
-    const meta = QUIZ_STATUS_META[q.status] || QUIZ_STATUS_META.draft;
-
-    document.getElementById('qz-det-hero').innerHTML = `
-      <div class="ad-qz-hero">
-        <img src="${q.img}" alt="${q.title}">
-        <div style="flex:1; min-width:240px;">
-          <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
-            <span class="ad-pill" style="background:#eef5f0; color:var(--ad-green);">${q.code} · ${q.category}</span>
-            <span class="ad-pill ${meta.cls}">${meta.label}</span>
-          </div>
-          <h2 style="margin:0 0 6px; font-family:'Playfair Display', serif; font-size:1.55rem;">${q.title}</h2>
-          <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ad-muted);">${q.desc}</p>
-          <small style="color:var(--ad-muted);">${q.experience} · Cập nhật ${q.updatedAt} · ${q.plays} lượt tham gia</small>
-        </div>
-      </div>
-    `;
-
-    document.getElementById('qz-det-kpis').innerHTML = [
-      { label: 'Tổng thử thách', val: String(q.challenges.length).padStart(2, '0'), sub: 'Câu đố trong hành trình' },
-      { label: 'Manh mối', val: String(q.clues.length).padStart(2, '0'), sub: 'Dữ liệu mở khóa' },
-      { label: 'Tỷ lệ hoàn thành', val: `${q.completionRate}%`, sub: 'Theo lượt tham gia' },
-      { label: 'Lượt tham gia', val: String(q.plays), sub: 'Đã chơi hành trình' }
+    document.getElementById('vc-kpi-grid').innerHTML = [
+      { label: 'Tổng mã giảm giá', val: String(adminVouchers.length).padStart(2, '0'), sub: 'Tổng số voucher hiện có', cls: '' },
+      { label: 'Đang hoạt động', val: String(activeCnt).padStart(2, '0'), sub: 'Có thể sử dụng ngay', cls: 'up' },
+      { label: 'Sắp diễn ra', val: String(upcomingCnt).padStart(2, '0'), sub: 'Chưa đến thời gian áp dụng', cls: '' },
+      { label: 'Tạm tắt / Hết hạn', val: String(otherCnt).padStart(2, '0'), sub: 'Không còn hiệu lực', cls: '' }
     ].map(k => `
       <article class="ad-card">
         <div class="ad-kpi-label">${k.label}</div>
         <div class="ad-kpi-value">${k.val}</div>
-        <div class="ad-kpi-sub">${k.sub}</div>
+        <div class="ad-kpi-sub ${k.cls}">${k.sub}</div>
       </article>
     `).join('');
 
-    document.getElementById('qz-challenges-list').innerHTML = q.challenges.length ? q.challenges.map((c, idx) => `
-      <div class="ad-qz-challenge-card">
-        <div class="ad-qz-challenge-head">
-          <div style="display:flex; gap:12px; align-items:flex-start;">
-            <span class="ad-qz-num">${String(idx + 1).padStart(2, '0')}</span>
-            <div>
-              <strong style="font-size:0.95rem;">${c.title}</strong>
-              <small style="display:block; color:var(--ad-muted);">${c.level} · ${c.clue || 'Chưa gắn manh mối'}</small>
-            </div>
-          </div>
-          <span class="ad-pill ok">${c.type}</span>
-        </div>
-        <p style="margin:0; font-size:0.85rem; color:var(--ad-ink);">${c.question}</p>
-        <div class="ad-qz-answer-preview">
-          <strong>Đáp án đúng:</strong> ${c.options[c.correctIndex] || 'Chưa thiết lập'}
-          ${c.hint ? `<div style="margin-top:4px; color:var(--ad-muted);"><strong>Gợi ý:</strong> ${c.hint}</div>` : ''}
-        </div>
-        <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="ad-btn-outline" data-ch-edit="${c.id}"><i class="fa-regular fa-pen-to-square"></i> Chỉnh sửa</button>
-          <div class="ad-qz-actions">
-            <button type="button" class="ad-icon-btn" title="Lên" data-ch-up="${idx}" ${idx === 0 ? 'disabled' : ''}>↑</button>
-            <button type="button" class="ad-icon-btn" title="Xuống" data-ch-down="${idx}" ${idx === q.challenges.length - 1 ? 'disabled' : ''}>↓</button>
-            <button type="button" class="ad-icon-btn danger" title="Xóa câu đố" data-ch-del="${c.id}"><i class="fa-regular fa-trash-can"></i></button>
-          </div>
-        </div>
-      </div>
-    `).join('') : '<p style="text-align:center; color:var(--ad-muted); padding:20px;">Chưa có câu đố nào. Hãy bấm "+ Thêm thử thách".</p>';
-
-    document.getElementById('qz-clues-list').innerHTML = q.clues.length ? q.clues.map(cl => `
-      <div class="ad-qz-clue-row">
-        <div>
-          <strong style="display:block; font-size:0.86rem;">${cl.title}</strong>
-          <small style="color:var(--ad-muted);">${cl.desc}</small>
-        </div>
-        <div class="ad-qz-actions">
-          <button type="button" class="ad-icon-btn" data-clue-edit="${cl.id}" title="Sửa manh mối"><i class="fa-regular fa-pen-to-square"></i></button>
-          <button type="button" class="ad-icon-btn danger" data-clue-del="${cl.id}" title="Xóa manh mối"><i class="fa-regular fa-trash-can"></i></button>
-        </div>
-      </div>
-    `).join('') : '<p style="font-size:0.82rem; color:var(--ad-muted); margin:0;">Chưa có manh mối nào.</p>';
-
-    document.getElementById('qz-end-message').value = q.endMessage || '';
-    document.getElementById('qz-cfg-ordered').checked = Boolean(q.ordered);
-    document.getElementById('qz-cfg-attempts').value = q.attemptsPerQuestion || 3;
-    document.getElementById('qz-pub-note').textContent = q.status === 'published'
-      ? 'Hành trình đang xuất bản và hiển thị trên website.'
-      : 'Hành trình đang ở chế độ Nháp / Tạm ẩn.';
-
-    openSection('quiz-detail');
-  }
-
-  function updateChallengePreview() {
-    const type = document.getElementById('qzf-type').value;
-    const title = document.getElementById('qzf-title').value.trim() || 'Tên thử thách';
-    const question = document.getElementById('qzf-question').value.trim() || 'Nội dung câu hỏi sẽ hiển thị ở đây...';
-    const hint = document.getElementById('qzf-hint').value.trim();
-    const explain = document.getElementById('qzf-explain').value.trim();
-
-    document.getElementById('qzf-prev-badge').textContent = `THỬ THÁCH · ${type.toUpperCase()}`;
-    document.getElementById('qzf-prev-title').textContent = title;
-    document.getElementById('qzf-prev-question').textContent = question;
-    document.getElementById('qzf-prev-options').innerHTML = formOptions.map((opt, idx) => `
-      <div class="ad-qz-preview-opt ${idx === formCorrectIdx ? 'is-correct' : ''}">
-        <strong>${String.fromCharCode(65 + idx)}</strong>
-        <span>${opt || `(Phương án ${idx + 1})`}</span>
-      </div>
-    `).join('');
-    document.getElementById('qzf-prev-hint').textContent = hint ? `Gợi ý: ${hint}` : 'Chưa nhập gợi ý cho người chơi';
-
-    const validItems = [
-      [Boolean(document.getElementById('qzf-question').value.trim()), 'Câu hỏi và tên thử thách không để trống'],
-      [formOptions.filter(o => o.trim()).length >= 2, 'Có ít nhất 2 phương án trả lời'],
-      [Boolean(formOptions[formCorrectIdx]?.trim()), 'Đã chọn đáp án đúng hợp lệ'],
-      [Boolean(explain), 'Có nội dung giải thích văn hóa']
-    ];
-    document.getElementById('qzf-validation-box').innerHTML = validItems.map(([ok, text]) =>
-      `<div style="color:${ok ? 'var(--ad-green)' : '#c53b2f'};">${ok ? '✓' : '•'} ${text}</div>`
+    const counts = {
+      all: adminVouchers.length,
+      active: activeCnt,
+      upcoming: upcomingCnt,
+      paused: adminVouchers.filter(v => v.status === 'paused').length,
+      expired: adminVouchers.filter(v => v.status === 'expired').length
+    };
+    const tabs = [['all', 'Tất cả'], ['active', 'Đang hoạt động'], ['upcoming', 'Sắp diễn ra'], ['paused', 'Tạm tắt'], ['expired', 'Hết hạn']];
+    document.getElementById('vc-tabs').innerHTML = tabs.map(([k, lbl]) =>
+      `<button type="button" class="ad-pill-tab ${vcActiveTab === k ? 'active' : ''}" data-vc-tab="${k}">${lbl} (${counts[k]})</button>`
     ).join('');
+
+    const kw = (document.getElementById('vc-search')?.value || '').trim().toLowerCase();
+    const st = document.getElementById('vc-status-filter')?.value || 'all';
+    const tp = document.getElementById('vc-type-filter')?.value || 'all';
+
+    const list = adminVouchers.filter(v =>
+      (vcActiveTab === 'all' || v.status === vcActiveTab) &&
+      (st === 'all' || v.status === st) &&
+      (tp === 'all' || v.type === tp) &&
+      (!kw || v.code.toLowerCase().includes(kw) || v.name.toLowerCase().includes(kw))
+    );
+
+    document.getElementById('vc-total-badge').textContent = `${list.length} mã`;
+    document.getElementById('vc-table-body').innerHTML = list.length ? list.map(v => {
+      const meta = VC_STATUS_META[v.status] || VC_STATUS_META.paused;
+      const canToggle = v.status === 'active' || v.status === 'paused';
+      const usagePct = v.maxUses ? Math.min(100, Math.round((v.uses / v.maxUses) * 100)) : 0;
+      return `
+        <tr>
+          <td>
+            <span class="ad-vc-code-badge">${v.code}</span>
+            <small style="display:block; color:var(--ad-muted); margin-top:4px;">${v.category}</small>
+          </td>
+          <td>
+            <strong style="display:block;">${v.name}</strong>
+            <small style="color:var(--ad-muted);">Đơn tối thiểu: ${Number(v.minOrder).toLocaleString('vi-VN')}đ</small>
+          </td>
+          <td>
+            <strong style="color:var(--ad-green); font-size:0.95rem;">${formatVoucherValue(v)}</strong>
+            <small style="display:block; color:var(--ad-muted);">${v.type === 'percent' ? 'Phần trăm' : 'Số tiền cố định'}</small>
+          </td>
+          <td>
+            <strong>${fmtDateVi(v.endDate)}</strong>
+            <small style="display:block; color:var(--ad-muted);">Từ ${fmtDateVi(v.startDate)}</small>
+          </td>
+          <td>
+            <strong>${v.uses} / ${v.maxUses}</strong>
+            <div class="ad-bar-track" style="width:90px; margin-top:5px;"><div class="ad-bar-fill" style="width:${usagePct}%;"></div></div>
+          </td>
+          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+          <td>
+            <div class="ad-vc-actions">
+              ${canToggle ? `<button type="button" class="ad-vc-toggle-btn" data-vc-toggle="${v.id}">${v.status === 'active' ? 'Tắt mã' : 'Bật mã'}</button>` : ''}
+              <button type="button" class="ad-vc-toggle-btn" data-vc-edit="${v.id}">Sửa</button>
+              <button type="button" class="ad-vc-toggle-btn" style="color:#c53b2f;" data-vc-del="${v.id}">Xóa</button>
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('') : '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy mã giảm giá phù hợp.</td></tr>';
+
+    document.getElementById('vc-range-info').textContent = `Hiển thị ${list.length} trong tổng số ${adminVouchers.length} mã giảm giá`;
   }
 
-  function renderChallengeOptions() {
-    document.getElementById('qzf-options-list').innerHTML = formOptions.map((opt, i) => `
-      <div class="ad-qz-opt-row ${i === formCorrectIdx ? 'is-correct' : ''}">
-        <input type="radio" name="qzf-correct-radio" value="${i}" ${i === formCorrectIdx ? 'checked' : ''} aria-label="Đáp án đúng">
-        <input type="text" class="ad-input qzf-opt-input" data-opt-idx="${i}" value="${opt.replace(/"/g, '&quot;')}" placeholder="Nhập phương án ${String.fromCharCode(65 + i)}..." required>
-        ${formOptions.length > 2 ? `<button type="button" class="ad-icon-btn danger" data-opt-del="${i}" title="Xóa phương án">✕</button>` : '<span></span>'}
-      </div>
-    `).join('');
-    updateChallengePreview();
+  function updateVoucherPreview() {
+    const code = (document.getElementById('vcf-code').value || 'NETVIET20').trim().toUpperCase();
+    const name = (document.getElementById('vcf-name').value || 'Tên chương trình ưu đãi').trim();
+    const type = document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent';
+    const val = Number(document.getElementById('vcf-value').value) || 0;
+    const minOrder = Number(document.getElementById('vcf-min-order').value) || 0;
+    const endDate = document.getElementById('vcf-end').value;
+
+    document.getElementById('vc-prev-code').textContent = code;
+    document.getElementById('vc-prev-name').textContent = name;
+    document.getElementById('vc-prev-val').textContent = type === 'percent' ? `${val}%` : `${val.toLocaleString('vi-VN')}đ`;
+    document.getElementById('vc-prev-cond').textContent = `Đơn tối thiểu ${minOrder.toLocaleString('vi-VN')}đ`;
+    document.getElementById('vc-prev-exp').textContent = endDate ? `Hạn dùng: ${fmtDateVi(endDate)}` : 'Chưa chọn ngày kết thúc';
   }
 
-  function openChallengeForm(challengeId) {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    editingChallengeId = challengeId;
-    const ch = challengeId ? q.challenges.find(c => c.id === challengeId) : null;
+  function openVoucherForm(vcId = null) {
+    const v = vcId ? adminVouchers.find(x => x.id === vcId) : null;
+    document.getElementById('vc-form-title').textContent = v ? `Chỉnh sửa: ${v.code}` : 'Thêm mã giảm giá';
+    document.getElementById('vc-form-breadcrumb').textContent = v ? 'Chỉnh sửa mã' : 'Thêm mã giảm giá';
+    document.getElementById('btn-vcf-submit').textContent = v ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
+    document.getElementById('vcf-id').value = v ? v.id : '';
+    document.getElementById('vcf-code').value = v?.code || '';
+    document.getElementById('vcf-name').value = v?.name || '';
+    document.getElementById('vcf-desc').value = v?.desc || '';
+    document.getElementById('vcf-category').value = v?.category || 'Ưu đãi trải nghiệm';
+    document.getElementById('vcf-status').value = v?.status || 'active';
+    const dtype = v?.type || 'percent';
+    document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
+      r.checked = r.value === dtype;
+      r.closest('.ad-vc-radio-card')?.classList.toggle('selected', r.checked);
+    });
+    document.getElementById('vcf-value').value = v?.value ?? 20;
+    document.getElementById('vcf-max-discount').value = v?.maxDiscount ?? 200000;
+    document.getElementById('vcf-min-order').value = v?.minOrder ?? 500000;
+    document.getElementById('vcf-max-uses').value = v?.maxUses ?? 200;
+    document.getElementById('vcf-start').value = v?.startDate || '2026-12-01';
+    document.getElementById('vcf-end').value = v?.endDate || '2026-12-31';
+    document.getElementById('vcf-audience').value = v?.audience || 'Tất cả khách hàng';
 
-    document.getElementById('qzf-page-title').textContent = ch ? 'Chỉnh sửa thử thách hành trình' : 'Tạo thử thách hành trình';
-    document.getElementById('qzf-id').value = ch ? ch.id : '';
-    document.getElementById('qzf-journey-name').value = q.title;
-    document.getElementById('qzf-type').value = ch ? ch.type : 'Trắc nghiệm';
-    document.getElementById('qzf-title').value = ch ? ch.title : '';
-    document.getElementById('qzf-question').value = ch ? ch.question : '';
-    document.getElementById('qzf-hint').value = ch ? ch.hint : '';
-    document.getElementById('qzf-level').value = ch ? ch.level : 'Dễ';
-    document.getElementById('qzf-clue').value = ch ? ch.clue : `Manh mối ${String(q.challenges.length + 1).padStart(2, '0')}`;
-    document.getElementById('qzf-fb-correct').value = ch ? ch.fbCorrect : '';
-    document.getElementById('qzf-fb-wrong').value = ch ? ch.fbWrong : '';
-    document.getElementById('qzf-explain').value = ch ? ch.explain : '';
-
-    formOptions = ch ? [...ch.options] : ['', '', '', ''];
-    formCorrectIdx = ch ? ch.correctIndex : 0;
-    renderChallengeOptions();
-    openSection('quiz-challenge-form');
+    updateVoucherPreview();
+    openSection('voucher-form');
   }
 
-  // Sự kiện danh sách Hành trình giải mã
-  document.getElementById('quiz-tabs')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-quiz-tab]');
+  // Sự kiện danh sách & form Mã giảm giá
+  document.getElementById('vc-tabs')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-vc-tab]');
     if (!btn) return;
-    quizActiveTab = btn.dataset.quizTab;
-    renderQuizzesManager();
+    vcActiveTab = btn.dataset.vcTab;
+    renderVouchersManager();
   });
-  document.getElementById('quiz-filter-btn')?.addEventListener('click', renderQuizzesManager);
-  document.getElementById('quiz-search')?.addEventListener('input', renderQuizzesManager);
-  document.getElementById('quiz-clear-btn')?.addEventListener('click', () => {
-    document.getElementById('quiz-search').value = '';
-    document.getElementById('quiz-region-filter').value = 'all';
-    document.getElementById('quiz-type-filter').value = 'all';
-    document.getElementById('quiz-status-filter').value = 'all';
-    quizActiveTab = 'all';
-    renderQuizzesManager();
+  document.getElementById('vc-filter-btn')?.addEventListener('click', renderVouchersManager);
+  document.getElementById('vc-search')?.addEventListener('input', renderVouchersManager);
+  ['vc-status-filter', 'vc-type-filter'].forEach(id => {
+    document.getElementById(id)?.addEventListener('change', renderVouchersManager);
   });
-  document.getElementById('btn-quiz-reset')?.addEventListener('click', () => {
-    if (!confirm('Khôi phục dữ liệu Hành trình giải mã về mặc định?')) return;
-    adminQuizzes = JSON.parse(JSON.stringify(DEFAULT_QUIZZES));
-    saveQuizzes();
-    renderQuizzesManager();
+  document.getElementById('btn-vc-reset')?.addEventListener('click', () => {
+    if (!confirm('Khôi phục dữ liệu mã giảm giá demo?')) return;
+    adminVouchers = JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
+    saveVouchers();
+    renderVouchersManager();
   });
-  document.getElementById('quiz-table-body')?.addEventListener('click', e => {
-    const openBtn = e.target.closest('[data-qz-open]');
-    const dupBtn = e.target.closest('[data-qz-dup]');
-    const delBtn = e.target.closest('[data-qz-del]');
-    if (openBtn) return renderQuizDetail(Number(openBtn.dataset.qzOpen));
-    if (dupBtn) {
-      const orig = adminQuizzes.find(x => x.id === Number(dupBtn.dataset.qzDup));
-      if (!orig) return;
-      const copy = JSON.parse(JSON.stringify(orig));
-      copy.id = Date.now();
-      copy.code = `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`;
-      copy.title = `${orig.title} (Bản sao)`;
-      copy.status = 'draft';
-      copy.plays = 0;
-      adminQuizzes.unshift(copy);
-      pushQuizLog(`Nhân bản hành trình "${orig.title}"`);
-      saveQuizzes();
-      renderQuizzesManager();
+  document.getElementById('btn-vc-create')?.addEventListener('click', () => openVoucherForm(null));
+  ['btn-vc-back', 'btn-vcf-cancel'].forEach(id => {
+    document.getElementById(id)?.addEventListener('click', () => openSection('vouchers'));
+  });
+
+  document.getElementById('vc-table-body')?.addEventListener('click', e => {
+    const toggleBtn = e.target.closest('[data-vc-toggle]');
+    const editBtn = e.target.closest('[data-vc-edit]');
+    const delBtn = e.target.closest('[data-vc-del]');
+    if (toggleBtn) {
+      const v = adminVouchers.find(x => x.id === Number(toggleBtn.dataset.vcToggle));
+      if (!v) return;
+      v.status = v.status === 'active' ? 'paused' : 'active';
+      saveVouchers();
+      renderVouchersManager();
     }
+    if (editBtn) return openVoucherForm(Number(editBtn.dataset.vcEdit));
     if (delBtn) {
-      const id = Number(delBtn.dataset.qzDel);
-      if (!confirm('Xóa hành trình giải mã này?')) return;
-      adminQuizzes = adminQuizzes.filter(x => x.id !== id);
-      saveQuizzes();
-      renderQuizzesManager();
+      const id = Number(delBtn.dataset.vcDel);
+      if (!confirm('Xóa mã giảm giá này?')) return;
+      adminVouchers = adminVouchers.filter(x => x.id !== id);
+      saveVouchers();
+      renderVouchersManager();
     }
   });
 
-  // Modal tạo hành trình mới
-  document.getElementById('btn-quiz-create')?.addEventListener('click', () => {
-    document.getElementById('quiz-create-form').reset();
-    document.getElementById('quiz-create-modal').hidden = false;
-  });
-  ['btn-close-quiz-modal', 'btn-cancel-quiz-modal'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => {
-      document.getElementById('quiz-create-modal').hidden = true;
+  document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
+    r.addEventListener('change', () => {
+      document.querySelectorAll('#section-voucher-form .ad-vc-radio-card').forEach(c => c.classList.remove('selected'));
+      r.closest('.ad-vc-radio-card')?.classList.add('selected');
+      updateVoucherPreview();
     });
   });
-  document.getElementById('quiz-create-form')?.addEventListener('submit', e => {
+  ['vcf-code', 'vcf-name', 'vcf-value', 'vcf-min-order', 'vcf-end'].forEach(id => {
+    document.getElementById(id)?.addEventListener('input', updateVoucherPreview);
+    document.getElementById(id)?.addEventListener('change', updateVoucherPreview);
+  });
+
+  document.getElementById('vc-form')?.addEventListener('submit', e => {
     e.preventDefault();
-    const newQ = {
-      id: Date.now(),
-      code: `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`,
-      title: document.getElementById('qz-new-title').value.trim(),
-      desc: document.getElementById('qz-new-desc').value.trim() || 'Hành trình khám phá văn hóa Nét Việt.',
-      category: document.getElementById('qz-new-type').value,
-      experience: document.getElementById('qz-new-exp').value.trim(),
-      region: document.getElementById('qz-new-region').value,
-      status: document.getElementById('qz-new-status').value,
-      plays: 0,
-      completionRate: 0,
-      updatedAt: new Date().toLocaleDateString('vi-VN'),
-      img: 'images/pottery-main.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Mỗi trải nghiệm, một mảnh ghép.',
-      clues: [],
-      challenges: []
-    };
-    adminQuizzes.unshift(newQ);
-    pushQuizLog(`Tạo hành trình mới "${newQ.title}"`);
-    saveQuizzes();
-    document.getElementById('quiz-create-modal').hidden = true;
-    renderQuizDetail(newQ.id);
-  });
-
-  // Sự kiện trang Chi tiết hành trình (câu đố & gợi ý/manh mối)
-  document.getElementById('btn-qz-back')?.addEventListener('click', () => openSection('quizzes'));
-  ['btn-qz-add-challenge', 'btn-qz-add-challenge-2'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => openChallengeForm(null));
-  });
-  document.getElementById('qz-challenges-list')?.addEventListener('click', e => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const editBtn = e.target.closest('[data-ch-edit]');
-    const upBtn = e.target.closest('[data-ch-up]');
-    const downBtn = e.target.closest('[data-ch-down]');
-    const delBtn = e.target.closest('[data-ch-del]');
-    if (editBtn) return openChallengeForm(Number(editBtn.dataset.chEdit));
-    if (upBtn) {
-      const i = Number(upBtn.dataset.chUp);
-      if (i > 0) [q.challenges[i - 1], q.challenges[i]] = [q.challenges[i], q.challenges[i - 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-    if (downBtn) {
-      const i = Number(downBtn.dataset.chDown);
-      if (i < q.challenges.length - 1) [q.challenges[i + 1], q.challenges[i]] = [q.challenges[i], q.challenges[i + 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-    if (delBtn) {
-      if (!confirm('Xóa thử thách này?')) return;
-      q.challenges = q.challenges.filter(c => c.id !== Number(delBtn.dataset.chDel));
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-  });
-
-  document.getElementById('btn-qz-add-clue')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const title = prompt('Nhập tiêu đề manh mối (VD: Manh mối 03 - Lửa lò nung):');
-    if (!title?.trim()) return;
-    const desc = prompt('Nhập nội dung mô tả manh mối:') || '';
-    q.clues.push({ id: Date.now(), title: title.trim(), desc: desc.trim() });
-    saveQuizzes();
-    renderQuizDetail(q.id);
-  });
-  document.getElementById('qz-clues-list')?.addEventListener('click', e => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const editBtn = e.target.closest('[data-clue-edit]');
-    const delBtn = e.target.closest('[data-clue-del]');
-    if (editBtn) {
-      const cl = q.clues.find(c => c.id === Number(editBtn.dataset.clueEdit));
-      if (!cl) return;
-      const t = prompt('Sửa tiêu đề manh mối:', cl.title);
-      if (t !== null && t.trim()) cl.title = t.trim();
-      const d = prompt('Sửa mô tả manh mối:', cl.desc);
-      if (d !== null) cl.desc = d.trim();
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-    if (delBtn) {
-      q.clues = q.clues.filter(c => c.id !== Number(delBtn.dataset.clueDel));
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-  });
-
-  document.getElementById('btn-qz-save-msg')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    q.endMessage = document.getElementById('qz-end-message').value.trim();
-    saveQuizzes();
-    alert('Đã lưu thông điệp kết thúc hành trình!');
-  });
-  document.getElementById('btn-qz-save-cfg')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    q.ordered = document.getElementById('qz-cfg-ordered').checked;
-    q.attemptsPerQuestion = Math.max(1, Number(document.getElementById('qz-cfg-attempts').value) || 3);
-    saveQuizzes();
-    alert('Đã lưu cấu hình giải mã!');
-  });
-  document.getElementById('btn-qz-publish')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    if (!q.challenges.length) return alert('Hành trình cần ít nhất 1 thử thách để xuất bản!');
-    q.status = 'published';
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    pushQuizLog(`Xuất bản hành trình "${q.title}"`);
-    saveQuizzes();
-    renderQuizDetail(q.id);
-  });
-  document.getElementById('btn-qz-draft')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    q.status = 'draft';
-    saveQuizzes();
-    renderQuizDetail(q.id);
-  });
-  document.getElementById('btn-qz-delete-journey')?.addEventListener('click', () => {
-    if (!confirm('Xóa hoàn toàn hành trình giải mã này?')) return;
-    adminQuizzes = adminQuizzes.filter(x => x.id !== currentQuizId);
-    saveQuizzes();
-    openSection('quizzes');
-  });
-
-  // Sự kiện Form Tạo / Sửa thử thách
-  ['btn-qzf-back', 'btn-qzf-cancel'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => renderQuizDetail(currentQuizId));
-  });
-  document.getElementById('btn-qzf-add-opt')?.addEventListener('click', () => {
-    formOptions.push('');
-    renderChallengeOptions();
-  });
-  document.getElementById('qzf-options-list')?.addEventListener('change', e => {
-    if (e.target.name === 'qzf-correct-radio') {
-      formCorrectIdx = Number(e.target.value);
-      renderChallengeOptions();
-    }
-  });
-  document.getElementById('qzf-options-list')?.addEventListener('input', e => {
-    if (e.target.classList.contains('qzf-opt-input')) {
-      formOptions[Number(e.target.dataset.optIdx)] = e.target.value;
-      updateChallengePreview();
-    }
-  });
-  document.getElementById('qzf-options-list')?.addEventListener('click', e => {
-    const del = e.target.closest('[data-opt-del]');
-    if (!del) return;
-    const idx = Number(del.dataset.optDel);
-    formOptions.splice(idx, 1);
-    if (formCorrectIdx >= formOptions.length) formCorrectIdx = 0;
-    renderChallengeOptions();
-  });
-  ['qzf-type', 'qzf-title', 'qzf-question', 'qzf-hint', 'qzf-explain'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateChallengePreview);
-    document.getElementById(id)?.addEventListener('change', updateChallengePreview);
-  });
-  document.getElementById('qz-challenge-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const cleanOpts = formOptions.map(o => o.trim()).filter(Boolean);
-    if (cleanOpts.length < 2) return alert('Cần ít nhất 2 phương án trả lời hợp lệ!');
-
+    const idVal = document.getElementById('vcf-id').value;
     const payload = {
-      type: document.getElementById('qzf-type').value,
-      title: document.getElementById('qzf-title').value.trim(),
-      level: document.getElementById('qzf-level').value,
-      question: document.getElementById('qzf-question').value.trim(),
-      hint: document.getElementById('qzf-hint').value.trim(),
-      clue: document.getElementById('qzf-clue').value.trim(),
-      options: formOptions.map(o => o.trim()),
-      correctIndex: formCorrectIdx,
-      fbCorrect: document.getElementById('qzf-fb-correct').value.trim(),
-      fbWrong: document.getElementById('qzf-fb-wrong').value.trim(),
-      explain: document.getElementById('qzf-explain').value.trim()
+      code: document.getElementById('vcf-code').value.trim().toUpperCase(),
+      name: document.getElementById('vcf-name').value.trim(),
+      desc: document.getElementById('vcf-desc').value.trim(),
+      category: document.getElementById('vcf-category').value,
+      status: document.getElementById('vcf-status').value,
+      type: document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent',
+      value: Number(document.getElementById('vcf-value').value) || 0,
+      maxDiscount: Number(document.getElementById('vcf-max-discount').value) || 0,
+      minOrder: Number(document.getElementById('vcf-min-order').value) || 0,
+      maxUses: Number(document.getElementById('vcf-max-uses').value) || 100,
+      startDate: document.getElementById('vcf-start').value,
+      endDate: document.getElementById('vcf-end').value,
+      audience: document.getElementById('vcf-audience').value.trim()
     };
-
-    if (editingChallengeId) {
-      const idx = q.challenges.findIndex(c => c.id === editingChallengeId);
-      if (idx !== -1) q.challenges[idx] = { ...q.challenges[idx], ...payload };
-      pushQuizLog(`Cập nhật thử thách "${payload.title}"`);
+    if (idVal) {
+      const idx = adminVouchers.findIndex(x => x.id === Number(idVal));
+      if (idx !== -1) adminVouchers[idx] = { ...adminVouchers[idx], ...payload };
     } else {
-      q.challenges.push({ id: Date.now(), ...payload });
-      pushQuizLog(`Thêm thử thách "${payload.title}"`);
+      adminVouchers.unshift({ id: Date.now(), uses: 0, ...payload });
     }
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    saveQuizzes();
-    renderQuizDetail(q.id);
+    saveVouchers();
+    openSection('vouchers');
   });
 });
