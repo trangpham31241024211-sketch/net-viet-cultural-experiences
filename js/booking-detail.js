@@ -259,9 +259,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!validateBeforeAction()) return;
       const draft = saveBookingDraft();
       const qtyToAdd = Math.max(1, draft.totalGuests);
+      const bookingMeta = {
+        date: draft.date,
+        timeSlot: draft.timeSlot,
+        adultQty: draft.adultQty,
+        childQty: draft.childQty
+      };
 
       if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd);
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {
         syncCartBadgeFallback(qtyToAdd);
       }
@@ -280,9 +286,15 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!validateBeforeAction()) return;
       const draft = saveBookingDraft();
       const qtyToAdd = Math.max(1, draft.totalGuests);
+      const bookingMeta = {
+        date: draft.date,
+        timeSlot: draft.timeSlot,
+        adultQty: draft.adultQty,
+        childQty: draft.childQty
+      };
 
       if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd);
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {
         syncCartBadgeFallback(qtyToAdd);
       }

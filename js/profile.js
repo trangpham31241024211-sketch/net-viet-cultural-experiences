@@ -277,6 +277,7 @@
         renderAvatar(null);
         showToast("Đã gỡ ảnh đại diện.");
     });
+    
 
     /* ------------------------------------------------------------
        4. Settings
@@ -517,6 +518,169 @@
             showToast(`Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho trải nghiệm "${name}".`);
         }
     });
+        /* ------------------------------------------------------------
+       6b. Vouchers
+    ------------------------------------------------------------ */
+    const voucherList = $("#voucher-list");
+    const voucherEmpty = $("#voucher-empty");
+    const voucherFilters = $$("[data-voucher-filter]");
+    const voucherAvailableCount = $("#voucher-available-count");
+
+    const VOUCHER_STATUS_LABELS = {
+        available: "Chưa sử dụng",
+        used: "Đã sử dụng",
+        expired: "Hết hạn"
+    };
+
+    const vouchers = [
+        {
+            code: "NETVIET20",
+            value: "20%",
+            stubLabel: "GIẢM GIÁ",
+            eyebrow: "ƯU ĐÃI TRẢI NGHIỆM",
+            title: "Giảm 20% cho hành trình khám phá",
+            description: "Áp dụng cho các hành trình và trải nghiệm văn hóa được chọn trên Nét Việt.",
+            minOrder: 500000,
+            dateText: "Hạn sử dụng: 31/12/2026",
+            status: "available"
+        },
+        {
+            code: "CHAOMUNG100",
+            value: "100K",
+            stubLabel: "GIẢM GIÁ",
+            eyebrow: "ƯU ĐÃI ĐẶC BIỆT",
+            title: "Ưu đãi 100.000đ cho đơn hàng",
+            description: "Dành cho thành viên khi đặt trải nghiệm hoặc hành trình trên nền tảng.",
+            minOrder: 800000,
+            dateText: "Hạn sử dụng: 15/01/2027",
+            status: "available"
+        },
+        {
+            code: "FFGIFT15",
+            value: "15%",
+            stubLabel: "GIẢM GIÁ",
+            eyebrow: "ƯU ĐÃI THÀNH VIÊN",
+            title: "Giảm 15% cho trải nghiệm đầu tiên",
+            description: "Ưu đãi dành cho lần đặt trải nghiệm đầu tiên của bạn tại Nét Việt.",
+            minOrder: 300000,
+            dateText: "Đã sử dụng: 20/10/2026",
+            status: "used"
+        },
+        {
+            code: "UUD15050",
+            value: "50K",
+            stubLabel: "GIẢM GIÁ",
+            eyebrow: "QUÀ TẶNG THÀNH VIÊN",
+            title: "Giảm 50.000đ cho đơn hàng bất kỳ",
+            description: "Voucher ưu đãi tích lũy dành cho khách hàng thân thiết.",
+            minOrder: 250000,
+            dateText: "Hết hạn: 30/09/2026",
+            status: "expired"
+        }
+    ];
+
+    let activeVoucherFilter = "all";
+
+    const updateVoucherCounts = () => {
+        const counts = {
+            all: vouchers.length,
+            available: vouchers.filter((v) => v.status === "available").length,
+            used: vouchers.filter((v) => v.status === "used").length,
+            expired: vouchers.filter((v) => v.status === "expired").length
+        };
+        if (voucherAvailableCount) {
+            voucherAvailableCount.textContent = String(counts.available).padStart(2, "0");
+        }
+        Object.entries(counts).forEach(([key, count]) => {
+            const el = $(`[data-voucher-count="${key}"]`);
+            if (el) el.textContent = String(count);
+        });
+    };
+
+    const renderVouchers = () => {
+        if (!voucherList) return;
+        const filtered = vouchers.filter(
+            (v) => activeVoucherFilter === "all" || v.status === activeVoucherFilter
+        );
+
+        const fragment = document.createDocumentFragment();
+        filtered.forEach((v) => {
+            const isMuted = v.status !== "available";
+            const card = createEl("article", `voucher-card${isMuted ? " is-muted" : ""}`);
+
+            const stub = createEl("div", "voucher-stub");
+            stub.append(
+                createEl("span", "voucher-value", v.value),
+                createEl("span", "voucher-stub-label", v.stubLabel)
+            );
+
+            const body = createEl("div", "voucher-body");
+            const top = createEl("div");
+
+            const topline = createEl("div", "voucher-topline");
+            const titleBox = createEl("div");
+            titleBox.append(
+                createEl("span", "voucher-eyebrow", v.eyebrow),
+                createEl("h3", "", v.title)
+            );
+            topline.append(
+                titleBox,
+                createEl("span", `status-badge ${v.status}`, VOUCHER_STATUS_LABELS[v.status] || "")
+            );
+
+            const desc = createEl("p", "voucher-desc", v.description);
+
+            const meta = createEl("div", "voucher-meta");
+            const codeBtn = createEl("button", "voucher-code-btn", `Mã: ${v.code}`);
+            codeBtn.type = "button";
+            codeBtn.dataset.copyVoucher = v.code;
+            codeBtn.title = "Bấm để sao chép mã";
+            meta.append(
+                codeBtn,
+                createEl("span", "", `Đơn tối thiểu: ${v.minOrder.toLocaleString("vi-VN")}đ`)
+            );
+
+            top.append(topline, desc, meta);
+
+            const footer = createEl("div", "voucher-footer");
+            footer.append(createEl("span", "", v.dateText));
+
+            if (v.status === "available") {
+                const useLink = createEl("a", "secondary-button", "Sử dụng ngay →");
+                useLink.href = `products.html?voucher=${encodeURIComponent(v.code)}`;
+                footer.append(useLink);
+            } else {
+                const note = v.status === "used" ? "Ưu đãi đã được áp dụng" : "Không còn hiệu lực";
+                footer.append(createEl("span", "voucher-status-note", note));
+            }
+
+            body.append(top, footer);
+            card.append(stub, body);
+            fragment.append(card);
+        });
+
+        voucherList.replaceChildren(fragment);
+        if (voucherEmpty) voucherEmpty.hidden = filtered.length > 0;
+    };
+
+    voucherFilters.forEach((btn) => {
+        btn.addEventListener("click", () => {
+            activeVoucherFilter = btn.dataset.voucherFilter;
+            voucherFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
+            renderVouchers();
+        });
+    });
+
+    voucherList?.addEventListener("click", (e) => {
+        const copyBtn = e.target.closest("[data-copy-voucher]");
+        if (!copyBtn) return;
+        const code = copyBtn.dataset.copyVoucher;
+        navigator.clipboard?.writeText(code).catch(() => {});
+        showToast(`Đã sao chép mã ưu đãi "${code}".`);
+    });
+
+    updateVoucherCounts();
+    renderVouchers();
 
     /* ------------------------------------------------------------
        7. Account Actions & Cart Badge
