@@ -1,0 +1,1451 @@
+﻿<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Hoàn tất đặt chỗ và thanh toán trải nghiệm văn hóa cùng Nét Việt.">
+    <meta name="theme-color" content="#0f3d2e">
+    <title>Thanh toán | Nét Việt</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        :root {
+            --nv-bg: #faf8f4;
+            --nv-surface: #ffffff;
+            --nv-surface-alt: #f4f6f2;
+            --nv-green: #0f3d2e;
+            --nv-green-hover: #0a2c21;
+            --nv-green-soft: #eaf1ec;
+            --nv-gold: #c5933a;
+            --nv-gold-soft: #fbf4e6;
+            --nv-ink: #1b2a24;
+            --nv-muted: #617068;
+            --nv-subtle: #8b9891;
+            --nv-line: #e4e8e2;
+            --nv-line-strong: #cfd8d1;
+            --nv-danger: #b44332;
+            --nv-danger-soft: #fdf2f0;
+            --nv-container: 1160px;
+            --nv-radius-sm: 8px;
+            --nv-radius-md: 12px;
+            --nv-radius-lg: 16px;
+            --nv-shadow-sm: 0 2px 6px rgba(15, 61, 46, 0.04);
+            --nv-shadow-md: 0 8px 24px rgba(15, 61, 46, 0.06);
+            --nv-shadow-lg: 0 20px 48px rgba(15, 61, 46, 0.14);
+            --nv-font-body: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, sans-serif;
+            --nv-font-heading: "Playfair Display", Georgia, serif;
+        }
+
+        body.payment-page {
+            min-width: 320px;
+            margin: 0;
+            background: var(--nv-bg);
+            color: var(--nv-ink);
+            font-family: var(--nv-font-body);
+            font-size: 14px;
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .payment-page *,
+        .payment-page *::before,
+        .payment-page *::after {
+            box-sizing: border-box;
+        }
+
+        .payment-page a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        .payment-page button,
+        .payment-page input,
+        .payment-page textarea {
+            font: inherit;
+        }
+
+        .payment-page [hidden] {
+            display: none !important;
+        }
+
+        .nv-container {
+            width: min(100% - 48px, var(--nv-container));
+            margin-inline: auto;
+        }
+
+        /* Announcement */
+        .announcement-bar {
+            background: #0b291f;
+            color: #e6ede8;
+            padding: 8px 16px;
+            text-align: center;
+            font-size: 11px;
+            font-weight: 500;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+        }
+
+        .announcement-bar p {
+            margin: 0;
+        }
+
+        .announcement-bar span {
+            color: #e5b864;
+            font-weight: 600;
+        }
+
+        /* Header */
+        .site-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .header-inner {
+            min-height: 72px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 24px;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 22px;
+            font-style: italic;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+
+        .brand img {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 1px solid var(--nv-line);
+        }
+
+        .main-nav {
+            display: flex;
+            align-items: center;
+            gap: clamp(18px, 2.4vw, 34px);
+        }
+
+        .nav-link {
+            position: relative;
+            padding: 24px 0;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            transition: color 0.2s ease;
+        }
+
+        .nav-link:hover {
+            color: var(--nv-green);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-icon {
+            position: relative;
+            display: grid;
+            place-items: center;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            color: var(--nv-green);
+            transition: background 0.2s ease;
+        }
+
+        .header-icon:hover {
+            background: var(--nv-green-soft);
+        }
+
+        .header-icon svg {
+            width: 19px;
+            height: 19px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .cart-count-badge {
+            position: absolute;
+            top: 3px;
+            right: 2px;
+            min-width: 17px;
+            height: 17px;
+            padding: 0 4px;
+            border: 2px solid #fff;
+            border-radius: 999px;
+            background: var(--nv-danger);
+            color: #fff;
+            font-size: 10px;
+            font-weight: 700;
+            line-height: 13px;
+            text-align: center;
+        }
+
+        .menu-toggle {
+            display: none;
+            width: 40px;
+            height: 40px;
+            place-items: center;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            cursor: pointer;
+        }
+
+        /* Main */
+        .payment-main {
+            padding: 36px 0 80px;
+        }
+
+        /* Steps */
+        .payment-steps {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            margin: 0 auto 32px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-subtle);
+        }
+
+        .payment-step {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .payment-step .circle {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            border: 1px solid var(--nv-line-strong);
+            background: var(--nv-surface);
+            display: grid;
+            place-items: center;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+
+        .payment-step .circle svg {
+            width: 14px;
+            height: 14px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .payment-step.active {
+            color: var(--nv-green);
+        }
+
+        .payment-step.active .circle {
+            background: var(--nv-green);
+            border-color: var(--nv-green);
+            color: #fff;
+        }
+
+        .payment-step.current {
+            color: var(--nv-ink);
+        }
+
+        .payment-step.current .circle {
+            border-color: var(--nv-gold);
+            background: var(--nv-gold-soft);
+            color: #8f641b;
+        }
+
+        .step-line {
+            width: 44px;
+            height: 1px;
+            background: var(--nv-line-strong);
+        }
+
+        /* Layout */
+        .payment-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1.45fr) minmax(340px, 0.95fr);
+            gap: 24px;
+            align-items: start;
+        }
+
+        .payment-left {
+            display: grid;
+            gap: 18px;
+        }
+
+        .payment-card,
+        .order-card,
+        .trust-card {
+            background: var(--nv-surface);
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .payment-card {
+            padding: 28px;
+        }
+
+        .eyebrow {
+            margin: 0 0 4px;
+            color: var(--nv-gold);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 0.14em;
+            text-transform: uppercase;
+        }
+
+        .payment-title {
+            margin: 0 0 22px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(26px, 2.8vw, 32px);
+            font-weight: 600;
+            line-height: 1.2;
+        }
+
+        .section-heading {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 20px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .section-icon {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            border-radius: 10px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .section-icon svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .section-heading h2 {
+            margin: 0;
+            color: var(--nv-ink);
+            font-size: 16px;
+            font-weight: 600;
+        }
+
+        .section-heading p {
+            margin: 2px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        /* Form */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .field {
+            display: grid;
+            gap: 6px;
+        }
+
+        .field.full {
+            grid-column: 1 / -1;
+        }
+
+        .field label {
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .required {
+            color: var(--nv-danger);
+        }
+
+        .field input,
+        .field textarea {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 14px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 14px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .field input::placeholder,
+        .field textarea::placeholder {
+            color: var(--nv-subtle);
+        }
+
+        .field input:focus,
+        .field textarea:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.1);
+        }
+
+        .field input[aria-invalid="true"] {
+            border-color: var(--nv-danger);
+            box-shadow: 0 0 0 3px rgba(180, 67, 50, 0.1);
+        }
+
+        .field textarea {
+            min-height: 88px;
+            resize: vertical;
+        }
+
+        .field-error {
+            color: var(--nv-danger);
+            font-size: 12px;
+            line-height: 1.4;
+        }
+
+        /* Payment Methods */
+        .method-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .method-option {
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 14px 16px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            cursor: pointer;
+            transition: border-color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .method-option:hover {
+            border-color: var(--nv-line-strong);
+            background: var(--nv-surface-alt);
+        }
+
+        .method-option:has(input:checked) {
+            border-color: var(--nv-green);
+            background: var(--nv-green-soft);
+            box-shadow: 0 0 0 1px var(--nv-green);
+        }
+
+        .method-option input {
+            position: absolute;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .method-symbol {
+            width: 40px;
+            height: 40px;
+            flex-shrink: 0;
+            border-radius: 10px;
+            display: grid;
+            place-items: center;
+            background: var(--nv-surface);
+            border: 1px solid var(--nv-line);
+            color: var(--nv-green);
+            font-size: 16px;
+            font-weight: 800;
+        }
+
+        .method-symbol svg {
+            width: 19px;
+            height: 19px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .method-copy {
+            flex: 1;
+        }
+
+        .method-copy strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .method-copy small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .method-radio {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            border: 1.5px solid var(--nv-line-strong);
+            border-radius: 50%;
+            background: #fff;
+            display: grid;
+            place-items: center;
+        }
+
+        .method-option:has(input:checked) .method-radio {
+            border-color: var(--nv-green);
+        }
+
+        .method-option:has(input:checked) .method-radio::after {
+            content: "";
+            width: 9px;
+            height: 9px;
+            border-radius: 50%;
+            background: var(--nv-green);
+        }
+
+        /* Coupon */
+        .coupon-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .coupon-row input {
+            flex: 1;
+            min-width: 0;
+            min-height: 42px;
+            padding: 9px 14px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            font-size: 14px;
+            outline: none;
+        }
+
+        .coupon-row input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.1);
+        }
+
+        .outline-btn {
+            min-height: 42px;
+            padding: 0 18px;
+            border: 1px solid var(--nv-green);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, color 0.18s ease;
+        }
+
+        .outline-btn:hover {
+            background: var(--nv-green);
+            color: #fff;
+        }
+
+        .coupon-message {
+            margin: 10px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        .coupon-message.success {
+            color: var(--nv-green);
+            font-weight: 500;
+        }
+
+        .coupon-message.error {
+            color: var(--nv-danger);
+            font-weight: 500;
+        }
+
+        /* Summary Sidebar */
+        .order-card {
+            padding: 24px;
+            position: sticky;
+            top: 96px;
+        }
+
+        .order-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 14px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .order-head h2 {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .order-head a {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .order-head a:hover {
+            color: var(--nv-gold);
+            text-decoration: underline;
+            text-underline-offset: 3px;
+        }
+
+        .order-items {
+            display: grid;
+            gap: 14px;
+        }
+
+        .order-item {
+            display: grid;
+            grid-template-columns: 72px minmax(0, 1fr);
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .order-item img {
+            width: 72px;
+            height: 64px;
+            object-fit: cover;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green-soft);
+        }
+
+        .order-item h3 {
+            margin: 0 0 4px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .order-item p {
+            margin: 0 0 4px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .order-item strong {
+            color: var(--nv-green);
+            font-size: 13.5px;
+        }
+
+        .order-meta {
+            display: grid;
+            gap: 10px;
+            padding: 14px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .meta-row,
+        .price-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13.5px;
+            color: var(--nv-muted);
+        }
+
+        .meta-label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .meta-label svg {
+            width: 15px;
+            height: 15px;
+            stroke: var(--nv-gold);
+            fill: none;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .meta-row strong,
+        .price-row strong {
+            color: var(--nv-ink);
+            text-align: right;
+            font-weight: 600;
+        }
+
+        .price-list {
+            display: grid;
+            gap: 10px;
+            padding: 16px 0;
+        }
+
+        .price-row.total {
+            padding-top: 14px;
+            border-top: 1px solid var(--nv-line);
+            color: var(--nv-ink);
+            font-size: 15px;
+            font-weight: 700;
+        }
+
+        .price-row.total strong {
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .confirm-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            min-height: 48px;
+            padding: 12px 18px;
+            border: 0;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green);
+            color: #fff;
+            font-size: 14.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .confirm-btn:hover {
+            background: var(--nv-green-hover);
+            transform: translateY(-1px);
+            box-shadow: 0 8px 18px rgba(15, 61, 46, 0.2);
+        }
+
+        .confirm-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .secure-note {
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+            gap: 6px;
+            margin: 12px 0 0;
+            color: var(--nv-subtle);
+            font-size: 12px;
+            line-height: 1.5;
+            text-align: center;
+        }
+
+        .secure-note svg {
+            width: 15px;
+            height: 15px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            stroke: var(--nv-green);
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .trust-card {
+            margin-top: 14px;
+            padding: 16px 18px;
+            background: var(--nv-gold-soft);
+            border-color: #eedfb9;
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            color: #8f641b;
+        }
+
+        .trust-card svg {
+            width: 18px;
+            height: 18px;
+            flex-shrink: 0;
+            margin-top: 2px;
+            stroke: var(--nv-gold);
+            fill: none;
+            stroke-width: 1.8;
+        }
+
+        .trust-card strong {
+            display: block;
+            color: #54411d;
+            font-size: 13.5px;
+            margin-bottom: 2px;
+        }
+
+        .trust-card span {
+            display: block;
+            color: #78633b;
+            font-size: 12.5px;
+            line-height: 1.5;
+        }
+
+        /* Empty State */
+        .payment-empty {
+            max-width: 540px;
+            margin: 24px auto;
+            padding: 48px 28px;
+            text-align: center;
+        }
+
+        .payment-empty h2 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 24px;
+        }
+
+        .payment-empty p {
+            margin: 0 0 22px;
+            color: var(--nv-muted);
+            font-size: 14px;
+        }
+
+        .payment-empty a {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 42px;
+            padding: 10px 22px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green);
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* Footer (đồng bộ với profile & account) */
+        .site-footer {
+            padding: 48px 0 24px;
+            background: #0b291f;
+            color: #d6e2da;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.6fr 1fr 1fr 1fr;
+            gap: 32px;
+        }
+
+        .footer-brand .brand {
+            color: #fff;
+        }
+
+        .footer-brand p {
+            max-width: 290px;
+            margin: 12px 0 0;
+            color: #a9bdb0;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .footer-column {
+            display: grid;
+            align-content: start;
+            gap: 10px;
+        }
+
+        .footer-column h2 {
+            margin: 0 0 4px;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+        }
+
+        .footer-column a {
+            color: #b4c7ba;
+            font-size: 13px;
+            transition: color 0.15s ease;
+        }
+
+        .footer-column a:hover {
+            color: #e5b864;
+        }
+
+        .footer-bottom {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            margin-top: 36px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(255, 255, 255, 0.12);
+            color: #93a99b;
+            font-size: 12.5px;
+        }
+
+        .footer-bottom p {
+            margin: 0;
+        }
+
+        .footer-bottom a:hover {
+            color: #fff;
+        }
+
+        /* Modal */
+        .nv-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 70;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            background: rgba(11, 41, 31, 0.55);
+            backdrop-filter: blur(4px);
+        }
+
+        .nv-modal {
+            width: min(100%, 440px);
+            padding: 28px;
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-lg);
+        }
+
+        .nv-modal-badge {
+            width: 44px;
+            height: 44px;
+            margin-bottom: 14px;
+            border-radius: 50%;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            display: grid;
+            place-items: center;
+        }
+
+        .nv-modal-badge svg {
+            width: 22px;
+            height: 22px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2.2;
+        }
+
+        .nv-modal h3 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 22px;
+        }
+
+        .nv-modal p {
+            margin: 0 0 18px;
+            color: var(--nv-muted);
+            font-size: 14px;
+        }
+
+        .nv-modal-summary {
+            padding: 12px 14px;
+            margin-bottom: 20px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+            font-size: 13.5px;
+        }
+
+        .nv-modal-summary div {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+
+        .nv-modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+
+        .quiet-button {
+            min-height: 40px;
+            padding: 8px 16px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-green);
+            font-size: 13.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .quiet-button:hover {
+            background: var(--nv-green-soft);
+        }
+
+        @media (max-width: 900px) {
+            .payment-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .order-card {
+                position: static;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nv-container {
+                width: min(100% - 32px, var(--nv-container));
+            }
+
+            .menu-toggle {
+                display: grid;
+                order: 3;
+            }
+
+            .main-nav {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                display: none;
+                padding: 10px 20px 18px;
+                background: #fff;
+                border-bottom: 1px solid var(--nv-line);
+                box-shadow: var(--nv-shadow-md);
+            }
+
+            .main-nav.is-open {
+                display: grid;
+                gap: 4px;
+            }
+
+            .nav-link {
+                padding: 12px 4px;
+            }
+
+            .header-actions {
+                margin-left: auto;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-brand {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 540px) {
+            .payment-card {
+                padding: 20px 18px;
+            }
+
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .field.full {
+                grid-column: auto;
+            }
+
+            .payment-steps {
+                gap: 8px;
+                font-size: 12px;
+            }
+
+            .step-line {
+                width: 22px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body class="payment-page">
+    <div class="announcement-bar">
+        <p>Văn hóa không chỉ để ngắm nhìn <span>— Hãy trực tiếp trải nghiệm.</span></p>
+    </div>
+
+    <header class="site-header" id="top">
+        <div class="nv-container header-inner">
+            <a class="brand" href="index.html" aria-label="Nét Việt — Trang chủ">
+                <img src="images/logo-icon.jpg" alt="">
+                <span>Nét Việt</span>
+            </a>
+
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
+                aria-label="Mở menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
+                </svg>
+            </button>
+
+            <nav class="main-nav" id="main-nav" aria-label="Điều hướng chính">
+                <a class="nav-link" href="index.html">Trang chủ</a>
+                <a class="nav-link" href="products.html">Khám phá trải nghiệm</a>
+                <a class="nav-link" href="products.html#hanh-trinh">Hành trình</a>
+                <a class="nav-link" href="products.html#cam-nang">Cẩm nang</a>
+                <a class="nav-link" href="about.html">Về chúng tôi</a>
+            </nav>
+
+            <div class="header-actions">
+                <a class="header-icon" href="products.html#tim-kiem" aria-label="Tìm kiếm trải nghiệm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.8-3.8" />
+                    </svg>
+                </a>
+                <a class="header-icon" href="account.html" aria-label="Tài khoản của tôi">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 20a7 7 0 0 1 14 0" />
+                    </svg>
+                </a>
+                <a class="header-icon cart-link" href="cart.html" aria-label="Giỏ hàng">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 5h2l2.2 10.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 1.9-1.4L21.5 8H6.2" />
+                        <circle cx="10" cy="20" r="1.2" />
+                        <circle cx="18" cy="20" r="1.2" />
+                    </svg>
+                    <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="payment-main">
+        <div class="nv-container">
+            <div class="payment-steps" aria-label="Tiến trình đặt chỗ">
+                <div class="payment-step active">
+                    <span class="circle">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <polyline points="20 6 9 17 4 12" />
+                        </svg>
+                    </span>
+                    <span>Đặt trải nghiệm</span>
+                </div>
+                <span class="step-line"></span>
+                <div class="payment-step current"><span class="circle">2</span><span>Thanh toán</span></div>
+                <span class="step-line"></span>
+                <div class="payment-step"><span class="circle">3</span><span>Hoàn tất</span></div>
+            </div>
+
+            <div id="payment-empty" class="payment-card payment-empty" hidden>
+                <h2>Chưa có thông tin thanh toán</h2>
+                <p>Bạn vui lòng quay lại giỏ trải nghiệm để chọn lịch trình trước khi tiến hành thanh toán.</p>
+                <a href="cart.html">Quay lại giỏ trải nghiệm</a>
+            </div>
+
+            <form id="payment-form" novalidate>
+                <div class="payment-layout">
+                    <div class="payment-left">
+                        <section class="payment-card">
+                            <p class="eyebrow">Hoàn tất đặt chỗ</p>
+                            <h1 class="payment-title">Thanh toán</h1>
+
+                            <div class="section-heading">
+                                <span class="section-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <circle cx="12" cy="8" r="4" />
+                                        <path d="M5 20a7 7 0 0 1 14 0" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2>Thông tin người đặt</h2>
+                                    <p>Thông tin liên hệ để gửi vé điện tử và xác nhận lịch trình</p>
+                                </div>
+                            </div>
+
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="customer-name">Họ và tên <span class="required">*</span></label>
+                                    <input id="customer-name" name="name" autocomplete="name"
+                                        placeholder="Nhập họ và tên" required>
+                                    <span class="field-error" data-error-for="customer-name"></span>
+                                </div>
+                                <div class="field">
+                                    <label for="customer-phone">Số điện thoại <span class="required">*</span></label>
+                                    <input id="customer-phone" name="phone" inputmode="tel" autocomplete="tel"
+                                        placeholder="090 123 4567" required>
+                                    <span class="field-error" data-error-for="customer-phone"></span>
+                                </div>
+                                <div class="field full">
+                                    <label for="customer-email">Email <span class="required">*</span></label>
+                                    <input id="customer-email" name="email" type="email" autocomplete="email"
+                                        placeholder="example@email.com" required>
+                                    <span class="field-error" data-error-for="customer-email"></span>
+                                </div>
+                                <div class="field full">
+                                    <label for="customer-note">Ghi chú cho đơn hàng</label>
+                                    <textarea id="customer-note" name="note"
+                                        placeholder="Yêu cầu đặc biệt về ăn uống, di chuyển hoặc ngôn ngữ hướng dẫn..."></textarea>
+                                </div>
+                            </div>
+                        </section>
+
+                        <section class="payment-card">
+                            <div class="section-heading">
+                                <span class="section-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <rect x="2" y="5" width="20" height="14" rx="2" />
+                                        <line x1="2" y1="10" x2="22" y2="10" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2>Phương thức thanh toán</h2>
+                                    <p>Lựa chọn hình thức thanh toán thuận tiện nhất với bạn</p>
+                                </div>
+                            </div>
+
+                            <div class="method-list">
+                                <label class="method-option">
+                                    <input type="radio" name="payment-method" value="momo" checked>
+                                    <span class="method-symbol" style="color:#a50064">M</span>
+                                    <span class="method-copy">
+                                        <strong>Ví điện tử MoMo</strong>
+                                        <small>Thanh toán nhanh qua ứng dụng MoMo</small>
+                                    </span>
+                                    <span class="method-radio"></span>
+                                </label>
+                                <label class="method-option">
+                                    <input type="radio" name="payment-method" value="vnpay">
+                                    <span class="method-symbol" style="color:#1b6ec2">V</span>
+                                    <span class="method-copy">
+                                        <strong>VNPay QR</strong>
+                                        <small>Quét mã QR bằng ứng dụng ngân hàng nội địa</small>
+                                    </span>
+                                    <span class="method-radio"></span>
+                                </label>
+                                <label class="method-option">
+                                    <input type="radio" name="payment-method" value="bank">
+                                    <span class="method-symbol" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M3 10h18M5 10v8M10 10v8M14 10v8M19 10v8M2 18h20M12 3l9 5H3l9-5z" />
+                                        </svg>
+                                    </span>
+                                    <span class="method-copy">
+                                        <strong>Chuyển khoản ngân hàng</strong>
+                                        <small>Xác nhận tự động sau khi chuyển khoản thành công</small>
+                                    </span>
+                                    <span class="method-radio"></span>
+                                </label>
+                                <label class="method-option">
+                                    <input type="radio" name="payment-method" value="onsite">
+                                    <span class="method-symbol" style="color:#b87e1b" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M12 6v12M15 9.5a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0" />
+                                        </svg>
+                                    </span>
+                                    <span class="method-copy">
+                                        <strong>Thanh toán tại địa điểm</strong>
+                                        <small>Thanh toán trực tiếp khi đến tham gia trải nghiệm</small>
+                                    </span>
+                                    <span class="method-radio"></span>
+                                </label>
+                            </div>
+                        </section>
+
+                        <section class="payment-card">
+                            <div class="section-heading">
+                                <span class="section-icon" aria-hidden="true">
+                                    <svg viewBox="0 0 24 24">
+                                        <path
+                                            d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z" />
+                                        <line x1="7" y1="7" x2="7.01" y2="7" />
+                                    </svg>
+                                </span>
+                                <div>
+                                    <h2>Mã ưu đãi</h2>
+                                    <p>Nhập mã khuyến mãi nếu có</p>
+                                </div>
+                            </div>
+                            <div class="coupon-row">
+                                <input id="coupon-input" type="text" placeholder="Nhập mã giảm giá (ví dụ: NETVIET10)">
+                                <button class="outline-btn" id="apply-coupon" type="button">Áp dụng</button>
+                            </div>
+                            <p id="coupon-message" class="coupon-message">Gợi ý: dùng mã <strong>NETVIET10</strong> để
+                                được giảm 10%.</p>
+                        </section>
+                    </div>
+
+                    <aside>
+                        <section class="order-card">
+                            <div class="order-head">
+                                <h2>Đơn hàng của bạn</h2>
+                                <a href="cart.html" id="edit-order-link">Chỉnh sửa</a>
+                            </div>
+
+                            <div id="payment-order-items" class="order-items"></div>
+
+                            <div class="order-meta">
+                                <div class="meta-row">
+                                    <span class="meta-label">
+                                        <svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>
+                                        Ngày tham gia
+                                    </span>
+                                    <strong id="summary-date">—</strong>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="meta-label">
+                                        <svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <polyline points="12 7 12 12 15 14" />
+                                        </svg>
+                                        Khung giờ
+                                    </span>
+                                    <strong id="summary-time">—</strong>
+                                </div>
+                                <div class="meta-row">
+                                    <span class="meta-label">
+                                        <svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                        </svg>
+                                        Số lượng khách
+                                    </span>
+                                    <strong id="summary-guests">—</strong>
+                                </div>
+                            </div>
+
+                            <div class="price-list">
+                                <div class="price-row"><span>Tạm tính</span><strong id="summary-subtotal">0đ</strong>
+                                </div>
+                                <div class="price-row"><span>Giảm giá</span><strong id="summary-discount">0đ</strong>
+                                </div>
+                                <div class="price-row"><span>Phí dịch vụ</span><strong>0đ</strong></div>
+                                <div class="price-row total"><span>Tổng thanh toán</span><strong
+                                        id="summary-total">0đ</strong></div>
+                            </div>
+
+                            <button class="confirm-btn" id="confirm-payment" type="submit">Xác nhận đặt chỗ</button>
+
+                            <p class="secure-note">
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                                </svg>
+                                <span>Thông tin của bạn được bảo mật và chỉ dùng cho việc xác nhận lịch trình.</span>
+                            </p>
+                        </section>
+
+                        <div class="trust-card">
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <polygon
+                                    points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+                            </svg>
+                            <div>
+                                <strong>An tâm trải nghiệm</strong>
+                                <span>Đội ngũ Nét Việt luôn đồng hành và hỗ trợ đổi lịch linh hoạt trước 24 giờ.</span>
+                            </div>
+                        </div>
+                    </aside>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="nv-container">
+            <div class="footer-grid">
+                <div class="footer-brand">
+                    <a class="brand" href="index.html"><img src="images/logo-icon.jpg" alt=""><span>Nét Việt</span></a>
+                    <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để
+                        khám phá.</p>
+                </div>
+                <div class="footer-column">
+                    <h2>NÉT VIỆT</h2>
+                    <a href="index.html">Trang chủ</a>
+                    <a href="about.html">Về chúng tôi</a>
+                    <a href="profile.html#journeys">Hành trình của tôi</a>
+                </div>
+                <div class="footer-column">
+                    <h2>KHÁM PHÁ</h2>
+                    <a href="products.html">Tất cả trải nghiệm</a>
+                    <a href="products.html#hanh-trinh">Hành trình gợi ý</a>
+                    <a href="products.html#cam-nang">Cẩm nang du lịch</a>
+                </div>
+                <div class="footer-column">
+                    <h2>KẾT NỐI</h2>
+                    <a href="mailto:hello@netviet.vn">hello@netviet.vn</a>
+                    <a href="about.html#contact">Liên hệ hỗ trợ</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+                <a href="#top">Lên đầu trang ↑</a>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Confirmation Modal -->
+    <div class="nv-modal-backdrop" id="payment-modal" hidden role="dialog" aria-modal="true"
+        aria-labelledby="payment-modal-title">
+        <div class="nv-modal">
+            <div class="nv-modal-badge" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                    <polyline points="20 6 9 17 4 12" />
+                </svg>
+            </div>
+            <h3 id="payment-modal-title">Đã ghi nhận đặt chỗ</h3>
+            <p>Yêu cầu đặt chỗ của bạn đã được lưu lại ở chế độ xem trước (chưa phát sinh giao dịch thật).</p>
+            <div class="nv-modal-summary" id="payment-modal-summary"></div>
+            <div class="nv-modal-actions">
+                <button type="button" class="quiet-button" id="payment-modal-close">Đóng</button>
+                <a class="confirm-btn" href="products.html" style="width:auto; min-height:40px; padding:8px 18px;">Khám
+                    phá thêm</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/products.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/cart.js"></script>
+    <script src="js/payment.js"></script>
+</body>
+
+</html>

@@ -152,7 +152,60 @@ const getExperienceById = async (req, res) => {
         });
     }
 };
+// GET /api/experiences/featured
+// Lấy danh sách trải nghiệm nổi bật (kèm ảnh chính & giá mặc định)
+const getFeaturedExperiences = async (req, res) => {
+   try {
+       const limit = parseInt(req.query.limit, 10) || 4;
+       const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+       let sql = `
+           SELECT
+               e.experience_id,
+               e.experience_code,
+               e.experience_name,
+               e.duration_text,
+               e.rating_avg,
+               e.review_count,
+               l.location_name,
+               l.province,
+               r.region_name,
+               c.category_name,
+               img.image_url AS main_image,
+               pr.price_from,
+               pr.price_unit,
+               pr.price_label
+           FROM experiences e
+           LEFT JOIN locations l ON e.location_id = l.location_id
+           LEFT JOIN regions r ON l.region_id = r.region_id
+           LEFT JOIN categories c ON e.category_id = c.category_id
+           LEFT JOIN experience_images img ON e.experience_id = img.experience_id AND img.is_main = 1
+           LEFT JOIN experience_pricing pr ON e.experience_id = pr.experience_id AND pr.is_default = 1
+           WHERE e.status = 'active'
+       `;
+       const params = [];
+       if (category !== '') {
+           sql += ` AND c.category_name LIKE ?`;
+           params.push(`%${category}%`);
+       }
+       sql += ` ORDER BY e.rating_avg DESC, e.review_count DESC LIMIT ?`;
+       params.push(limit);
+       const [rows] = await pool.query(sql, params);
+       res.status(200).json({
+           success: true,
+           total: rows.length,
+           data: rows
+       });
+   } catch (error) {
+       console.error('Error getting featured experiences:', error);
+       res.status(500).json({
+           success: false,
+           message: 'Không thể lấy danh sách trải nghiệm nổi bật.',
+           error: error.message
+       });
+   }
+};
 module.exports = {
-    getAllExperiences,
-    getExperienceById
+   getAllExperiences,
+   getFeaturedExperiences,
+   getExperienceById
 };
