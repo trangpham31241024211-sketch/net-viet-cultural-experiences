@@ -55,6 +55,7 @@ function enrichProductInfo(item) {
 
   return {
     ...item,
+    name: item.name || product?.name || 'Trải nghiệm văn hóa',
     price: Number(item.price ?? product?.price ?? 0),
     quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
     categoryName: item.categoryName || product?.categoryName || 'Trải nghiệm văn hóa',
