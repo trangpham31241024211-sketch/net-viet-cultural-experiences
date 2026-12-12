@@ -61,7 +61,6 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/vouchers', voucherRoutes);
-app.use('/api/admin/schedules', adminScheduleRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/admin/bookings', adminBookingRoutes);

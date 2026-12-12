@@ -1,7 +1,6 @@
 
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
-const crypto = require("node:crypto");
 
 const {
   validateLogin,
@@ -184,48 +183,7 @@ function createAdminAuthController(dependencies = {}) {
     });
   }
 
-  function verify2FA(req, res) {
-    const body =
-      req.body && typeof req.body === "object" && !Array.isArray(req.body)
-        ? req.body
-        : {};
-
-    const code = body.code;
-    const expectedCode = env.ADMIN_2FA_CODE || "123456";
-
-    if (
-      typeof code !== "string" ||
-      !/^\d{6}$/.test(code) ||
-      typeof expectedCode !== "string" ||
-      !/^\d{6}$/.test(expectedCode)
-    ) {
-      return res.status(400).json({
-        success: false,
-        code: "INVALID_2FA_CODE",
-        message: "Mã xác thực phải gồm 6 chữ số."
-      });
-    }
-
-    const codeMatches = crypto.timingSafeEqual(
-      Buffer.from(code),
-      Buffer.from(expectedCode)
-    );
-
-    if (!codeMatches) {
-      return res.status(401).json({
-        success: false,
-        code: "INVALID_2FA_CODE",
-        message: "Mã xác thực không chính xác."
-      });
-    }
-
-    return res.status(200).json({
-      success: true,
-      message: "Xác minh Admin thành công."
-    });
-  }
-
-  return { login, me, verify2FA };
+  return { login, me };
 }
 
 module.exports = { createAdminAuthController };

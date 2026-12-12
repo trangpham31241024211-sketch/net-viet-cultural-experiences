@@ -80,8 +80,7 @@ function makeDependencies(users) {
     pool: makePool(users),
     env: {
       JWT_SECRET,
-      JWT_EXPIRES_IN: "2h",
-      ADMIN_2FA_CODE: "123456"
+      JWT_EXPIRES_IN: "2h"
     }
   };
 }
@@ -264,28 +263,4 @@ test("Admin middleware rejects customers and missing tokens", async () => {
   );
 
   assert.equal(missingTokenRes.statusCode, 401);
-});
-
-test("Admin OTP verification accepts the configured demo code and rejects wrong codes", async () => {
-  const controller = createAdminAuthController(makeDependencies([]));
-
-  const success = await invoke(controller.verify2FA, {
-    body: { code: "123456" }
-  });
-
-  assert.equal(success.res.statusCode, 200);
-  assert.equal(success.res.body.success, true);
-
-  const failure = await invoke(controller.verify2FA, {
-    body: { code: "000000" }
-  });
-
-  assert.equal(failure.res.statusCode, 401);
-  assert.equal(failure.res.body.code, "INVALID_2FA_CODE");
-
-  const invalidFormat = await invoke(controller.verify2FA, {
-    body: { code: "12AB" }
-  });
-
-  assert.equal(invalidFormat.res.statusCode, 400);
 });
