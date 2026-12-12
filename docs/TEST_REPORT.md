@@ -1531,3 +1531,153 @@ Tuy nhiên, trang vẫn còn một số lỗi cần khắc phục trước khi n
 - kiểm tra lại logic điều hướng ảnh trong popup gallery;
 - rà soát CSS responsive trên mobile/tablet;
 - đối chiếu lại bố cục với thiết kế Figma để điều chỉnh khoảng cách, kích thước ảnh và căn lề nội dung.
+
+
+---
+
+# BÁO CÁO KIỂM THỬ BỔ SUNG FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-SUP-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử bổ sung | 11/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Testing) |
+
+| **Trang** | **Frontend** | **Figma** |
+| --- | --- | --- |
+| Trang chủ | An | Châu |
+| Khám phá trải nghiệm | Ngọc | Sương |
+| Chi tiết trải nghiệm | An | Sương |
+| Giỏ trải nghiệm | Trang | Sương |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra khả năng hiển thị thông tin ưu đãi, các thuộc tính lọc và chức năng sắp xếp trải nghiệm.
+- Kiểm tra khả năng tiếp cận thông tin đánh giá của khách hàng tại trang Chi tiết trải nghiệm.
+- Kiểm tra các thao tác lựa chọn, thay đổi lịch tham gia, số lượng, xóa, chỉnh sửa trải nghiệm và tính nhất quán của số tiền hiển thị trong giỏ.
+- Đề xuất hoàn thiện các thành phần còn thiếu nhằm hỗ trợ quá trình tìm kiếm, lựa chọn và quản lý trải nghiệm.
+
+## 3. Phạm vi kiểm thử
+
+| **STT** | **Thành phần** | **Nội dung kiểm tra** |
+| --- | --- | --- |
+| 1 | Trang chủ | Khu vực khuyến mãi, giá gốc, giá ưu đãi và tỷ lệ giảm giá. |
+| 2 | Khám phá trải nghiệm | Các thuộc tính lọc độc lập, lọc giá và sắp xếp danh sách. |
+| 3 | Chi tiết trải nghiệm | Điểm đánh giá, danh sách nhận xét và thành phần tương tác với đánh giá. |
+| 4 | Giỏ trải nghiệm | Hiển thị thông tin, chọn/bỏ chọn, ngày tham gia, khung giờ, số lượng, thành tiền, xóa, chỉnh sửa, điều hướng và khu vực gợi ý. |
+
+## 4. Các trường hợp kiểm thử bổ sung
+
+### 4.1. Trang chủ
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-SUP-01 | Khu vực khuyến mãi | Quan sát banner và các khu vực nội dung trên trang chủ. | Có vị trí giới thiệu sự kiện hoặc chương trình ưu đãi khi được triển khai. | Giao diện không thay đổi ở khu vực này; chưa có banner hoặc khu vực khuyến mãi riêng. |
+| TC-SUP-02 | Hiển thị giá ưu đãi | Quan sát thông tin giá trên các thẻ trải nghiệm nổi bật. | Khi có ưu đãi, hiển thị rõ giá gốc, giá sau giảm và tỷ lệ giảm tương ứng. | Các thẻ hiện hiển thị giá thông thường; chưa có giá khuyến mãi hoặc tỷ lệ giảm giá. |
+
+### 4.2. Trang Khám phá trải nghiệm
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-SUP-03 | Các thuộc tính lọc độc lập | Mở danh sách lựa chọn Địa điểm, Loại trải nghiệm và quan sát các nút danh mục bên dưới. | Có ít nhất 5 thuộc tính lọc độc lập để thu hẹp phạm vi kết quả. | Có 2 thuộc tính lọc độc lập: địa điểm và loại trải nghiệm. Các nút danh mục bên dưới sử dụng cùng thuộc tính loại trải nghiệm; trường từ khóa là chức năng tìm kiếm. (Hình 1–3) |
+| TC-SUP-04 | Lọc theo khoảng giá | Quan sát các thành phần lọc trong khu vực tìm kiếm và danh sách trải nghiệm. | Có tùy chọn thu hẹp kết quả theo khoảng giá phù hợp ngân sách. | Chưa có bộ lọc theo giá. (Hình 2–3) |
+| TC-SUP-05 | Sắp xếp danh sách | Quan sát các điều khiển tại khu vực danh sách trải nghiệm. | Có tùy chọn sắp xếp kết quả, chẳng hạn giá tăng dần hoặc giảm dần. | Chưa có nút hoặc danh sách lựa chọn sắp xếp. |
+
+### 4.3. Trang Chi tiết trải nghiệm
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-SUP-06 | Hiển thị danh sách đánh giá | Mở trang chi tiết và quan sát các khu vực thông tin từ đầu đến cuối trang. | Hiển thị điểm đánh giá tổng hợp và khu vực nhận xét của khách hàng, có thông báo phù hợp khi chưa có đánh giá. | Trang chi tiết có hiển thị điểm đánh giá (4.9 ở trải nghiệm Làm tranh dân gian Đông Hồ), nhưng chưa có danh sách nhận xét của khách hàng. |
+| TC-SUP-07 | Thành phần tương tác với đánh giá | Quan sát khu vực thông tin đánh giá trên trang chi tiết. | Người dùng có thể tiếp cận nội dung đánh giá và các điều khiển phù hợp khi khu vực này được triển khai. | Chưa có khu vực danh sách đánh giá và các thành phần tương tác tương ứng. |
+
+### 4.4. Trang Giỏ trải nghiệm
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-SUP-08 | Hiển thị thông tin giỏ trải nghiệm | Mở giỏ hàng có trải nghiệm. | Mỗi mục hiển thị ảnh, tên, danh mục, địa điểm, thời lượng, đơn giá, ngày, khung giờ, số lượng và thành tiền. | Ba trải nghiệm trong giỏ hiển thị đầy đủ các thông tin trên. (Hình 4) |
+| TC-SUP-09 | Chọn và bỏ chọn trải nghiệm | Tích và bỏ tích checkbox của từng trải nghiệm. | Số trải nghiệm đã chọn và tổng tiền cập nhật theo các mục được chọn. | Số trải nghiệm đã chọn và tổng tiền thay đổi tương ứng. |
+| TC-SUP-10 | Thay đổi ngày tham gia | Nhấn ô Ngày tham gia và chọn ngày khác. | Ô chọn ngày hoạt động và hiển thị ngày được chọn. | Có thể lựa chọn và thay đổi ngày tham gia. |
+| TC-SUP-11 | Thay đổi khung giờ | Mở danh sách Khung giờ và chọn một khung giờ khác. | Hiển thị đúng lựa chọn vừa thực hiện. | Danh sách lựa chọn khung giờ hoạt động bình thường. |
+| TC-SUP-12 | Thay đổi số lượng người tham gia | Mở danh sách Số lượng và thay đổi số người. | Thành tiền cập nhật tương ứng với số lượng và đơn giá. | Thành tiền thay đổi theo số lượng người tham gia. |
+| TC-SUP-13 | Xóa trải nghiệm | Nhấn Xóa tại một mục trong giỏ. | Mục được chọn bị loại khỏi giỏ hàng. | Có thể xóa trải nghiệm khỏi giỏ hàng. |
+| TC-SUP-14 | Chỉnh sửa trải nghiệm | Nhấn Chỉnh sửa tại một mục trong giỏ. | Điều hướng đến trang cho phép xem và chỉnh sửa trải nghiệm tương ứng. | Điều hướng đến trang Chi tiết trải nghiệm. |
+| TC-SUP-15 | Tính nhất quán của tổng tiền hiển thị | Tính thành tiền từng mục và cộng các mục đang được chọn. | Thành tiền và tổng tạm tính khớp với đơn giá và số lượng; tổng lượt tham gia đúng. | Ba trải nghiệm với 7 lượt tham gia có tổng tạm tính 2.450.000đ, khớp với phép tính đối chiếu bên dưới. (Hình 4) |
+| TC-SUP-16 | Tiếp tục khám phá | Nhấn nút Tiếp tục khám phá. | Điều hướng đến trang Khám phá trải nghiệm. | Điều hướng đúng trang Khám phá trải nghiệm. |
+| TC-SUP-17 | Đưa vào hành trình của tôi | Nhấn khu vực Đưa vào hành trình của tôi. | Điều hướng đến chức năng hành trình phù hợp. | Điều hướng đến trang Hành trình. |
+| TC-SUP-18 | Gợi ý trải nghiệm bổ sung | Quan sát các khu vực nội dung trong giỏ và cuối trang. | Có thể xem các trải nghiệm gợi ý phù hợp với những mục trong giỏ. | Chưa có khu vực gợi ý trải nghiệm bổ sung; khu vực Đưa vào hành trình của tôi là chức năng điều hướng hành trình, không phải danh sách gợi ý. (Hình 4) |
+
+**Đối chiếu số tiền hiển thị trong giỏ trải nghiệm (TC-SUP-15)**
+
+| **Trải nghiệm** | **Đơn giá/người** | **Số người** | **Thành tiền** |
+| --- | ---: | ---: | ---: |
+| Tự tay làm gốm ở Bát Tràng | 250.000đ | 3 | 750.000đ |
+| Làm tranh dân gian Đông Hồ | 350.000đ | 3 | 1.050.000đ |
+| Ngắm bình minh trên vịnh Hạ Long | 650.000đ | 1 | 650.000đ |
+| **Tổng cộng** | | **7** | **2.450.000đ** |
+
+Tổng số trải nghiệm được chọn là 3; tổng lượt tham gia là 7; tổng tạm tính là 2.450.000đ. Các số liệu khớp với thông tin hiển thị trong ảnh giỏ hàng.
+
+## 5. Hình ảnh minh chứng
+
+**Hình 1. Bộ lọc theo địa điểm**
+
+![Bộ lọc địa điểm](../images/test-evidence/b%E1%BB%95%20sung/l%E1%BB%8Dc%20%C4%91%E1%BB%8Ba%20%C4%91i%E1%BB%83m.png)
+
+Bộ lọc địa điểm có các lựa chọn Tất cả địa điểm, Miền Bắc, Miền Trung và Miền Nam.
+
+Test Case liên quan: TC-SUP-03.
+
+**Hình 2. Bộ lọc theo loại trải nghiệm**
+
+![Bộ lọc loại trải nghiệm](../images/test-evidence/b%E1%BB%95%20sung/l%E1%BB%8Dc%20lo%E1%BA%A1i%20tr%E1%BA%A3i%20nghi%E1%BB%87m.png)
+
+Bộ lọc loại trải nghiệm có các lựa chọn Tất cả loại hình, Làng nghề, Ẩm thực, Văn hóa và Thiên nhiên. Khung tìm kiếm gồm trường từ khóa và hai thuộc tính lọc.
+
+Test Case liên quan: TC-SUP-03, TC-SUP-04.
+
+**Hình 3. Bộ lọc danh mục tại khu vực Theo dấu những di sản**
+
+![Bộ lọc danh mục](../images/test-evidence/b%E1%BB%95%20sung/l%E1%BB%8Dc%20di%20s%E1%BA%A3n.png)
+
+Các nút danh mục sử dụng cùng nhóm thuộc tính loại trải nghiệm, không tạo thêm một thuộc tính lọc độc lập.
+
+Test Case liên quan: TC-SUP-03, TC-SUP-04.
+
+**Hình 4. Giao diện giỏ trải nghiệm và thông tin tạm tính**
+
+![Giao diện giỏ trải nghiệm](../images/test-evidence/b%E1%BB%95%20sung/cart.jpeg)
+
+Giao diện hiển thị ba trải nghiệm đang được chọn, thông tin ngày tham gia, khung giờ, số lượng, thành tiền, tổng tạm tính và các nút chức năng. Ảnh minh chứng thể hiện giá trị tại thời điểm chụp; kết quả các thao tác thay đổi được ghi nhận theo xác nhận của người kiểm thử.
+
+Test Case liên quan: TC-SUP-08 đến TC-SUP-18.
+
+Các nội dung về trang chủ và trang chi tiết được ghi nhận theo kết quả quan sát và xác nhận của người kiểm thử; ảnh tổng quan đã được trình bày tại các phần tương ứng trong báo cáo.
+
+## 6. Các hạn chế và đề xuất cải thiện
+
+| **STT** | **Vị trí** | **Nội dung cần cải thiện** | **Hướng khắc phục đề xuất** | **Ưu tiên đề xuất** |
+| --- | --- | --- | --- | --- |
+| 1 | Trang chủ | Chưa có khu vực quảng bá chương trình khuyến mãi. | Bổ sung banner hoặc khu vực giới thiệu ưu đãi, có liên kết đến trải nghiệm áp dụng. | P2 |
+| 2 | Trang chủ | Chưa hiển thị thông tin giá ưu đãi. | Khi có chương trình ưu đãi, phân biệt giá gốc, giá sau giảm và phần trăm giảm giá; bảo đảm giá hiển thị nhất quán giữa các trang. | P2 |
+| 3 | Khám phá trải nghiệm | Chỉ có hai thuộc tính lọc độc lập. | Bổ sung ít nhất ba thuộc tính lọc, ví dụ khoảng giá, thời lượng và đối tượng tham gia; cho phép kết hợp các điều kiện phù hợp. | P1 |
+| 4 | Khám phá trải nghiệm | Chưa có tùy chọn sắp xếp. | Bổ sung lựa chọn giá tăng dần, giảm dần hoặc điểm đánh giá khi có dữ liệu phù hợp; giữ các điều kiện lọc đang áp dụng. | P2 |
+| 5 | Chi tiết trải nghiệm | Có điểm đánh giá nhưng thiếu danh sách nhận xét và điều khiển tương tác. | Bổ sung khu vực đánh giá ngay trên trang chi tiết, gồm điểm trung bình, số lượt đánh giá, nội dung nhận xét và các điều khiển phù hợp; hiển thị thông báo khi chưa có nhận xét. | P1 |
+| 6 | Giỏ trải nghiệm | Chưa có danh sách gợi ý trải nghiệm bổ sung. | Bổ sung các thẻ gợi ý có liên quan theo địa điểm hoặc loại hình, kèm giá và liên kết xem chi tiết. | P2 |
+| 7 | Hồ sơ cá nhân | Chưa có khu vực lịch sử trải nghiệm đã xem. | Bổ sung danh sách trải nghiệm đã xem gần đây, có liên kết mở lại trang chi tiết. | P2 |
+| 8 | Hồ sơ cá nhân và các thẻ trải nghiệm | Chưa có khu vực quản lý danh sách yêu thích. | Bổ sung Wishlist trong khu vực tài khoản cá nhân, đồng bộ phản hồi của biểu tượng trái tim với danh sách yêu thích; hỗ trợ mở chi tiết và bỏ yêu thích. | P1 |
+
+Đề xuất về Wishlist có liên quan đến TC-HOME-19 và BUG-HOME-006 đã ghi nhận tại báo cáo Trang chủ; không tạo thêm mã lỗi cho biểu hiện trùng lặp. Các đề xuất về Hồ sơ cá nhân chỉ giới hạn ở hai nội dung được người kiểm thử xác nhận, không đánh giá lại các biểu mẫu Account hoặc mở rộng sang những chức năng quản lý hồ sơ khác.
+
+## 7. Kết luận kiểm thử bổ sung
+
+Giỏ trải nghiệm hiển thị thông tin cần thiết để người dùng rà soát các lựa chọn trước khi tiếp tục hành trình. Các thao tác chọn và bỏ chọn, thay đổi ngày, khung giờ, số lượng, xóa, chỉnh sửa và điều hướng đã có phản hồi phù hợp theo kết quả kiểm thử. Tổng tạm tính trong trường hợp minh chứng khớp với đơn giá và số người tham gia.
+
+Các nội dung cần ưu tiên hoàn thiện gồm mở rộng thuộc tính lọc, bổ sung khu vực đánh giá trên trang chi tiết và danh sách yêu thích. Các khu vực khuyến mãi, sắp xếp, gợi ý trải nghiệm bổ sung và lịch sử trải nghiệm đã xem cũng cần được phát triển để hỗ trợ quá trình lựa chọn và quản lý trải nghiệm của khách hàng. Sau khi bổ sung, thực hiện kiểm thử tương tác và kiểm thử hồi quy đối với các chức năng liên quan.
+
+**Người kiểm thử:** Ngân
+
+**Ngày lập báo cáo:** 11/12/2026
