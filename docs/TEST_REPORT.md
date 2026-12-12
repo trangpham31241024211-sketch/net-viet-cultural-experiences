@@ -1681,3 +1681,404 @@ Các nội dung cần ưu tiên hoàn thiện gồm mở rộng thuộc tính l�
 **Người kiểm thử:** Ngân
 
 **Ngày lập báo cáo:** 11/12/2026
+
+# BÁO CÁO KIỂM THỬ TRANG VỀ CHÚNG TÔI (ABOUT US PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-ABOUT-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Về chúng tôi (About Us) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 11/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra khả năng hiển thị nội dung giới thiệu thương hiệu, sứ mệnh, giá trị nổi bật và thông tin liên hệ.
+- Kiểm tra điều hướng của các CTA và tương tác tại khu vực liên hệ.
+- Kiểm tra nhập liệu, cảnh báo dữ liệu không hợp lệ, checkbox xác nhận và phản hồi của biểu mẫu liên hệ.
+- Kiểm tra khả năng hiển thị và tương tác trên các kích thước màn hình.
+
+## 3. Phạm vi kiểm thử
+
+| **STT** | **Thành phần** | **Nội dung kiểm tra** |
+| --- | --- | --- |
+| 1 | Banner và nội dung giới thiệu | Hình ảnh, tiêu đề, mô tả, sứ mệnh và giá trị nổi bật. |
+| 2 | Khu vực liên hệ | Email, số điện thoại, địa điểm và biểu mẫu. |
+| 3 | Validation | Trường bắt buộc, định dạng email, checkbox xác nhận. |
+| 4 | Tương tác và điều hướng | CTA, nút gửi, các thành phần liên hệ và phím Tab. |
+| 5 | Responsive | Bố cục Mobile, Tablet và tính nhất quán giao diện. |
+
+Phạm vi giới hạn ở hiển thị và thao tác trên Frontend. Không lặp lại kiểm thử các thành phần Header và Footer dùng chung đã được ghi nhận ở các báo cáo trước.
+
+## 4. Các trường hợp kiểm thử
+
+### 4.1. Hiển thị nội dung và biểu mẫu
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ABOUT-01 | Hiển thị giao diện tổng thể | Mở trang Về chúng tôi và cuộn từ đầu đến cuối. | Các khu vực nội dung chính hiển thị đầy đủ, bố cục rõ ràng. | Hiển thị banner, giới thiệu, sứ mệnh, giá trị nổi bật, liên hệ và CTA cuối trang. (Hình 1) |
+| TC-ABOUT-02 | Hiển thị banner chính | Quan sát banner đầu trang. | Hình ảnh, tiêu đề, mô tả và CTA hiển thị rõ ràng. | Các thành phần banner hiển thị đầy đủ. (Hình 1) |
+| TC-ABOUT-03 | Hiển thị khu vực Nét Việt là ai | Quan sát nội dung giới thiệu và hình ảnh. | Nội dung giới thiệu thương hiệu và hình ảnh hiển thị rõ. | Hiển thị tiêu đề, nội dung giới thiệu và hình ảnh minh họa. (Hình 1) |
+| TC-ABOUT-04 | Hiển thị sứ mệnh | Quan sát khu vực sứ mệnh. | Hiển thị nội dung sứ mệnh và các định hướng. | Có hình ảnh, nội dung sứ mệnh và ba định hướng: Kết nối nhân văn, Khám phá bằng trải nghiệm, Lan tỏa giá trị bản địa. (Hình 1) |
+| TC-ABOUT-05 | Hiển thị giá trị nổi bật | Quan sát các thẻ giá trị. | Các thẻ có biểu tượng, tiêu đề, mô tả dễ đọc. | Hiển thị bốn thẻ giá trị với đầy đủ thành phần. (Hình 1) |
+| TC-ABOUT-06 | Hiển thị thông tin liên hệ | Quan sát khu vực Kết nối cùng Nét Việt. | Hiển thị thông tin liên hệ rõ ràng. | Có địa chỉ email, số điện thoại và địa điểm. (Hình 1) |
+| TC-ABOUT-07 | Hiển thị biểu mẫu liên hệ | Quan sát khu vực Gửi lời nhắn đến chúng tôi. | Có các trường nhập, checkbox xác nhận và nút gửi. | Hiển thị họ và tên, email, chủ đề, nội dung lời nhắn, checkbox và nút Gửi tin nhắn. (Hình 1) |
+| TC-ABOUT-08 | Nhập liệu biểu mẫu | Nhập và chỉnh sửa dữ liệu ở các trường. | Các trường tiếp nhận dữ liệu và cho phép chỉnh sửa. | Các trường tiếp nhận dữ liệu thử nghiệm. (Hình 2–5) |
+
+### 4.2. Kiểm tra dữ liệu đầu vào
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ABOUT-09 | Email sai định dạng | Nhập email thiếu ký tự @ và nhấn Gửi tin nhắn. | Hiển thị cảnh báo định dạng email không hợp lệ. | Trình duyệt cảnh báo thiếu ký tự @. (Hình 2) |
+| TC-ABOUT-10 | Bỏ trống chủ đề | Nhập họ tên và email hợp lệ, để trống chủ đề rồi nhấn gửi. | Hiển thị cảnh báo yêu cầu nhập chủ đề. | Trình duyệt hiển thị “Please fill out this field” tại trường Chủ đề. (Hình 3) |
+| TC-ABOUT-11 | Bỏ trống nội dung lời nhắn | Nhập họ tên, email, chủ đề, tích checkbox; để trống lời nhắn và nhấn gửi. | Hiển thị cảnh báo tại trường nội dung. | Trình duyệt hiển thị “Please fill out this field” tại vùng nhập lời nhắn. (Hình 4) |
+| TC-ABOUT-12 | Không tích checkbox đồng ý | Nhập đầy đủ thông tin nhưng không tích checkbox; nhấn gửi. | Yêu cầu người dùng đồng ý điều khoản trước khi tiếp tục. | Trình duyệt hiển thị “Please check this box if you want to proceed.” (Hình 5) |
+
+### 4.3. Điều hướng và tương tác
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ABOUT-13 | CTA Khám phá trải nghiệm | Nhấn nút tại banner đầu trang. | Điều hướng tới trang Khám phá trải nghiệm. | Điều hướng đúng trang Khám phá trải nghiệm theo xác nhận kiểm thử. |
+| TC-ABOUT-14 | CTA Tìm trải nghiệm của bạn | Nhấn nút tại banner cuối trang. | Điều hướng tới trang Khám phá trải nghiệm. | Điều hướng đúng theo xác nhận kiểm thử. |
+| TC-ABOUT-15 | Tương tác với địa chỉ email | Thử nhấn địa chỉ email tại khu vực liên hệ. | Có phản hồi phù hợp với chức năng liên hệ nếu địa chỉ là liên kết. | Người kiểm thử xác nhận thao tác hoạt động phù hợp; không có mô tả riêng về ứng dụng được mở. |
+| TC-ABOUT-16 | Tương tác với số điện thoại | Thử nhấn số điện thoại nếu được trình bày dưới dạng liên kết. | Có phản hồi phù hợp với chức năng liên hệ nếu là liên kết. | Người kiểm thử xác nhận không gặp vấn đề trong thao tác; không xác định thêm cơ chế liên kết. |
+| TC-ABOUT-17 | Tương tác với nội dung điều khoản | Kiểm tra nội dung điều khoản cạnh checkbox. | Nội dung rõ ràng; liên kết chính sách, nếu có, có thể truy cập. | Người kiểm thử xác nhận không gặp vấn đề; chưa mô tả riêng đường dẫn chính sách. |
+
+### 4.4. Kiểm tra bổ sung biểu mẫu
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ABOUT-18 | Bỏ trống họ và tên | Để trống họ và tên rồi nhấn gửi. | Hiển thị cảnh báo yêu cầu nhập họ và tên. | Có cảnh báo phù hợp theo xác nhận kiểm thử. |
+| TC-ABOUT-19 | Bỏ trống email | Nhập họ tên nhưng để trống email rồi nhấn gửi. | Hiển thị cảnh báo yêu cầu nhập email. | Có cảnh báo phù hợp theo xác nhận kiểm thử. |
+| TC-ABOUT-20 | Tích và bỏ tích checkbox | Nhấn checkbox để tích và bỏ tích. | Checkbox thay đổi tương ứng với thao tác. | Checkbox tương tác bình thường theo xác nhận kiểm thử. |
+| TC-ABOUT-21 | Nút Gửi tin nhắn | Nhập đầy đủ dữ liệu hợp lệ, tích checkbox rồi nhấn gửi. | Nút tiếp nhận thao tác và có phản hồi giao diện phù hợp. | Người kiểm thử xác nhận nút hoạt động bình thường; chỉ ghi nhận tương tác trên giao diện. |
+| TC-ABOUT-22 | Điều hướng bằng bàn phím | Dùng phím Tab để chuyển giữa các trường và nút. | Có thể di chuyển tiêu điểm qua các thành phần tương tác. | Thao tác bằng phím Tab hoạt động bình thường theo xác nhận kiểm thử. |
+
+### 4.5. Responsive và tính nhất quán giao diện
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ABOUT-23 | Responsive Mobile | Kiểm tra bố cục toàn trang ở kích thước điện thoại. | Nội dung, hình ảnh, biểu mẫu và nút có thể tiếp cận, không bị cắt hoặc chồng lấn. | Người kiểm thử xác nhận giao diện hiển thị phù hợp trên Mobile. |
+| TC-ABOUT-24 | Responsive Tablet | Kiểm tra toàn trang ở kích thước máy tính bảng. | Các khu vực nội dung và biểu mẫu được căn chỉnh phù hợp. | Người kiểm thử xác nhận giao diện hiển thị phù hợp trên Tablet. |
+| TC-ABOUT-25 | Tính nhất quán giao diện | Quan sát bố cục và các thành phần giao diện. | Các thành phần giao diện được trình bày nhất quán. | Người kiểm thử xác nhận giao diện phù hợp với thiết kế đã thống nhất. |
+
+## 5. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Về chúng tôi**
+
+![Giao diện tổng thể trang Về chúng tôi](../images/test-evidence/about%20us/t%E1%BB%95ng%20quan%20about%20us.jpeg)
+
+Trang hiển thị banner, giới thiệu thương hiệu, sứ mệnh, bốn giá trị nổi bật, thông tin liên hệ, biểu mẫu và CTA cuối trang.
+
+Test Case liên quan: TC-ABOUT-01 đến TC-ABOUT-07.
+
+**Hình 2. Cảnh báo email sai định dạng**
+
+![Cảnh báo email sai định dạng](../images/test-evidence/about%20us/nh%E1%BA%ADp%20mail%20l%E1%BB%97i.png)
+
+Khi nhập email thiếu ký tự @ và nhấn gửi, trình duyệt hiển thị cảnh báo định dạng email.
+
+Test Case liên quan: TC-ABOUT-09.
+
+**Hình 3. Cảnh báo khi bỏ trống chủ đề**
+
+![Cảnh báo khi bỏ trống chủ đề](../images/test-evidence/about%20us/kh%C3%B4ng%20nh%E1%BA%ADp%20ch%E1%BB%A7%20%C4%91%E1%BB%81.png)
+
+Trình duyệt yêu cầu điền trường Chủ đề trước khi tiếp tục.
+
+Test Case liên quan: TC-ABOUT-10.
+
+**Hình 4. Cảnh báo khi bỏ trống nội dung lời nhắn**
+
+![Cảnh báo khi bỏ trống nội dung lời nhắn](../images/test-evidence/about%20us/%C4%91i%E1%BB%81n%20nh%E1%BA%AFn%20nh%E1%BB%A7.png)
+
+Trình duyệt yêu cầu nhập nội dung lời nhắn trước khi tiếp tục.
+
+Test Case liên quan: TC-ABOUT-11.
+
+**Hình 5. Cảnh báo khi chưa đồng ý điều khoản**
+
+![Cảnh báo khi chưa đồng ý điều khoản](../images/test-evidence/about%20us/kh%C3%B4ng%20tick.png)
+
+Biểu mẫu yêu cầu tích checkbox đồng ý điều khoản bảo mật trước khi tiếp tục.
+
+Test Case liên quan: TC-ABOUT-12.
+
+Các kết quả thao tác không có ảnh riêng được ghi nhận theo xác nhận của người kiểm thử; hình ảnh trên phản ánh các tình huống được cung cấp.
+
+## 6. Đề xuất cải thiện giao diện
+
+| **STT** | **Vị trí** | **Nội dung cần cải thiện** | **Đề xuất** |
+| --- | --- | --- | --- |
+| 1 | Biểu mẫu liên hệ – checkbox và nút gửi | Nội dung đồng ý điều khoản nằm khá sát nút Gửi tin nhắn. | Tăng khoảng cách theo chiều dọc để phân biệt hai thành phần và hạn chế thao tác nhầm. |
+| 2 | Các trường nhập liệu | Các trường sử dụng placeholder; khi nhập dữ liệu, tên trường không còn hiển thị trong ô. | Bổ sung nhãn cố định cho từng trường và dấu nhận diện trường bắt buộc. |
+| 3 | Cảnh báo dữ liệu đầu vào | Một số cảnh báo mặc định của trình duyệt hiển thị tiếng Anh trong giao diện tiếng Việt. | Cân nhắc thống nhất nội dung cảnh báo bằng tiếng Việt, lưu ý ngôn ngữ cảnh báo mặc định có thể phụ thuộc vào trình duyệt. |
+| 4 | Checkbox đồng ý điều khoản | Nội dung xác nhận đề cập điều khoản bảo mật. | Bảo đảm người dùng có lối truy cập trực tiếp tới nội dung chính sách trước khi xác nhận; bổ sung liên kết nếu chưa có. |
+
+Các nội dung trên là đề xuất cải thiện UI/UX, không lập mã lỗi mới vì chưa ghi nhận lỗi chức năng trong các thao tác đã kiểm thử.
+
+## 7. Kết luận kiểm thử
+
+Trang Về chúng tôi hiển thị các nội dung giới thiệu thương hiệu, sứ mệnh, giá trị nổi bật và thông tin liên hệ. Biểu mẫu tiếp nhận dữ liệu và hiển thị cảnh báo khi người dùng nhập email sai định dạng, bỏ trống trường bắt buộc hoặc chưa đồng ý điều khoản. Các CTA, nút chức năng và bố cục trên thiết bị Mobile, Tablet được người kiểm thử xác nhận hoạt động phù hợp.
+
+Có thể nâng cao trải nghiệm sử dụng biểu mẫu bằng cách bổ sung nhãn trường, điều chỉnh khoảng cách giữa checkbox và nút gửi, thống nhất ngôn ngữ cảnh báo và bảo đảm khả năng truy cập thông tin chính sách.
+
+**Người kiểm thử:** Ngân
+
+**Ngày lập báo cáo:** 11/12/2026
+
+---
+
+# BÁO CÁO KIỂM THỬ TRANG CHÍNH SÁCH (POLICY PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-POLICY-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Chính sách (Policy) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 11/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra khả năng hiển thị banner, nội dung cam kết, danh mục và sáu nhóm chính sách.
+- Kiểm tra điều hướng từ danh mục đến nội dung tương ứng, liên kết hỗ trợ và CTA cuối trang.
+
+## 3. Phạm vi kiểm thử
+
+Kiểm tra giao diện, khả năng đọc nội dung, điều hướng nội trang và các liên kết hỗ trợ. Các phương thức thanh toán chỉ được kiểm tra về hình thức hiển thị thông tin trên trang Chính sách. Không lặp lại kiểm thử Header và Footer dùng chung.
+
+## 4. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-POLICY-01 | Giao diện tổng thể | Mở trang và cuộn từ đầu đến cuối. | Banner, nội dung cam kết, danh mục, nội dung chính sách và CTA hiển thị rõ. | Các khu vực chính hiển thị đầy đủ trên ảnh tổng quan. (Hình 1) |
+| TC-POLICY-02 | Banner và nội dung cam kết | Quan sát phần đầu trang. | Tiêu đề, hình ảnh, mô tả và thông điệp cam kết hiển thị rõ. | Banner Chính sách của Nét Việt và khu vực cam kết với khách hàng hiển thị đầy đủ. (Hình 1) |
+| TC-POLICY-03 | Danh mục và số lượng chính sách | Quan sát menu bên trái và các khối nội dung. | Danh mục tương ứng với các nội dung chính sách. | Có sáu mục danh mục và sáu khối nội dung được đánh số 01–06. (Hình 1) |
+| TC-POLICY-04 | Điều hướng Chính sách đặt chỗ | Nhấn mục Chính sách đặt chỗ. | Đến khu vực quy trình đặt, xác nhận và thay đổi thông tin. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-05 | Điều hướng Chính sách thanh toán | Nhấn mục Chính sách thanh toán. | Đến khu vực nội dung chính sách thanh toán. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-06 | Điều hướng Chính sách hủy và hoàn tiền | Nhấn mục Chính sách hủy và hoàn tiền. | Đến khu vực nội dung hủy và hoàn tiền. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-07 | Điều hướng Chính sách bảo mật | Nhấn mục Chính sách bảo mật. | Đến khu vực nội dung bảo mật thông tin. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-08 | Điều hướng Điều khoản sử dụng | Nhấn mục Điều khoản sử dụng. | Đến khu vực điều khoản sử dụng. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-09 | Điều hướng Giải quyết khiếu nại | Nhấn mục Giải quyết khiếu nại. | Đến khu vực tiếp nhận và giải quyết khiếu nại. | Điều hướng đến nội dung tương ứng theo xác nhận kiểm thử. |
+| TC-POLICY-10 | Hiển thị phương thức thanh toán | Quan sát khu vực Chính sách thanh toán. | Tên và biểu tượng các phương thức hiển thị rõ. | Hiển thị MoMo, VNPay, Ngân hàng và Tại địa điểm. (Hình 1) |
+| TC-POLICY-11 | Hiển thị nội dung chi tiết | Quan sát tiêu đề, mục nhỏ và đoạn mô tả trong sáu khối. | Nội dung được phân nhóm, có tiêu đề và dễ theo dõi. | Các khối có tiêu đề, mục nhỏ và nội dung mô tả được phân chia rõ. (Hình 1) |
+| TC-POLICY-12 | Liên hệ Nét Việt | Nhấn liên kết tại khối Bạn cần hỗ trợ? | Điều hướng đến chức năng liên hệ phù hợp. | Liên kết hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-POLICY-13 | CTA Tìm trải nghiệm của bạn | Nhấn CTA cuối trang. | Điều hướng đến khu vực khám phá trải nghiệm. | CTA hoạt động bình thường theo xác nhận kiểm thử. |
+
+## 5. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Chính sách**
+
+![Giao diện tổng thể trang Chính sách](../images/test-evidence/about%20us/Ch%C3%ADnh%20s%C3%A1ch%20t%E1%BB%95ng%20quan.jpeg)
+
+Ảnh thể hiện banner, cam kết với khách hàng, danh mục bên trái, sáu nhóm nội dung chính sách, liên kết hỗ trợ và CTA cuối trang. Kết quả thao tác được ghi nhận theo xác nhận của người kiểm thử.
+
+Test Case liên quan: TC-POLICY-01 đến TC-POLICY-13.
+
+## 6. Kết luận kiểm thử
+
+Trang Chính sách hiển thị đầy đủ sáu nhóm nội dung, danh mục điều hướng và khu vực hỗ trợ. Các chức năng điều hướng được người kiểm thử xác nhận hoạt động bình thường. Không ghi nhận lỗi chức năng mới trong phạm vi kiểm thử này.
+
+**Người kiểm thử:** Ngân
+
+**Ngày lập báo cáo:** 11/12/2026
+
+
+---
+
+# BÁO CÁO KIỂM THỬ TRANG CẨM NANG (GUIDE PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-GUIDE-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Cẩm nang (Guide) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 11/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu kiểm thử
+
+- Kiểm tra khả năng hiển thị nội dung, bài viết nổi bật, danh sách bài viết mới và nhãn chủ đề.
+- Kiểm tra tìm kiếm bài viết, lọc theo vùng miền và chủ đề.
+- Kiểm tra điều hướng các liên kết đọc bài viết và CTA.
+- Ghi nhận lỗi chức năng và giao diện ảnh hưởng đến quá trình tiếp cận bài viết.
+
+## 3. Phạm vi kiểm thử
+
+Kiểm tra banner, khung tìm kiếm, bộ lọc, các thẻ bài viết, nhãn chủ đề và liên kết điều hướng trên Frontend. Không lặp lại kiểm thử Header và Footer dùng chung.
+
+## 4. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-GUIDE-01 | Hiển thị giao diện tổng thể | Mở trang Cẩm nang và quan sát các khu vực. | Hiển thị banner, tìm kiếm, chủ đề, bài nổi bật, bài mới và CTA. | Các khu vực chính hiển thị đầy đủ. (Hình 1) |
+| TC-GUIDE-02 | Hiển thị banner chính | Quan sát hình ảnh, tiêu đề và nội dung giới thiệu. | Các thành phần hiển thị rõ ràng. | Banner Đọc chuyện đất Việt. Chạm vào hồn quê hiển thị đầy đủ. (Hình 1) |
+| TC-GUIDE-03 | Hiển thị khung tìm kiếm | Quan sát trường nhập, danh sách vùng miền và nút Tìm bài viết. | Các điều khiển hiển thị rõ và có thể tiếp cận. | Có trường tìm bài viết, danh sách vùng miền và nút Tìm bài viết. (Hình 1, 3) |
+| TC-GUIDE-04 | Hiển thị bộ lọc chủ đề | Quan sát nhóm nút chủ đề. | Các lựa chọn được hiển thị rõ ràng. | Có Tất cả, Làng nghề, Ẩm thực, Văn hóa, Thiên nhiên và Cẩm nang du lịch. (Hình 3) |
+| TC-GUIDE-05 | Thực hiện tìm bài viết | Nhập từ khóa phù hợp và nhấn Tìm bài viết. | Hệ thống thực hiện tìm kiếm và hiển thị kết quả tương ứng. | Theo xác nhận kiểm thử, nút Tìm bài viết không thực hiện được luồng tìm kiếm/điều hướng mong đợi. (BUG-GUIDE-001; Hình 3) |
+| TC-GUIDE-06 | Lọc theo vùng miền | Mở danh sách vùng miền, chọn một vùng và thực hiện lọc. | Danh sách kết quả được cập nhật theo vùng miền đã chọn. | Có thể mở danh sách và chọn Miền Trung; chức năng lọc không hoạt động theo xác nhận kiểm thử. (BUG-GUIDE-002; Hình 3) |
+| TC-GUIDE-07 | Lọc theo chủ đề | Nhấn một chủ đề, ví dụ Làng nghề. | Danh sách bài viết phù hợp với chủ đề được chọn. | Nút Làng nghề có phản hồi hiển thị lựa chọn, nhưng chức năng lọc không hoạt động theo xác nhận kiểm thử. (BUG-GUIDE-002; Hình 3) |
+| TC-GUIDE-08 | Hiển thị bài viết nổi bật | Quan sát khu vực Nổi bật từ Nét Việt. | Hiển thị hình ảnh, chủ đề, địa danh, tiêu đề, mô tả, thời gian đọc và CTA. | Hiển thị bài Làng lụa Vạn Phúc cùng các thông tin trên. (Hình 1) |
+| TC-GUIDE-09 | Điều hướng Đọc bài viết | Nhấn CTA tại bài nổi bật. | Mở nội dung bài viết tương ứng. | Thao tác hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-GUIDE-10 | Hiển thị danh sách bài viết mới | Quan sát khu vực Những câu chuyện mới nhất. | Thẻ bài có ảnh, chủ đề, tiêu đề, mô tả, thời gian đọc và liên kết đọc tiếp. | Hiển thị ba thẻ bài về đèn lồng Hội An, ẩm thực Hội An và Cố đô Huế. (Hình 1, 2) |
+| TC-GUIDE-11 | Hiển thị nhãn chủ đề trên ảnh | Quan sát nhãn Làng nghề, Ẩm thực, Văn hóa trên các thẻ bài mới. | Nhãn có kích thước vừa với chữ, không che diện tích ảnh bất hợp lý. | Nền nhãn màu xanh kéo dài theo chiều dọc, che một phần lớn hình ảnh. (BUG-GUIDE-003; Hình 2) |
+| TC-GUIDE-12 | Điều hướng Đọc tiếp | Nhấn liên kết Đọc tiếp tại thẻ bài viết. | Mở nội dung bài viết tương ứng. | Thao tác hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-GUIDE-13 | Liên kết Tất cả bài viết | Nhấn liên kết tại khu vực bài viết mới nhất. | Điều hướng đến khu vực danh sách bài viết phù hợp. | Thao tác hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-GUIDE-14 | Hiển thị khu vực Góc nhìn Nét Việt | Quan sát nội dung phía dưới danh sách bài viết. | Hiển thị các thông điệp và nội dung mô tả. | Hiển thị Chọn lọc nội dung, Gắn với bản địa và Lan tỏa giá trị. (Hình 1) |
+| TC-GUIDE-15 | CTA Tìm trải nghiệm của bạn | Nhấn CTA cuối trang. | Điều hướng đến khu vực khám phá trải nghiệm. | CTA hoạt động bình thường theo xác nhận kiểm thử. |
+
+## 5. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Cẩm nang**
+
+![Giao diện tổng thể trang Cẩm nang](../images/test-evidence/about%20us/c%E1%BA%A9m%20nang%20t%E1%BB%95ng%20quan.jpeg)
+
+Ảnh thể hiện banner, tìm kiếm, bộ lọc, bài viết nổi bật, ba thẻ bài viết mới, khu vực Góc nhìn Nét Việt và CTA cuối trang.
+
+**Hình 2. Nhãn chủ đề bị kéo dài trên ảnh bài viết**
+
+![Nhãn chủ đề bị kéo dài trên ảnh bài viết](../images/test-evidence/about%20us/l%E1%BB%97i_1.png)
+
+Nhãn Làng nghề, Ẩm thực và Văn hóa có nền xanh kéo dài theo chiều dọc, che một phần hình ảnh. Test Case liên quan: TC-GUIDE-11.
+
+**Hình 3. Khu vực tìm kiếm và bộ lọc bài viết**
+
+![Khung tìm kiếm và bộ lọc Cẩm nang](../images/test-evidence/about%20us/l%E1%BB%97i_2.png)
+
+Ảnh thể hiện nút Tìm bài viết, danh sách vùng miền đang mở với lựa chọn Miền Trung và nút chủ đề Làng nghề được chọn. Người kiểm thử xác nhận chức năng tìm kiếm/điều hướng và bộ lọc không hoạt động. Ảnh tĩnh minh họa các điều khiển; kết quả thao tác được ghi nhận theo xác nhận của người kiểm thử.
+
+Test Case liên quan: TC-GUIDE-05 đến TC-GUIDE-07.
+
+## 6. Các lỗi cần khắc phục
+
+### BUG-GUIDE-001 – Nút Tìm bài viết không thực hiện được luồng tìm kiếm
+
+- **Loại lỗi:** Functional / Search.
+- **Mức độ nghiêm trọng:** High.
+- **Mức ưu tiên đề xuất:** P1.
+- **Test Case liên quan:** TC-GUIDE-05.
+- **Vị trí:** Khung tìm kiếm đầu trang Cẩm nang.
+- **Các bước tái hiện:** Mở trang Cẩm nang, nhập từ khóa bài viết và nhấn Tìm bài viết; quan sát phản hồi.
+- **Kết quả mong đợi:** Hệ thống thực hiện tìm kiếm và hiển thị danh sách bài viết phù hợp hoặc thông báo không có kết quả.
+- **Kết quả thực tế:** Nút Tìm bài viết không thực hiện được chức năng tìm kiếm/điều hướng mong đợi theo xác nhận kiểm thử.
+- **Ảnh hưởng:** Người dùng khó chủ động tìm bài viết theo nhu cầu.
+- **Hướng khắc phục:** Rà soát xử lý sự kiện gửi biểu mẫu, cách nhận từ khóa và cập nhật khu vực kết quả. Bổ sung phản hồi phù hợp khi không có bài viết.
+- **Minh chứng:** Hình 3.
+
+### BUG-GUIDE-002 – Bộ lọc bài viết không hoạt động
+
+- **Loại lỗi:** Functional / Filtering.
+- **Mức độ nghiêm trọng:** High.
+- **Mức ưu tiên đề xuất:** P1.
+- **Test Case liên quan:** TC-GUIDE-06, TC-GUIDE-07.
+- **Vị trí:** Bộ lọc vùng miền và nhóm nút chủ đề.
+- **Các bước tái hiện:** Chọn vùng miền, chọn chủ đề, thực hiện thao tác lọc và quan sát danh sách bài viết.
+- **Kết quả mong đợi:** Các lựa chọn lọc được áp dụng để hiển thị bài viết phù hợp; chọn Tất cả khôi phục điều kiện tương ứng.
+- **Kết quả thực tế:** Có thể thao tác trên các điều khiển và nhận biết lựa chọn, nhưng chức năng lọc không hoạt động theo xác nhận kiểm thử. Chưa xác định chi tiết cơ chế xử lý của từng lựa chọn.
+- **Ảnh hưởng:** Người dùng không thể thu hẹp danh sách bài viết theo vùng miền hoặc chủ đề.
+- **Hướng khắc phục:** Kiểm tra sự kiện thay đổi bộ lọc, cách ánh xạ vùng miền/chủ đề vào dữ liệu bài viết và cập nhật danh sách. Kiểm thử lại từng bộ lọc và các tổ hợp điều kiện sau khi sửa.
+- **Minh chứng:** Hình 3.
+
+### BUG-GUIDE-003 – Nền nhãn chủ đề kéo dài che hình ảnh bài viết
+
+- **Loại lỗi:** UI / Layout.
+- **Mức độ nghiêm trọng:** Medium.
+- **Mức ưu tiên đề xuất:** P2.
+- **Test Case liên quan:** TC-GUIDE-11.
+- **Vị trí:** Hình ảnh trong các thẻ thuộc khu vực Những câu chuyện mới nhất.
+- **Kết quả mong đợi:** Nhãn chủ đề có chiều cao phù hợp với nội dung chữ, khoảng đệm cân đối và không che phần lớn ảnh.
+- **Kết quả thực tế:** Nền màu xanh của nhãn Làng nghề, Ẩm thực và Văn hóa bị kéo dài thành khối dọc trên ảnh.
+- **Ảnh hưởng:** Che khuất nội dung hình ảnh, giảm chất lượng trình bày thẻ bài viết.
+- **Hướng khắc phục:** Rà soát CSS của nhãn chủ đề và vùng chứa ảnh, đặc biệt chiều cao, padding, thuộc tính căn chỉnh và cơ chế kéo giãn phần tử; giới hạn kích thước nhãn theo nội dung.
+- **Minh chứng:** Hình 2.
+
+## 7. Kết luận kiểm thử
+
+Trang Cẩm nang hiển thị các khu vực nội dung chính và các thẻ bài viết. Các liên kết đọc bài và CTA được người kiểm thử xác nhận hoạt động bình thường. Cần ưu tiên khắc phục chức năng tìm bài viết và lọc theo vùng miền, chủ đề; đồng thời điều chỉnh kích thước nền nhãn chủ đề để không che khuất hình ảnh. Sau khi khắc phục, kiểm thử lại các thao tác tìm kiếm, lọc và hiển thị thẻ bài viết.
+
+**Người kiểm thử:** Ngân
+
+**Ngày lập báo cáo:** 11/12/2026
+
+# BÁO CÁO KIỂM THỬ TRANG HÀNH TRÌNH (JOURNEY PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-JOURNEY-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Hành trình (Journey) |
+| Người kiểm thử | Ngân |
+| Ngày lập báo cáo | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra khả năng hiển thị các khu vực giới thiệu, biểu mẫu lập lịch trình, hành trình đề xuất và danh sách trải nghiệm gợi ý.
+- Kiểm tra tương tác và điều hướng của các CTA đã được thực hiện trên trang.
+- Kiểm tra tính nhất quán trong bố cục thẻ trải nghiệm, đặc biệt là vị trí hiển thị giá và liên kết Khám phá.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-01 | Hiển thị tổng thể trang | Mở trang Hành trình, quan sát các khu vực từ đầu đến cuối. | Hiển thị đầy đủ các khu vực chính của trang. | Hiển thị banner, khu vực giới thiệu, biểu mẫu lập lịch trình, hành trình đề xuất, các trải nghiệm gợi ý và CTA cuối trang. (Hình 1) |
+| TC-JOURNEY-02 | Hiển thị banner | Quan sát banner đầu trang. | Hiển thị hình ảnh, tiêu đề, mô tả và hai CTA. | Hiển thị tiêu đề, nội dung giới thiệu và hai nút Lên lịch cho chuyến đi, Khám phá hành trình. (Hình 1) |
+| TC-JOURNEY-03 | Hiển thị các lợi ích của chức năng hành trình | Quan sát khu vực Chuyến đi của bạn, được tạo nên từ điều bạn yêu thích. | Hiển thị các thẻ lợi ích với biểu tượng, tiêu đề và mô tả. | Hiển thị bốn thẻ Cá nhân hóa, Linh hoạt, Bản đồ và Lưu giữ. (Hình 1) |
+| TC-JOURNEY-04 | Hiển thị thông tin điểm đi và thời gian | Quan sát phần Bạn muốn đi đâu? trong biểu mẫu. | Hiển thị các lựa chọn khu vực, điểm xuất phát, điểm đến, ngày bắt đầu và ngày kết thúc. | Các trường và lựa chọn trên được hiển thị. Ảnh thể hiện Miền Bắc, điểm xuất phát Trung tâm Hà Nội và điểm đến Bát Tràng, Gia Lâm, Hà Nội. (Hình 1) |
+| TC-JOURNEY-05 | Hiển thị các tiêu chí sở thích | Quan sát phần Bạn yêu thích điều gì?. | Hiển thị các lựa chọn chủ đề, phong cách, địa điểm hoặc trải nghiệm mong muốn, ngân sách và số người tham gia. | Hiển thị các nhóm tiêu chí và nút Gợi ý hành trình của tôi. (Hình 1) |
+| TC-JOURNEY-06 | Hiển thị thông tin hành trình đề xuất | Quan sát khu vực Hành trình đề xuất. | Hiển thị khu vực, thời gian, chi phí ước tính và số người tham gia. | Hiển thị một trải nghiệm phù hợp, mức chi phí ước tính 200.000đ/người, hai người tham gia và tổng dự kiến 400.000đ. (Hình 1) |
+| TC-JOURNEY-07 | Hiển thị lịch trình chi tiết | Quan sát nội dung theo ngày trong hành trình đề xuất. | Hiển thị ngày, giờ, tên trải nghiệm, địa điểm, thời lượng, chi phí tham khảo và liên kết xem trải nghiệm. | Hiển thị lịch trình Thưởng thức ẩm thực cổ Bát Tràng cùng các thông tin và liên kết xem trải nghiệm. (Hình 1) |
+| TC-JOURNEY-08 | Hiển thị bản đồ minh họa | Quan sát khu vực Bản đồ hành trình. | Hiển thị sơ đồ minh họa điểm xuất phát, điểm trải nghiệm và tuyến di chuyển gợi ý. | Hiển thị sơ đồ minh họa và chú giải; trang ghi rõ sơ đồ không phản ánh đường thực tế theo tọa độ. (Hình 1) |
+| TC-JOURNEY-09 | Điều hướng các CTA trên trang | Nhấn các CTA điều hướng ở banner, hành trình đề xuất, thẻ trải nghiệm và cuối trang. | Các CTA đưa người dùng đến khu vực hoặc trang tương ứng. | Các CTA điều hướng hoạt động đúng theo kết quả kiểm thử của người kiểm thử. |
+| TC-JOURNEY-10 | Hiển thị danh sách trải nghiệm gợi ý | Quan sát khu vực Khám phá theo cách riêng – Những miền văn hóa đang chờ bạn. | Mỗi thẻ hiển thị ảnh, vùng miền, tên, mô tả, giá và liên kết Khám phá. | Hiển thị bốn thẻ trải nghiệm với đầy đủ các thông tin trên. (Hình 2) |
+| TC-JOURNEY-11 | Căn chỉnh giá và liên kết Khám phá | Quan sát đồng thời bốn thẻ trải nghiệm trong cùng một hàng. | Dòng giá và liên kết Khám phá của các thẻ được căn thẳng hàng theo chiều ngang, không phụ thuộc độ dài tên hoặc mô tả. | Các dòng giá và liên kết Khám phá nằm ở những cao độ khác nhau. Thẻ Bát Tràng hiển thị 250.000đ/người và Khám phá cao hơn các thẻ còn lại. (Hình 2; BUG-JOURNEY-001) |
+
+## 4. Hình ảnh minh chứng
+**Hình 1. Giao diện tổng thể trang Hành trình**
+
+![Giao diện tổng thể trang Hành trình](../images/test-evidence/journey/t%E1%BB%95ng%20quan%20H%C3%A0nh%20tr%C3%ACnh.jpeg)
+
+Minh chứng các khu vực hiển thị trên trang, biểu mẫu lập lịch trình, hành trình đề xuất, bản đồ minh họa và các CTA. Test Case liên quan: TC-JOURNEY-01 đến TC-JOURNEY-08.
+
+**Hình 2. Giá và liên kết Khám phá giữa các thẻ trải nghiệm chưa thẳng hàng**
+
+![Lỗi căn chỉnh giá và liên kết Khám phá](../images/test-evidence/journey/l%E1%BB%97i_1%281%29.png)
+
+Các thẻ có cùng chiều cao tổng thể nhưng phần giá và liên kết Khám phá không nằm trên cùng một đường ngang do nội dung tên và mô tả có độ dài khác nhau. Test Case liên quan: TC-JOURNEY-10, TC-JOURNEY-11.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-JOURNEY-001 – Giá và liên kết Khám phá không thẳng hàng giữa các thẻ trải nghiệm
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Khu vực Khám phá theo cách riêng – Những miền văn hóa đang chờ bạn |
+| Test Case liên quan | TC-JOURNEY-11 |
+| Loại lỗi | UI / Layout |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở trang Hành trình, cuộn đến khu vực trải nghiệm gợi ý, quan sát dòng giá và liên kết Khám phá của bốn thẻ trên cùng một hàng. |
+| Kết quả mong đợi | Các dòng giá và liên kết Khám phá được căn thẳng hàng theo chiều ngang giữa các thẻ. |
+| Kết quả thực tế | Dòng giá và liên kết Khám phá của mỗi thẻ nằm ở cao độ khác nhau; ví dụ, giá 250.000đ/người của thẻ Bát Tràng cao hơn các thẻ bên cạnh. |
+| Ảnh hưởng | Bố cục thiếu nhất quán, gây khó khăn khi người dùng quét nhanh thông tin giá và nhận diện vị trí CTA. Không ghi nhận lỗi điều hướng của CTA này. |
+| Hướng khắc phục | Chuẩn hóa bố cục phần nội dung thẻ bằng Flexbox hoặc Grid. Có thể dùng flex-direction: column, cho phần nội dung co giãn và đặt margin-top: auto cho hàng chứa giá và CTA để hàng này nằm ở đáy thẻ. Duy trì cùng khoảng cách và chiều cao trong một hàng thẻ, đồng thời kiểm tra lại khi tên hoặc mô tả dài ngắn khác nhau. |
+| Minh chứng | Hình 2 |
+
+## 6. Kết luận
+
+Trang Hành trình hiển thị các khu vực lập lịch trình và hành trình đề xuất; các CTA điều hướng đã kiểm tra hoạt động đúng. Cần điều chỉnh bố cục thẻ trải nghiệm gợi ý để dòng giá và liên kết Khám phá được căn thẳng hàng, bảo đảm sự nhất quán về giao diện. Sau khi chỉnh sửa, kiểm tra lại cách căn hàng với các thẻ có độ dài nội dung khác nhau.
+
+**Người kiểm thử:** Ngân
