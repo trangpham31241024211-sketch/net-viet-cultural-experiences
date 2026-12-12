@@ -3069,6 +3069,9 @@ button.thumb-item { display: block; width: 100%; padding: 0; border: 0; backgrou
   .payment-methods-grid,
   .footer-grid,
   .nv-shared-footer-grid {
+        grid-template-columns: 1fr;
+  }
+}
 .home-page .nav-link.active {
   color: var(--primary-green);
 }
