@@ -340,9 +340,6 @@ loginForm?.addEventListener('submit', async (event) => {
    adminForm?.addEventListener("input", (e) => {
        if (e.target.matches("input")) setFieldError(e.target, "");
    });
-   $("#btn-admin-2fa")?.addEventListener("click", () => {
-       setFeedback(adminFeedback, "Tính năng xác thực hai bước (2FA) đang ở chế độ mô phỏng bảo mật.", true);
-   });
    adminForm?.addEventListener("submit", async (e) => {
        e.preventDefault();
        setFeedback(adminFeedback, "");
