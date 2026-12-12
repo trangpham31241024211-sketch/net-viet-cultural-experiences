@@ -2010,3 +2010,76 @@ Trang Cẩm nang hiển thị các khu vực nội dung chính và các thẻ b�
 **Người kiểm thử:** Ngân
 
 **Ngày lập báo cáo:** 11/12/2026
+
+# BÁO CÁO KIỂM THỬ TRANG HÀNH TRÌNH (JOURNEY PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-JOURNEY-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Hành trình (Journey) |
+| Người kiểm thử | Ngân |
+| Ngày lập báo cáo | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra khả năng hiển thị các khu vực giới thiệu, biểu mẫu lập lịch trình, hành trình đề xuất và danh sách trải nghiệm gợi ý.
+- Kiểm tra tương tác và điều hướng của các CTA đã được thực hiện trên trang.
+- Kiểm tra tính nhất quán trong bố cục thẻ trải nghiệm, đặc biệt là vị trí hiển thị giá và liên kết Khám phá.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-01 | Hiển thị tổng thể trang | Mở trang Hành trình, quan sát các khu vực từ đầu đến cuối. | Hiển thị đầy đủ các khu vực chính của trang. | Hiển thị banner, khu vực giới thiệu, biểu mẫu lập lịch trình, hành trình đề xuất, các trải nghiệm gợi ý và CTA cuối trang. (Hình 1) |
+| TC-JOURNEY-02 | Hiển thị banner | Quan sát banner đầu trang. | Hiển thị hình ảnh, tiêu đề, mô tả và hai CTA. | Hiển thị tiêu đề, nội dung giới thiệu và hai nút Lên lịch cho chuyến đi, Khám phá hành trình. (Hình 1) |
+| TC-JOURNEY-03 | Hiển thị các lợi ích của chức năng hành trình | Quan sát khu vực Chuyến đi của bạn, được tạo nên từ điều bạn yêu thích. | Hiển thị các thẻ lợi ích với biểu tượng, tiêu đề và mô tả. | Hiển thị bốn thẻ Cá nhân hóa, Linh hoạt, Bản đồ và Lưu giữ. (Hình 1) |
+| TC-JOURNEY-04 | Hiển thị thông tin điểm đi và thời gian | Quan sát phần Bạn muốn đi đâu? trong biểu mẫu. | Hiển thị các lựa chọn khu vực, điểm xuất phát, điểm đến, ngày bắt đầu và ngày kết thúc. | Các trường và lựa chọn trên được hiển thị. Ảnh thể hiện Miền Bắc, điểm xuất phát Trung tâm Hà Nội và điểm đến Bát Tràng, Gia Lâm, Hà Nội. (Hình 1) |
+| TC-JOURNEY-05 | Hiển thị các tiêu chí sở thích | Quan sát phần Bạn yêu thích điều gì?. | Hiển thị các lựa chọn chủ đề, phong cách, địa điểm hoặc trải nghiệm mong muốn, ngân sách và số người tham gia. | Hiển thị các nhóm tiêu chí và nút Gợi ý hành trình của tôi. (Hình 1) |
+| TC-JOURNEY-06 | Hiển thị thông tin hành trình đề xuất | Quan sát khu vực Hành trình đề xuất. | Hiển thị khu vực, thời gian, chi phí ước tính và số người tham gia. | Hiển thị một trải nghiệm phù hợp, mức chi phí ước tính 200.000đ/người, hai người tham gia và tổng dự kiến 400.000đ. (Hình 1) |
+| TC-JOURNEY-07 | Hiển thị lịch trình chi tiết | Quan sát nội dung theo ngày trong hành trình đề xuất. | Hiển thị ngày, giờ, tên trải nghiệm, địa điểm, thời lượng, chi phí tham khảo và liên kết xem trải nghiệm. | Hiển thị lịch trình Thưởng thức ẩm thực cổ Bát Tràng cùng các thông tin và liên kết xem trải nghiệm. (Hình 1) |
+| TC-JOURNEY-08 | Hiển thị bản đồ minh họa | Quan sát khu vực Bản đồ hành trình. | Hiển thị sơ đồ minh họa điểm xuất phát, điểm trải nghiệm và tuyến di chuyển gợi ý. | Hiển thị sơ đồ minh họa và chú giải; trang ghi rõ sơ đồ không phản ánh đường thực tế theo tọa độ. (Hình 1) |
+| TC-JOURNEY-09 | Điều hướng các CTA trên trang | Nhấn các CTA điều hướng ở banner, hành trình đề xuất, thẻ trải nghiệm và cuối trang. | Các CTA đưa người dùng đến khu vực hoặc trang tương ứng. | Các CTA điều hướng hoạt động đúng theo kết quả kiểm thử của người kiểm thử. |
+| TC-JOURNEY-10 | Hiển thị danh sách trải nghiệm gợi ý | Quan sát khu vực Khám phá theo cách riêng – Những miền văn hóa đang chờ bạn. | Mỗi thẻ hiển thị ảnh, vùng miền, tên, mô tả, giá và liên kết Khám phá. | Hiển thị bốn thẻ trải nghiệm với đầy đủ các thông tin trên. (Hình 2) |
+| TC-JOURNEY-11 | Căn chỉnh giá và liên kết Khám phá | Quan sát đồng thời bốn thẻ trải nghiệm trong cùng một hàng. | Dòng giá và liên kết Khám phá của các thẻ được căn thẳng hàng theo chiều ngang, không phụ thuộc độ dài tên hoặc mô tả. | Các dòng giá và liên kết Khám phá nằm ở những cao độ khác nhau. Thẻ Bát Tràng hiển thị 250.000đ/người và Khám phá cao hơn các thẻ còn lại. (Hình 2; BUG-JOURNEY-001) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Hành trình**
+
+![Giao diện tổng thể trang Hành trình](../images/test-evidence/journey/t%E1%BB%95ng%20quan%20H%C3%A0nh%20tr%C3%ACnh.jpeg)
+
+Minh chứng các khu vực hiển thị trên trang, biểu mẫu lập lịch trình, hành trình đề xuất, bản đồ minh họa và các CTA. Test Case liên quan: TC-JOURNEY-01 đến TC-JOURNEY-08.
+
+**Hình 2. Giá và liên kết Khám phá giữa các thẻ trải nghiệm chưa thẳng hàng**
+
+![Lỗi căn chỉnh giá và liên kết Khám phá](../images/test-evidence/journey/l%E1%BB%97i_1%281%29.png)
+
+Các thẻ có cùng chiều cao tổng thể nhưng phần giá và liên kết Khám phá không nằm trên cùng một đường ngang do nội dung tên và mô tả có độ dài khác nhau. Test Case liên quan: TC-JOURNEY-10, TC-JOURNEY-11.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-JOURNEY-001 – Giá và liên kết Khám phá không thẳng hàng giữa các thẻ trải nghiệm
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Khu vực Khám phá theo cách riêng – Những miền văn hóa đang chờ bạn |
+| Test Case liên quan | TC-JOURNEY-11 |
+| Loại lỗi | UI / Layout |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở trang Hành trình, cuộn đến khu vực trải nghiệm gợi ý, quan sát dòng giá và liên kết Khám phá của bốn thẻ trên cùng một hàng. |
+| Kết quả mong đợi | Các dòng giá và liên kết Khám phá được căn thẳng hàng theo chiều ngang giữa các thẻ. |
+| Kết quả thực tế | Dòng giá và liên kết Khám phá của mỗi thẻ nằm ở cao độ khác nhau; ví dụ, giá 250.000đ/người của thẻ Bát Tràng cao hơn các thẻ bên cạnh. |
+| Ảnh hưởng | Bố cục thiếu nhất quán, gây khó khăn khi người dùng quét nhanh thông tin giá và nhận diện vị trí CTA. Không ghi nhận lỗi điều hướng của CTA này. |
+| Hướng khắc phục | Chuẩn hóa bố cục phần nội dung thẻ bằng Flexbox hoặc Grid. Có thể dùng flex-direction: column, cho phần nội dung co giãn và đặt margin-top: auto cho hàng chứa giá và CTA để hàng này nằm ở đáy thẻ. Duy trì cùng khoảng cách và chiều cao trong một hàng thẻ, đồng thời kiểm tra lại khi tên hoặc mô tả dài ngắn khác nhau. |
+| Minh chứng | Hình 2 |
+
+## 6. Kết luận
+
+Trang Hành trình hiển thị các khu vực lập lịch trình và hành trình đề xuất; các CTA điều hướng đã kiểm tra hoạt động đúng. Cần điều chỉnh bố cục thẻ trải nghiệm gợi ý để dòng giá và liên kết Khám phá được căn thẳng hàng, bảo đảm sự nhất quán về giao diện. Sau khi chỉnh sửa, kiểm tra lại cách căn hàng với các thẻ có độ dài nội dung khác nhau.
+
+**Người kiểm thử:** Ngân
