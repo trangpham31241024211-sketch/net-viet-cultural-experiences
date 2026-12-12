@@ -1180,51 +1180,10 @@
             <form id="payment-form" novalidate>
                 <div class="payment-layout">
                     <div class="payment-left">
-                        <section class="payment-card">
+                         <section class="payment-card">
                             <p class="eyebrow">Hoàn tất đặt chỗ</p>
                             <h1 class="payment-title">Thanh toán</h1>
 
-                            <div class="section-heading">
-                                <span class="section-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24">
-                                        <circle cx="12" cy="8" r="4" />
-                                        <path d="M5 20a7 7 0 0 1 14 0" />
-                                    </svg>
-                                </span>
-                                <div>
-                                    <h2>Thông tin người đặt</h2>
-                                    <p>Thông tin liên hệ để gửi vé điện tử và xác nhận lịch trình</p>
-                                </div>
-                            </div>
-
-                            <div class="form-grid">
-                                <div class="field">
-                                    <label for="customer-name">Họ và tên <span class="required">*</span></label>
-                                    <input id="customer-name" name="name" autocomplete="name"
-                                        placeholder="Nhập họ và tên" required>
-                                    <span class="field-error" data-error-for="customer-name"></span>
-                                </div>
-                                <div class="field">
-                                    <label for="customer-phone">Số điện thoại <span class="required">*</span></label>
-                                    <input id="customer-phone" name="phone" inputmode="tel" autocomplete="tel"
-                                        placeholder="090 123 4567" required>
-                                    <span class="field-error" data-error-for="customer-phone"></span>
-                                </div>
-                                <div class="field full">
-                                    <label for="customer-email">Email <span class="required">*</span></label>
-                                    <input id="customer-email" name="email" type="email" autocomplete="email"
-                                        placeholder="example@email.com" required>
-                                    <span class="field-error" data-error-for="customer-email"></span>
-                                </div>
-                                <div class="field full">
-                                    <label for="customer-note">Ghi chú cho đơn hàng</label>
-                                    <textarea id="customer-note" name="note"
-                                        placeholder="Yêu cầu đặc biệt về ăn uống, di chuyển hoặc ngôn ngữ hướng dẫn..."></textarea>
-                                </div>
-                            </div>
-                        </section>
-
-                        <section class="payment-card">
                             <div class="section-heading">
                                 <span class="section-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24">
@@ -1240,7 +1199,7 @@
 
                             <div class="method-list">
                                 <label class="method-option">
-                                    <input type="radio" name="payment-method" value="momo" checked>
+                                    <input type="radio" name="payment-method" value="momo">
                                     <span class="method-symbol" style="color:#a50064">M</span>
                                     <span class="method-copy">
                                         <strong>Ví điện tử MoMo</strong>
@@ -1249,7 +1208,7 @@
                                     <span class="method-radio"></span>
                                 </label>
                                 <label class="method-option">
-                                    <input type="radio" name="payment-method" value="vnpay">
+                                    <input type="radio" name="payment-method" value="vnpay" checked>
                                     <span class="method-symbol" style="color:#1b6ec2">V</span>
                                     <span class="method-copy">
                                         <strong>VNPay QR</strong>
@@ -1436,15 +1395,17 @@
             <div class="nv-modal-summary" id="payment-modal-summary"></div>
             <div class="nv-modal-actions">
                 <button type="button" class="quiet-button" id="payment-modal-close">Đóng</button>
-                <a class="confirm-btn" href="products.html" style="width:auto; min-height:40px; padding:8px 18px;">Khám
-                    phá thêm</a>
+                <a class="confirm-btn" href="profile.html#experiences" style="width:auto; min-height:40px; padding:8px 18px;">Xem trải nghiệm của tôi</a>
             </div>
         </div>
     </div>
 
     <script src="js/products.js"></script>
     <script src="js/cart.js"></script>
+    <script src="js/api.js"></script>
     <script src="js/payment.js"></script>
+
+  <script src="js/layout.js"></script>
 </body>
 
 </html>
