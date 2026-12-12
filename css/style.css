@@ -11775,7 +11775,6 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
     align-items: flex-start;
     gap: 6px;
   }
-
   .home-page .search-grid .field,
   .explore-page .search-field {
     border-right: 0;
@@ -11789,5 +11788,4 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
     flex-direction: column;
     align-items: flex-start;
   }
-}
 }
