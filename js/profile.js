@@ -175,48 +175,49 @@
         return `${parts[0][0]}${parts[parts.length - 1][0]}`.toLocaleUpperCase("vi");
     };
 
-    const avatarRemoveBtn = $("#avatar-remove");
-    const renderAvatar = (dataUrl) => {
-        const name = $("#profile-name")?.value.trim() || "Nguyễn Văn A";
+    const profileForm = $("#profile-form");
+    const profileMessage = $("#profile-message");
+    const profileSubmitButton = profileForm?.querySelector('button[type="submit"]');
+    const avatarFileInput = $("#avatar-file");
+    const linkedButtons = $$("[data-linked-toggle]");
+    const linkedStates = { google: null, facebook: null };
+    const savedProfile = storage.get(KEYS.profile);
+    const cityInput = profileForm?.elements.namedItem("city");
+    let profileAvatarUrl = null;
+    let profileApiReady = false;
+    let profileBusy = false;
+
+    if (cityInput && typeof savedProfile?.city === "string") {
+        cityInput.value = savedProfile.city;
+    }
+
+    const renderAvatar = (avatarUrl) => {
+        const name = $("#profile-name")?.value.trim() || "";
         const initials = getInitials(name);
         $$("[data-avatar-initials]").forEach((el) => {
-            if (dataUrl) {
+            if (avatarUrl) {
                 el.textContent = "";
-                el.style.backgroundImage = `url("${dataUrl}")`;
+                el.style.backgroundImage = `url("${avatarUrl}")`;
             } else {
                 el.style.backgroundImage = "";
                 el.textContent = initials;
             }
         });
-        if (avatarRemoveBtn) avatarRemoveBtn.hidden = !dataUrl;
     };
 
     const syncIdentity = () => {
-        const name = $("#profile-name")?.value.trim() || "Nguyễn Văn A";
+        const name = $("#profile-name")?.value.trim() || "";
         const email = $("#profile-email")?.value.trim() || "";
-        $$("[data-profile-name]").forEach((el) => { el.textContent = name; });
+        $$("[data-profile-name]").forEach((el) => { el.textContent = name || "Thành viên"; });
         const settingsEmail = $("[data-settings-email]");
         if (settingsEmail) {
             settingsEmail.textContent = email
                 ? `${email} · Dùng để nhận thông tin tài khoản.`
                 : "Chưa cập nhật email.";
         }
-        renderAvatar(storage.get(KEYS.avatar));
+        renderAvatar(profileAvatarUrl ? apiAssetUrl(profileAvatarUrl) : null);
     };
 
-    const profileForm = $("#profile-form");
-    const profileMessage = $("#profile-message");
-    const profileFields = ["name", "email", "phone", "birthday", "gender", "city", "address"];
-    const savedProfile = storage.get(KEYS.profile);
-
-    if (savedProfile && typeof savedProfile === "object") {
-        profileFields.forEach((field) => {
-            const input = profileForm?.elements.namedItem(field);
-            if (input && typeof savedProfile[field] === "string") {
-                input.value = savedProfile[field];
-            }
-        });
-    }
     syncIdentity();
 
     const birthdayInput = $("#profile-birthday");
@@ -230,22 +231,101 @@
         if (e.target.matches("input, select")) syncIdentity();
     });
 
-    profileForm?.addEventListener("submit", (e) => {
-        e.preventDefault();
-        if (!profileForm.reportValidity()) return;
+    const renderLinkedAccounts = () => {
+        linkedButtons.forEach((button) => {
+            const provider = button.dataset.linkedToggle;
+            const linked = linkedStates[provider];
+            const status = $(`[data-linked-status="${provider}"]`);
 
-        const data = {};
-        profileFields.forEach((field) => {
-            data[field] = String(profileForm.elements.namedItem(field).value).trim();
+            if (status) {
+                status.textContent = typeof linked === "boolean"
+                    ? (linked ? "Đã liên kết (mô phỏng)." : "Chưa liên kết.")
+                    : "Chưa tải được trạng thái.";
+            }
+            button.textContent = linked ? "Hủy liên kết mô phỏng" : "Mô phỏng liên kết";
+            button.setAttribute("aria-pressed", String(linked === true));
+            button.disabled = !profileApiReady || profileBusy || typeof linked !== "boolean";
         });
-        if (storage.set(KEYS.profile, data)) {
-            syncIdentity();
-            if (profileMessage) profileMessage.textContent = "Đã lưu thay đổi vào lúc " + new Date().toLocaleTimeString("vi-VN");
-            showToast("Hồ sơ cá nhân đã được cập nhật.");
+    };
+
+    const renderApiActions = () => {
+        if (profileSubmitButton) profileSubmitButton.disabled = !profileApiReady || profileBusy;
+        if (avatarFileInput) avatarFileInput.disabled = !profileApiReady || profileBusy;
+        renderLinkedAccounts();
+    };
+
+    const applyProfile = (profile) => {
+        const setField = (name, value) => {
+            const field = profileForm?.elements.namedItem(name);
+            if (field) field.value = typeof value === "string" ? value : "";
+        };
+        const genderValues = {
+            Nam: "male",
+            male: "male",
+            Nữ: "female",
+            female: "female",
+            Khác: "other",
+            other: "other"
+        };
+
+        setField("name", profile.full_name);
+        setField("email", profile.email);
+        setField("phone", profile.phone);
+        setField("birthday", typeof profile.date_of_birth === "string" ? profile.date_of_birth.slice(0, 10) : "");
+        setField("gender", genderValues[profile.gender] || "");
+        setField("address", profile.address);
+
+        profileAvatarUrl = typeof profile.avatar_url === "string" ? profile.avatar_url : null;
+        linkedStates.google = typeof profile.google_linked === "boolean" ? profile.google_linked : null;
+        linkedStates.facebook = typeof profile.facebook_linked === "boolean" ? profile.facebook_linked : null;
+        syncIdentity();
+        renderLinkedAccounts();
+    };
+
+    profileForm?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!profileApiReady || !profileForm.reportValidity()) return;
+
+        const value = (name) => String(profileForm.elements.namedItem(name)?.value || "").trim();
+        const gender = value("gender");
+        const payload = {
+            full_name: value("name"),
+            phone: value("phone") || null,
+            date_of_birth: value("birthday") || null,
+            gender: gender && gender !== "undisclosed" ? gender : null,
+            address: value("address") || null
+        };
+
+        profileBusy = true;
+        renderApiActions();
+        try {
+            const result = await apiRequest("/users/profile", {
+                method: "PUT",
+                body: JSON.stringify(payload)
+            });
+            if (!result?.data) throw new Error("Máy chủ không trả về hồ sơ đã cập nhật.");
+
+            applyProfile(result.data);
+            const citySaved = storage.set(KEYS.profile, { city: value("city") });
+            if (profileMessage) {
+                profileMessage.textContent = citySaved
+                    ? "Hồ sơ đã lưu trên máy chủ. Tỉnh / Thành phố chỉ lưu trên thiết bị này."
+                    : "Hồ sơ đã lưu trên máy chủ, nhưng không thể lưu Tỉnh / Thành phố trên thiết bị.";
+            }
+            showToast(citySaved
+                ? "Hồ sơ cá nhân đã được cập nhật."
+                : "Hồ sơ đã cập nhật; không lưu được Tỉnh / Thành phố trên thiết bị.");
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Không thể cập nhật hồ sơ.";
+            if (profileMessage) profileMessage.textContent = message;
+            showToast(message);
+        } finally {
+            profileBusy = false;
+            renderApiActions();
         }
     });
 
-    $("#avatar-file")?.addEventListener("change", (e) => {
+    avatarFileInput?.addEventListener("change", async (e) => {
         const [file] = e.target.files || [];
         if (!file) return;
 
@@ -254,30 +334,91 @@
             showToast("Vui lòng chọn ảnh định dạng JPG, PNG hoặc WebP.");
             return;
         }
-        if (file.size > 3 * 1024 * 1024) {
+        if (file.size > 2 * 1024 * 1024) {
             e.target.value = "";
-            showToast("Ảnh đại diện cần có dung lượng tối đa 3 MB.");
+            showToast("Ảnh đại diện cần có dung lượng tối đa 2 MB.");
             return;
         }
 
-        const reader = new FileReader();
-        reader.onload = () => {
-            if (typeof reader.result === "string" && storage.set(KEYS.avatar, reader.result)) {
-                renderAvatar(reader.result);
-                showToast("Đã cập nhật ảnh đại diện.");
+        const formData = new FormData();
+        formData.append("avatar", file);
+        profileBusy = true;
+        renderApiActions();
+        try {
+            const result = await apiRequest("/users/avatar", {
+                method: "POST",
+                body: formData
+            });
+            if (typeof result?.data?.avatar_url !== "string") {
+                throw new Error("Máy chủ không trả về đường dẫn ảnh đại diện.");
             }
-        };
-        reader.readAsDataURL(file);
+            profileAvatarUrl = result.data.avatar_url;
+            renderAvatar(apiAssetUrl(profileAvatarUrl));
+            showToast("Đã cập nhật ảnh đại diện.");
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Không thể tải ảnh đại diện lên.";
+            showToast(message);
+        } finally {
+            avatarFileInput.value = "";
+            profileBusy = false;
+            renderApiActions();
+        }
     });
 
-    avatarRemoveBtn?.addEventListener("click", () => {
-        storage.remove(KEYS.avatar);
-        const fileInput = $("#avatar-file");
-        if (fileInput) fileInput.value = "";
-        renderAvatar(null);
-        showToast("Đã gỡ ảnh đại diện.");
+    linkedButtons.forEach((button) => {
+        button.addEventListener("click", async () => {
+            const provider = button.dataset.linkedToggle;
+            const current = linkedStates[provider];
+            if (typeof current !== "boolean") return;
+
+            profileBusy = true;
+            renderApiActions();
+            try {
+                const result = await apiRequest("/users/linked-accounts", {
+                    method: "PATCH",
+                    body: JSON.stringify({ provider, linked: !current })
+                });
+                if (typeof result?.data?.linked !== "boolean") {
+                    throw new Error("Máy chủ không trả về trạng thái liên kết.");
+                }
+                linkedStates[provider] = result.data.linked;
+                renderLinkedAccounts();
+                showToast("Đã cập nhật trạng thái liên kết mô phỏng.");
+            } catch (error) {
+                const message = error instanceof Error ? error.message : "Không thể cập nhật trạng thái liên kết.";
+                showToast(message);
+            } finally {
+                profileBusy = false;
+                renderApiActions();
+            }
+        });
     });
-    
+
+    const loadProfile = async () => {
+        renderApiActions();
+        if (profileMessage) profileMessage.textContent = "Đang tải hồ sơ từ tài khoản…";
+        try {
+            if (!localStorage.getItem("netviet_token")) {
+                if (profileMessage) profileMessage.textContent = "Vui lòng đăng nhập để tải và cập nhật hồ sơ.";
+                return;
+            }
+
+            const result = await apiRequest("/users/profile");
+            if (!result?.data) throw new Error("Máy chủ không trả về dữ liệu hồ sơ.");
+            applyProfile(result.data);
+            profileApiReady = true;
+            renderApiActions();
+            if (profileMessage) {
+                profileMessage.textContent = "Hồ sơ đã kết nối với tài khoản. Tỉnh / Thành phố chỉ lưu trên thiết bị này.";
+            }
+        } catch (error) {
+            const message = error instanceof Error ? error.message : "Không thể tải hồ sơ.";
+            if (profileMessage) profileMessage.textContent = message;
+            showToast(message);
+        }
+    };
+
+    void loadProfile();
 
     /* ------------------------------------------------------------
        4. Settings
