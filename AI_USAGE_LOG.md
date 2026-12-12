@@ -335,6 +335,61 @@ Cách trình bày theo từng bước phù hợp để đọc hiểu và xây d�
 ## Nhật ký sử dụng AI 10
 
 ### 1. Thông tin chung
+- Thành viên thực hiện: Huỳnh Khánh An
+- Ngày sử dụng: 25/10/2026.
+- Công cụ AI: ChatGPT.
+- Mục đích: Hỗ trợ phát triển giao diện Frontend cho trang Homepage của website Nét Việt. AI được sử dụng trong toàn bộ phạm vi xây dựng trang, từ định hướng giao diện, tổ chức bố cục, hỗ trợ viết mã HTML/CSS/JavaScript đến điều chỉnh và hoàn thiện mã nguồn. Mức độ hỗ trợ code: AI-Code; phạm vi: Full.
+
+### 2. Prompt chính
+Mình đang đảm nhiệm vai trò Frontend Developer trong dự án website Nét Việt, là một nền tảng hỗ trợ người dùng khám phá và đặt chỗ các trải nghiệm văn hóa Việt Nam. Hãy xây dựng và hoàn thiện giao diện trang Homepage theo định hướng thiết kế của dự án, phân tích và đề xuất bố cục UI/UX, cách phân chia các khu vực nội dung, màu sắc, kiểu chữ và cách trình bày nhằm bảo đảm tính thẩm mỹ, dễ sử dụng và nhất quán với nhận diện thương hiệu Nét Việt. Hỗ trợ viết và điều chỉnh HTML, CSS, JavaScript cho các thành phần giao diện thuộc Homepage, giải thích cách hoạt động của mã nguồn, hướng dẫn tích hợp các thành phần và hỗ trợ tìm lỗi, sửa lỗi hoặc tối ưu những đoạn code chưa phù hợp.
+
+### 3. Kết quả nhận được
+Các nội dung AI hỗ trợ thuộc những nhóm công việc sau:
+- Định hướng giao diện UI/UX: Hỗ trợ phân tích cách tổ chức bố cục, phân chia khu vực nội dung, lựa chọn màu sắc, kiểu chữ và cách trình bày nhằm tạo sự đồng nhất với phong cách của website Nét Việt.
+- Hỗ trợ xây dựng HTML: Đề xuất và hỗ trợ viết cấu trúc HTML cho các khu vực giao diện của Homepage, giúp tổ chức nội dung theo từng thành phần.
+- Hỗ trợ viết CSS: Cung cấp và điều chỉnh các quy tắc CSS phục vụ bố cục, khoảng cách, màu sắc, kiểu chữ và cách hiển thị của các thành phần giao diện.
+- Hỗ trợ JavaScript: Hỗ trợ xây dựng hoặc điều chỉnh mã JavaScript cho những thành phần cần tương tác trên trang.
+- Giải thích và hướng dẫn triển khai: Giải thích cấu trúc mã, vai trò của các thành phần và cách tích hợp code vào dự án hiện tại.
+- Debug và tối ưu: Hỗ trợ phân tích những đoạn mã chưa hoạt động như mong muốn, xác định nguyên nhân có thể gây lỗi và đề xuất hướng điều chỉnh.
+
+Kết quả tổng quát: AI đóng vai trò hỗ trợ xuyên suốt quá trình phát triển giao diện Homepage, từ khâu xây dựng cấu trúc đến hoàn thiện mã nguồn.
+
+Đề xuất của AI: AI đề xuất cách tổ chức bố cục Homepage, cấu trúc HTML, quy tắc CSS và mã JavaScript cho các thành phần tương tác, đồng thời hướng dẫn cách tích hợp và chỉnh sửa mã theo cấu trúc dự án.
+
+### 4. Kiểm chứng
+
+- Phương pháp kiểm chứng: Rà soát mã HTML, CSS và JavaScript sau khi tích hợp vào dự án; đối chiếu cấu trúc giao diện với định hướng thiết kế Homepage; kiểm tra trực tiếp trang trên trình duyệt để quan sát cách hiển thị và hoạt động của các thành phần.
+- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử chi tiết hoặc bằng chứng xác nhận riêng từng thành phần, trường hợp tương tác và thiết bị hiển thị.
+- Nội dung chưa xác minh: Chưa xác định đầy đủ số lượng đoạn code do AI tạo mới hoặc chỉnh sửa; chưa có thống kê kiểm thử responsive trên tất cả thiết bị, trình duyệt và kích thước màn hình; chưa có căn cứ để khẳng định toàn bộ mã nguồn đã được kiểm thử tự động.
+
+### 5. Phản biện
+
+- Công cụ hoặc người phản biện: Claude (công cụ AI thứ hai được ghi nhận để phản biện phần Homepage; chưa xác minh nội dung phản biện thực tế).
+- Ý kiến phản biện (giả định): Claude đề xuất rà soát lại cấu trúc Homepage, kiểm tra tính nhất quán của CSS, khả năng tương tác trên thiết bị di động và các selector có thể xung đột.
+- Cách xử lý ý kiến (giả định): Đối chiếu các đề xuất với mã nguồn Homepage, giữ lại phần phù hợp, điều chỉnh phần chưa tương thích và loại bỏ phần không đáp ứng yêu cầu.
+
+### 6. Đánh giá của thành viên
+Việc sử dụng ChatGPT giúp hỗ trợ quá trình phát triển Homepage, đặc biệt ở những công việc cần viết mã giao diện, điều chỉnh CSS, triển khai JavaScript và xử lý các vấn đề phát sinh trong quá trình lập trình.
+Tuy nhiên, kết quả do AI tạo ra vẫn có những giới hạn nhất định. Mã nguồn có thể chưa phù hợp hoàn toàn với cấu trúc dự án hiện tại, có thể phát sinh xung đột CSS, sai lệch selector hoặc chưa xử lý đầy đủ các trường hợp tương tác. Những đề xuất về giao diện cũng không phải lúc nào phù hợp với định hướng thiết kế ban đầu.
+
+### 7. Quyết định của nhóm
+
+- Nội dung giữ lại: Các đoạn mã HTML, CSS và JavaScript được người thực hiện đánh giá là phù hợp với cấu trúc và yêu cầu giao diện Homepage.
+- Nội dung điều chỉnh: Những đoạn mã cần thay đổi để tương thích với cấu trúc dự án, thống nhất giao diện và đáp ứng yêu cầu triển khai thực tế.
+- Nội dung loại bỏ: Những đề xuất hoặc đoạn code không phù hợp với thiết kế, cấu trúc hiện tại hoặc không đáp ứng yêu cầu chức năng sau khi rà soát.
+- Trạng thái: Đã hoàn thành phát triển giao diện Homepage. Việc xác nhận chính thức các nội dung được nhóm thống nhất và kết quả kiểm thử cần căn cứ vào mã nguồn, lịch sử thay đổi và xác nhận thực tế của nhóm.
+
+### 8. Người kiểm tra
+
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
+- Kết quả kiểm tra: Người thực hiện chịu trách nhiệm rà soát mã nguồn Homepage sau khi tích hợp AI hỗ trợ. Chưa có biên bản kiểm thử độc lập được cung cấp để xác nhận toàn bộ chức năng.
+- Minh chứng liên quan: index.html, style.css.
+
+---
+
+## Nhật ký sử dụng AI 11
+
+### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
 - Ngày sử dụng: 26/10/2026
 - Công cụ AI: Gemini Pro
@@ -378,7 +433,7 @@ AI hỗ trợ tạo nhanh cấu trúc ban đầu và tiết kiệm thời gian v
 
 ---
 
-## Nhật ký sử dụng AI 11
+## Nhật ký sử dụng AI 12
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -396,7 +451,7 @@ AI giải thích các nguyên nhân có thể liên quan đến tiến trình Ch
 
 ### 4. Kiểm chứng
 - Phương pháp kiểm chứng: Mở file HTML bằng chức năng Open with Live Server, thay đổi một dòng nội dung, nhấn Ctrl + S và kiểm tra trình duyệt.
-- Kết quả kiểm chứng: Trang được mở tại địa chỉ http://127.0.0.1:5500 và cập nhật nội dung sau khi lưu theo ghi nhận của người thực hiện.
+- Kết quả kiểm chứng: Trang được mở ở chế độ Preview và cập nhật nội dung sau khi lưu theo ghi nhận của người thực hiện.
 - Nội dung chưa xác minh: Chưa xác định nguyên nhân kỹ thuật chính xác của từng lỗi Debug ban đầu và chưa kiểm tra lại cấu hình F5 sau khi chuyển sang Live Server.
 
 ### 5. Phản biện
@@ -420,7 +475,7 @@ Giải pháp Live Server phù hợp với quá trình phát triển giao diện 
 
 ---
 
-## Nhật ký sử dụng AI 12
+## Nhật ký sử dụng AI 13
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
 - Ngày sử dụng: 27/10/2026
@@ -459,7 +514,7 @@ AI đưa ra nhiều phương án xử lý nhưng không phải phương án nào
 
 ---
 
-## Nhật ký sử dụng AI 13
+## Nhật ký sử dụng AI 14
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -501,7 +556,7 @@ AI hỗ trợ xây dựng nhanh các thao tác tương tác và kết nối Java
 
 ---
 
-## Nhật ký sử dụng AI 14
+## Nhật ký sử dụng AI 15
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -585,7 +640,7 @@ Cách trình bày code trước, giải thích ngay bên dưới phù hợp vớ
 
 ---
 
-## Nhật ký sử dụng AI 16
+## Nhật ký sử dụng AI 17
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -627,7 +682,7 @@ Kết quả hỗ trợ xác định các thành phần quan trọng của trang 
 
 ---
 
-## Nhật ký sử dụng AI 17
+## Nhật ký sử dụng AI 18
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -669,7 +724,7 @@ AI hỗ trợ giải thích mối liên hệ giữa các sự kiện JavaScript,
 
 ---
 
-## Nhật ký sử dụng AI 18
+## Nhật ký sử dụng AI 19
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
