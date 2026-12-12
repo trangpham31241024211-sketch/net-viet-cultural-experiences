@@ -54,32 +54,62 @@
     /* ------------------------------------------------------------
        2. Mode Switching (Login / Register)
     ------------------------------------------------------------ */
-    const getModeFromUrl = () =>
-        new URLSearchParams(window.location.search).get("mode") === "register" ? "register" : "login";
-
-    const setMode = (mode, updateHistory = false) => {
-        const activeMode = mode === "register" ? "register" : "login";
-
-        views.forEach((view) => {
-            view.hidden = view.dataset.authView !== activeMode;
-        });
-        modeTabs.forEach((tab) => {
-            tab.setAttribute("aria-selected", String(tab.dataset.authMode === activeMode));
-        });
-
-        clearAllErrors(loginForm);
-        clearAllErrors(registerForm);
-        setFeedback(loginFeedback, "");
-        setFeedback(registerFeedback, "");
-
-        document.title = activeMode === "register" ? "Tạo tài khoản | Nét Việt" : "Đăng nhập | Nét Việt";
-
-        if (updateHistory) {
-            const url = new URL(window.location.href);
-            url.searchParams.set("mode", activeMode);
-            window.history.pushState({ mode: activeMode }, "", url);
-        }
-    };
+    const artImg = $(".auth-art > img");
+   const artKicker = $(".auth-art-kicker");
+   const artHeading = $(".auth-art h1");
+   const artDesc = $(".auth-art-description");
+   const artNote = $(".auth-art-note");
+   const ART_CONTENT = {
+       customer: {
+           img: "images/about-landscape.jpg",
+           kicker: "Hành trình chạm đến bản sắc",
+           heading: "Mỗi vùng đất,<br><em>một câu chuyện.</em>",
+           desc: "Gặp gỡ con người bản địa, tự tay trải nghiệm làng nghề và khám phá những câu chuyện làm nên vẻ đẹp văn hóa Việt Nam.",
+           note: "Đi để hiểu. Trải nghiệm để nhớ."
+       },
+       admin: {
+           img: "images/about-heritage.jpg",
+           kicker: "HỆ THỐNG QUẢN TRỊ NÉT VIỆT",
+           heading: "Quản trị<br><em>Nét Việt</em>",
+           desc: "Quản lý đặt chỗ, lịch tổ chức, nội dung và vận hành toàn bộ hệ thống Nét Việt.",
+           note: "“Kết nối trải nghiệm Việt một cách bền vững.”"
+       }
+   };
+   const getModeFromUrl = () => {
+       const m = new URLSearchParams(window.location.search).get("mode");
+       if (m === "register" || m === "admin") return m;
+       return "login";
+   };
+   const setMode = (mode, updateHistory = false) => {
+       const activeMode = (mode === "register" || mode === "admin") ? mode : "login";
+       views.forEach((view) => {
+           view.hidden = view.dataset.authView !== activeMode;
+       });
+       modeTabs.forEach((tab) => {
+           tab.setAttribute("aria-selected", String(tab.dataset.authMode === activeMode));
+       });
+       // Đổi ảnh & nội dung cột bên trái khi chuyển sang Admin
+       const art = activeMode === "admin" ? ART_CONTENT.admin : ART_CONTENT.customer;
+       if (artImg) artImg.src = art.img;
+       if (artKicker) artKicker.textContent = art.kicker;
+       if (artHeading) artHeading.innerHTML = art.heading;
+       if (artDesc) artDesc.textContent = art.desc;
+       if (artNote) artNote.textContent = art.note;
+       clearAllErrors(loginForm);
+       clearAllErrors(registerForm);
+       clearAllErrors($("#admin-login-form"));
+       setFeedback(loginFeedback, "");
+       setFeedback(registerFeedback, "");
+       setFeedback($("#admin-feedback"), "");
+       if (activeMode === "register") document.title = "Tạo tài khoản | Nét Việt";
+       else if (activeMode === "admin") document.title = "Đăng nhập quản trị | Nét Việt";
+       else document.title = "Đăng nhập | Nét Việt";
+       if (updateHistory) {
+           const url = new URL(window.location.href);
+           url.searchParams.set("mode", activeMode);
+           window.history.pushState({ mode: activeMode }, "", url);
+       }
+   };
 
     modeTriggers.forEach((trigger) => {
         trigger.addEventListener("click", (e) => {
@@ -292,6 +322,7 @@ loginForm?.addEventListener('submit', async (event) => {
         resetModal.hidden = false;
         resetEmail?.focus();
     });
+    registerConfirm?.addEventListener("input", checkPasswordMatch);
 
     resetCancel?.addEventListener("click", closeResetModal);
     resetModal?.addEventListener("click", (e) => {
@@ -315,4 +346,53 @@ loginForm?.addEventListener('submit', async (event) => {
             true
         );
     });
+      /* ------------------------------------------------------------
+      8. Admin Login Form
+   ------------------------------------------------------------ */
+   const adminForm = $("#admin-login-form");
+   const adminEmail = $("#admin-email");
+   const adminPassword = $("#admin-password");
+   const adminFeedback = $("#admin-feedback");
+   adminForm?.addEventListener("input", (e) => {
+       if (e.target.matches("input")) setFieldError(e.target, "");
+   });
+   $("#btn-admin-2fa")?.addEventListener("click", () => {
+       setFeedback(adminFeedback, "Tính năng xác thực hai bước (2FA) đang ở chế độ mô phỏng bảo mật.", true);
+   });
+   adminForm?.addEventListener("submit", async (e) => {
+       e.preventDefault();
+       setFeedback(adminFeedback, "");
+       const emailVal = adminEmail?.value.trim() || "";
+       const passVal = adminPassword?.value || "";
+       let hasError = false;
+       if (!isValidEmail(emailVal)) {
+           setFieldError(adminEmail, "Vui lòng nhập email quản trị hợp lệ.");
+           hasError = true;
+       }
+       if (!passVal) {
+           setFieldError(adminPassword, "Vui lòng nhập mật khẩu.");
+           hasError = true;
+       }
+       if (hasError) return;
+       if (typeof apiRequest !== "function") {
+           setFeedback(adminFeedback, "Chưa kết nối được js/api.js hoặc máy chủ Backend.", false);
+           return;
+       }
+       try {
+           const result = await apiRequest("/auth/login", {
+               method: "POST",
+               body: JSON.stringify({ email: emailVal, password: passVal })
+           });
+           if (result.data?.user?.role !== "admin") {
+               setFeedback(adminFeedback, "Tài khoản này không có quyền Quản trị viên (Admin)!", false);
+               return;
+           }
+           localStorage.setItem("netviet_token", result.data.token);
+           localStorage.setItem("netviet_user", JSON.stringify(result.data.user));
+           alert("Đăng nhập quản trị thành công!");
+           window.location.href = "admin.html";
+       } catch (err) {
+           setFeedback(adminFeedback, err.message, false);
+       }
+   });
 })();

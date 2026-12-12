@@ -1,0 +1,2714 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Nét Việt Admin Center | Tổng quan hệ thống</title>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+ <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+ <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+ <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-body">
+ <!-- SIDEBAR TRÁI -->
+ <aside class="ad-sidebar" id="ad-sidebar">
+   <div>
+     <a href="index.html" class="ad-brand">
+       <img src="images/logo-icon.jpg" alt="Nét Việt">
+       <div>
+         <strong>Nét Việt</strong>
+         <span>ADMIN CENTER</span>
+       </div>
+     </a>
+     <nav class="ad-nav" aria-label="Menu quản trị">
+       <div class="ad-nav-group">
+         <div class="ad-nav-title">Tổng quan</div>
+         <button type="button" class="ad-nav-item active" data-section="dashboard">
+           <i class="fa-solid fa-table-cells-large"></i> Dashboard
+         </button>
+       </div>
+       <div class="ad-nav-group">
+         <div class="ad-nav-title">Vận hành trải nghiệm</div>
+         <button type="button" class="ad-nav-item" data-section="experiences">
+           <i class="fa-regular fa-flag"></i> Quản lý trải nghiệm
+         </button>
+         <button type="button" class="ad-nav-item" data-section="schedules">
+           <i class="fa-regular fa-calendar-days"></i> Quản lý lịch &amp; sức chứa
+         </button>
+         <button type="button" class="ad-nav-item" data-section="bookings">
+           <i class="fa-regular fa-file-lines"></i> Quản lý booking
+         </button>
+         <button type="button" class="ad-nav-item" data-section="payments">
+           <i class="fa-regular fa-credit-card"></i> Quản lý thanh toán
+         </button>
+       </div>
+       <div class="ad-nav-group">
+         <div class="ad-nav-title">Nội dung &amp; Tương tác</div>
+         <button type="button" class="ad-nav-item" data-section="contents">
+           <i class="fa-regular fa-newspaper"></i> Nội dung website
+         </button>
+         <button type="button" class="ad-nav-item" data-section="reviews">
+           <i class="fa-regular fa-star"></i> Kiểm duyệt đánh giá
+         </button>
+         <button type="button" class="ad-nav-item" data-section="quizzes">
+           <i class="fa-solid fa-puzzle-piece"></i> Hành trình giải mã
+         </button>
+       </div>
+       <div class="ad-nav-group">
+         <div class="ad-nav-title">Kinh doanh</div>
+         <button type="button" class="ad-nav-item" data-section="vouchers">
+           <i class="fa-solid fa-ticket"></i> Mã giảm giá
+         </button>
+       </div>
+     </nav>
+   </div>
+   <div class="ad-sidebar-foot">
+     <div class="ad-user-mini">
+       <div class="ad-avatar-circle" id="ad-avatar-letter">A</div>
+       <div>
+         <strong id="ad-admin-name">Admin</strong>
+         <small>Quản trị viên</small>
+       </div>
+     </div>
+     <button type="button" class="ad-logout-icon" id="ad-logout-btn" title="Đăng xuất">
+       <i class="fa-solid fa-right-from-bracket"></i>
+     </button>
+   </div>
+ </aside>
+ <!-- KHUNG NỘI DUNG BÊN PHẢI -->
+ <div class="ad-main-wrap">
+   <!-- Top Bar -->
+   <header class="ad-topbar">
+     <div class="ad-topbar-left">
+       <button type="button" class="ad-menu-btn" id="ad-menu-toggle" aria-label="Mở menu">
+         <i class="fa-solid fa-bars"></i>
+       </button>
+       <div class="ad-search-box">
+         <i class="fa-solid fa-magnifying-glass" style="color:#85938b;"></i>
+         <input type="search" id="ad-global-search" placeholder="Tìm booking, trải nghiệm, khách hàng...">
+         <span class="ad-kbd">Ctrl + K</span>
+       </div>
+     </div>
+     <div class="ad-topbar-right">
+       <button type="button" class="ad-top-icon" title="Trợ giúp"><i class="fa-regular fa-circle-question"></i></button>
+       <button type="button" class="ad-top-icon" title="Thông báo">
+         <i class="fa-regular fa-bell"></i>
+         <span class="ad-badge-dot">3</span>
+       </button>
+       <div style="display:flex; align-items:center; gap:8px; font-size:0.86rem; font-weight:700;">
+         <div class="ad-avatar-circle" style="width:30px; height:30px; font-size:0.78rem;">A</div>
+         <span>Admin</span>
+       </div>
+     </div>
+   </header>
+   <!-- NỘI DUNG DASHBOARD -->
+   <main class="ad-content">
+     <!-- View chính: Dashboard -->
+     <section id="section-dashboard">
+       <div class="ad-page-head">
+         <div>
+           <h1><i class="fa-solid fa-table-cells-large" style="color:var(--ad-green); font-size:1.35rem;"></i> Tổng quan hệ thống</h1>
+           <p>Trung tâm theo dõi và điều hành các hoạt động của Nét Việt.</p>
+         </div>
+         <div class="ad-head-controls">
+           <select class="ad-select" id="ad-period-select" aria-label="Khoảng thời gian">
+             <option value="7">7 ngày gần nhất</option>
+             <option value="30" selected>30 ngày gần nhất</option>
+             <option value="90">90 ngày gần nhất</option>
+           </select>
+           <button type="button" class="ad-btn-outline" id="ad-refresh-btn">
+             <i class="fa-solid fa-rotate-right"></i> Làm mới
+           </button>
+         </div>
+       </div>
+       <div class="ad-subtabs-row">
+         <div class="ad-pill-tabs">
+           <button type="button" class="ad-pill-tab" data-subtab="ops">
+             <i class="fa-solid fa-sliders"></i> Tổng quan vận hành
+           </button>
+           <button type="button" class="ad-pill-tab active" data-subtab="analytics">
+             <i class="fa-solid fa-chart-column"></i> Phân tích &amp; hiệu suất
+           </button>
+         </div>
+         <span class="ad-update-note"><i class="fa-regular fa-clock"></i> Dữ liệu minh họa · Cập nhật 01/12/2026</span>
+       </div>
+       <!-- Hàng 1: 4 thẻ KPI -->
+       <div class="ad-kpi-grid" id="ad-kpi-grid"></div>
+       <!-- Hàng 2: Biểu đồ doanh thu + Trạng thái booking -->
+       <div class="ad-grid-charts">
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-solid fa-chart-area" style="color:var(--ad-green);"></i> Phân tích doanh thu theo thời gian</h2>
+               <p>Theo dõi mức biến động và kết quả doanh thu theo từng giai đoạn.</p>
+             </div>
+             <div class="ad-range-pills" id="ad-chart-ranges">
+               <button type="button" class="ad-range-pill" data-days="7">7 ngày</button>
+               <button type="button" class="ad-range-pill active" data-days="30">30 ngày</button>
+               <button type="button" class="ad-range-pill" data-days="90">90 ngày</button>
+             </div>
+           </div>
+           <div id="ad-revenue-chart"></div>
+           <div class="ad-chart-metrics" id="ad-revenue-summary"></div>
+         </article>
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-regular fa-calendar-check" style="color:var(--ad-green);"></i> Cơ cấu trạng thái booking</h2>
+               <p id="ad-status-subtitle">186 booking trong 30 ngày gần nhất.</p>
+             </div>
+           </div>
+           <div class="ad-donut-wrap" id="ad-status-donut"></div>
+         </article>
+       </div>
+       <!-- Hàng 3: Top 5 trải nghiệm + Booking theo khu vực -->
+       <div class="ad-grid-mid">
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-regular fa-flag" style="color:var(--ad-green);"></i> Top 5 trải nghiệm được đặt nhiều</h2>
+               <p>Xếp theo số booking trong 30 ngày gần nhất.</p>
+             </div>
+           </div>
+           <div id="ad-top-experiences"></div>
+         </article>
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-regular fa-map" style="color:var(--ad-green);"></i> Cơ cấu booking theo khu vực</h2>
+               <p>Phân bổ booking theo vùng miền.</p>
+             </div>
+           </div>
+           <div class="ad-donut-wrap" id="ad-region-donut"></div>
+         </article>
+       </div>
+       <!-- Hàng 4: Mã giảm giá + Hành trình giải mã -->
+       <div class="ad-grid-half">
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-solid fa-ticket" style="color:var(--ad-green);"></i> Hiệu quả mã giảm giá</h2>
+               <p>Theo dõi mã đang được sử dụng nhiều.</p>
+             </div>
+             <a href="#vouchers" class="ad-card-link" data-jump="vouchers">Xem tất cả →</a>
+           </div>
+           <div class="ad-table-wrap">
+             <table class="ad-table">
+               <thead>
+                 <tr><th>Mã ưu đãi</th><th>Giá trị</th><th>Lượt dùng</th><th>Trạng thái</th></tr>
+               </thead>
+               <tbody id="ad-vouchers-body"></tbody>
+             </table>
+           </div>
+         </article>
+         <article class="ad-card">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-solid fa-puzzle-piece" style="color:var(--ad-green);"></i> Hiệu suất hành trình giải mã</h2>
+               <p>Thống kê lượt tham gia và mức độ hoàn thành thử thách giải mã.</p>
+             </div>
+             <a href="#quizzes" class="ad-card-link" data-jump="quizzes">Xem tất cả →</a>
+           </div>
+           <div class="ad-quiz-stats" id="ad-quiz-stats"></div>
+           <div style="font-size:0.84rem; font-weight:700; margin-bottom:10px;">Hình thức thử thách được tương tác nhiều</div>
+           <div id="ad-quiz-types"></div>
+         </article>
+       </div>
+       <!-- Hàng 5: Hiệu quả nội dung website -->
+       <article class="ad-card" style="margin-bottom:18px;">
+         <div class="ad-card-head">
+           <div>
+             <h2><i class="fa-regular fa-newspaper" style="color:var(--ad-green);"></i> Hiệu quả nội dung website</h2>
+           </div>
+           <a href="#contents" class="ad-card-link" data-jump="contents">Xem tất cả →</a>
+         </div>
+         <div class="ad-notice-item">
+           <div class="ad-kpi-icon green"><i class="fa-regular fa-file-lines"></i></div>
+           <div><strong style="display:block; font-size:0.88rem;">6 bài viết đang chờ xuất bản</strong><small style="color:var(--ad-muted);">Ưu tiên nội dung văn hóa và hướng dẫn trải nghiệm.</small></div>
+         </div>
+         <div class="ad-notice-item">
+           <div class="ad-kpi-icon gold"><i class="fa-regular fa-star"></i></div>
+           <div><strong style="display:block; font-size:0.88rem;">5 đánh giá chờ kiểm duyệt</strong><small style="color:var(--ad-muted);">Đảm bảo nội dung hiển thị phù hợp và hữu ích.</small></div>
+         </div>
+         <div class="ad-notice-warn">
+           <i class="fa-solid fa-circle-info"></i> Các chỉ số lượt xem và chuyển đổi cần tích hợp công cụ theo dõi thực tế.
+         </div>
+       </article>
+       <!-- Hàng 6: Lịch trải nghiệm và sức chứa -->
+       <article class="ad-card">
+         <div class="ad-card-head">
+           <div>
+             <h2><i class="fa-regular fa-calendar" style="color:var(--ad-green);"></i> Lịch trải nghiệm và sức chứa</h2>
+           </div>
+           <a href="#schedules" class="ad-card-link" data-jump="schedules">Xem chi tiết lịch →</a>
+         </div>
+         <div class="ad-table-wrap">
+           <table class="ad-table">
+             <thead>
+               <tr>
+                 <th>Thời gian</th><th>Trải nghiệm</th><th>Địa điểm</th>
+                 <th>Đã đặt / Sức chứa</th><th>Tỷ lệ lấp đầy</th><th>Trạng thái</th>
+               </tr>
+             </thead>
+             <tbody id="ad-schedules-body"></tbody>
+           </table>
+         </div>
+       </article>
+     </section>
+     <!-- PHÂN HỆ 2A: QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH) -->
+     <section id="section-experiences" hidden>
+       <div class="ad-page-head">
+         <div>
+           <h1>Quản lý trải nghiệm</h1>
+           <p>Theo dõi, cập nhật và quản lý toàn bộ trải nghiệm văn hóa đang được đăng tải trên Nét Việt.</p>
+         </div>
+         <div class="ad-head-controls">
+           <button type="button" class="ad-btn-primary" id="btn-add-experience">
+             <i class="fa-solid fa-plus"></i> Thêm trải nghiệm mới
+           </button>
+         </div>
+       </div>
+       <div class="ad-kpi-grid" id="exp-kpi-grid"></div>
+       <article class="ad-card">
+         <div class="ad-card-head">
+           <div>
+             <h2>Danh sách trải nghiệm</h2>
+             <p>Quản lý thông tin, giá bán và trạng thái hiển thị của từng trải nghiệm.</p>
+           </div>
+           <span class="ad-pill ok" id="exp-total-badge">0 trải nghiệm</span>
+         </div>
+         <div class="ad-filter-bar">
+           <input type="search" class="ad-input" id="exp-search" placeholder="Tìm theo tên trải nghiệm, địa điểm...">
+           <select class="ad-input" id="exp-cat-filter">
+             <option value="all">Tất cả danh mục</option>
+             <option value="Làng nghề">Làng nghề</option>
+             <option value="Thiên nhiên">Thiên nhiên</option>
+             <option value="Ẩm thực">Ẩm thực</option>
+             <option value="Văn hóa">Văn hóa</option>
+           </select>
+           <select class="ad-input" id="exp-region-filter">
+             <option value="all">Tất cả vùng miền</option>
+             <option value="Miền Bắc">Miền Bắc</option>
+             <option value="Miền Trung">Miền Trung</option>
+             <option value="Miền Nam">Miền Nam</option>
+           </select>
+           <select class="ad-input" id="exp-status-filter">
+             <option value="all">Tất cả trạng thái</option>
+             <option value="active">Đang hiển thị</option>
+             <option value="pending">Chờ duyệt</option>
+             <option value="hidden">Đã ẩn</option>
+           </select>
+           <button type="button" class="ad-btn-outline" id="exp-filter-btn">Lọc dữ liệu</button>
+         </div>
+         <div class="ad-table-wrap">
+           <table class="ad-table">
+             <thead>
+               <tr>
+                 <th>Mã</th><th>Thông tin trải nghiệm</th><th>Danh mục</th><th>Địa điểm</th>
+                 <th>Thời lượng</th><th>Giá / Người</th><th>Đánh giá</th><th>Trạng thái</th><th>Thao tác</th>
+               </tr>
+             </thead>
+             <tbody id="exp-table-body"></tbody>
+           </table>
+         </div>
+         <div class="ad-table-footer">
+           <span id="exp-page-info">Hiển thị 0 trải nghiệm</span>
+           <div class="ad-pagination" id="exp-pagination"></div>
+         </div>
+       </article>
+     </section>
+     <!-- PHÂN HỆ 2B: CHI TIẾT & CHỈNH SỬA TRẢI NGHIỆM -->
+     <section id="section-experience-detail" hidden>
+       <div style="margin-bottom: 12px;">
+         <button type="button" class="ad-btn-outline" id="btn-back-exp-list">
+           ← Quay lại danh sách trải nghiệm
+         </button>
+       </div>
+       <article class="ad-card" id="exp-detail-banner"></article>
+       <form id="exp-detail-form">
+         <div class="ad-detail-grid">
+           <!-- Cột trái: 5 mục 01 -> 05 -->
+           <div style="display:flex; flex-direction:column; gap:18px;">
+             <!-- 01 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Thông tin cơ bản</h2><p>Các thông tin chính được hiển thị trên trang trải nghiệm.</p></div>
+                 <span class="ad-section-num">01</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-name">Tên trải nghiệm *</label>
+                 <input type="text" class="ad-input" id="detail-name" required>
+               </div>
+               <div class="ad-form-grid-2">
+                 <div class="ad-field">
+                   <label for="detail-code">Mã trải nghiệm *</label>
+                   <input type="text" class="ad-input" id="detail-code" required>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-category">Danh mục *</label>
+                   <select class="ad-input" id="detail-category">
+                     <option value="Làng nghề">Làng nghề</option>
+                     <option value="Thiên nhiên">Thiên nhiên</option>
+                     <option value="Ẩm thực">Ẩm thực</option>
+                     <option value="Văn hóa">Văn hóa</option>
+                   </select>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-region">Vùng miền *</label>
+                   <select class="ad-input" id="detail-region">
+                     <option value="Miền Bắc">Miền Bắc</option>
+                     <option value="Miền Trung">Miền Trung</option>
+                     <option value="Miền Nam">Miền Nam</option>
+                   </select>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-location">Địa điểm *</label>
+                   <input type="text" class="ad-input" id="detail-location" required>
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-duration">Thời lượng</label>
+                   <input type="text" class="ad-input" id="detail-duration" placeholder="Ví dụ: 2,5 giờ">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-price">Giá / Người (VNĐ) *</label>
+                   <input type="number" class="ad-input" id="detail-price" min="0" required>
+                 </div>
+               </div>
+             </article>
+             <!-- 02 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Nội dung giới thiệu</h2><p>Thông tin mô tả ngắn và chi tiết trên thẻ &amp; trang trải nghiệm.</p></div>
+                 <span class="ad-section-num">02</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-short-desc">Mô tả ngắn *</label>
+                 <textarea class="ad-textarea" id="detail-short-desc" rows="2" required></textarea>
+                 <span class="ad-field-hint">Nên viết ngắn gọn, tóm tắt hoạt động chính của trải nghiệm.</span>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-long-desc">Nội dung chi tiết</label>
+                 <textarea class="ad-textarea" id="detail-long-desc" rows="4"></textarea>
+               </div>
+             </article>
+             <!-- 03 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Hình ảnh trải nghiệm</h2><p>Quản lý ảnh đại diện cho trải nghiệm.</p></div>
+                 <span class="ad-section-num">03</span>
+               </div>
+               <div class="ad-img-upload-box">
+                 <div class="ad-img-preview-wrap">
+                   <img id="detail-img-preview" src="images/pottery-main.jpg" alt="Ảnh đại diện">
+                   <span class="ad-img-tag">Ảnh đại diện</span>
+                 </div>
+                 <div>
+                   <strong style="display:block; font-size:0.9rem; margin-bottom:4px;">Thay đổi hình ảnh</strong>
+                   <p style="margin:0 0 10px; font-size:0.78rem; color:var(--ad-muted);">Chọn hình ảnh rõ nét, thể hiện đúng hoạt động trải nghiệm.</p>
+                   <input type="file" id="detail-img-input" accept="image/*" hidden>
+                   <button type="button" class="ad-btn-outline" id="btn-choose-img">Chọn hình ảnh</button>
+                   <span class="ad-field-hint">Định dạng JPG, PNG hoặc WEBP. Khuyến nghị tỷ lệ 16:9.</span>
+                 </div>
+               </div>
+             </article>
+             <!-- 04 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Lịch tổ chức và quy mô</h2><p>Thiết lập thời gian hoạt động và số lượng khách tham gia.</p></div>
+                 <span class="ad-section-num">04</span>
+               </div>
+               <div class="ad-form-grid-2">
+                 <div class="ad-field">
+                   <label for="detail-schedule-days">Thời gian tổ chức</label>
+                   <input type="text" class="ad-input" id="detail-schedule-days" placeholder="Hằng ngày">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-max-cap">Số lượng tối đa</label>
+                   <input type="number" class="ad-input" id="detail-max-cap" min="1">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-start-time">Giờ bắt đầu</label>
+                   <input type="time" class="ad-input" id="detail-start-time">
+                 </div>
+                 <div class="ad-field">
+                   <label for="detail-end-time">Giờ kết thúc</label>
+                   <input type="time" class="ad-input" id="detail-end-time">
+                 </div>
+               </div>
+               <div class="ad-field" style="margin-top:14px;">
+                 <label for="detail-audience">Đối tượng phù hợp</label>
+                 <input type="text" class="ad-input" id="detail-audience" placeholder="Mọi lứa tuổi">
+               </div>
+             </article>
+             <!-- 05 -->
+             <article class="ad-card">
+               <div class="ad-card-head">
+                 <div><h2>Trạng thái hiển thị</h2><p>Kiểm soát việc xuất hiện của trải nghiệm trên website.</p></div>
+                 <span class="ad-section-num">05</span>
+               </div>
+               <div class="ad-toggle-row">
+                 <div>
+                   <strong style="display:block; font-size:0.86rem;">Hiển thị trải nghiệm trên website</strong>
+                   <small style="color:var(--ad-muted);">Khách hàng có thể tìm kiếm và xem thông tin trải nghiệm này.</small>
+                 </div>
+                 <label class="ad-switch">
+                   <input type="checkbox" id="detail-visible-toggle" checked>
+                   <span class="ad-slider"></span>
+                 </label>
+               </div>
+               <div class="ad-field">
+                 <label for="detail-approval-select">Trạng thái kiểm duyệt</label>
+                 <select class="ad-input" id="detail-approval-select">
+                   <option value="active">Đã duyệt (Đang hiển thị)</option>
+                   <option value="pending">Chờ duyệt</option>
+                   <option value="hidden">Đã ẩn</option>
+                 </select>
+               </div>
+             </article>
+           </div>
+           <!-- Cột phải: Thông tin tổng quan, Hiệu quả, Thao tác -->
+           <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+             <article class="ad-card" id="detail-overview-card"></article>
+             <article class="ad-card" id="detail-perf-card"></article>
+             <article class="ad-card">
+               <h2 style="font-size:0.95rem; margin:0 0 12px;">Thao tác quản lý</h2>
+               <div style="display:flex; flex-direction:column; gap:9px;">
+                 <button type="submit" class="ad-btn-primary" style="justify-content:center;">Lưu và quay lại danh sách</button>
+                 <button type="button" class="ad-btn-outline" id="btn-preview-web">Xem trước trên website</button>
+                 <button type="button" class="ad-btn-danger-outline" id="btn-delete-exp">Xóa trải nghiệm</button>
+               </div>
+               <span class="ad-field-hint" style="margin-top:10px;">Các thay đổi trạng thái hoặc nội dung được lưu ngay trên hệ thống quản trị.</span>
+             </article>
+           </aside>
+         </div>
+         <div class="ad-bottom-actions">
+           <button type="button" class="ad-btn-outline" id="btn-cancel-detail">Hủy thay đổi</button>
+           <button type="submit" class="ad-btn-primary">Lưu thông tin trải nghiệm</button>
+         </div>
+       </form>
+     </section>
+     <!-- Khung hiển thị cho các mục Sidebar khác (để thành viên khác gắn vào) -->
+        <!-- PHÂN HỆ 3A: QUẢN LÝ LỊCH VÀ SỨC CHỨA (DANH SÁCH & LỊCH TUẦN) -->
+    <section id="section-schedules" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý lịch và sức chứa</h1>
+          <p>Theo dõi lịch tổ chức, điều chỉnh khung giờ và kiểm soát số lượng chỗ của từng trải nghiệm.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-sched-export">
+            <i class="fa-solid fa-download"></i> Xuất dữ liệu
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-open-create-sched">
+            <i class="fa-solid fa-plus"></i> Thêm lịch mới
+          </button>
+        </div>
+      </div>
+      <!-- Bộ lọc -->
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-sched-filter-bar">
+          <div class="ad-field" style="margin:0;">
+            <label for="sched-filter-month">Thời gian</label>
+            <select class="ad-input" id="sched-filter-month">
+              <option value="2026-12">Tháng 12, 2026</option>
+              <option value="2026-11">Tháng 11, 2026</option>
+              <option value="all">Tất cả thời gian</option>
+            </select>
+          </div>
+          <div class="ad-field" style="margin:0;">
+            <label for="sched-filter-cat">Danh mục</label>
+            <select class="ad-input" id="sched-filter-cat">
+              <option value="all">Tất cả danh mục</option>
+              <option value="Làng nghề">Làng nghề</option>
+              <option value="Thiên nhiên">Thiên nhiên</option>
+              <option value="Ẩm thực">Ẩm thực</option>
+              <option value="Văn hóa">Văn hóa</option>
+            </select>
+          </div>
+          <div class="ad-field" style="margin:0;">
+            <label for="sched-filter-status">Trạng thái</label>
+            <select class="ad-input" id="sched-filter-status">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="open">Đang mở</option>
+              <option value="almost_full">Sắp đầy</option>
+              <option value="full">Đã đầy</option>
+              <option value="closed">Đã đóng</option>
+            </select>
+          </div>
+          <div class="ad-field" style="margin:0;">
+            <label for="sched-filter-search">Tìm trải nghiệm</label>
+            <input type="search" class="ad-input" id="sched-filter-search" placeholder="Nhập tên trải nghiệm...">
+          </div>
+          <button type="button" class="ad-btn-outline" id="btn-sched-filter" style="height:38px;">Lọc dữ liệu</button>
+        </div>
+      </article>
+      <!-- 4 KPI Cards -->
+      <div class="ad-kpi-grid" id="sched-kpi-grid"></div>
+      <!-- Lịch tổ chức trải nghiệm theo tuần -->
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <h2>Lịch tổ chức trải nghiệm</h2>
+            <p>Theo dõi các ca tổ chức trong tuần và tình trạng nhận khách</p>
+            <div class="ad-sched-legend">
+              <span><i class="ad-dot" style="background:#16a34a;"></i> Đang mở</span>
+              <span><i class="ad-dot" style="background:#e9b949;"></i> Sắp đầy</span>
+              <span><i class="ad-dot" style="background:#d94c38;"></i> Đã đầy</span>
+              <span><i class="ad-dot" style="background:#9ca3af;"></i> Đã đóng</span>
+            </div>
+          </div>
+          <div class="ad-week-controls">
+            <button type="button" class="ad-page-btn" id="sched-prev-week" aria-label="Tuần trước">‹</button>
+            <strong id="sched-week-label" style="font-size:0.84rem; padding:0 6px;">01 - 07 tháng 12, 2026</strong>
+            <button type="button" class="ad-page-btn" id="sched-next-week" aria-label="Tuần sau">›</button>
+            <button type="button" class="ad-btn-outline" id="sched-today-btn">Hôm nay</button>
+          </div>
+        </div>
+        <div class="ad-cal-week" id="sched-cal-grid"></div>
+        <div class="ad-table-footer">
+          <span id="sched-cal-footer">Hiển thị lịch trình tuần</span>
+          <a href="#sched-table-card" class="ad-card-link">Xem danh sách ca bên dưới</a>
+        </div>
+      </article>
+      <!-- Danh sách ca trải nghiệm -->
+      <article class="ad-card" id="sched-table-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách ca trải nghiệm</h2>
+            <p>Chi tiết lịch tổ chức, số lượng khách và tình trạng từng ca.</p>
+          </div>
+        </div>
+        <div class="ad-pill-tabs" id="sched-status-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>TRẢI NGHIỆM</th>
+                <th>NGÀY TỔ CHỨC</th>
+                <th>KHUNG GIỜ</th>
+                <th>SỨC CHỨA</th>
+                <th>ĐÃ ĐẶT</th>
+                <th>CÒN TRỐNG</th>
+                <th>TÌNH TRẠNG</th>
+                <th>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="sched-table-body"></tbody>
+          </table>
+        </div>
+        <div class="ad-table-footer">
+          <span id="sched-range-info">Hiển thị 0 ca</span>
+          <div class="ad-pagination" id="sched-pagination"></div>
+        </div>
+      </article>
+      <!-- Theo dõi sức chứa theo trải nghiệm -->
+      <article class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <h2>Theo dõi sức chứa theo trải nghiệm</h2>
+            <p>Kiểm soát số chỗ tối đa và tỷ lệ lấp đầy của từng hoạt động.</p>
+          </div>
+          <button type="button" class="ad-btn-outline" data-jump="experiences">Xem tất cả trải nghiệm</button>
+        </div>
+        <div class="ad-cap-grid" id="sched-cap-grid"></div>
+      </article>
+    </section>
+    <!-- PHÂN HỆ 3B: THÊM LỊCH MỚI -->
+    <section id="section-schedule-create" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1>Thêm lịch mới</h1>
+          <p>Thiết lập thời gian hoạt động định kỳ để quản lý các ca trải nghiệm dễ dàng hơn.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-back-sched-list">Quay lại danh sách</button>
+      </div>
+      <form id="sched-create-form">
+        <div class="ad-detail-grid">
+          <!-- Cột trái: 5 khối cấu hình -->
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thông tin lịch tổ chức</h2><p>Chọn trải nghiệm và thiết lập thời gian áp dụng cho lịch này.</p></div>
+                <small style="color:var(--ad-muted);">* Thông tin bắt buộc</small>
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-name">Tên lịch *</label>
+                <input type="text" class="ad-input" id="sched-form-name" required value="Lịch tổ chức làm gốm tháng 12">
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-exp">Trải nghiệm áp dụng *</label>
+                <select class="ad-input" id="sched-form-exp" required></select>
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-loc">Địa điểm</label>
+                <input type="text" class="ad-input" id="sched-form-loc" readonly>
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-desc">Mô tả lịch</label>
+                <textarea class="ad-textarea" id="sched-form-desc" rows="3">Lịch tổ chức các buổi trải nghiệm làm gốm thủ công dành cho khách tham quan làng nghề Bát Tràng.</textarea>
+              </div>
+            </article>
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thời gian áp dụng</h2><p>Quy định khoảng thời gian lịch tổ chức có hiệu lực.</p></div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="sched-form-start">Ngày bắt đầu *</label>
+                  <input type="date" class="ad-input" id="sched-form-start" required value="2026-12-01">
+                </div>
+                <div class="ad-field">
+                  <label for="sched-form-end">Ngày kết thúc *</label>
+                  <input type="date" class="ad-input" id="sched-form-end" required value="2026-12-31">
+                </div>
+              </div>
+              <div class="ad-field">
+                <label>Ngày hoạt động trong tuần *</label>
+                <span class="ad-field-hint" style="margin:0 0 8px;">Chọn những ngày trải nghiệm có thể được tổ chức.</span>
+                <div class="ad-weekday-grid" id="sched-weekdays">
+                  <button type="button" class="ad-weekday-btn" data-day="1" data-short="Thứ 2">Thứ 2</button>
+                  <button type="button" class="ad-weekday-btn" data-day="2" data-short="Thứ 3">Thứ 3</button>
+                  <button type="button" class="ad-weekday-btn active" data-day="3" data-short="Thứ 4">Thứ 4</button>
+                  <button type="button" class="ad-weekday-btn" data-day="4" data-short="Thứ 5">Thứ 5</button>
+                  <button type="button" class="ad-weekday-btn active" data-day="5" data-short="Thứ 6">Thứ 6</button>
+                  <button type="button" class="ad-weekday-btn active" data-day="6" data-short="Thứ 7">Thứ 7</button>
+                  <button type="button" class="ad-weekday-btn active" data-day="0" data-short="CN">Chủ nhật</button>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-exclude">Ngày không tổ chức</label>
+                <input type="text" class="ad-input" id="sched-form-exclude" placeholder="Ví dụ: 25/12/2026, 01/01/2027">
+                <span class="ad-field-hint">Nhập các ngày nghỉ hoặc ngày không thể tổ chức trải nghiệm.</span>
+              </div>
+            </article>
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Khung giờ hoạt động</h2><p>Thiết lập các khung giờ dự kiến có thể mở ca.</p></div>
+              </div>
+              <div id="sched-slots-container" style="display:flex; flex-direction:column; gap:12px; margin-bottom:12px;"></div>
+              <button type="button" class="ad-add-slot-btn" id="btn-add-sched-slot">+ Thêm khung giờ</button>
+            </article>
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Quy định sức chứa mặc định</h2><p>Số lượng khách dự kiến cho mỗi ca được tạo từ lịch này.</p></div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="sched-form-min">Số khách tối thiểu</label>
+                  <input type="number" class="ad-input" id="sched-form-min" min="1" value="2">
+                </div>
+                <div class="ad-field">
+                  <label for="sched-form-max">Số khách tối đa mỗi ca *</label>
+                  <input type="number" class="ad-input" id="sched-form-max" min="1" required value="15">
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="sched-form-break">Thời gian nghỉ giữa các ca (phút)</label>
+                <input type="number" class="ad-input" id="sched-form-break" min="0" step="5" value="30">
+                <span class="ad-field-hint">Khoảng nghỉ giúp chuẩn bị không gian và dụng cụ cho ca tiếp theo.</span>
+              </div>
+            </article>
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Trạng thái lịch</h2><p>Chọn trạng thái áp dụng sau khi lưu lịch.</p></div>
+              </div>
+              <div style="display:flex; flex-direction:column; gap:10px;">
+                <label class="ad-radio-card selected">
+                  <input type="radio" name="sched-form-status" value="active" checked>
+                  <div><strong>Đang hoạt động</strong><small>Lịch có hiệu lực và có thể dùng để tạo các ca trải nghiệm.</small></div>
+                </label>
+                <label class="ad-radio-card">
+                  <input type="radio" name="sched-form-status" value="draft">
+                  <div><strong>Bản nháp</strong><small>Lưu lịch nhưng chưa đưa vào vận hành.</small></div>
+                </label>
+              </div>
+            </article>
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-cancel-create-sched">Hủy bỏ</button>
+              <button type="submit" class="ad-btn-primary">Lưu lịch mới</button>
+            </div>
+          </div>
+          <!-- Cột phải: Live Preview -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <h2 style="font-size:0.95rem; margin:0 0 12px;">Tổng quan lịch mới</h2>
+              <img id="sched-prev-img" src="images/pottery-main.jpg" alt="" style="width:100%; height:136px; object-fit:cover; border-radius:10px; margin-bottom:10px;">
+              <strong id="sched-prev-title" style="display:block; font-size:0.94rem;">Làm gốm thủ công Bát Tràng</strong>
+              <small style="display:block; color:var(--ad-muted); margin-bottom:10px;">Lịch tổ chức định kỳ</small>
+              <div class="ad-kv-row"><span>Thời gian áp dụng</span><strong id="sched-prev-dates">01/12 – 31/12/2026</strong></div>
+              <div class="ad-kv-row"><span>Ngày hoạt động</span><strong id="sched-prev-days">Thứ 4, 6, 7, CN</strong></div>
+              <div class="ad-kv-row"><span>Số khung giờ</span><strong id="sched-prev-slot-count">2 khung giờ</strong></div>
+              <div class="ad-kv-row"><span>Sức chứa mỗi ca</span><strong id="sched-prev-cap">15 khách</strong></div>
+              <div class="ad-kv-row"><span>Thời gian nghỉ</span><strong id="sched-prev-break">30 phút</strong></div>
+            </article>
+            <article class="ad-card">
+              <h2 style="font-size:0.95rem; margin:0 0 10px;">Lịch hoạt động dự kiến</h2>
+              <div style="background:#f6f8f6; border:1px solid var(--ad-line); border-radius:10px; padding:12px;">
+                <div class="ad-kv-row" style="padding-top:0;"><strong id="sched-prev-days-box">Thứ 4, 6, 7, CN</strong><span>Ngày tổ chức</span></div>
+                <div id="sched-prev-slots-list" style="margin-top:8px; display:flex; flex-direction:column; gap:6px; font-size:0.82rem;"></div>
+              </div>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+    <!-- Modal chỉnh sửa nhanh 1 ca -->
+    <div class="ad-modal-backdrop" id="sched-edit-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sched-modal-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="sched-modal-title">Chỉnh sửa ca trải nghiệm</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-sched-modal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="sched-edit-form">
+          <input type="hidden" id="sched-edit-id">
+          <div class="ad-field"><label>Trải nghiệm</label><input type="text" class="ad-input" id="sched-edit-exp" readonly></div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="sched-edit-date">Ngày tổ chức</label><input type="date" class="ad-input" id="sched-edit-date" required></div>
+            <div class="ad-field">
+              <label for="sched-edit-status">Trạng thái ca</label>
+              <select class="ad-input" id="sched-edit-status">
+                <option value="open">Đang mở</option>
+                <option value="almost_full">Sắp đầy</option>
+                <option value="full">Đã đầy</option>
+                <option value="closed">Đã đóng</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="sched-edit-start">Giờ bắt đầu</label><input type="time" class="ad-input" id="sched-edit-start" required></div>
+            <div class="ad-field"><label for="sched-edit-end">Giờ kết thúc</label><input type="time" class="ad-input" id="sched-edit-end" required></div>
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="sched-edit-cap">Sức chứa tối đa</label><input type="number" class="ad-input" id="sched-edit-cap" min="1" required></div>
+            <div class="ad-field"><label for="sched-edit-booked">Đã đặt</label><input type="number" class="ad-input" id="sched-edit-booked" min="0" required></div>
+          </div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-sched-modal">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Lưu thay đổi</button>
+          </div>
+        </form>
+      </div>
+    </div>
+      <!-- PHÂN HỆ 4A: QUẢN LÝ BOOKING (DANH SÁCH) -->
+    <section id="section-bookings" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Vận hành trải nghiệm &rsaquo; <strong style="color:var(--ad-ink);">Quản lý booking</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý booking</h1>
+          <p>Theo dõi, xác nhận và xử lý mọi đơn đặt trải nghiệm của Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-bk-export">
+            <i class="fa-solid fa-download"></i> Xuất CSV
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-bk-create">
+            <i class="fa-solid fa-plus"></i> Tạo booking thủ công
+          </button>
+        </div>
+      </div>
+      <!-- 4 KPI Cards -->
+      <div class="ad-kpi-grid" id="bk-kpi-grid"></div>
+      <!-- Ưu tiên xử lý -->
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">ƯU TIÊN XỬ LÝ</span>
+            <h2>Các booking cần chú ý</h2>
+          </div>
+          <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Cập nhật theo dữ liệu hệ thống</span>
+        </div>
+        <div class="ad-bk-attention-grid">
+          <button type="button" class="ad-bk-att-card" id="bk-att-pending">
+            <div class="ad-bk-att-left">
+              <span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>
+              <div>
+                <strong>Booking chờ xác nhận</strong>
+                <small>Kiểm tra lịch và thông tin đặt chỗ trước khi xác nhận.</small>
+              </div>
+            </div>
+            <span class="ad-card-link" id="bk-att-pending-count">0 booking →</span>
+          </button>
+          <button type="button" class="ad-bk-att-card" id="bk-att-change">
+            <div class="ad-bk-att-left">
+              <span class="ad-kpi-icon" style="background:#fdeeee; color:#c53b2f;"><i class="fa-solid fa-triangle-exclamation"></i></span>
+              <div>
+                <strong>Yêu cầu thay đổi hoặc hủy</strong>
+                <small>Khách gửi yêu cầu đổi lịch hoặc hủy một phần trải nghiệm.</small>
+              </div>
+            </div>
+            <span class="ad-card-link" id="bk-att-change-count">0 yêu cầu →</span>
+          </button>
+          <button type="button" class="ad-bk-att-card" id="bk-att-pay">
+            <div class="ad-bk-att-left">
+              <span class="ad-kpi-icon green"><i class="fa-regular fa-credit-card"></i></span>
+              <div>
+                <strong>Thanh toán cần theo dõi</strong>
+                <small>Giao dịch chưa thành công hoặc chưa thanh toán.</small>
+              </div>
+            </div>
+            <span class="ad-card-link">Xem danh sách →</span>
+          </button>
+        </div>
+      </article>
+      <!-- Danh sách đặt chỗ -->
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">DANH SÁCH ĐẶT CHỖ</span>
+            <h2 id="bk-list-title">Tất cả booking (0)</h2>
+            <p>Danh sách đơn đặt và lịch tham gia của khách hàng.</p>
+          </div>
+          <button type="button" class="ad-btn-outline" id="btn-bk-refresh">
+            <i class="fa-solid fa-rotate"></i> Làm mới
+          </button>
+        </div>
+        <div class="ad-pill-tabs" id="bk-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+        <div class="ad-bk-filters-row1">
+          <input type="search" class="ad-input" id="bk-search" placeholder="Mã booking, tên, email, SĐT...">
+          <input type="date" class="ad-input" id="bk-date" title="Ngày tham gia">
+          <select class="ad-input" id="bk-exp-filter">
+            <option value="all">Tất cả trải nghiệm</option>
+          </select>
+          <select class="ad-input" id="bk-pay-filter">
+            <option value="all">Mọi trạng thái thanh toán</option>
+            <option value="paid">Đã thanh toán</option>
+            <option value="unpaid">Chưa thanh toán</option>
+            <option value="refunded">Đã hoàn tiền</option>
+            <option value="failed">Thanh toán lỗi</option>
+          </select>
+          <button type="button" class="ad-btn-outline" id="bk-clear-filter">Xóa lọc</button>
+        </div>
+        <div class="ad-bk-filters-row2">
+          <div class="ad-bk-inline-field">
+            <label for="bk-created-from">Ngày tạo từ</label>
+            <input type="date" class="ad-input" id="bk-created-from">
+          </div>
+          <div class="ad-bk-inline-field">
+            <label for="bk-created-to">Đến</label>
+            <input type="date" class="ad-input" id="bk-created-to">
+          </div>
+          <div class="ad-bk-inline-field">
+            <label for="bk-region-filter">Khu vực</label>
+            <select class="ad-input" id="bk-region-filter">
+              <option value="all">Tất cả</option>
+              <option value="Miền Bắc">Miền Bắc</option>
+              <option value="Miền Trung">Miền Trung</option>
+              <option value="Miền Nam">Miền Nam</option>
+            </select>
+          </div>
+          <div class="ad-bk-inline-field">
+            <label for="bk-status-filter">Trạng thái đặt chỗ</label>
+            <select class="ad-input" id="bk-status-filter">
+              <option value="all">Tất cả</option>
+              <option value="pending">Chờ xác nhận</option>
+              <option value="confirmed">Đã xác nhận</option>
+              <option value="completed">Hoàn thành</option>
+              <option value="cancelled">Đã hủy</option>
+            </select>
+          </div>
+        </div>
+        <div class="ad-bk-toolbar">
+          <span style="font-size:0.78rem; color:var(--ad-muted);">Chọn booking để xuất dữ liệu hoặc mở chi tiết</span>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+            <span style="font-size:0.78rem; color:var(--ad-muted);">Hiển thị</span>
+            <select class="ad-select" id="bk-page-size" style="padding:5px 9px;">
+              <option value="8" selected>8</option>
+              <option value="12">12</option>
+              <option value="20">20</option>
+            </select>
+            <span style="font-size:0.78rem; color:var(--ad-muted);">Sắp xếp</span>
+            <select class="ad-select" id="bk-sort" style="padding:5px 9px;">
+              <option value="newest">Mới nhất</option>
+              <option value="oldest">Cũ nhất</option>
+              <option value="amount_desc">Tổng tiền cao nhất</option>
+            </select>
+          </div>
+        </div>
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th style="width:32px;"><input type="checkbox" id="bk-select-all" aria-label="Chọn tất cả"></th>
+                <th>MÃ / NGÀY ĐẶT</th>
+                <th>KHÁCH HÀNG</th>
+                <th>TRẢI NGHIỆM</th>
+                <th>LỊCH THAM GIA</th>
+                <th>SỐ KHÁCH</th>
+                <th>TỔNG TIỀN</th>
+                <th>BOOKING</th>
+                <th>THANH TOÁN</th>
+                <th>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="bk-table-body"></tbody>
+          </table>
+        </div>
+        <div class="ad-table-footer">
+          <span id="bk-range-info">Hiển thị 0 booking</span>
+          <div class="ad-pagination" id="bk-pagination"></div>
+        </div>
+      </article>
+      <!-- 2 Card dưới cùng: Quy tắc vận hành & Kết nối module -->
+      <div class="ad-grid-half">
+        <article class="ad-card">
+          <h2 style="font-size:0.96rem; margin:0 0 6px;"><i class="fa-regular fa-circle-check" style="color:var(--ad-green);"></i> Quy tắc vận hành</h2>
+          <p style="font-size:0.8rem; color:var(--ad-muted); margin:0 0 12px;">Booking và thanh toán được theo dõi riêng; các thay đổi lịch cần kiểm tra sức chứa theo ca trước khi lưu.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <span class="ad-pill ok">✓ Xác nhận lịch</span>
+            <span class="ad-pill ok">✓ Kiểm tra số chỗ</span>
+            <span class="ad-pill ok">✓ Ghi lịch sử</span>
+          </div>
+        </article>
+        <article class="ad-card">
+          <h2 style="font-size:0.96rem; margin:0 0 6px;"><i class="fa-regular fa-circle-dot" style="color:var(--ad-green);"></i> Kết nối module</h2>
+          <p style="font-size:0.8rem; color:var(--ad-muted); margin:0 0 12px;">Truy cập Chi tiết booking để xem từng trải nghiệm, trạng thái thanh toán, ghi chú, yêu cầu thay đổi và lịch sử xử lý.</p>
+          <button type="button" class="ad-card-link" id="btn-bk-sample-multi" style="border:none; background:none; padding:0; cursor:pointer;">
+            Xem booking mẫu có 2 trải nghiệm →
+          </button>
+        </article>
+      </div>
+    </section>
+    <!-- PHÂN HỆ 4B: CHI TIẾT BOOKING -->
+    <section id="section-booking-detail" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Quản trị &rsaquo; Quản lý booking &rsaquo; <strong style="color:var(--ad-ink);" id="bk-det-breadcrumb">#NV00128</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Chi tiết booking</h1>
+          <p>Kiểm tra lịch tham gia, thông tin khách và lịch sử xử lý đơn đặt.</p>
+          <button type="button" class="ad-card-link" id="btn-bk-back" style="border:none; background:none; padding:6px 0 0; cursor:pointer;">
+            ← Quay lại danh sách
+          </button>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-bk-print">
+            <i class="fa-solid fa-print"></i> In booking
+          </button>
+          <button type="button" class="ad-btn-outline" id="btn-bk-copy-code">
+            <i class="fa-regular fa-copy"></i> Sao chép mã
+          </button>
+        </div>
+      </div>
+      <!-- Hero Header Card -->
+      <article class="ad-card" id="bk-det-hero" style="margin-bottom:18px;"></article>
+      <div class="ad-detail-grid">
+        <!-- Cột trái: 01 -> 04 -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <!-- 01 -->
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <span style="font-size:0.7rem; font-weight:800; color:var(--ad-gold);">01 · CHI TIẾT ĐƠN ĐẶT</span>
+                <h2>Danh sách trải nghiệm trong booking</h2>
+                <p>Kiểm tra từng trải nghiệm, lịch và số chỗ trước khi thao tác.</p>
+              </div>
+              <span class="ad-pill" id="bk-det-items-count" style="background:#f3f5f3; color:var(--ad-ink);">0 trải nghiệm</span>
+            </div>
+            <div id="bk-det-items-list" style="display:flex; flex-direction:column; gap:14px;"></div>
+          </article>
+          <!-- 02 -->
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <span style="font-size:0.7rem; font-weight:800; color:var(--ad-gold);">02 · KHÁCH HÀNG</span>
+                <h2>Thông tin người đặt</h2>
+              </div>
+              <button type="button" class="ad-btn-outline" id="btn-bk-copy-contact">
+                <i class="fa-regular fa-copy"></i> Sao chép liên hệ
+              </button>
+            </div>
+            <div id="bk-det-customer"></div>
+          </article>
+          <!-- 03 -->
+          <article class="ad-card" id="bk-det-payment"></article>
+          <!-- 04 -->
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <span style="font-size:0.7rem; font-weight:800; color:var(--ad-gold);">04 · NHẬT KÝ</span>
+                <h2>Lịch sử xử lý booking</h2>
+                <p>Lưu dấu vết thay đổi, người thực hiện và thời điểm cập nhật.</p>
+              </div>
+            </div>
+            <div class="ad-bk-timeline" id="bk-det-timeline"></div>
+          </article>
+        </div>
+        <!-- Cột phải sticky -->
+        <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 12px;"><i class="fa-solid fa-sliders" style="color:var(--ad-green);"></i> Thao tác quản lý</h2>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <button type="button" class="ad-btn-primary" id="btn-bk-confirm" style="justify-content:center;">✓ Xác nhận booking</button>
+              <button type="button" class="ad-btn-outline" id="btn-bk-reschedule"><i class="fa-regular fa-calendar"></i> Thay đổi lịch tham gia</button>
+              <button type="button" class="ad-btn-outline" id="btn-bk-resend"><i class="fa-regular fa-envelope"></i> Gửi lại xác nhận</button>
+              <button type="button" class="ad-btn-danger-outline" id="btn-bk-cancel-all">⊘ Hủy toàn bộ booking</button>
+            </div>
+            <span class="ad-field-hint" style="margin-top:10px;">Mọi thao tác được lưu và ghi trực tiếp vào lịch sử xử lý bên dưới.</span>
+          </article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 10px;"><i class="fa-solid fa-triangle-exclamation" style="color:var(--ad-gold);"></i> Yêu cầu của khách</h2>
+            <div id="bk-det-request-box"></div>
+          </article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 4px;"><i class="fa-regular fa-note-sticky" style="color:var(--ad-green);"></i> Ghi chú nội bộ</h2>
+            <small style="display:block; color:var(--ad-muted); margin-bottom:10px;">Chỉ Admin thấy; ghi chú không gửi cho khách.</small>
+            <textarea class="ad-textarea" id="bk-det-note" rows="3" placeholder="Nhập ghi chú xử lý nội bộ..."></textarea>
+            <button type="button" class="ad-btn-primary" id="btn-bk-save-note" style="width:100%; justify-content:center; margin-top:10px;">✓ Lưu ghi chú</button>
+          </article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 8px;"><i class="fa-solid fa-shield-halved" style="color:var(--ad-green);"></i> Kiểm tra trước khi xác nhận</h2>
+            <ul style="margin:0; padding-left:16px; font-size:0.78rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:5px;">
+              <li>Thông tin khách và lịch tham gia hợp lệ</li>
+              <li>Từng ca đủ chỗ cho số khách đặt</li>
+              <li>Trạng thái booking tách biệt trạng thái thanh toán</li>
+              <li>Hủy/đổi lịch phải ghi vào lịch sử xử lý</li>
+            </ul>
+          </article>
+        </aside>
+      </div>
+    </section>
+    <!-- Modal: Tạo booking thủ công -->
+    <div class="ad-modal-backdrop" id="bk-create-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-create-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="bk-create-title">Tạo booking thủ công</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-bk-create"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="bk-create-form">
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="bk-new-name">Tên khách hàng *</label><input type="text" class="ad-input" id="bk-new-name" required></div>
+            <div class="ad-field"><label for="bk-new-phone">Số điện thoại *</label><input type="text" class="ad-input" id="bk-new-phone" required></div>
+          </div>
+          <div class="ad-field"><label for="bk-new-email">Email</label><input type="email" class="ad-input" id="bk-new-email" placeholder="khachhang@example.com"></div>
+          <div class="ad-field"><label for="bk-new-exp">Trải nghiệm *</label><select class="ad-input" id="bk-new-exp" required></select></div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="bk-new-date">Ngày tham gia *</label><input type="date" class="ad-input" id="bk-new-date" required></div>
+            <div class="ad-field"><label for="bk-new-slot">Khung giờ *</label><input type="text" class="ad-input" id="bk-new-slot" value="09:00 - 11:00" required></div>
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="bk-new-guests">Số khách *</label><input type="number" class="ad-input" id="bk-new-guests" min="1" value="2" required></div>
+            <div class="ad-field">
+              <label for="bk-new-pay">Thanh toán</label>
+              <select class="ad-input" id="bk-new-pay">
+                <option value="unpaid">Chưa thanh toán</option>
+                <option value="paid">Đã thanh toán</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-field"><label for="bk-new-note">Ghi chú từ khách</label><input type="text" class="ad-input" id="bk-new-note" placeholder="Ví dụ: Đặt qua hotline"></div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-bk-create">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Tạo booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal: Đổi lịch tham gia -->
+    <div class="ad-modal-backdrop" id="bk-resched-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-resched-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="bk-resched-title">Thay đổi lịch tham gia</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-bk-resched"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="bk-resched-form">
+          <input type="hidden" id="bk-resched-code">
+          <input type="hidden" id="bk-resched-item-idx">
+          <div class="ad-field"><label>Trải nghiệm</label><input type="text" class="ad-input" id="bk-resched-exp" readonly></div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field"><label for="bk-resched-date">Ngày mới *</label><input type="date" class="ad-input" id="bk-resched-date" required></div>
+            <div class="ad-field"><label for="bk-resched-slot">Khung giờ mới *</label><input type="text" class="ad-input" id="bk-resched-slot" required></div>
+          </div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-bk-resched">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Xác nhận đổi lịch</button>
+          </div>
+        </form>
+      </div>
+    </div>
+      <!-- PHÂN HỆ 5A: QUẢN LÝ THANH TOÁN -->
+    <section id="section-payments" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Quản trị &rsaquo; <strong style="color:var(--ad-ink);">Thanh toán</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý thanh toán</h1>
+          <p>Theo dõi giao dịch, hoàn tiền và đối soát trên hệ thống Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Môi trường mô phỏng</span>
+          <button type="button" class="ad-btn-outline" id="btn-pay-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại demo
+          </button>
+          <button type="button" class="ad-btn-outline" id="btn-pay-export">
+            <i class="fa-solid fa-download"></i> Xuất CSV
+          </button>
+        </div>
+      </div>
+      <div style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold); margin-bottom:8px;">
+        PAYMENT OPERATIONS
+      </div>
+      <!-- 4 KPI Cards -->
+      <div class="ad-kpi-grid" id="pay-kpi-grid"></div>
+      <!-- Hàng 2: 2 thẻ chú ý + banner thông báo -->
+      <div class="ad-pay-att-row">
+        <button type="button" class="ad-bk-att-card" id="pay-att-refund">
+          <div class="ad-bk-att-left">
+            <span class="ad-kpi-icon gold"><i class="fa-solid fa-wallet"></i></span>
+            <div>
+              <small style="display:block;color:var(--ad-muted);">Yêu cầu hoàn tiền chưa hoàn tất</small>
+              <strong id="pay-att-refund-count" style="font-size:1.25rem;">0</strong>
+            </div>
+          </div>
+          <span>→</span>
+        </button>
+        <button type="button" class="ad-bk-att-card" id="pay-att-reconcile">
+          <div class="ad-bk-att-left">
+            <span class="ad-kpi-icon" style="background:#fdeeee; color:#c53b2f;"><i class="fa-regular fa-clipboard"></i></span>
+            <div>
+              <small style="display:block;color:var(--ad-muted);">Giao dịch cần đối soát</small>
+              <strong id="pay-att-reconcile-count" style="font-size:1.25rem;">0</strong>
+            </div>
+          </div>
+          <span>→</span>
+        </button>
+        <div class="ad-pay-info-banner">
+          <i class="fa-regular fa-circle-info"></i>
+          <span>Trạng thái thanh toán online chỉ được thay đổi khi có kết quả xác minh hợp lệ từ cổng thanh toán.</span>
+        </div>
+      </div>
+      <!-- Trung tâm giao dịch -->
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <h2 style="font-size:1.1rem;">Trung tâm giao dịch</h2>
+            <p>Chọn chế độ để quản lý giao dịch hoặc các yêu cầu hoàn tiền và đối soát.</p>
+          </div>
+          <div class="ad-pill-tabs">
+            <button type="button" class="ad-pill-tab active" id="btn-mode-tx">
+              <i class="fa-regular fa-credit-card"></i> Giao dịch thanh toán
+            </button>
+            <button type="button" class="ad-pill-tab" id="btn-mode-refund">
+              <i class="fa-solid fa-rotate"></i> Hoàn tiền &amp; đối soát
+            </button>
+          </div>
+        </div>
+        <!-- Chế độ 1: Lịch sử giao dịch -->
+        <div id="pay-tx-pane">
+          <div class="ad-card-head" style="margin-top:8px;">
+            <div>
+              <h2>Lịch sử giao dịch</h2>
+              <p>Tra cứu các lần thanh toán, kể cả những lần thử thất bại.</p>
+            </div>
+            <span class="ad-pill" id="pay-list-count" style="background:#f3f5f3; color:var(--ad-muted);">0 giao dịch</span>
+          </div>
+          <div class="ad-pay-filter-bar">
+            <div class="ad-field" style="margin:0;">
+              <label for="pay-search">Tìm giao dịch / booking / khách hàng</label>
+              <input type="search" class="ad-input" id="pay-search" placeholder="PAY00128, NV00128, Nguyễn Văn An...">
+            </div>
+            <div class="ad-field" style="margin:0;">
+              <label for="pay-status-filter">Trạng thái</label>
+              <select class="ad-input" id="pay-status-filter">
+                <option value="all">Tất cả trạng thái</option>
+                <option value="success">Thành công</option>
+                <option value="pending">Chờ thanh toán</option>
+                <option value="failed">Thất bại</option>
+                <option value="cancelled">Đã hủy</option>
+              </select>
+            </div>
+            <div class="ad-field" style="margin:0;">
+              <label for="pay-method-filter">Phương thức</label>
+              <select class="ad-input" id="pay-method-filter">
+                <option value="all">Tất cả phương thức</option>
+                <option value="MoMo">MoMo</option>
+                <option value="VNPay">VNPay</option>
+                <option value="Chuyển khoản">Chuyển khoản</option>
+                <option value="Tại điểm">Tại điểm</option>
+              </select>
+            </div>
+            <div class="ad-field" style="margin:0;">
+              <label for="pay-from">Từ ngày</label>
+              <input type="date" class="ad-input" id="pay-from">
+            </div>
+            <div class="ad-field" style="margin:0;">
+              <label for="pay-to">Đến ngày</label>
+              <input type="date" class="ad-input" id="pay-to">
+            </div>
+            <button type="button" class="ad-btn-outline" id="pay-clear-filter" style="height:38px;">↻ Xóa lọc</button>
+          </div>
+          <div class="ad-pill-tabs" id="pay-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+          <div class="ad-table-wrap">
+            <table class="ad-table">
+              <thead>
+                <tr>
+                  <th>GIAO DỊCH / BOOKING</th>
+                  <th>KHÁCH HÀNG</th>
+                  <th>THỜI GIAN</th>
+                  <th>PHƯƠNG THỨC</th>
+                  <th>SỐ TIỀN</th>
+                  <th>THANH TOÁN</th>
+                  <th>HOÀN TIỀN</th>
+                  <th>THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody id="pay-table-body"></tbody>
+            </table>
+          </div>
+          <div class="ad-table-footer">
+            <span id="pay-range-info">Hiển thị 0 giao dịch</span>
+            <div class="ad-pagination" id="pay-pagination"></div>
+          </div>
+        </div>
+        <!-- Chế độ 2: Hoàn tiền & đối soát -->
+        <div id="pay-refund-pane" hidden>
+          <div class="ad-pay-3grid" id="pay-ref-summary-grid"></div>
+          <!-- Bảng 1: Yêu cầu hoàn tiền -->
+          <div class="ad-card-head" style="margin-top:8px;">
+            <div>
+              <h2>Yêu cầu hoàn tiền</h2>
+              <p>Phê duyệt, từ chối, chuyển xử lý và hoàn tất bằng dữ liệu mô phỏng.</p>
+            </div>
+          </div>
+          <div class="ad-table-wrap" style="margin-bottom:22px;">
+            <table class="ad-table">
+              <thead>
+                <tr>
+                  <th>MÃ YÊU CẦU</th>
+                  <th>GIAO DỊCH LIÊN QUAN</th>
+                  <th>SỐ TIỀN ĐỀ NGHỊ</th>
+                  <th>LOẠI HOÀN</th>
+                  <th>TRẠNG THÁI</th>
+                  <th>NGÀY TẠO</th>
+                  <th>THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody id="pay-refund-body"></tbody>
+            </table>
+          </div>
+          <!-- Bảng 2: Giao dịch cần đối soát -->
+          <div class="ad-card-head">
+            <div>
+              <h2>Giao dịch cần đối soát</h2>
+              <p>Chỉ đánh dấu đã kiểm tra sau khi có kết quả đối chiếu; không xác nhận thu tiền online thủ công.</p>
+            </div>
+            <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Nhật ký thao tác được lưu trên trình duyệt</span>
+          </div>
+          <div class="ad-table-wrap">
+            <table class="ad-table">
+              <thead>
+                <tr>
+                  <th>ĐỐI SOÁT</th>
+                  <th>VẤN ĐỀ PHÁT HIỆN</th>
+                  <th>SỐ CẦN THU</th>
+                  <th>GHI NHẬN MÔ PHỎNG</th>
+                  <th>TRẠNG THÁI</th>
+                  <th>THAO TÁC</th>
+                </tr>
+              </thead>
+              <tbody id="pay-reconcile-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </article>
+      <!-- Hàng cuối: Phương thức thanh toán & Nhật ký thao tác -->
+      <div class="ad-grid-half">
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2><i class="fa-regular fa-credit-card" style="color:var(--ad-green);"></i> Phương thức thanh toán</h2>
+              <p>Số tiền thanh toán thành công theo kênh (trước hoàn).</p>
+            </div>
+          </div>
+          <div id="pay-channels-box" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </article>
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2><i class="fa-regular fa-note-sticky" style="color:var(--ad-green);"></i> Nhật ký thao tác gần đây</h2>
+              <p>Các thay đổi được ghi nhận trong môi trường quản trị.</p>
+            </div>
+          </div>
+          <div class="ad-bk-timeline" id="pay-recent-logs"></div>
+        </article>
+      </div>
+    </section>
+    <!-- PHÂN HỆ 5B: CHI TIẾT THANH TOÁN -->
+    <section id="section-payment-detail" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Quản trị &rsaquo; Thanh toán &rsaquo; <strong style="color:var(--ad-ink);">Chi tiết giao dịch</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Chi tiết thanh toán</h1>
+          <p>Thông tin đối chiếu, lịch sử và nghiệp vụ liên quan đến một giao dịch.</p>
+          <button type="button" class="ad-btn-outline" id="btn-pay-back" style="margin-top:8px;">← Quay lại danh sách</button>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-pay-print"><i class="fa-solid fa-print"></i> In thông tin</button>
+          <button type="button" class="ad-btn-outline" id="btn-pay-export-one"><i class="fa-solid fa-download"></i> Xuất chi tiết CSV</button>
+        </div>
+      </div>
+      <!-- Hero Summary -->
+      <article class="ad-card" id="pay-det-hero" style="margin-bottom:18px;"></article>
+      <div class="ad-detail-grid">
+        <!-- Cột trái -->
+        <div style="display:flex; flex-direction:column; gap:16px;">
+          <article class="ad-card" id="pay-det-info"></article>
+          <article class="ad-card" id="pay-det-booking"></article>
+          <article class="ad-card" id="pay-det-refunds"></article>
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <h2><i class="fa-regular fa-clock" style="color:var(--ad-green);"></i> Lịch sử giao dịch</h2>
+                <p>Nhật ký hoạt động thanh toán và xử lý yêu cầu liên quan.</p>
+              </div>
+            </div>
+            <div class="ad-bk-timeline" id="pay-det-timeline"></div>
+          </article>
+        </div>
+        <!-- Cột phải sticky -->
+        <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+          <article class="ad-card" id="pay-det-customer"></article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 6px;"><i class="fa-regular fa-circle-check" style="color:var(--ad-green);"></i> Thao tác quản trị</h2>
+            <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Các giao dịch online chỉ được xác thực qua cổng thanh toán/backend.</p>
+            <div style="display:flex; flex-direction:column; gap:9px;">
+              <button type="button" class="ad-btn-primary" id="btn-pay-create-refund" style="justify-content:center;">Tạo yêu cầu hoàn tiền</button>
+              <button type="button" class="ad-btn-outline" id="btn-pay-mark-onsite">Ghi nhận thu tại điểm</button>
+              <button type="button" class="ad-btn-outline" id="btn-pay-view-attempts">Xem các lần thử của booking</button>
+            </div>
+            <span class="ad-field-hint" style="margin-top:10px;">Chỉ nhân viên được phân quyền mới được ghi nhận khoản thu trực tiếp. Không hỗ trợ sửa trạng thái giao dịch online thủ công.</span>
+          </article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 8px;"><i class="fa-regular fa-note-sticky" style="color:var(--ad-green);"></i> Ghi chú nội bộ</h2>
+            <textarea class="ad-textarea" id="pay-det-note" rows="3" placeholder="Ví dụ: Đã kiểm tra chứng từ đối soát ngày..."></textarea>
+            <button type="button" class="ad-btn-primary" id="btn-pay-save-note" style="width:100%; justify-content:center; margin-top:10px;">Lưu ghi chú</button>
+          </article>
+          <article class="ad-card">
+            <h2 style="font-size:0.95rem; margin:0 0 8px;"><i class="fa-solid fa-circle-info" style="color:var(--ad-green);"></i> Liên kết nghiệp vụ</h2>
+            <ul style="margin:0; padding-left:16px; font-size:0.76rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:5px;">
+              <li>Booking quản lý lịch và số lượng khách.</li>
+              <li>Thanh toán quản lý số tiền, giao dịch và hoàn tiền.</li>
+              <li>Đối soát không tự xác nhận tiền đã thu.</li>
+              <li>Giao dịch online không chứa dữ liệu thẻ hoặc mã OTP.</li>
+            </ul>
+          </article>
+        </aside>
+      </div>
+    </section>
+    <!-- Modal: Tạo yêu cầu hoàn tiền -->
+    <div class="ad-modal-backdrop" id="pay-refund-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pay-refund-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="pay-refund-title">Tạo yêu cầu hoàn tiền</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-pay-refund"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="pay-refund-form">
+          <input type="hidden" id="pay-ref-tx">
+          <div class="ad-field"><label>Mã giao dịch</label><input type="text" class="ad-input" id="pay-ref-code" readonly></div>
+          <div class="ad-field"><label for="pay-ref-amount">Số tiền đề nghị hoàn (VND) *</label><input type="number" class="ad-input" id="pay-ref-amount" min="1000" required></div>
+          <div class="ad-field"><label for="pay-ref-reason">Lý do hoàn tiền *</label><textarea class="ad-textarea" id="pay-ref-reason" rows="2" required placeholder="Ví dụ: Khách hủy một phần trải nghiệm hợp lệ"></textarea></div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-pay-refund">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Gửi yêu cầu hoàn tiền</button>
+          </div>
+        </form>
+      </div>
+    </div>
+    <!-- Modal: Xử lý yêu cầu hoàn tiền / Kiểm tra đối soát -->
+    <div class="ad-modal-backdrop" id="pay-action-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="pay-act-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="pay-act-title">Xử lý yêu cầu</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-pay-act"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <div id="pay-act-body"></div>
+      </div>
+    </div>
+     <!-- PHÂN HỆ 6A: QUẢN LÝ NỘI DUNG WEBSITE -->
+    <section id="section-contents" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý nội dung website</h1>
+          <p>Quản lý hình ảnh banner và các bài viết Cẩm nang hiển thị trên website Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <a href="guide.html" target="_blank" class="ad-btn-outline" style="text-decoration:none;">
+            <i class="fa-solid fa-up-right-from-square"></i> Xem website
+          </a>
+          <button type="button" class="ad-btn-primary" id="btn-cnt-save-all">
+            <i class="fa-solid fa-check"></i> Lưu tất cả thay đổi
+          </button>
+        </div>
+      </div>
+      <!-- 2 Sub-tabs -->
+      <div class="ad-cnt-tabs">
+        <button type="button" class="ad-cnt-tab active" id="cnt-tab-banners">Quản lý banner</button>
+        <button type="button" class="ad-cnt-tab" id="cnt-tab-articles">Bài viết Cẩm nang</button>
+      </div>
+      <!-- 4 KPI Cards -->
+      <div class="ad-kpi-grid" id="cnt-kpi-grid"></div>
+      <!-- PANE 1: QUẢN LÝ BANNER -->
+      <div id="cnt-pane-banners">
+        <article class="ad-card" style="margin-bottom:18px;">
+          <div class="ad-card-head">
+            <div>
+              <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">HÌNH ẢNH &amp; THÔNG ĐIỆP</span>
+              <h2>Quản lý banner</h2>
+              <p>Chỉnh sửa hình ảnh, tiêu đề và nội dung giới thiệu ở đầu mỗi trang.</p>
+            </div>
+            <button type="button" class="ad-btn-primary" id="btn-cnt-add-banner">+ Thêm banner</button>
+          </div>
+          <div class="ad-cnt-filter-bar">
+            <select class="ad-input" id="cnt-banner-page">
+              <option value="all">Tất cả trang</option>
+              <option value="Trang chủ">Trang chủ</option>
+              <option value="Khám phá trải nghiệm">Khám phá trải nghiệm</option>
+              <option value="Hành trình">Hành trình</option>
+              <option value="Cẩm nang">Cẩm nang</option>
+              <option value="Về chúng tôi">Về chúng tôi</option>
+            </select>
+            <select class="ad-input" id="cnt-banner-status">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang hiển thị</option>
+              <option value="draft">Bản nháp</option>
+              <option value="hidden">Đã ẩn</option>
+            </select>
+            <input type="search" class="ad-input" id="cnt-banner-search" placeholder="Tìm theo tên banner...">
+          </div>
+          <div id="cnt-banners-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+        </article>
+      </div>
+      <!-- PANE 2: BÀI VIẾT CẨM NANG -->
+      <div id="cnt-pane-articles" hidden>
+        <article class="ad-card" style="margin-bottom:18px;">
+          <div class="ad-card-head">
+            <div>
+              <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">CẨM NANG VĂN HÓA NÉT VIỆT</span>
+              <h2>Bài viết Cẩm nang</h2>
+              <p>Quản lý danh sách câu chuyện văn hóa, làng nghề, ẩm thực hiển thị ở trang Cẩm nang.</p>
+            </div>
+            <button type="button" class="ad-btn-primary" id="btn-cnt-add-article">+ Thêm bài viết mới</button>
+          </div>
+          <div class="ad-cnt-filter-bar">
+            <select class="ad-input" id="cnt-art-topic">
+              <option value="all">Tất cả chủ đề</option>
+              <option value="Làng nghề">Làng nghề</option>
+              <option value="Ẩm thực">Ẩm thực</option>
+              <option value="Văn hóa">Văn hóa</option>
+              <option value="Thiên nhiên">Thiên nhiên</option>
+              <option value="Cẩm nang du lịch">Cẩm nang du lịch</option>
+            </select>
+            <select class="ad-input" id="cnt-art-region">
+              <option value="all">Tất cả vùng miền</option>
+              <option value="Miền Bắc">Miền Bắc</option>
+              <option value="Miền Trung">Miền Trung</option>
+              <option value="Miền Nam">Miền Nam</option>
+            </select>
+            <input type="search" class="ad-input" id="cnt-art-search" placeholder="Tìm theo tiêu đề bài viết...">
+          </div>
+          <div class="ad-cnt-articles-grid" id="cnt-articles-grid"></div>
+        </article>
+      </div>
+      <!-- Lịch sử cập nhật -->
+      <article class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">THEO DÕI THAY ĐỔI</span>
+            <h2>Lịch sử cập nhật</h2>
+          </div>
+          <button type="button" class="ad-card-link" id="btn-cnt-toggle-logs" style="border:none;background:none;cursor:pointer;">Xem tất cả</button>
+        </div>
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>Nội dung</th>
+                <th>Thao tác</th>
+                <th>Người thực hiện</th>
+                <th>Thời gian</th>
+              </tr>
+            </thead>
+            <tbody id="cnt-logs-body"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+    <!-- PHÂN HỆ 6B: THÊM / SỬA BANNER -->
+    <section id="section-content-banner-form" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="cnt-banner-form-title">Thêm banner mới</h1>
+          <p>Tạo và thiết lập banner hiển thị trên các trang của website Nét Việt.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-cnt-back-banner">Quay lại danh sách</button>
+      </div>
+      <form id="cnt-banner-form">
+        <input type="hidden" id="cnt-bf-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Khối 1: Thông tin banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN CHUNG</span>
+                  <h2>Thông tin banner</h2>
+                  <p>Thiết lập vị trí và nội dung hiển thị của banner.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-name">Tên banner *</label>
+                <input type="text" class="ad-input" id="cnt-bf-name" required placeholder="Ví dụ: Banner Trang chủ">
+                <span class="ad-field-hint">Tên dùng để quản lý trong trang quản trị, không hiển thị cho người dùng.</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-bf-page">Trang hiển thị *</label>
+                  <select class="ad-input" id="cnt-bf-page" required>
+                    <option value="">Chọn trang hiển thị</option>
+                    <option value="Trang chủ">Trang chủ</option>
+                    <option value="Khám phá trải nghiệm">Khám phá trải nghiệm</option>
+                    <option value="Hành trình">Hành trình</option>
+                    <option value="Cẩm nang">Cẩm nang</option>
+                    <option value="Về chúng tôi">Về chúng tôi</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-bf-status">Trạng thái</label>
+                  <select class="ad-input" id="cnt-bf-status">
+                    <option value="active">Đang hiển thị</option>
+                    <option value="draft">Bản nháp</option>
+                    <option value="hidden">Đã ẩn</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+            <!-- Khối 2: Ảnh banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">HÌNH ẢNH HIỂN THỊ</span>
+                  <h2>Ảnh banner</h2>
+                  <p>Tải lên hình ảnh đại diện cho khu vực banner của trang.</p>
+                </div>
+              </div>
+              <div class="ad-cnt-dropzone" id="cnt-bf-dropzone">
+                <img id="cnt-bf-preview" src="" alt="" hidden style="max-height:170px; border-radius:10px; margin:0 auto 10px; display:block;">
+                <div class="ad-cnt-plus">+</div>
+                <strong>Tải ảnh banner lên</strong>
+                <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
+                <button type="button" class="ad-btn-outline" id="btn-cnt-bf-choose">Chọn hình ảnh</button>
+                <input type="file" id="cnt-bf-file" accept="image/*" hidden>
+                <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang tỷ lệ 16:9 hoặc theo kích thước banner thực tế.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-bf-alt">Văn bản thay thế (Alt text)</label>
+                <input type="text" class="ad-input" id="cnt-bf-alt" placeholder="Mô tả ngắn hình ảnh banner">
+                <span class="ad-field-hint">Hỗ trợ khả năng truy cập và tối ưu công cụ tìm kiếm.</span>
+              </div>
+            </article>
+            <!-- Khối 3: Nội dung hiển thị -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG ĐIỆP BANNER</span>
+                  <h2>Nội dung hiển thị</h2>
+                  <p>Nhập các thông tin chữ xuất hiện trên hình ảnh banner.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-eyebrow">Dòng chữ nhỏ phía trên</label>
+                <input type="text" class="ad-input" id="cnt-bf-eyebrow" placeholder="Ví dụ: KHÁM PHÁ VĂN HÓA BẢN ĐỊA">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-title">Tiêu đề chính *</label>
+                <input type="text" class="ad-input" id="cnt-bf-title" required placeholder="Nhập tiêu đề banner...">
+                <span class="ad-field-hint">Khuyến nghị tiêu đề ngắn gọn, dễ đọc và phù hợp với hình ảnh.</span>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-desc">Mô tả banner</label>
+                <textarea class="ad-textarea" id="cnt-bf-desc" rows="3" placeholder="Nhập nội dung giới thiệu ngắn..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label for="cnt-bf-btn-text">Nội dung nút</label><input type="text" class="ad-input" id="cnt-bf-btn-text" placeholder="Ví dụ: Khám phá ngay"></div>
+                <div class="ad-field"><label for="cnt-bf-btn-url">Đường dẫn nút</label><input type="text" class="ad-input" id="cnt-bf-btn-url" placeholder="Ví dụ: products.html"></div>
+              </div>
+            </article>
+            <!-- Khối 4: Cài đặt banner -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THIẾT LẬP HIỂN THỊ</span>
+                  <h2>Cài đặt banner</h2>
+                  <p>Thiết lập thời gian và thứ tự hiển thị banner.</p>
+                </div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label for="cnt-bf-start">Ngày bắt đầu hiển thị</label><input type="date" class="ad-input" id="cnt-bf-start"></div>
+                <div class="ad-field"><label for="cnt-bf-end">Ngày kết thúc</label><input type="date" class="ad-input" id="cnt-bf-end"></div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-bf-order">Thứ tự hiển thị</label>
+                <input type="number" class="ad-input" id="cnt-bf-order" min="1" placeholder="Ví dụ: 1" value="1">
+                <span class="ad-field-hint">Áp dụng khi trang có nhiều banner.</span>
+              </div>
+            </article>
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-cnt-bf-cancel">Hủy bỏ</button>
+              <button type="button" class="ad-btn-outline" id="btn-cnt-bf-draft" style="background:#eef5f0; color:var(--ad-green); border-color:#c6decb;">Lưu bản nháp</button>
+              <button type="submit" class="ad-btn-primary" id="btn-cnt-bf-submit">Thêm banner</button>
+            </div>
+          </div>
+          <!-- Cột phải sticky -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 6px;">Hướng dẫn thiết lập</h2>
+              <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Một số lưu ý khi tạo banner mới trên website.</p>
+              <div class="ad-cnt-guide-list">
+                <div><strong>01. Chọn đúng trang</strong><small>Mỗi banner được gắn với một trang cụ thể trong website Nét Việt.</small></div>
+                <div><strong>02. Sử dụng ảnh chất lượng</strong><small>Ưu tiên ảnh ngang, rõ nét, phù hợp với chủ đề văn hóa và trải nghiệm.</small></div>
+                <div><strong>03. Nội dung ngắn gọn</strong><small>Tiêu đề và mô tả cần dễ đọc, không che khuất chủ thể trong ảnh.</small></div>
+              </div>
+            </article>
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Trạng thái xuất bản</h2>
+              <div class="ad-kv-row"><span>Trạng thái hiện tại</span><span class="ad-pill warn" id="cnt-bf-pub-badge">Đang hiển thị</span></div>
+              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Banner chỉ xuất hiện trên website khi được thiết lập hiển thị và đáp ứng thời gian xuất bản.</p>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+    <!-- PHÂN HỆ 6C: THÊM / SỬA BÀI VIẾT CẨM NANG MỚI -->
+    <section id="section-content-article-form" hidden>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="cnt-art-form-title">Thêm bài viết mới</h1>
+          <p>Tạo và biên tập bài viết Cẩm nang (Làng nghề, Ẩm thực, Văn hóa, Thiên nhiên) hiển thị trên trang Cẩm nang Nét Việt.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-cnt-back-article">Quay lại danh sách</button>
+      </div>
+      <form id="cnt-article-form">
+        <input type="hidden" id="cnt-af-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- Khối 1: Thông tin bài viết (khớp thuộc tính trang guide.html) -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN CHUNG</span>
+                  <h2>Thông tin bài viết</h2>
+                  <p>Thiết lập chủ đề, vùng miền và trạng thái xuất bản của bài viết Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-title">Tiêu đề bài viết *</label>
+                <input type="text" class="ad-input" id="cnt-af-title" required placeholder="Ví dụ: Vịnh Hạ Long - Kỳ quan đá vôi giữa lòng di sản">
+                <span class="ad-field-hint">Hiển thị trực tiếp làm tiêu đề thẻ bài viết trong trang Cẩm nang.</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-af-topic">Chủ đề bài viết *</label>
+                  <select class="ad-input" id="cnt-af-topic" required>
+                    <option value="">Chọn chủ đề</option>
+                    <option value="Làng nghề">Làng nghề</option>
+                    <option value="Ẩm thực">Ẩm thực</option>
+                    <option value="Văn hóa">Văn hóa</option>
+                    <option value="Thiên nhiên">Thiên nhiên</option>
+                    <option value="Cẩm nang du lịch">Cẩm nang du lịch</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-af-region">Vùng miền *</label>
+                  <select class="ad-input" id="cnt-af-region" required>
+                    <option value="">Chọn vùng miền</option>
+                    <option value="Miền Bắc">Miền Bắc</option>
+                    <option value="Miền Trung">Miền Trung</option>
+                    <option value="Miền Nam">Miền Nam</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="cnt-af-readtime">Thời gian đọc (phút) *</label>
+                  <input type="number" class="ad-input" id="cnt-af-readtime" min="1" max="60" value="5" required>
+                </div>
+                <div class="ad-field">
+                  <label for="cnt-af-status">Trạng thái</label>
+                  <select class="ad-input" id="cnt-af-status">
+                    <option value="active">Đang hiển thị</option>
+                    <option value="draft">Bản nháp</option>
+                    <option value="hidden">Đã ẩn</option>
+                  </select>
+                </div>
+              </div>
+              <label style="display:flex; align-items:center; gap:8px; font-size:0.84rem; font-weight:600; cursor:pointer; margin-top:4px;">
+                <input type="checkbox" id="cnt-af-featured"> Đánh dấu là <strong>Bài viết nổi bật</strong> ở đầu trang Cẩm nang
+              </label>
+            </article>
+            <!-- Khối 2: Nội dung bài viết -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">BIÊN TẬP NỘI DUNG</span>
+                  <h2>Nội dung bài viết</h2>
+                  <p>Nhập tóm tắt và nội dung chi tiết cho câu chuyện văn hóa trên trang Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-subtitle">Tiêu đề phụ / Nhãn đầu bài</label>
+                <input type="text" class="ad-input" id="cnt-af-subtitle" placeholder="Ví dụ: CÂU CHUYỆN DI SẢN MIỀN TRUNG">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-excerpt">Mô tả ngắn (hiển thị trên thẻ Cẩm nang) *</label>
+                <textarea class="ad-textarea" id="cnt-af-excerpt" rows="2" required placeholder="Nhập đoạn giới thiệu ngắn 2–3 dòng thu hút người đọc..."></textarea>
+                <span class="ad-field-hint">Đoạn mô tả tóm tắt này được dùng ở danh sách bài viết trang Cẩm nang.</span>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-body">Nội dung chi tiết *</label>
+                <div class="ad-editor-toolbar" id="cnt-af-toolbar">
+                  <button type="button" data-fmt="bold"><strong>B</strong></button>
+                  <button type="button" data-fmt="italic"><em>I</em></button>
+                  <button type="button" data-fmt="underline"><u>U</u></button>
+                  <button type="button" data-fmt="h1">H1</button>
+                  <button type="button" data-fmt="h2">H2</button>
+                  <button type="button" data-fmt="list">Danh sách</button>
+                  <button type="button" data-fmt="quote">Trích dẫn</button>
+                </div>
+                <textarea class="ad-textarea" id="cnt-af-body" rows="7" required placeholder="Nhập nội dung chi tiết bài viết Cẩm nang tại đây..."></textarea>
+                <span class="ad-field-hint">Nội dung nên được chia thành các đoạn rõ ràng để dễ đọc trên website.</span>
+              </div>
+            </article>
+            <!-- Khối 3: Ảnh bìa bài viết -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">HÌNH ẢNH MINH HỌA</span>
+                  <h2>Ảnh bìa bài viết</h2>
+                  <p>Tải lên ảnh đại diện hiển thị trên thẻ bài viết ở trang Cẩm nang.</p>
+                </div>
+              </div>
+              <div class="ad-cnt-dropzone" id="cnt-af-dropzone">
+                <img id="cnt-af-preview" src="" alt="" hidden style="max-height:170px; border-radius:10px; margin:0 auto 10px; display:block;">
+                <div class="ad-cnt-plus">+</div>
+                <strong>Tải hình ảnh lên</strong>
+                <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
+                <button type="button" class="ad-btn-outline" id="btn-cnt-af-choose">Chọn hình ảnh</button>
+                <input type="file" id="cnt-af-file" accept="image/*" hidden>
+                <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang rõ nét.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-af-img-alt">Mô tả hình ảnh (Alt text)</label>
+                <input type="text" class="ad-input" id="cnt-af-img-alt" placeholder="Nhập mô tả cho hình ảnh...">
+              </div>
+            </article>
+            <!-- Khối 4: Thông tin bổ sung & SEO -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">TỐI ƯU HIỂN THỊ</span>
+                  <h2>Thông tin bổ sung</h2>
+                  <p>Thiết lập trải nghiệm liên kết, từ khóa tìm kiếm và thông tin SEO cho bài viết.</p>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-link">Đường dẫn trải nghiệm liên kết (nút Đọc tiếp →)</label>
+                <input type="text" class="ad-input" id="cnt-af-link" placeholder="Ví dụ: product-detail.html?id=4" value="product-detail.html?id=2">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-keywords">Từ khóa</label>
+                <input type="text" class="ad-input" id="cnt-af-keywords" placeholder="Ví dụ: Nét Việt, văn hóa bản địa, làng nghề Bát Tràng">
+              </div>
+              <div class="ad-field">
+                <label for="cnt-af-seo">Mô tả SEO</label>
+                <textarea class="ad-textarea" id="cnt-af-seo" rows="2" placeholder="Nhập mô tả ngắn cho công cụ tìm kiếm..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field"><label>Người biên tập</label><input type="text" class="ad-input" id="cnt-af-author" readonly value="Admin"></div>
+                <div class="ad-field"><label>Ngày cập nhật</label><input type="text" class="ad-input" id="cnt-af-updated" readonly></div>
+              </div>
+            </article>
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-cnt-af-cancel">Hủy bỏ</button>
+              <button type="button" class="ad-btn-outline" id="btn-cnt-af-draft" style="background:#eef5f0; color:var(--ad-green); border-color:#c6decb;">Lưu bản nháp</button>
+              <button type="submit" class="ad-btn-primary" id="btn-cnt-af-submit">Lưu bài viết</button>
+            </div>
+          </div>
+          <!-- Cột phải sticky -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 6px;">Hướng dẫn biên tập</h2>
+              <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Một số lưu ý khi tạo bài viết Cẩm nang cho Nét Việt.</p>
+              <div class="ad-cnt-guide-list">
+                <div><strong>01. Chọn đúng chủ đề &amp; vùng miền</strong><small>Phân loại đúng Làng nghề, Ẩm thực, Văn hóa, Thiên nhiên hay Cẩm nang du lịch để bộ lọc hoạt động chuẩn.</small></div>
+                <div><strong>02. Viết nội dung rõ ràng</strong><small>Sử dụng ngôn ngữ gần gũi, chân thực và thống nhất với tinh thần Nét Việt.</small></div>
+                <div><strong>03. Chọn hình ảnh phù hợp</strong><small>Ưu tiên hình ảnh gắn với văn hóa, con người và gắn kèm trải nghiệm liên kết.</small></div>
+              </div>
+            </article>
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Trạng thái xuất bản</h2>
+              <div class="ad-kv-row"><span>Trạng thái hiện tại</span><span class="ad-pill warn" id="cnt-af-pub-badge">Đang hiển thị</span></div>
+              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Bài viết được lưu ở trạng thái Bản nháp sẽ chưa xuất hiện trên trang Cẩm nang.</p>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+        <section id="section-reviews" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Nội dung &amp; Tương tác &rsaquo; <strong style="color:var(--ad-ink);">Kiểm duyệt đánh giá</strong>
+      </div>
+
+      <!-- TIÊU ĐỀ -->
+      <div class="ad-page-head">
+        <div>
+          <h1><i class="fa-regular fa-star" style="color:var(--ad-green); font-size:1.35rem;"></i> Kiểm duyệt đánh giá</h1>
+          <p>Quản lý và kiểm duyệt phản hồi của khách hàng về các trải nghiệm trên Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <span class="ad-update-note">Dữ liệu đánh giá mô phỏng</span>
+          <button type="button" class="ad-btn-outline" id="btn-review-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu demo
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 THẺ THỐNG KÊ -->
+      <div class="ad-kpi-grid" id="review-kpi-grid"></div>
+
+      <!-- TỔNG QUAN ĐÁNH GIÁ -->
+      <div class="ad-review-overview">
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Đánh giá từ khách hàng</h2>
+              <p>Phân bố số sao của các đánh giá.</p>
+            </div>
+            <span class="ad-update-note" id="review-total-note"></span>
+          </div>
+          <div id="review-rating-overview"></div>
+        </article>
+
+        <article class="ad-card ad-review-reminder">
+          <div class="ad-card-head">
+            <div>
+              <h2>Lưu ý kiểm duyệt</h2>
+              <p>Kiểm tra tính xác thực, ngôn từ và mức độ phù hợp trước khi hiển thị.</p>
+            </div>
+          </div>
+          <div id="review-pending-note"></div>
+        </article>
+      </div>
+
+      <!-- DANH SÁCH ĐÁNH GIÁ -->
+      <article class="ad-card ad-review-list">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách đánh giá</h2>
+            <p>Theo dõi và kiểm duyệt đánh giá của khách hàng.</p>
+          </div>
+        </div>
+
+        <!-- BỘ LỌC -->
+        <div class="ad-review-filter">
+          <div class="ad-field">
+            <label for="review-search">Tìm kiếm</label>
+            <input type="search" class="ad-input" id="review-search"
+              placeholder="Tên khách hàng, mã đánh giá, nội dung...">
+          </div>
+
+          <div class="ad-field">
+            <label for="review-status-filter">Trạng thái</label>
+            <select class="ad-input" id="review-status-filter">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="pending">Chờ duyệt</option>
+              <option value="approved">Đã duyệt</option>
+              <option value="hidden">Đã ẩn</option>
+              <option value="rejected">Đã từ chối</option>
+            </select>
+          </div>
+
+          <div class="ad-field">
+            <label for="review-star-filter">Số sao</label>
+            <select class="ad-input" id="review-star-filter">
+              <option value="all">Tất cả số sao</option>
+              <option value="5">5 sao</option>
+              <option value="4">4 sao</option>
+              <option value="3">3 sao</option>
+              <option value="2">2 sao</option>
+              <option value="1">1 sao</option>
+            </select>
+          </div>
+
+          <div class="ad-field">
+            <label for="review-experience-filter">Trải nghiệm</label>
+            <select class="ad-input" id="review-experience-filter">
+              <option value="all">Tất cả trải nghiệm</option>
+            </select>
+          </div>
+
+          <button type="button" class="ad-btn-primary" id="review-filter-btn">Lọc kết quả</button>
+        </div>
+
+        <!-- TAB TRẠNG THÁI -->
+        <div class="ad-pill-tabs ad-review-tabs" id="review-tabs">
+          <button type="button" class="ad-pill-tab active" data-review-tab="all">Tất cả</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="pending">Chờ duyệt</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="approved">Đã duyệt</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="hidden">Đã ẩn</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="rejected">Đã từ chối</button>
+        </div>
+
+        <!-- BẢNG ĐÁNH GIÁ -->
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th><input type="checkbox" id="review-select-all" aria-label="Chọn tất cả đánh giá"></th>
+                <th>Khách hàng</th>
+                <th>Trải nghiệm</th>
+                <th>Đánh giá</th>
+                <th>Nội dung</th>
+                <th>Ngày gửi</th>
+                <th>Trạng thái</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="review-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="ad-table-footer">
+          <span id="review-range-info"></span>
+          <div class="ad-pagination" id="review-pagination"></div>
+        </div>
+      </article>
+
+      <!-- PHÂN HỆ 6B: CHI TIẾT ĐÁNH GIÁ -->
+      <section id="review-detail-panel" hidden>
+        <div class="ad-page-head">
+          <div>
+            <h1>Chi tiết đánh giá</h1>
+            <p>Xem nội dung khách hàng chia sẻ và thực hiện kiểm duyệt đánh giá.</p>
+          </div>
+
+          <button type="button" class="ad-btn-outline" id="btn-review-back">
+            <i class="fa-solid fa-arrow-left"></i> Quay lại danh sách
+          </button>
+        </div>
+
+        <!-- THÔNG TIN MÃ ĐÁNH GIÁ -->
+        <article class="ad-card ad-review-hero" id="review-detail-hero"></article>
+
+        <div class="ad-detail-grid">
+          <!-- CỘT TRÁI -->
+          <div>
+            <article class="ad-card ad-review-detail-card" id="review-detail-customer"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-experience"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-scores"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-content"></article>
+            <article class="ad-card ad-review-detail-card" id="review-detail-photos"></article>
+
+            <article class="ad-card ad-review-detail-card">
+              <div class="ad-card-head">
+                <div>
+                  <h2>Lịch sử xử lý</h2>
+                  <p>Các thao tác đã thực hiện đối với đánh giá.</p>
+                </div>
+              </div>
+              <div class="ad-bk-timeline" id="review-detail-logs"></div>
+            </article>
+          </div>
+
+          <!-- CỘT PHẢI -->
+          <aside class="ad-review-detail-aside">
+            <article class="ad-card" id="review-detail-summary"></article>
+
+            <article class="ad-card">
+              <h2>Kiểm duyệt đánh giá</h2>
+
+              <div class="ad-field">
+                <label for="review-moderation-status">Cập nhật trạng thái</label>
+                <select class="ad-input" id="review-moderation-status">
+                  <option value="pending">Chờ kiểm duyệt</option>
+                  <option value="approved">Đã duyệt</option>
+                  <option value="hidden">Ẩn đánh giá</option>
+                  <option value="rejected">Từ chối hiển thị</option>
+                </select>
+              </div>
+
+              <div class="ad-field">
+                <label for="review-admin-note">Ghi chú của quản trị viên</label>
+                <textarea class="ad-textarea" id="review-admin-note" rows="4"
+                  placeholder="Nhập lý do duyệt, từ chối hoặc ghi chú xử lý nội bộ..."></textarea>
+                <small class="ad-field-hint">Ghi chú nội bộ, không hiển thị với khách hàng.</small>
+              </div>
+
+              <div class="ad-review-action-stack">
+                <button type="button" class="ad-btn-primary" id="btn-review-approve">
+                  <i class="fa-solid fa-check"></i> Duyệt đánh giá
+                </button>
+                <button type="button" class="ad-btn-outline" id="btn-review-hide">
+                  Ẩn đánh giá
+                </button>
+                <button type="button" class="ad-btn-danger-outline" id="btn-review-reject">
+                  Từ chối hiển thị
+                </button>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <h2>Nguyên tắc kiểm duyệt</h2>
+              <ul class="ad-review-rules">
+                <li>Đánh giá phải liên quan đến trải nghiệm thực tế.</li>
+                <li>Không chứa nội dung xúc phạm hoặc thông tin cá nhân nhạy cảm.</li>
+                <li>Không tự ý chỉnh sửa nội dung khách hàng.</li>
+                <li>Chỉ đánh giá được duyệt và cho phép công khai mới hiển thị trên website.</li>
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </section>
+    </section>
+</section>
+        <!-- PHÂN HỆ 7A: QUẢN LÝ HÀNH TRÌNH GIẢI MÃ -->
+    <section id="section-quizzes" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Nội dung &amp; Tương tác &rsaquo; <strong style="color:var(--ad-ink);">Hành trình giải mã</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <span style="font-size:0.68rem; font-weight:800; letter-spacing:0.06em; color:var(--ad-gold);">QUẢN TRỊ GIẢI MÃ VĂN HÓA</span>
+          <h1>Quản lý hành trình giải mã</h1>
+          <p>Quản lý câu đố, nội dung khám phá và phần thưởng gắn với trải nghiệm văn hóa Nét Việt.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-quiz-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu demo
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-quiz-create">
+            <i class="fa-solid fa-plus"></i> Tạo hành trình giải mã
+          </button>
+        </div>
+      </div>
+
+      <div class="ad-kpi-grid" id="quiz-kpi-grid"></div>
+
+      <article class="ad-card" style="margin-bottom:18px;">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách hành trình giải mã</h2>
+            <p>Quản lý nội dung, trạng thái xuất bản và tiến độ của từng trải nghiệm văn hóa.</p>
+          </div>
+          <button type="button" class="ad-btn-outline" id="quiz-clear-btn">Đặt lại bộ lọc</button>
+        </div>
+
+        <div class="ad-qz-filter">
+          <input type="search" class="ad-input" id="quiz-search" placeholder="Tìm tên hành trình hoặc trải nghiệm...">
+          <select class="ad-input" id="quiz-region-filter">
+            <option value="all">Tất cả khu vực</option>
+            <option value="Miền Bắc">Miền Bắc</option>
+            <option value="Miền Trung">Miền Trung</option>
+            <option value="Miền Nam">Miền Nam</option>
+          </select>
+          <select class="ad-input" id="quiz-type-filter">
+            <option value="all">Mọi loại hình</option>
+            <option value="Làng nghề truyền thống">Làng nghề truyền thống</option>
+            <option value="Ẩm thực &amp; di sản">Ẩm thực &amp; di sản</option>
+            <option value="Thiên nhiên &amp; bản địa">Thiên nhiên &amp; bản địa</option>
+          </select>
+          <select class="ad-input" id="quiz-status-filter">
+            <option value="all">Mọi trạng thái</option>
+            <option value="published">Đang xuất bản</option>
+            <option value="draft">Bản nháp</option>
+            <option value="hidden">Tạm ẩn</option>
+          </select>
+          <button type="button" class="ad-btn-primary" id="quiz-filter-btn">Lọc</button>
+        </div>
+
+        <div class="ad-pill-tabs" id="quiz-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>Hành trình giải mã</th>
+                <th>Trải nghiệm liên kết</th>
+                <th>Số câu hỏi</th>
+                <th>Trạng thái</th>
+                <th>Lượt tham gia</th>
+                <th>Hoàn thành</th>
+                <th>Cập nhật</th>
+                <th>Thao tác</th>
+              </tr>
+            </thead>
+            <tbody id="quiz-table-body"></tbody>
+          </table>
+        </div>
+        <div class="ad-table-footer">
+          <span id="quiz-range-info">Hiển thị 0 hành trình</span>
+        </div>
+      </article>
+
+      <div class="ad-grid-half">
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Hiệu quả khám phá văn hóa</h2>
+              <p>Số liệu mô phỏng dựa trên các lượt tham gia giải mã.</p>
+            </div>
+          </div>
+          <div class="ad-quiz-stats" id="quiz-eff-stats"></div>
+          <div id="quiz-eff-bars" style="margin-top:14px; display:flex; flex-direction:column; gap:10px;"></div>
+        </article>
+
+        <article class="ad-card">
+          <div class="ad-card-head">
+            <div>
+              <h2>Hoạt động biên tập gần đây</h2>
+              <p>Lịch sử chỉnh sửa và xuất bản nội dung.</p>
+            </div>
+          </div>
+          <div class="ad-bk-timeline" id="quiz-activity-logs"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- PHÂN HỆ 7B: CHI TIẾT HÀNH TRÌNH GIẢI MÃ -->
+    <section id="section-quiz-detail" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Nội dung &amp; Tương tác &rsaquo; Hành trình giải mã &rsaquo; <strong style="color:var(--ad-ink);">Chi tiết hành trình</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Chi tiết hành trình giải mã</h1>
+          <p>Quản lý thử thách theo trình tự, đáp án, manh mối và trạng thái xuất bản.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-qz-back">← Danh sách</button>
+          <button type="button" class="ad-btn-primary" id="btn-qz-add-challenge">+ Thêm thử thách</button>
+        </div>
+      </div>
+
+      <article class="ad-card" id="qz-det-hero" style="margin-bottom:18px;"></article>
+      <div class="ad-kpi-grid" id="qz-det-kpis"></div>
+
+      <div class="ad-detail-grid">
+        <div style="display:flex; flex-direction:column; gap:18px;">
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <h2>Các thử thách trong hành trình</h2>
+                <p>Thứ tự hiển thị trên trang người dùng. Có thể di chuyển lên / xuống.</p>
+              </div>
+              <button type="button" class="ad-btn-primary" id="btn-qz-add-challenge-2">+ Thêm thử thách</button>
+            </div>
+            <div id="qz-challenges-list" style="display:flex; flex-direction:column; gap:12px;"></div>
+          </article>
+
+          <article class="ad-card">
+            <div class="ad-card-head">
+              <div>
+                <h2>Chiếc hộp manh mối</h2>
+                <p>Mỗi thử thách hoàn thành sẽ mở một mảnh ghép văn hóa (gợi ý).</p>
+              </div>
+            </div>
+            <div id="qz-clues-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+            <button type="button" class="ad-btn-outline" id="btn-qz-add-clue">+ Thêm manh mối</button>
+
+            <div style="margin-top:16px; padding:14px; border-radius:10px; background:#fbf4e6; border:1px solid #f0dfb9;">
+              <label for="qz-end-message" style="display:block; font-weight:700; font-size:0.86rem; margin-bottom:4px;">Thông điệp kết thúc hành trình</label>
+              <textarea class="ad-textarea" id="qz-end-message" rows="2"></textarea>
+              <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+                <button type="button" class="ad-btn-outline" id="btn-qz-save-msg">Lưu thông điệp</button>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+          <article class="ad-card">
+            <h2 style="font-size:0.98rem; margin:0 0 10px;">Xuất bản &amp; kiểm tra</h2>
+            <div id="qz-pub-note" style="padding:10px 12px; border-radius:8px; background:#eef6f0; font-size:0.8rem; color:var(--ad-green); margin-bottom:12px;"></div>
+            <div style="display:flex; flex-direction:column; gap:8px;">
+              <button type="button" class="ad-btn-primary" id="btn-qz-publish" style="justify-content:center;">Đang xuất bản · Kiểm tra lại</button>
+              <button type="button" class="ad-btn-outline" id="btn-qz-draft">Tạm ẩn / Lưu nháp</button>
+              <button type="button" class="ad-btn-danger-outline" id="btn-qz-delete-journey">Xóa hành trình này</button>
+            </div>
+          </article>
+
+          <article class="ad-card">
+            <h2 style="font-size:0.98rem; margin:0 0 10px;">Cơ chế giải mã</h2>
+            <div class="ad-toggle-row" style="margin-bottom:10px;">
+              <div>
+                <strong style="display:block; font-size:0.84rem;">Thực hành theo thứ tự</strong>
+                <small style="color:var(--ad-muted);">Hoàn thành bước trước mới mở bước sau</small>
+              </div>
+              <label class="ad-switch">
+                <input type="checkbox" id="qz-cfg-ordered" checked>
+                <span class="ad-slider"></span>
+              </label>
+            </div>
+            <div class="ad-field">
+              <label for="qz-cfg-attempts">Số lượt thử mỗi câu</label>
+              <input type="number" class="ad-input" id="qz-cfg-attempts" min="1" max="10" value="3">
+            </div>
+            <button type="button" class="ad-btn-outline" id="btn-qz-save-cfg" style="width:100%; justify-content:center;">Lưu cấu hình</button>
+          </article>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PHÂN HỆ 7C: TẠO / SỬA THỬ THÁCH (CÂU ĐỐ, ĐÁP ÁN & GỢI Ý) -->
+    <section id="section-quiz-challenge-form" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Admin &rsaquo; Hành trình giải mã &rsaquo; <strong style="color:var(--ad-ink);">Biên tập thử thách</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="qzf-page-title">Tạo thử thách hành trình</h1>
+          <p>Thiết lập loại câu hỏi, đáp án đúng, gợi ý và xem trước giống giao diện người dùng.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-qzf-back">← Về hành trình</button>
+      </div>
+
+      <form id="qz-challenge-form">
+        <input type="hidden" id="qzf-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">01 · CẤU HÌNH CƠ BẢN</span>
+                  <h2>Thông tin thử thách</h2>
+                </div>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label>Hành trình giải mã</label>
+                  <input type="text" class="ad-input" id="qzf-journey-name" readonly>
+                </div>
+                <div class="ad-field">
+                  <label for="qzf-type">Loại thử thách *</label>
+                  <select class="ad-input" id="qzf-type">
+                    <option value="Trắc nghiệm">Trắc nghiệm lựa chọn</option>
+                    <option value="Quan sát ảnh">Quan sát hình ảnh</option>
+                    <option value="Sắp xếp">Sắp xếp quy trình</option>
+                  </select>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-title">Tên thử thách *</label>
+                <input type="text" class="ad-input" id="qzf-title" required placeholder="Ví dụ: Đi tìm bí mật của đất sét">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-question">Nội dung câu hỏi *</label>
+                <textarea class="ad-textarea" id="qzf-question" rows="3" required placeholder="Nhập câu hỏi hiển thị cho người chơi..."></textarea>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-hint">Gợi ý / Hướng dẫn cho người chơi</label>
+                <input type="text" class="ad-input" id="qzf-hint" placeholder="Ví dụ: Hãy nhớ lại bước xử lý đất trước khi nung...">
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="qzf-level">Mức độ</label>
+                  <select class="ad-input" id="qzf-level">
+                    <option value="Dễ">Dễ</option>
+                    <option value="Trung bình">Trung bình</option>
+                    <option value="Khó">Khó</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="qzf-clue">Manh mối mở khóa</label>
+                  <input type="text" class="ad-input" id="qzf-clue" placeholder="Ví dụ: Manh mối 01">
+                </div>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">02 · ĐÁP ÁN VÀ CẤU HÌNH</span>
+                  <h2>Thiết lập câu trả lời</h2>
+                  <p>Chọn nút tròn bên trái để đánh dấu <strong>đáp án đúng</strong>.</p>
+                </div>
+              </div>
+              <div id="qzf-options-list" style="display:flex; flex-direction:column; gap:10px; margin-bottom:12px;"></div>
+              <button type="button" class="ad-btn-outline" id="btn-qzf-add-opt">+ Thêm phương án</button>
+            </article>
+
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div>
+                  <span style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">03 · PHẢN HỒI NGƯỜI DÙNG</span>
+                  <h2>Thông báo và giải thích</h2>
+                </div>
+              </div>
+              <div class="ad-field">
+                <label for="qzf-fb-correct">Phản hồi khi trả lời đúng</label>
+                <input type="text" class="ad-input" id="qzf-fb-correct" placeholder="Chính xác! Bạn đã khám phá ra bí mật đầu tiên.">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-fb-wrong">Phản hồi khi trả lời sai</label>
+                <input type="text" class="ad-input" id="qzf-fb-wrong" placeholder="Chưa chính xác, hãy xem lại gợi ý nhé!">
+              </div>
+              <div class="ad-field">
+                <label for="qzf-explain">Giải thích kiến thức văn hóa *</label>
+                <textarea class="ad-textarea" id="qzf-explain" rows="3" required placeholder="Giải thích ý nghĩa văn hóa sau khi người chơi trả lời..."></textarea>
+              </div>
+              <div class="ad-bottom-actions">
+                <button type="button" class="ad-btn-outline" id="btn-qzf-cancel">Hủy</button>
+                <button type="submit" class="ad-btn-primary">Lưu thử thách</button>
+              </div>
+            </article>
+          </div>
+
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <div class="ad-card-head" style="margin-bottom:10px;">
+                <h2 style="font-size:0.98rem;">Xem trước thử thách</h2>
+                <span class="ad-pill ok">Cập nhật trực tiếp</span>
+              </div>
+              <div style="padding:14px; border:1px solid var(--ad-line); border-radius:10px; background:#fafaf7;">
+                <span id="qzf-prev-badge" style="font-size:0.68rem; font-weight:800; color:var(--ad-gold);">THỬ THÁCH · TRẮC NGHIỆM</span>
+                <h3 id="qzf-prev-title" style="margin:4px 0 8px; font-family:'Playfair Display', serif; font-size:1.1rem;">Tên thử thách</h3>
+                <p id="qzf-prev-question" style="font-size:0.83rem; color:var(--ad-muted); margin:0 0 12px;">Nội dung câu hỏi...</p>
+                <div id="qzf-prev-options" style="display:flex; flex-direction:column; gap:8px;"></div>
+                <div id="qzf-prev-hint" style="margin-top:10px; padding:8px 10px; border-radius:8px; background:#eef5f0; font-size:0.78rem; color:var(--ad-green);"></div>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <h2 style="font-size:0.98rem; margin:0 0 8px;">Kiểm tra nội dung</h2>
+              <div id="qzf-validation-box" style="font-size:0.8rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:6px;"></div>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+
+    <!-- MODAL TẠO HÀNH TRÌNH GIẢI MÃ MỚI -->
+    <div class="ad-modal-backdrop" id="quiz-create-modal" hidden>
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="quiz-create-title">
+        <div class="ad-card-head" style="margin-bottom:12px;">
+          <h2 id="quiz-create-title">Tạo hành trình giải mã mới</h2>
+          <button type="button" class="ad-top-icon" id="btn-close-quiz-modal"><i class="fa-solid fa-xmark"></i></button>
+        </div>
+        <form id="quiz-create-form">
+          <div class="ad-field">
+            <label for="qz-new-title">Tên hành trình giải mã *</label>
+            <input type="text" class="ad-input" id="qz-new-title" required placeholder="Ví dụ: Bí mật gốm Chu Đậu">
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field">
+              <label for="qz-new-exp">Trải nghiệm liên kết *</label>
+              <input type="text" class="ad-input" id="qz-new-exp" required placeholder="Ví dụ: Trải nghiệm làm gốm Bát Tràng">
+            </div>
+            <div class="ad-field">
+              <label for="qz-new-region">Khu vực *</label>
+              <select class="ad-input" id="qz-new-region">
+                <option value="Miền Bắc">Miền Bắc</option>
+                <option value="Miền Trung">Miền Trung</option>
+                <option value="Miền Nam">Miền Nam</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-form-grid-2">
+            <div class="ad-field">
+              <label for="qz-new-type">Loại hình</label>
+              <select class="ad-input" id="qz-new-type">
+                <option value="Làng nghề truyền thống">Làng nghề truyền thống</option>
+                <option value="Ẩm thực &amp; di sản">Ẩm thực &amp; di sản</option>
+                <option value="Thiên nhiên &amp; bản địa">Thiên nhiên &amp; bản địa</option>
+              </select>
+            </div>
+            <div class="ad-field">
+              <label for="qz-new-status">Trạng thái</label>
+              <select class="ad-input" id="qz-new-status">
+                <option value="draft">Bản nháp</option>
+                <option value="published">Đang xuất bản</option>
+              </select>
+            </div>
+          </div>
+          <div class="ad-field">
+            <label for="qz-new-desc">Mô tả ngắn</label>
+            <textarea class="ad-textarea" id="qz-new-desc" rows="2" placeholder="Giới thiệu ngắn về hành trình giải mã..."></textarea>
+          </div>
+          <div class="ad-bottom-actions" style="margin-top:8px;">
+            <button type="button" class="ad-btn-outline" id="btn-cancel-quiz-modal">Hủy</button>
+            <button type="submit" class="ad-btn-primary">Tạo hành trình</button>
+          </div>
+        </form>
+      </div>
+    </div>
+        <!-- PHÂN HỆ 8A: QUẢN LÝ MÃ GIẢM GIÁ -->
+    <section id="section-vouchers" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Kinh doanh &amp; Báo cáo &rsaquo; <strong style="color:var(--ad-ink);">Mã giảm giá</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1>Quản lý mã giảm giá</h1>
+          <p>Quản lý các chương trình ưu đãi, mã voucher và theo dõi tình trạng sử dụng.</p>
+        </div>
+        <div class="ad-head-controls">
+          <button type="button" class="ad-btn-outline" id="btn-vc-reset">
+            <i class="fa-solid fa-rotate-left"></i> Đặt lại demo
+          </button>
+          <button type="button" class="ad-btn-primary" id="btn-vc-create">
+            <i class="fa-solid fa-plus"></i> Thêm mã giảm giá
+          </button>
+        </div>
+      </div>
+
+      <div class="ad-kpi-grid" id="vc-kpi-grid"></div>
+
+      <article class="ad-card">
+        <div class="ad-card-head">
+          <div>
+            <h2>Danh sách mã giảm giá</h2>
+            <p>Quản lý và theo dõi toàn bộ mã ưu đãi trên hệ thống.</p>
+          </div>
+          <span class="ad-pill ok" id="vc-total-badge">0 mã</span>
+        </div>
+
+        <div class="ad-vc-filter">
+          <input type="search" class="ad-input" id="vc-search" placeholder="Tìm mã voucher hoặc tên chương trình...">
+          <select class="ad-input" id="vc-status-filter">
+            <option value="all">Tất cả trạng thái</option>
+            <option value="active">Đang hoạt động</option>
+            <option value="upcoming">Sắp diễn ra</option>
+            <option value="paused">Tạm tắt</option>
+            <option value="expired">Hết hạn</option>
+          </select>
+          <select class="ad-input" id="vc-type-filter">
+            <option value="all">Tất cả hình thức</option>
+            <option value="percent">Giảm theo %</option>
+            <option value="fixed">Giảm số tiền cố định</option>
+          </select>
+          <button type="button" class="ad-btn-outline" id="vc-filter-btn">Lọc dữ liệu</button>
+        </div>
+
+        <div class="ad-pill-tabs" id="vc-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
+
+        <div class="ad-table-wrap">
+          <table class="ad-table">
+            <thead>
+              <tr>
+                <th>MÃ VOUCHER</th>
+                <th>CHƯƠNG TRÌNH ƯU ĐÃI</th>
+                <th>MỨC GIẢM</th>
+                <th>THỜI HẠN</th>
+                <th>LƯỢT SỬ DỤNG</th>
+                <th>TRẠNG THÁI</th>
+                <th>THAO TÁC</th>
+              </tr>
+            </thead>
+            <tbody id="vc-table-body"></tbody>
+          </table>
+        </div>
+
+        <div class="ad-table-footer">
+          <span id="vc-range-info">Hiển thị 0 mã giảm giá</span>
+        </div>
+      </article>
+    </section>
+
+    <!-- PHÂN HỆ 8B: THÊM / SỬA MÃ GIẢM GIÁ -->
+    <section id="section-voucher-form" hidden>
+      <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
+        Kinh doanh &amp; Báo cáo &rsaquo; Mã giảm giá &rsaquo; <strong style="color:var(--ad-ink);" id="vc-form-breadcrumb">Thêm mã giảm giá</strong>
+      </div>
+      <div class="ad-page-head">
+        <div>
+          <h1 id="vc-form-title">Thêm mã giảm giá</h1>
+          <p>Thiết lập thông tin voucher, mức giảm và phạm vi áp dụng cho chương trình ưu đãi.</p>
+        </div>
+        <button type="button" class="ad-btn-outline" id="btn-vc-back">Quay lại danh sách</button>
+      </div>
+
+      <form id="vc-form">
+        <input type="hidden" id="vcf-id">
+        <div class="ad-detail-grid">
+          <div style="display:flex; flex-direction:column; gap:16px;">
+            <!-- 01 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thông tin chương trình</h2><p>Nhập thông tin cơ bản của mã giảm giá.</p></div>
+                <span class="ad-section-num">01</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-code">Mã voucher *</label>
+                <input type="text" class="ad-input" id="vcf-code" required placeholder="Ví dụ: NETVIET20" style="text-transform:uppercase;">
+                <span class="ad-field-hint">Viết liền không dấu, tự động in hoa khi lưu.</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-name">Tên chương trình ưu đãi *</label>
+                <input type="text" class="ad-input" id="vcf-name" required placeholder="Ví dụ: Giảm 20% cho hành trình khám phá">
+              </div>
+              <div class="ad-field">
+                <label for="vcf-desc">Mô tả chương trình</label>
+                <textarea class="ad-textarea" id="vcf-desc" rows="2" placeholder="Mô tả ngắn gọn về điều kiện hoặc đối tượng áp dụng..."></textarea>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-category">Loại voucher</label>
+                  <select class="ad-input" id="vcf-category">
+                    <option value="Ưu đãi trải nghiệm">Ưu đãi trải nghiệm</option>
+                    <option value="Ưu đãi đặc biệt">Ưu đãi đặc biệt</option>
+                    <option value="Ưu đãi thành viên">Ưu đãi thành viên</option>
+                  </select>
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-status">Trạng thái khởi tạo</label>
+                  <select class="ad-input" id="vcf-status">
+                    <option value="active">Đang hoạt động</option>
+                    <option value="upcoming">Sắp diễn ra</option>
+                    <option value="paused">Tạm tắt</option>
+                    <option value="expired">Hết hạn</option>
+                  </select>
+                </div>
+              </div>
+            </article>
+
+            <!-- 02 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thiết lập mức ưu đãi</h2><p>Xác định giá trị giảm và điều kiện sử dụng voucher.</p></div>
+                <span class="ad-section-num">02</span>
+              </div>
+              <div class="ad-vc-type-grid">
+                <label class="ad-vc-radio-card selected">
+                  <input type="radio" name="vcf-discount-type" value="percent" checked>
+                  <div><strong>Giảm theo phần trăm</strong><small>Ví dụ: Giảm 20% giá trị đơn hàng</small></div>
+                </label>
+                <label class="ad-vc-radio-card">
+                  <input type="radio" name="vcf-discount-type" value="fixed">
+                  <div><strong>Giảm số tiền cố định</strong><small>Ví dụ: Giảm trực tiếp 100.000đ</small></div>
+                </label>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-value">Giá trị giảm *</label>
+                  <input type="number" class="ad-input" id="vcf-value" min="1" required placeholder="20">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-max-discount">Giảm tối đa (VNĐ)</label>
+                  <input type="number" class="ad-input" id="vcf-max-discount" min="0" placeholder="Ví dụ: 200000">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-min-order">Giá trị đơn hàng tối thiểu (VNĐ) *</label>
+                  <input type="number" class="ad-input" id="vcf-min-order" min="0" required value="500000">
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-max-uses">Tổng lượt sử dụng tối đa</label>
+                  <input type="number" class="ad-input" id="vcf-max-uses" min="1" value="200">
+                </div>
+              </div>
+            </article>
+
+            <!-- 03 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Thời gian áp dụng</h2><p>Thiết lập thời điểm bắt đầu và kết thúc chương trình.</p></div>
+                <span class="ad-section-num">03</span>
+              </div>
+              <div class="ad-form-grid-2">
+                <div class="ad-field">
+                  <label for="vcf-start">Ngày bắt đầu *</label>
+                  <input type="date" class="ad-input" id="vcf-start" required>
+                </div>
+                <div class="ad-field">
+                  <label for="vcf-end">Ngày kết thúc *</label>
+                  <input type="date" class="ad-input" id="vcf-end" required>
+                </div>
+              </div>
+            </article>
+
+            <!-- 04 -->
+            <article class="ad-card">
+              <div class="ad-card-head">
+                <div><h2>Phạm vi áp dụng</h2><p>Xác định đối tượng và sản phẩm được sử dụng ưu đãi.</p></div>
+                <span class="ad-section-num">04</span>
+              </div>
+              <div class="ad-field">
+                <label for="vcf-audience">Đối tượng áp dụng</label>
+                <input type="text" class="ad-input" id="vcf-audience" value="Tất cả khách hàng">
+              </div>
+              <div class="ad-field">
+                <label>Áp dụng cho</label>
+                <div class="ad-vc-scope-grid">
+                  <label><input type="checkbox" id="vcf-scope-exp" checked> Toàn bộ trải nghiệm</label>
+                  <label><input type="checkbox" id="vcf-scope-journey" checked> Toàn bộ hành trình</label>
+                </div>
+              </div>
+            </article>
+
+            <div class="ad-bottom-actions">
+              <button type="button" class="ad-btn-outline" id="btn-vcf-cancel">Hủy bỏ</button>
+              <button type="submit" class="ad-btn-primary" id="btn-vcf-submit">Tạo mã giảm giá</button>
+            </div>
+          </div>
+
+          <!-- Cột phải: Xem trước Voucher Live -->
+          <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
+            <article class="ad-card">
+              <div class="ad-card-head" style="margin-bottom:12px;">
+                <h2 style="font-size:0.95rem;">Xem trước voucher</h2>
+                <span class="ad-pill ok">Live Preview</span>
+              </div>
+              <div class="ad-vc-preview-ticket">
+                <div class="ad-vc-preview-top">
+                  <small>NÉT VIỆT</small>
+                  <strong id="vc-prev-val">20%</strong>
+                  <span>ƯU ĐÃI DÀNH CHO BẠN</span>
+                </div>
+                <div class="ad-vc-preview-bottom">
+                  <div class="ad-vc-preview-code" id="vc-prev-code">NETVIET20</div>
+                  <div id="vc-prev-name" style="font-size:0.86rem; font-weight:600; margin-bottom:4px;">Giảm 20% cho hành trình khám phá</div>
+                  <small id="vc-prev-cond" style="display:block; color:var(--ad-muted);">Đơn tối thiểu 500.000đ</small>
+                  <small id="vc-prev-exp" style="display:block; color:var(--ad-muted); margin-top:4px;">Hạn dùng: 31/12/2026</small>
+                </div>
+              </div>
+            </article>
+
+            <article class="ad-card">
+              <h2 style="font-size:0.95rem; margin:0 0 10px;">Lưu ý khi tạo voucher</h2>
+              <ul style="margin:0; padding-left:18px; font-size:0.78rem; color:var(--ad-muted); display:flex; flex-direction:column; gap:6px;">
+                <li>Mã voucher nên ngắn gọn, không dấu và dễ nhớ.</li>
+                <li>Kiểm tra kỹ mức giảm tối đa với loại giảm theo %.</li>
+                <li>Có thể bật/tắt nhanh mã ngay tại bảng danh sách.</li>
+              </ul>
+            </article>
+          </aside>
+        </div>
+      </form>
+    </section>
+     <section id="section-placeholder" hidden>
+       <div class="ad-card" style="text-align:center; padding:56px 20px;">
+         <div class="ad-kpi-icon green" style="width:54px; height:54px; font-size:1.3rem; margin:0 auto 14px;">
+           <i class="fa-solid fa-layer-group"></i>
+         </div>
+         <h2 id="placeholder-title" style="font-family:'Playfair Display', serif; margin:0 0 8px;">Phân hệ quản trị</h2>
+         <p style="color:var(--ad-muted); max-width:460px; margin:0 auto 18px;">
+           Khu vực này sẵn sàng kết nối API quản trị chi tiết từ Backend của nhóm.
+         </p>
+         <button type="button" class="ad-pill-tab active" onclick="document.querySelector('[data-section=dashboard]').click()">
+           ← Quay lại Dashboard tổng quan
+         </button>
+       </div>
+     </section>
+     <footer class="ad-footer-note">
+       <span>© 2026 Nét Việt Admin Center. Hệ thống quản trị nội dung và vận hành trải nghiệm.</span>
+       <span>Số liệu mô phỏng để trình bày giao diện Dashboard</span>
+     </footer>
+   </main>
+ </div>
+ <script src="js/admin.js"></script>
+</body>
+</html>
