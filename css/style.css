@@ -2947,6 +2947,26 @@ button.thumb-item { display: block; width: 100%; padding: 0; border: 0; backgrou
     position: static;
   }
 
+  .detail-page #product-main .grid-2 > * {
+    min-width: 0;
+  }
+
+  .detail-page .gallery-main-img {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .detail-page .gallery-main-img img {
+    width: 100%;
+    height: auto;
+  }
+
+  .detail-page .gallery-main-img .badge-overlay {
+    right: 12px;
+    max-width: calc(100% - 24px);
+    white-space: nowrap;
+  }
+
   .stories-grid-3 {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -8188,6 +8208,10 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
   .detail-page .grid-2,
   .about-page .grid-2 {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .detail-page .product-title {
+    overflow-wrap: anywhere;
   }
 
   .detail-page .product-stats-grid {

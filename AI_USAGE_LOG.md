@@ -833,3 +833,55 @@ Giải pháp chặn truy cập trực tiếp tới Diary ở static layer và x�
 - Người chịu trách nhiệm xác minh: Lê Anh Khoa.
 - Kết quả kiểm tra: Automated test suite và cú pháp JavaScript đạt; chưa xác minh MySQL thật hoặc tích hợp giao diện frontend.
 - Minh chứng liên quan: `Backend/server.js`, `Backend/routes/diaryRoutes.js`, `Backend/controllers/diaryController.js`, `Backend/middleware/uploadDiaryMiddleware.js`, `Backend/test/diary.test.js`.
+
+---
+
+## 14. Phân tích lỗi trang Chi tiết trải nghiệm từ báo cáo kiểm thử
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Huỳnh Khánh An
+- Ngày sử dụng: 12/12/2026
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Đọc và đối chiếu báo cáo kiểm thử với mã nguồn trang Chi tiết trải nghiệm, xác định các trường hợp Fail và đề xuất hướng xử lý đúng phạm vi để tránh sửa sang các khu vực không liên quan hoặc gây xung đột khi push lên GitHub.
+
+### 2. Prompt chính
+Người dùng cung cấp file `BÁO CÁO KIỂM THỬ (1).docx` và yêu cầu xác định các lỗi Fail trên trang Chi tiết trải nghiệm, đưa ra hướng giải quyết đúng phạm vi, tránh lấn sang chỗ khác để không xung đột khi push lên GitHub. Người dùng nhấn mạnh rằng báo cáo chính là các lỗi cần xử lý trên trang này.
+
+### 3. Kết quả nhận được
+AI xác định 3 test case Fail tương ứng với 2 bug:
+
+- `TC-DETAIL-03 / BUG-DETAIL-001`: popup gallery mở được nhưng không chuyển sang ảnh tiếp theo.
+- `TC-DETAIL-11 / BUG-DETAIL-002`: trên Mobile, ảnh và nội dung bị cắt hoặc không căn chỉnh đúng.
+- `TC-DETAIL-12 / BUG-DETAIL-002`: trên Tablet, ảnh thu nhỏ và nút “Xem tất cả” chưa căn chỉnh phù hợp.
+
+AI xác nhận nguyên nhân khả dĩ của lỗi gallery: HTML trang Chi tiết trải nghiệm dùng `id="detail-image"`, nhưng logic gallery trong `js/app.js` chỉ tìm `#mainImage`. Vì vậy mảng ảnh gallery không được tạo đúng và nút Prev/Next không có dữ liệu để chuyển ảnh.
+
+AI đề xuất:
+- Chỉ sửa selector ảnh chính trong `js/app.js`, ưu tiên lấy `#mainImage` rồi fallback sang `#detail-image`.
+- Chỉ thêm CSS scoped dưới `.detail-page` cho responsive Mobile/Tablet, tập trung vào `min-width: 0`, chiều rộng ảnh, nút “Xem tất cả” và `overflow-wrap` của tiêu đề.
+- Không sửa booking, cart, payment, backend, header/footer hoặc refactor CSS dùng chung.
+- Cần kiểm thử lại đúng `TC-DETAIL-03`, `TC-DETAIL-11` và `TC-DETAIL-12`, đồng thời chạy kiểm tra hồi quy nhanh cho các test PASS liên quan.
+
+### 4. Kiểm chứng
+- Phương pháp kiểm chứng: Đọc `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js` và các media query liên quan trong `css/style.css`; đối chiếu selector của ảnh chính với logic gallery; xem ảnh minh chứng Mobile/Tablet trong thư mục test evidence.
+- Kết quả kiểm chứng: Xác nhận `product-detail.html` dùng `id="detail-image"` và `js/app.js` chỉ truy xuất `#mainImage`; đây là sai lệch selector trực tiếp liên quan đến lỗi gallery. Các media query hiện có đã được xác định, nhưng chưa chạy trình duyệt để xác nhận chính xác CSS nào gây cắt trên từng viewport.
+- Nội dung chưa xác minh: Chưa chạy website hoặc test trình duyệt để tái hiện lỗi gallery và responsive. Chưa xác nhận patch CSS responsive đã giải quyết hoàn toàn Mobile/Tablet. Không có thay đổi mã nguồn trong lần sử dụng này.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Cần kiểm tra lại trên trình duyệt sau khi sửa, đặc biệt các viewport Mobile và Tablet; không được kết luận CSS đã sửa đúng chỉ dựa trên phân tích mã.
+- Cách xử lý: Giữ hướng xử lý ở mức đề xuất có thể kiểm thử; không tự sửa code hoặc khẳng định lỗi đã được xử lý.
+
+### 6. Đánh giá của thành viên
+AI hỗ trợ xác định đúng hai nhóm bug, cô lập nguyên nhân gallery theo selector thực tế và đề xuất sửa trong phạm vi trang Chi tiết trải nghiệm. Hướng xử lý responsive cần tiếp tục được xác minh bằng trình duyệt vì báo cáo chưa cung cấp Figma đối chứng và chưa có bằng chứng runtime.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Danh sách 3 Fail, phân nhóm thành 2 bug, nguyên nhân gallery đã xác nhận theo mã nguồn, hướng sửa scoped và danh sách kiểm thử hồi quy.
+- Nội dung điều chỉnh: Chưa có; cần người phụ trách Frontend chấp thuận trước khi sửa mã.
+- Nội dung loại bỏ: Không áp dụng thay đổi booking, cart, payment, backend, header/footer hoặc CSS dùng chung.
+- Trạng thái: Chờ xác minh và chờ nhóm chấp thuận trước khi triển khai sửa code.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
+- Kết quả kiểm tra: Đã đối chiếu báo cáo, HTML, JavaScript và CSS liên quan; chưa chạy test hoặc kiểm thử trình duyệt.
+- Minh chứng liên quan: `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js`, `css/style.css`, ảnh minh chứng trong `images/test-evidence/experience details/`.
