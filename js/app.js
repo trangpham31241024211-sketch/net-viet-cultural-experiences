@@ -204,7 +204,6 @@
     const visitDate = document.querySelector("#visitDate");
     const guestCount = document.querySelector("#peopleCount");
     const bookingMessage = document.querySelector("#bookingMessage");
-    const mainImage = document.querySelector("#mainImage");
     const lightbox = document.querySelector("#lightboxModal");
     let guests = 1;
 
@@ -235,67 +234,78 @@
         updateGuestCount();
     }
 
-    const thumbnails = [...document.querySelectorAll("#galleryThumbs .thumb-item")];
-    const galleryImages = mainImage
-        ? [{ src: mainImage.src, alt: mainImage.alt }, ...thumbnails.map((thumbnail) => {
-            const image = thumbnail.querySelector("img");
-            return { src: image.src, alt: image.alt };
-        })]
-        : [];
-    let activeImageIndex = 0;
+    const setupGallery = () => {
+        const mainImage =
+            document.querySelector("#mainImage") ||
+            document.querySelector("#detail-image");
+        const thumbnails = [...document.querySelectorAll("#galleryThumbs .thumb-item")];
+        const galleryImages = mainImage
+            ? [{ src: mainImage.src, alt: mainImage.alt }, ...thumbnails.map((thumbnail) => {
+                const image = thumbnail.querySelector("img");
+                return { src: image.src, alt: image.alt };
+            })]
+            : [];
+        let activeImageIndex = 0;
 
-    const updateGallery = () => {
-        const image = galleryImages[activeImageIndex];
-        if (!image) return;
-        mainImage.src = image.src;
-        mainImage.alt = image.alt;
-        const lightboxImage = document.querySelector("#lightboxImg");
-        if (lightboxImage) {
-            lightboxImage.src = image.src;
-            lightboxImage.alt = image.alt;
-        }
-        const counter = document.querySelector("#lightboxCounter");
-        if (counter) counter.textContent = `${activeImageIndex + 1} / ${galleryImages.length}`;
-    };
+        const updateGallery = () => {
+            const image = galleryImages[activeImageIndex];
+            if (!image) return;
+            mainImage.src = image.src;
+            mainImage.alt = image.alt;
+            const lightboxImage = document.querySelector("#lightboxImg");
+            if (lightboxImage) {
+                lightboxImage.src = image.src;
+                lightboxImage.alt = image.alt;
+            }
+            const counter = document.querySelector("#lightboxCounter");
+            if (counter) counter.textContent = `${activeImageIndex + 1} / ${galleryImages.length}`;
+        };
 
-    thumbnails.forEach((thumbnail, index) => {
-        thumbnail.addEventListener("click", () => {
-            activeImageIndex = index + 1;
-            thumbnails.forEach((item, itemIndex) => {
-                const isActive = itemIndex === index;
-                item.classList.toggle("active", isActive);
-                item.setAttribute("aria-pressed", String(isActive));
+        thumbnails.forEach((thumbnail, index) => {
+            thumbnail.addEventListener("click", () => {
+                activeImageIndex = index + 1;
+                thumbnails.forEach((item, itemIndex) => {
+                    const isActive = itemIndex === index;
+                    item.classList.toggle("active", isActive);
+                    item.setAttribute("aria-pressed", String(isActive));
+                });
+                updateGallery();
             });
+        });
+
+        const closeLightbox = () => {
+            lightbox?.classList.remove("show");
+            lightbox?.setAttribute("aria-hidden", "true");
+        };
+
+        document.querySelector("#openGalleryBtn")?.addEventListener("click", () => {
+            updateGallery();
+            lightbox?.classList.add("show");
+            lightbox?.setAttribute("aria-hidden", "false");
+            document.querySelector("#closeLightbox")?.focus();
+        });
+        document.querySelector("#closeLightbox")?.addEventListener("click", closeLightbox);
+        document.querySelector("#prevBtn")?.addEventListener("click", () => {
+            activeImageIndex = (activeImageIndex - 1 + galleryImages.length) % galleryImages.length;
             updateGallery();
         });
-    });
-
-    const closeLightbox = () => {
-        lightbox?.classList.remove("show");
-        lightbox?.setAttribute("aria-hidden", "true");
+        document.querySelector("#nextBtn")?.addEventListener("click", () => {
+            activeImageIndex = (activeImageIndex + 1) % galleryImages.length;
+            updateGallery();
+        });
+        lightbox?.addEventListener("click", (event) => {
+            if (event.target === lightbox) closeLightbox();
+        });
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape") closeLightbox();
+        });
     };
 
-    document.querySelector("#openGalleryBtn")?.addEventListener("click", () => {
-        updateGallery();
-        lightbox?.classList.add("show");
-        lightbox?.setAttribute("aria-hidden", "false");
-        document.querySelector("#closeLightbox")?.focus();
-    });
-    document.querySelector("#closeLightbox")?.addEventListener("click", closeLightbox);
-    document.querySelector("#prevBtn")?.addEventListener("click", () => {
-        activeImageIndex = (activeImageIndex - 1 + galleryImages.length) % galleryImages.length;
-        updateGallery();
-    });
-    document.querySelector("#nextBtn")?.addEventListener("click", () => {
-        activeImageIndex = (activeImageIndex + 1) % galleryImages.length;
-        updateGallery();
-    });
-    lightbox?.addEventListener("click", (event) => {
-        if (event.target === lightbox) closeLightbox();
-    });
-    document.addEventListener("keydown", (event) => {
-        if (event.key === "Escape") closeLightbox();
-    });
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", setupGallery);
+    } else {
+        setupGallery();
+    }
 
     document.querySelector("#bookBtn")?.addEventListener("click", () => {
         if (!visitDate || !visitDate.reportValidity()) return;

@@ -1252,6 +1252,53 @@ Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/data
 
 ---
 
+## 13. Phân tích lỗi Account từ báo cáo kiểm thử
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Huỳnh Khánh An
+- Ngày sử dụng: 12/12/2026
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Đọc báo cáo kiểm thử, xác định các trường hợp Fail thuộc Account và đưa ra hướng giải quyết an toàn, chỉ tập trung vào đăng ký/đăng nhập và các phần liên quan; không sửa hoặc phá web.
+
+### 2. Prompt chính
+Người dùng cung cấp báo cáo kiểm thử dạng DOCX và yêu cầu kiểm tra những chỗ nào ra Fail, đưa ra hướng giải quyết cho từng lỗi. Phạm vi chỉ xoay quanh Account và các phần liên quan; không được phá banh website. AI cần phân biệt rõ kết quả đã xác minh, nguyên nhân khả dĩ và nội dung còn phải kiểm chứng.
+
+### 3. Kết quả nhận được
+AI xác định báo cáo có 43 test case, trong đó 40 Pass và 3 Fail thuộc Account:
+
+- `TC-ACCOUNT-21 / BUG-ACCOUNT-001`: nhập số điện thoại có chữ cái nhưng không có cảnh báo. AI xác định `type="tel"` không tự kiểm tra định dạng, form dùng `novalidate`, và JavaScript hiện chưa validate số điện thoại.
+- `TC-ACCOUNT-28 / BUG-ACCOUNT-002`: khi đăng ký lỗi, giao diện hiển thị `Failed to fetch` bằng tiếng Anh. AI xác định `catch` đang hiển thị trực tiếp `err.message`; đồng thời `setFeedback(..., true)` làm lỗi được coi như thông tin xanh.
+- `TC-ACCOUNT-43 / BUG-ACCOUNT-003`: Email và Số điện thoại chưa căn chỉnh đồng nhất trên Desktop. AI xác định Email có vùng lỗi nhưng Số điện thoại chưa có vùng lỗi, nên các phần tử trong hàng hai cột không có cùng chiều cao dự phòng cho thông báo.
+
+AI đề xuất:
+- Chỉ validate số điện thoại khi người dùng có nhập; cho phép để trống vì trường này tùy chọn; kiểm tra chữ cái, độ dài và ký tự hợp lệ.
+- Thêm vùng lỗi cho Số điện thoại và dành chiều cao tối thiểu cho lỗi trong hàng hai cột.
+- Map lỗi kết nối `Failed to fetch` sang thông báo tiếng Việt thân thiện, không hiển thị lỗi kỹ thuật trực tiếp và không đánh dấu lỗi bằng kiểu thông tin xanh.
+- Thực hiện test hồi quy cho số điện thoại rỗng/hợp lệ/sai định dạng, lỗi API, căn chỉnh khi Email có lỗi và bố cục Desktop/Mobile.
+
+### 4. Kiểm chứng
+- Phương pháp kiểm chứng: Đọc trực tiếp cấu trúc form trong `account.html`, logic submit và feedback trong `js/account.js`, hàm `apiRequest` trong `js/api.js`, cùng đoạn validate số điện thoại của Backend trong `Backend/controllers/authController.js`.
+- Kết quả kiểm chứng: Xác nhận form đăng ký dùng `novalidate`; `account.js` chưa validate số điện thoại; catch đăng ký trực tiếp dùng `err.message`; `api.js` tạo lỗi `Failed to fetch` khi `fetch()` không thể kết nối; Email có `auth-field-error` nhưng Số điện thoại không có.
+- Nội dung chưa xác minh: Chưa chạy lại website hoặc test trên trình duyệt để tái hiện 3 Fail. Chưa xác nhận quy tắc số điện thoại nghiệp vụ cuối cùng; regex đề xuất chỉ là phương án cần nhóm thống nhất. Chưa chạy test tự động cho phần frontend vì không có thay đổi mã nguồn trong lần sử dụng này.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Cần kiểm tra lại quy tắc số điện thoại với nghiệp vụ của nhóm; không nên áp dụng regex chỉ dựa trên form thanh toán vì Account có thể có quy tắc khác. Cần xác nhận trên trình duyệt rằng chiều cao lỗi tối thiểu giải quyết đúng lệch căn chỉnh trên Desktop và không làm vỡ Mobile.
+- Cách xử lý: Giữ các hướng giải quyết ở mức đề xuất có thể kiểm thử; không tự sửa code hoặc khẳng định lỗi đã được xử lý.
+
+### 6. Đánh giá của thành viên
+AI hỗ trợ xác định đúng 3 trường hợp Fail và chỉ ra các đoạn mã liên quan trong phạm vi Account. Các hướng giải quyết hợp lý, nhưng chưa thể coi là xác nhận thành công vì chưa chạy trình duyệt, chưa có test frontend và chưa thống nhất quy tắc nghiệp vụ số điện thoại.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Danh sách 3 Fail, nguyên nhân dự kiến, hướng sửa từng lỗi và bộ test hồi quy tối thiểu.
+- Nội dung điều chỉnh: Chưa có; cần nhóm xác nhận quy tắc số điện thoại và thông báo lỗi tiếng Việt mong muốn trước khi triển khai.
+- Nội dung loại bỏ: Không áp dụng thay đổi mã nguồn trong lần sử dụng này.
+- Trạng thái: Chờ xác minh và chờ nhóm chấp thuận trước khi sửa code.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
+- Kết quả kiểm tra: Đã đối chiếu nguồn mã liên quan nhưng chưa kiểm thử trên trình duyệt hoặc chạy test hồi quy.
+- Minh chứng liên quan: `BÁO CÁO KIỂM THỬ (1).docx`, `account.html`, `js/account.js`, `js/api.js`, `Backend/controllers/authController.js`.
 ## 13. Bảo vệ ảnh Diary bằng JWT
 
 ### 1. Thông tin chung
@@ -1292,276 +1339,52 @@ Giải pháp chặn truy cập trực tiếp tới Diary ở static layer và x�
 
 ---
 
-## Nhật ký sử dụng AI 27
+## 14. Phân tích lỗi trang Chi tiết trải nghiệm từ báo cáo kiểm thử
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
-- Ngày sử dụng: 28/11/2026.
-- Công cụ AI: ChatGPT.
-- Mục đích: Hỗ trợ phát triển phần Voucher của tôi trong tài khoản .
+- Ngày sử dụng: 12/12/2026
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Đọc và đối chiếu báo cáo kiểm thử với mã nguồn trang Chi tiết trải nghiệm, xác định các trường hợp Fail và đề xuất hướng xử lý đúng phạm vi để tránh sửa sang các khu vực không liên quan hoặc gây xung đột khi push lên GitHub.
 
 ### 2. Prompt chính
-Mình đang phụ trách tab Voucher của tôi trong trang tài khoản của website Nét Việt. Hãy hỗ trợ mình hiển thị danh sách voucher theo các tab Tất cả, Chưa sử dụng, Đã sử dụng và Hết hạn.
-Cần render voucher với mã, tên chương trình, giá trị giảm, điều kiện áp dụng, hạn dùng và trạng thái. Cần tạo bộ lọc tab, cập nhật số lượng từng nhóm, hỗ trợ xem điều kiện hoặc sao chép mã nếu giao diện hiện có có thao tác này. Cần xử lý dữ liệu rỗng, lỗi API, phiên đăng nhập hết hạn và trạng thái voucher không xác định.
-Không sửa các tab tài khoản khác và không thêm chức năng ngoài phạm vi. Hãy nêu rõ cách lấy dữ liệu, cách lọc, cách render và cách kiểm thử.
+Người dùng cung cấp file `BÁO CÁO KIỂM THỬ (1).docx` và yêu cầu xác định các lỗi Fail trên trang Chi tiết trải nghiệm, đưa ra hướng giải quyết đúng phạm vi, tránh lấn sang chỗ khác để không xung đột khi push lên GitHub. Người dùng nhấn mạnh rằng báo cáo chính là các lỗi cần xử lý trên trang này.
 
 ### 3. Kết quả nhận được
-AI hỗ trợ phân tích cấu trúc danh sách voucher, bộ lọc trạng thái và cách hiển thị điều kiện sử dụng.
+AI xác định 3 test case Fail tương ứng với 2 bug:
 
-Các nội dung chính được AI hỗ trợ:
-- Đề xuất cách lấy dữ liệu voucher và render danh sách.
-- Hỗ trợ tạo các tab Tất cả, Chưa sử dụng, Đã sử dụng và Hết hạn.
-- Hỗ trợ cập nhật số lượng voucher theo từng trạng thái.
-- Hỗ trợ hiển thị mã, giá trị giảm, điều kiện áp dụng, hạn dùng và trạng thái.
-- Hỗ trợ xử lý dữ liệu rỗng, lỗi API, phiên hết hạn và trạng thái không xác định.
+- `TC-DETAIL-03 / BUG-DETAIL-001`: popup gallery mở được nhưng không chuyển sang ảnh tiếp theo.
+- `TC-DETAIL-11 / BUG-DETAIL-002`: trên Mobile, ảnh và nội dung bị cắt hoặc không căn chỉnh đúng.
+- `TC-DETAIL-12 / BUG-DETAIL-002`: trên Tablet, ảnh thu nhỏ và nút “Xem tất cả” chưa căn chỉnh phù hợp.
 
-Đề xuất của AI: Tách phần gọi API, phần lọc tab, phần render voucher và phần xem điều kiện thành các nhóm riêng để dễ kiểm tra.
+AI xác nhận nguyên nhân khả dĩ của lỗi gallery: HTML trang Chi tiết trải nghiệm dùng `id="detail-image"`, nhưng logic gallery trong `js/app.js` chỉ tìm `#mainImage`. Vì vậy mảng ảnh gallery không được tạo đúng và nút Prev/Next không có dữ liệu để chuyển ảnh.
+
+AI đề xuất:
+- Chỉ sửa selector ảnh chính trong `js/app.js`, ưu tiên lấy `#mainImage` rồi fallback sang `#detail-image`.
+- Chỉ thêm CSS scoped dưới `.detail-page` cho responsive Mobile/Tablet, tập trung vào `min-width: 0`, chiều rộng ảnh, nút “Xem tất cả” và `overflow-wrap` của tiêu đề.
+- Không sửa booking, cart, payment, backend, header/footer hoặc refactor CSS dùng chung.
+- Cần kiểm thử lại đúng `TC-DETAIL-03`, `TC-DETAIL-11` và `TC-DETAIL-12`, đồng thời chạy kiểm tra hồi quy nhanh cho các test PASS liên quan.
 
 ### 4. Kiểm chứng
-- Phương pháp kiểm chứng:
-  - Rà soát profile.html và js/profile.js để kiểm tra tab Voucher của tôi, các tab lọc, số lượng, danh sách, điều kiện và hạn dùng.
-  - Đối chiếu request với Backend/routes/voucherRoutes.js và Backend/controllers/voucherController.js: kiểm tra endpoint, method, param và response.
-  - Chạy thử dữ liệu có voucher, dữ liệu rỗng, API lỗi, phiên hết hạn và các trạng thái Tất cả/Chưa sử dụng/Đã sử dụng/Hết hạn.
-  - Kiểm tra mapping trạng thái, số lượng từng tab, mã voucher, giá trị giảm, điều kiện, hạn dùng và thao tác sao chép nếu có.
-  - Kiểm tra voucher không có điều kiện/hạn dùng, trạng thái không xác định và dữ liệu không bị trộn giữa các tài khoản.
-- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử riêng cho từng tab và trường hợp dữ liệu.
-- Nội dung chưa xác minh: Chưa có bằng chứng API thật, dữ liệu voucher thật, hành vi khi voucher thiếu điều kiện/hạn dùng hoặc kiểm thử phân quyền tài khoản.
+- Phương pháp kiểm chứng: Đọc `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js` và các media query liên quan trong `css/style.css`; đối chiếu selector của ảnh chính với logic gallery; xem ảnh minh chứng Mobile/Tablet trong thư mục test evidence.
+- Kết quả kiểm chứng: Xác nhận `product-detail.html` dùng `id="detail-image"` và `js/app.js` chỉ truy xuất `#mainImage`; đây là sai lệch selector trực tiếp liên quan đến lỗi gallery. Các media query hiện có đã được xác định, nhưng chưa chạy trình duyệt để xác nhận chính xác CSS nào gây cắt trên từng viewport.
+- Nội dung chưa xác minh: Chưa chạy website hoặc test trình duyệt để tái hiện lỗi gallery và responsive. Chưa xác nhận patch CSS responsive đã giải quyết hoàn toàn Mobile/Tablet. Không có thay đổi mã nguồn trong lần sử dụng này.
 
 ### 5. Phản biện
 - Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có. Cần kiểm tra mapping trạng thái, số lượng tab, dữ liệu rỗng, điều kiện hiển thị và xử lý lỗi API.
-- Cách xử lý: Chờ kiểm thử độc lập trước khi xem danh sách voucher là đã xác nhận.
+- Ý kiến phản biện: Cần kiểm tra lại trên trình duyệt sau khi sửa, đặc biệt các viewport Mobile và Tablet; không được kết luận CSS đã sửa đúng chỉ dựa trên phân tích mã.
+- Cách xử lý: Giữ hướng xử lý ở mức đề xuất có thể kiểm thử; không tự sửa code hoặc khẳng định lỗi đã được xử lý.
 
 ### 6. Đánh giá của thành viên
-AI hỗ trợ rút ngắn thời gian phân tích và render voucher, nhưng kết quả cần được đối chiếu với API thật và mapping trạng thái. Không được xem dữ liệu mẫu là bằng chứng voucher thực tế.
+AI hỗ trợ xác định đúng hai nhóm bug, cô lập nguyên nhân gallery theo selector thực tế và đề xuất sửa trong phạm vi trang Chi tiết trải nghiệm. Hướng xử lý responsive cần tiếp tục được xác minh bằng trình duyệt vì báo cáo chưa cung cấp Figma đối chứng và chưa có bằng chứng runtime.
 
 ### 7. Quyết định của nhóm
-- Nội dung giữ lại: Các phần render voucher, bộ lọc tab và hiển thị điều kiện được người thực hiện xác nhận phù hợp.
-- Nội dung điều chỉnh: Các phần mapping trạng thái, số lượng tab, điều kiện hoặc xử lý lỗi cần sửa theo API thực tế.
-- Nội dung loại bỏ: Các đề xuất thay đổi schema hoặc tự tạo dữ liệu voucher không có căn cứ.
-- Trạng thái: Trang được ghi là Done trong bảng Frontend; chưa có biên bản kiểm thử đầy đủ.
+- Nội dung giữ lại: Danh sách 3 Fail, phân nhóm thành 2 bug, nguyên nhân gallery đã xác nhận theo mã nguồn, hướng sửa scoped và danh sách kiểm thử hồi quy.
+- Nội dung điều chỉnh: Chưa có; cần người phụ trách Frontend chấp thuận trước khi sửa mã.
+- Nội dung loại bỏ: Không áp dụng thay đổi booking, cart, payment, backend, header/footer hoặc CSS dùng chung.
+- Trạng thái: Chờ xác minh và chờ nhóm chấp thuận trước khi triển khai sửa code.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
-- Kết quả kiểm tra: Đã xác nhận profile.html và js/profile.js có tab Voucher của tôi, bộ lọc trạng thái và danh sách voucher.
-- Minh chứng liên quan: profile.html, js/profile.js, Backend/routes/voucherRoutes.js, Backend/controllers/voucherController.js.
-
----
-
-## Nhật ký sử dụng AI 28
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Huỳnh Khánh An
-- Ngày sử dụng: 1/12.
-- Công cụ AI: ChatGPT.
-- Mục đích: Hỗ trợ phát triển giao diện Thanh toán.
-
-### 2. Prompt chính
- Mình đang phụ trách trang Thanh toán của website Nét Việt. Hãy hỗ trợ mình xây dựng giao diện thanh toán mô phỏng, hiển thị đơn hàng, phương thức thanh toán giả lập và nút xác nhận.
-Cần phân tích cách lấy dữ liệu đơn hàng, hiển thị thông tin booking, tổng tiền, phương thức thanh toán, trạng thái và nút xác nhận. Cần xử lý trường hợp không có đơn hàng, dữ liệu không hợp lệ, lỗi API, xác nhận nhiều lần và response từ Backend.
-Hãy nêu rõ cách lấy dữ liệu, cách xử lý xác nhận, cách hiển thị kết quả và cách kiểm thử.
-
-### 3. Kết quả nhận được
-AI hỗ trợ phân tích cấu trúc trang thanh toán, cách hiển thị đơn hàng, phương thức giả lập và xử lý xác nhận.
-
-Các nội dung chính được AI hỗ trợ:
-- Đề xuất cách lấy dữ liệu đơn hàng hoặc booking để render trang thanh toán.
-- Hỗ trợ hiển thị thông tin đơn hàng, tổng tiền, phương thức và trạng thái.
-- Hỗ trợ xử lý nút xác nhận, trạng thái loading và response từ Backend.
-- Hỗ trợ xử lý không có đơn hàng, dữ liệu không hợp lệ, lỗi API và xác nhận nhiều lần.
-
-Đề xuất của AI: Tách phần lấy dữ liệu, phần render đơn hàng, phần chọn phương thức và phần xác nhận thành các nhóm riêng để dễ kiểm tra.
-
-### 4. Kiểm chứng
-- Phương pháp kiểm chứng:
-  - Rà soát payment.html và js/payment.js để kiểm tra thông tin đơn hàng, tổng tiền, phương thức giả lập, nút xác nhận và trạng thái loading.
-  - Đối chiếu request với Backend/routes/paymentRoutes.js và Backend/controllers/paymentController.js: kiểm tra endpoint, method, field và response.
-  - Chạy thử đơn hàng hợp lệ, không có đơn hàng, dữ liệu sai, API lỗi, response thành công/lỗi và xác nhận nhiều lần.
-  - Kiểm tra chống submit nhiều lần, không gọi cổng thanh toán thật, không ghi dữ liệu thanh toán thật/token vào log và không làm thay đổi luồng booking ngoài phạm vi.
-  - Kiểm tra giao diện sau xác nhận, trạng thái đơn hàng, thông báo lỗi và hành vi khi response không đúng định dạng.
-- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử riêng cho từng trường hợp thanh toán mô phỏng.
-- Nội dung chưa xác minh: Chưa có bằng chứng API thật, dữ liệu booking thật, hành vi khi xác nhận nhiều lần hoặc kết quả ghi nhận trên database thật.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có. Cần kiểm tra dữ liệu đơn hàng, trạng thái xác nhận, chống submit nhiều lần, response và xử lý lỗi.
-- Cách xử lý: Chờ kiểm thử độc lập trước khi xem luồng thanh toán mô phỏng là đã xác nhận.
-
-### 6. Đánh giá của thành viên
-AI hỗ trợ rút ngắn thời gian xây dựng giao diện và xử lý xác nhận, nhưng kết quả cần được kiểm thử cùng luồng booking và Backend. Không được xem thông báo thành công trên giao diện là bằng chứng thanh toán đã được ghi nhận.
-
-### 7. Quyết định của nhóm
-- Nội dung giữ lại: Các phần render đơn hàng, phương thức giả lập và xử lý xác nhận được người thực hiện xác nhận phù hợp.
-- Nội dung điều chỉnh: Các phần sai dữ liệu, response, chống submit nhiều lần hoặc xử lý lỗi cần sửa theo contract thực tế.
-- Nội dung loại bỏ: Các đề xuất gọi cổng thanh toán thật, ghi dữ liệu thật hoặc thay đổi schema.
-- Trạng thái: Trang được ghi là Done trong bảng Frontend; chưa có biên bản kiểm thử đầy đủ.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
-- Kết quả kiểm tra: Đã xác nhận payment.html và js/payment.js tồn tại.
-- Minh chứng liên quan: payment.html, js/payment.js, Backend/routes/paymentRoutes.js, Backend/controllers/paymentController.js.
-
----
-
-## Nhật ký sử dụng AI 29
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Huỳnh Khánh An
-- Ngày sử dụng: 8/12/2026.
-- Công cụ AI: ChatGPT.
-- Mục đích: Hỗ trợ phát triển phần Kiểm duyệt đánh giá trong Admin.
-
-### 2. Prompt chính
-Mình đang phụ trách phần Kiểm duyệt đánh giá trong trang Admin của website Nét Việt. Hãy hỗ trợ mình hiển thị danh sách đánh giá, xem nội dung chi tiết, duyệt đánh giá hoặc ẩn đánh giá vi phạm theo quyền Admin.
-Không sửa các tab Admin khác và không thêm chức năng ngoài phạm vi. Hãy nêu rõ cách gọi API, cách render, cách cập nhật trạng thái và cách kiểm thử.
-
-### 3. Kết quả nhận được
-AI hỗ trợ phân tích cấu trúc danh sách đánh giá, bộ lọc, chi tiết và thao tác kiểm duyệt.
-
-Các nội dung chính được AI hỗ trợ:
-- Đề xuất cách lấy dữ liệu đánh giá và render danh sách.
-- Hỗ trợ tạo bộ lọc theo trạng thái hoặc từ khóa.
-- Hỗ trợ mở chi tiết đánh giá và hiển thị nội dung, điểm số hoặc hình ảnh.
-- Hỗ trợ thao tác duyệt, ẩn hoặc chuyển trạng thái theo quyền Admin.
-- Hỗ trợ xử lý dữ liệu rỗng, lỗi API, quyền truy cập và thao tác nhiều lần.
-
-Đề xuất của AI: Tách phần gọi API, phần danh sách, phần chi tiết và phần cập nhật trạng thái thành các nhóm riêng để kiểm tra.
-
-### 4. Kiểm chứng
-- Phương pháp kiểm chứng:
-  - Rà soát admin.html và js/admin.js để kiểm tra danh sách đánh giá, bộ lọc, chi tiết, nút duyệt/ẩn và thông báo trạng thái.
-  - Đối chiếu request với Backend/routes/adminReviewRoutes.js và Backend/controllers/adminReviewController.js: kiểm tra endpoint, method, param, body và response.
-  - Chạy thử danh sách có dữ liệu, dữ liệu rỗng, bộ lọc, xem chi tiết, duyệt, ẩn, API lỗi và đánh giá không tồn tại.
-  - Kiểm tra quyền Admin, mapping trạng thái, thao tác nhiều lần, dữ liệu không bị trộn và không hiển thị thông tin cá nhân thật.
-  - Kiểm tra response thành công cập nhật đúng trạng thái; response lỗi không làm thay đổi dữ liệu ngoài ý muốn.
-- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử riêng cho từng trạng thái kiểm duyệt.
-- Nội dung chưa xác minh: Chưa có bằng chứng API thật, dữ liệu đánh giá thật, hành vi khi Admin không có quyền hoặc kết quả cập nhật trên database thật.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có. Cần kiểm tra quyền Admin, mapping trạng thái, dữ liệu rỗng, thao tác nhiều lần và xử lý lỗi API.
-- Cách xử lý: Chờ kiểm thử độc lập trước khi xem kiểm duyệt đánh giá là đã xác nhận.
-
-### 6. Đánh giá của thành viên
-AI hỗ trợ rút ngắn thời gian xây dựng danh sách và thao tác kiểm duyệt, nhưng kết quả cần được đối chiếu với API thật và quy tắc quyền. Không được xem dữ liệu mẫu là bằng chứng đánh giá thực tế.
-
-### 7. Quyết định của nhóm
-- Nội dung giữ lại: Các phần danh sách, bộ lọc, chi tiết và cập nhật trạng thái được người thực hiện xác nhận phù hợp.
-- Nội dung điều chỉnh: Các phần mapping trạng thái, quyền, request hoặc xử lý lỗi cần sửa theo API thực tế.
-- Nội dung loại bỏ: Các đề xuất bỏ qua quyền Admin, thay đổi schema hoặc tự tạo dữ liệu đánh giá.
-- Trạng thái: Trang được ghi là Done trong bảng Frontend; chưa có biên bản kiểm thử đầy đủ.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
-- Kết quả kiểm tra: Đã xác nhận admin.html và js/admin.js có phần Kiểm duyệt đánh giá, danh sách, chi tiết và thao tác duyệt/ẩn.
-- Minh chứng liên quan: admin.html, js/admin.js, Backend/routes/adminReviewRoutes.js, Backend/controllers/adminReviewController.js.
-
----
-
-## Nhật ký sử dụng AI 30
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Huỳnh Khánh An
-- Ngày sử dụng: 8/12/2026.
-- Công cụ AI: ChatGPT.
-- Mục đích: Hỗ trợ phát triển phần Hành trình giải mã trong Admin .
-
-### 2. Prompt chính
-Mình đang phụ trách phần Hành trình giải mã trong trang Admin của website Nét Việt. Hãy hỗ trợ mình hiển thị danh sách câu đố, tạo, sửa, xóa câu đố và quản lý gợi ý, đáp án.
-Cần phân tích cách lấy dữ liệu câu đố, render danh sách, tạo form thêm hoặc sửa, lưu gợi ý và đáp án, xác nhận trước khi xóa và xử lý response từ Backend. Cần kiểm tra dữ liệu bắt buộc, độ dài, trạng thái và trường hợp câu đố không tồn tại.
-Không sửa các tab Admin khác và không thêm chức năng ngoài phạm vi. Hãy nêu rõ cách gọi API, cách render, cách validate và cách kiểm thử.
-
-### 3. Kết quả nhận được
-AI hỗ trợ phân tích cấu trúc quản lý câu đố, form nhập dữ liệu, thao tác tạo/sửa/xóa và quản lý gợi ý, đáp án.
-
-Các nội dung chính được AI hỗ trợ:
-- Đề xuất cách lấy dữ liệu câu đố và render danh sách.
-- Hỗ trợ tạo form thêm hoặc sửa, gồm câu hỏi, gợi ý, đáp án và các dữ liệu liên quan.
-- Hỗ trợ xác nhận trước khi xóa và xử lý response từ Backend.
-- Hỗ trợ validation dữ liệu bắt buộc, độ dài, trạng thái và câu đố không tồn tại.
-
-Đề xuất của AI: Tách phần danh sách, phần form, phần validate và phần thao tác cập nhật thành các nhóm riêng để kiểm tra.
-
-### 4. Kiểm chứng
-- Phương pháp kiểm chứng:
-  - Rà soát admin.html và js/admin.js để kiểm tra danh sách câu đố, form thêm/sửa, gợi ý, đáp án, nút xóa và thông báo trạng thái.
-  - Đối chiếu request với Backend/routes/puzzleRoutes.js và Backend/controllers/puzzleController.js: kiểm tra endpoint, method, param, body và response.
-  - Chạy thử danh sách, thêm, sửa, xóa, dữ liệu thiếu, độ dài sai, đáp án sai định dạng, API lỗi và câu đố không tồn tại.
-  - Kiểm tra quyền Admin, xác nhận trước khi xóa, thao tác nhiều lần, dữ liệu gợi ý/đáp án và response thành công/lỗi.
-  - Kiểm tra không dùng câu đố thật hoặc đáp án thật trong tài liệu và không làm thay đổi schema/database.
-- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử riêng cho từng thao tác quản lý câu đố.
-- Nội dung chưa xác minh: Chưa có bằng chứng API thật, dữ liệu câu đố thật, hành vi khi quyền Admin không hợp lệ hoặc kết quả cập nhật trên database thật.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có. Cần kiểm tra validation, quyền Admin, request, response, xác nhận xóa và cách quản lý gợi ý, đáp án.
-- Cách xử lý: Chờ kiểm thử độc lập trước khi xem quản lý câu đố là đã xác nhận.
-
-### 6. Đánh giá của thành viên
-AI hỗ trợ rút ngắn thời gian xây dựng form và thao tác quản lý, nhưng kết quả cần được đối chiếu với API thật và quy tắc quyền. Không được xem dữ liệu mẫu là bằng chứng câu đố thực tế.
-
-### 7. Quyết định của nhóm
-- Nội dung giữ lại: Các phần danh sách, form, validation và thao tác cập nhật được người thực hiện xác nhận phù hợp.
-- Nội dung điều chỉnh: Các phần request, response, quyền hoặc validation cần sửa theo API thực tế.
-- Nội dung loại bỏ: Các đề xuất bỏ qua quyền Admin, thay đổi schema hoặc tự tạo dữ liệu câu đố.
-- Trạng thái: Trang được ghi là Done trong bảng Frontend; chưa có biên bản kiểm thử đầy đủ.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
-- Kết quả kiểm tra: Đã xác nhận admin.html và js/admin.js có phần Hành trình giải mã, danh sách câu đố và form quản lý.
-- Minh chứng liên quan: admin.html, js/admin.js, Backend/routes/puzzleRoutes.js, Backend/controllers/puzzleController.js.
-
----
-
-## Nhật ký sử dụng AI 31
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Huỳnh Khánh An
-- Ngày sử dụng: 10/12/2026.
-- Công cụ AI: ChatGPT.
-- Mục đích: Hỗ trợ phát triển phần Mã giảm giá trong Admin .
-
-### 2. Prompt chính
-Mình đang phụ trách phần Mã giảm giá trong trang Admin của website Nét Việt. Hãy hỗ trợ mình hiển thị danh sách voucher, tạo, sửa, xóa, bật hoặc tắt mã và xem tình trạng sử dụng.
-Không sửa các tab Admin khác và không thêm chức năng ngoài phạm vi. Hãy nêu rõ cách gọi API, cách render, cách validate và cách kiểm thử.
-
-### 3. Kết quả nhận được
-AI hỗ trợ phân tích cấu trúc quản lý voucher, form nhập dữ liệu, thao tác tạo/sửa/xóa và bật/tắt mã.
-
-Các nội dung chính được AI hỗ trợ:
-- Đề xuất cách lấy dữ liệu voucher và render danh sách.
-- Hỗ trợ tạo form thêm hoặc sửa, gồm mã, loại, giá trị giảm, điều kiện, thời hạn và trạng thái.
-- Hỗ trợ xác nhận trước khi xóa hoặc đổi trạng thái.
-- Hỗ trợ validate mã trùng, dữ liệu thiếu, giá trị không hợp lệ và lỗi API.
-- Hỗ trợ xem tình trạng sử dụng theo dữ liệu hiện có.
-
-Đề xuất của AI: Tách phần danh sách, phần form, phần validate và phần thao tác quản lý thành các nhóm riêng để kiểm tra.
-
-### 4. Kiểm chứng
-- Phương pháp kiểm chứng:
-  - Rà soát admin.html và js/admin.js để kiểm tra danh sách voucher, form thêm/sửa, mã, loại, giá trị giảm, điều kiện, thời hạn, trạng thái và nút bật/tắt.
-  - Đối chiếu request với Backend/routes/adminVoucherRoutes.js và Backend/controllers/adminVoucherController.js: kiểm tra endpoint, method, param, body và response.
-  - Chạy thử danh sách, tạo, sửa, xóa, bật/tắt mã, mã trùng, dữ liệu thiếu, giá trị giảm sai, thời hạn sai, API lỗi và voucher không tồn tại.
-  - Kiểm tra quyền Admin, xác nhận trước khi xóa/đổi trạng thái, thao tác nhiều lần và response thành công/lỗi.
-  - Kiểm tra không dùng mã voucher thật hoặc dữ liệu thật trong tài liệu và không làm thay đổi schema/database.
-- Kết quả kiểm chứng: Chưa xác minh đầy đủ. Chưa có biên bản kiểm thử riêng cho từng thao tác quản lý voucher.
-- Nội dung chưa xác minh: Chưa có bằng chứng API thật, dữ liệu voucher thật, hành vi khi quyền Admin không hợp lệ hoặc kết quả cập nhật trên database thật.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có. Cần kiểm tra validation, quyền Admin, request, response, mã trùng, xác nhận xóa và trạng thái bật/tắt.
-- Cách xử lý: Chờ kiểm thử độc lập trước khi xem quản lý voucher là đã xác nhận.
-
-### 6. Đánh giá của thành viên
-AI hỗ trợ rút ngắn thời gian xây dựng form và thao tác quản lý, nhưng kết quả cần được đối chiếu với API thật và quy tắc quyền. Không được xem dữ liệu mẫu là bằng chứng voucher thực tế.
-
-### 7. Quyết định của nhóm
-- Nội dung giữ lại: Các phần danh sách, form, validation và thao tác quản lý được người thực hiện xác nhận phù hợp.
-- Nội dung điều chỉnh: Các phần request, response, quyền hoặc validation cần sửa theo API thực tế.
-- Nội dung loại bỏ: Các đề xuất bỏ qua quyền Admin, thay đổi schema hoặc tự tạo dữ liệu voucher.
-- Trạng thái: Trang được ghi là Done trong bảng Frontend; chưa có biên bản kiểm thử đầy đủ.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Huỳnh Khánh An.
-- Kết quả kiểm tra: Đã xác nhận admin.html và js/admin.js có phần Mã giảm giá, danh sách, form tạo/sửa và thao tác bật/tắt.
-- Minh chứng liên quan: admin.html, js/admin.js, Backend/routes/adminVoucherRoutes.js, Backend/controllers/adminVoucherController.js.
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
+- Kết quả kiểm tra: Đã đối chiếu báo cáo, HTML, JavaScript và CSS liên quan; chưa chạy test hoặc kiểm thử trình duyệt.
+- Minh chứng liên quan: `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js`, `css/style.css`, ảnh minh chứng trong `images/test-evidence/experience details/`.

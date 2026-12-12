@@ -44,6 +44,12 @@
     };
 
     const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
+    const isValidPhone = (value) => {
+        const phone = value.trim();
+        if (!phone) return true;
+        const digits = phone.replace(/\D/g, "");
+        return /^[0-9+\s().-]+$/.test(phone) && digits.length >= 9 && digits.length <= 15;
+    };
 
     /* ------------------------------------------------------------
        2. Mode Switching (Login / Register)
@@ -237,6 +243,7 @@ loginForm?.addEventListener('submit', async (event) => {
 
         const nameInput = $("#register-name");
         const emailInput = $("#register-email");
+        const phoneInput = $("#register-phone");
         const consentInput = $("#register-consent");
         let hasError = false;
 
@@ -246,6 +253,10 @@ loginForm?.addEventListener('submit', async (event) => {
         }
         if (!isValidEmail(emailInput?.value || "")) {
             setFieldError(emailInput, "Vui lòng nhập địa chỉ email hợp lệ.");
+            hasError = true;
+        }
+        if (!isValidPhone(phoneInput?.value || "")) {
+            setFieldError(phoneInput, "Vui lòng nhập số điện thoại hợp lệ.");
             hasError = true;
         }
         if ((registerPassword?.value.length || 0) < 8) {
@@ -270,6 +281,7 @@ loginForm?.addEventListener('submit', async (event) => {
             body: JSON.stringify({
                 full_name: nameInput.value.trim(),
                 email: emailInput.value.trim(),
+                phone: phoneInput?.value.trim() || null,
                 password: registerPassword.value
             })
         })
@@ -280,7 +292,10 @@ loginForm?.addEventListener('submit', async (event) => {
             window.location.href = 'profile.html';
         })
         .catch(err => {
-            setFeedback(registerFeedback, err.message, true);
+            const message = err?.message === "Failed to fetch"
+                ? "Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng và thử lại."
+                : err?.message || "Đăng ký không thành công. Vui lòng thử lại.";
+            setFeedback(registerFeedback, message);
         });
             }); 
     /* ------------------------------------------------------------
