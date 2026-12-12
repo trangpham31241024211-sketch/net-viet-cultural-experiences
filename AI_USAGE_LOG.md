@@ -746,3 +746,53 @@ Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/data
 - Hardening JWT: giới hạn cấu hình thời hạn token; khi xác minh, kiểm tra chữ ký, chỉ chấp nhận HS256, bắt buộc claim `exp`, và kiểm tra `sub` hoặc `user_id` là số nguyên dương an toàn. Middleware tiếp tục truy vấn tài khoản và `account_status` từ database; không dùng role trong token để phân quyền.
 - Kiểm thử cuối cùng: **13 tests passed, 0 failed**. Các test bao gồm chữ ký sai, token bị sửa, thiếu `exp`, thuật toán không được phép, user ID không hợp lệ và token hợp lệ.
 - Giới hạn xác minh: Bộ test dùng pool database giả lập; chưa kiểm thử tích hợp với MySQL thật. Không ghi JWT_SECRET, mật khẩu thật, token thật hoặc nội dung `.env` vào nhật ký.
+
+---
+
+## 13. Phân tích lỗi Account từ báo cáo kiểm thử
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Huỳnh Khánh An
+- Ngày sử dụng: 12/12/2026
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Đọc báo cáo kiểm thử, xác định các trường hợp Fail thuộc Account và đưa ra hướng giải quyết an toàn, chỉ tập trung vào đăng ký/đăng nhập và các phần liên quan; không sửa hoặc phá web.
+
+### 2. Prompt chính
+Người dùng cung cấp báo cáo kiểm thử dạng DOCX và yêu cầu kiểm tra những chỗ nào ra Fail, đưa ra hướng giải quyết cho từng lỗi. Phạm vi chỉ xoay quanh Account và các phần liên quan; không được phá banh website. AI cần phân biệt rõ kết quả đã xác minh, nguyên nhân khả dĩ và nội dung còn phải kiểm chứng.
+
+### 3. Kết quả nhận được
+AI xác định báo cáo có 43 test case, trong đó 40 Pass và 3 Fail thuộc Account:
+
+- `TC-ACCOUNT-21 / BUG-ACCOUNT-001`: nhập số điện thoại có chữ cái nhưng không có cảnh báo. AI xác định `type="tel"` không tự kiểm tra định dạng, form dùng `novalidate`, và JavaScript hiện chưa validate số điện thoại.
+- `TC-ACCOUNT-28 / BUG-ACCOUNT-002`: khi đăng ký lỗi, giao diện hiển thị `Failed to fetch` bằng tiếng Anh. AI xác định `catch` đang hiển thị trực tiếp `err.message`; đồng thời `setFeedback(..., true)` làm lỗi được coi như thông tin xanh.
+- `TC-ACCOUNT-43 / BUG-ACCOUNT-003`: Email và Số điện thoại chưa căn chỉnh đồng nhất trên Desktop. AI xác định Email có vùng lỗi nhưng Số điện thoại chưa có vùng lỗi, nên các phần tử trong hàng hai cột không có cùng chiều cao dự phòng cho thông báo.
+
+AI đề xuất:
+- Chỉ validate số điện thoại khi người dùng có nhập; cho phép để trống vì trường này tùy chọn; kiểm tra chữ cái, độ dài và ký tự hợp lệ.
+- Thêm vùng lỗi cho Số điện thoại và dành chiều cao tối thiểu cho lỗi trong hàng hai cột.
+- Map lỗi kết nối `Failed to fetch` sang thông báo tiếng Việt thân thiện, không hiển thị lỗi kỹ thuật trực tiếp và không đánh dấu lỗi bằng kiểu thông tin xanh.
+- Thực hiện test hồi quy cho số điện thoại rỗng/hợp lệ/sai định dạng, lỗi API, căn chỉnh khi Email có lỗi và bố cục Desktop/Mobile.
+
+### 4. Kiểm chứng
+- Phương pháp kiểm chứng: Đọc trực tiếp cấu trúc form trong `account.html`, logic submit và feedback trong `js/account.js`, hàm `apiRequest` trong `js/api.js`, cùng đoạn validate số điện thoại của Backend trong `Backend/controllers/authController.js`.
+- Kết quả kiểm chứng: Xác nhận form đăng ký dùng `novalidate`; `account.js` chưa validate số điện thoại; catch đăng ký trực tiếp dùng `err.message`; `api.js` tạo lỗi `Failed to fetch` khi `fetch()` không thể kết nối; Email có `auth-field-error` nhưng Số điện thoại không có.
+- Nội dung chưa xác minh: Chưa chạy lại website hoặc test trên trình duyệt để tái hiện 3 Fail. Chưa xác nhận quy tắc số điện thoại nghiệp vụ cuối cùng; regex đề xuất chỉ là phương án cần nhóm thống nhất. Chưa chạy test tự động cho phần frontend vì không có thay đổi mã nguồn trong lần sử dụng này.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Cần kiểm tra lại quy tắc số điện thoại với nghiệp vụ của nhóm; không nên áp dụng regex chỉ dựa trên form thanh toán vì Account có thể có quy tắc khác. Cần xác nhận trên trình duyệt rằng chiều cao lỗi tối thiểu giải quyết đúng lệch căn chỉnh trên Desktop và không làm vỡ Mobile.
+- Cách xử lý: Giữ các hướng giải quyết ở mức đề xuất có thể kiểm thử; không tự sửa code hoặc khẳng định lỗi đã được xử lý.
+
+### 6. Đánh giá của thành viên
+AI hỗ trợ xác định đúng 3 trường hợp Fail và chỉ ra các đoạn mã liên quan trong phạm vi Account. Các hướng giải quyết hợp lý, nhưng chưa thể coi là xác nhận thành công vì chưa chạy trình duyệt, chưa có test frontend và chưa thống nhất quy tắc nghiệp vụ số điện thoại.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Danh sách 3 Fail, nguyên nhân dự kiến, hướng sửa từng lỗi và bộ test hồi quy tối thiểu.
+- Nội dung điều chỉnh: Chưa có; cần nhóm xác nhận quy tắc số điện thoại và thông báo lỗi tiếng Việt mong muốn trước khi triển khai.
+- Nội dung loại bỏ: Không áp dụng thay đổi mã nguồn trong lần sử dụng này.
+- Trạng thái: Chờ xác minh và chờ nhóm chấp thuận trước khi sửa code.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
+- Kết quả kiểm tra: Đã đối chiếu nguồn mã liên quan nhưng chưa kiểm thử trên trình duyệt hoặc chạy test hồi quy.
+- Minh chứng liên quan: `BÁO CÁO KIỂM THỬ (1).docx`, `account.html`, `js/account.js`, `js/api.js`, `Backend/controllers/authController.js`.

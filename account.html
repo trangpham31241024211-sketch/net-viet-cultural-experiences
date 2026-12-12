@@ -408,6 +408,9 @@
             font-size: 12px;
             line-height: 1.4;
         }
+        .auth-fields-two .auth-field-error {
+            min-height: 17px;
+        }
         .auth-field-hint {
             color: var(--nv-subtle);
             font-size: 12px;
@@ -935,6 +938,7 @@
                                     <div class="auth-field">
                                         <label for="register-phone">Số điện thoại</label>
                                         <input id="register-phone" name="phone" type="tel" autocomplete="tel" placeholder="090 123 4567" maxlength="20">
+                                        <span class="auth-field-error" data-error-for="register-phone"></span>
                                     </div>
                                 </div>
 
