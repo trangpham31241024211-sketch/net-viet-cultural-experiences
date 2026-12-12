@@ -1663,25 +1663,25 @@
                         <div class="avatar-upload">
                             <div class="account-avatar" data-avatar-initials aria-hidden="true">NA</div>
                             <div class="avatar-upload-meta">
-                                <p>Ảnh đại diện (JPG, PNG hoặc WebP, tối đa 3 MB)</p>
+                                <p>Ảnh đại diện (JPG, PNG hoặc WebP, tối đa 2 MB)</p>
                                 <div class="avatar-upload-actions">
                                     <label class="secondary-button file-button">
                                         Thay ảnh đại diện
                                         <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh đại diện">
                                     </label>
-                                    <button class="quiet-button" type="button" id="avatar-remove" hidden>Gỡ ảnh</button>
                                 </div>
+                                <p>API hiện hỗ trợ thay ảnh, chưa hỗ trợ gỡ ảnh khỏi tài khoản.</p>
                             </div>
                         </div>
 
                         <form class="profile-form" id="profile-form">
                             <div class="form-field">
                                 <label for="profile-name">Họ và tên</label>
-                                <input id="profile-name" name="name" autocomplete="name" maxlength="80" required value="Nguyễn Văn A">
+                                <input id="profile-name" name="name" autocomplete="name" maxlength="80" required>
                             </div>
                             <div class="form-field">
                                 <label for="profile-email">Email</label>
-                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120" required value="nguyenvana@example.com">
+                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120" required readonly>
                             </div>
                             <div class="form-field">
                                 <label for="profile-phone">Số điện thoại</label>
@@ -1704,13 +1704,14 @@
                             <div class="form-field">
                                 <label for="profile-city">Tỉnh / Thành phố</label>
                                 <input id="profile-city" name="city" autocomplete="address-level2" maxlength="80" placeholder="Ví dụ: Hà Nội">
+                                <small class="form-note">Trường này hiện chỉ lưu trên trình duyệt, chưa đồng bộ với tài khoản.</small>
                             </div>
                             <div class="form-field full-width">
                                 <label for="profile-address">Địa chỉ</label>
                                 <input id="profile-address" name="address" autocomplete="street-address" maxlength="180" placeholder="Số nhà, đường, phường / xã">
                             </div>
                             <div class="profile-footer">
-                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Dữ liệu được lưu cục bộ trên trình duyệt này.</p>
+                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Đang tải hồ sơ từ tài khoản…</p>
                                 <button class="primary-button" type="submit">Lưu thay đổi</button>
                             </div>
                         </form>
@@ -1959,6 +1960,29 @@
                             </div>
                         </section>
 
+                        <section class="settings-card" aria-labelledby="linked-accounts-title">
+                            <div class="card-heading">
+                                <div>
+                                    <h3 id="linked-accounts-title">Tài khoản liên kết</h3>
+                                    <p>Trạng thái mô phỏng; hiện chưa thực hiện xác thực OAuth với Google hoặc Facebook.</p>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <div class="setting-copy">
+                                    <strong>Google</strong>
+                                    <small data-linked-status="google">Đang tải trạng thái…</small>
+                                </div>
+                                <button class="secondary-button" type="button" data-linked-toggle="google" disabled>Mô phỏng liên kết</button>
+                            </div>
+                            <div class="settings-row">
+                                <div class="setting-copy">
+                                    <strong>Facebook</strong>
+                                    <small data-linked-status="facebook">Đang tải trạng thái…</small>
+                                </div>
+                                <button class="secondary-button" type="button" data-linked-toggle="facebook" disabled>Mô phỏng liên kết</button>
+                            </div>
+                        </section>
+
                         <section class="settings-card" aria-labelledby="notifications-title">
                             <div class="card-heading">
                                 <div>
@@ -2150,6 +2174,7 @@
     </div>
 
     <div class="account-toast" id="account-toast" role="status" aria-live="polite"></div>
+    <script src="js/api.js" defer></script>
     <script src="js/products.js" defer></script>
     <script src="js/profile.js" defer></script>
 </body>
