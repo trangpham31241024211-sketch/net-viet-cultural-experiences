@@ -4,11 +4,11 @@ const express = require('express');
 const path = require('path');
 const cors = require('cors');
 const pool = require('./config/database');
-
 const experienceRoutes = require('./routes/experienceRoutes');
 const scheduleRoutes = require('./routes/scheduleRoutes');
 const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
+const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const adminExperienceRoutes = require('./routes/adminExperienceRoutes');
 const adminBookingRoutes = require('./routes/adminBookingRoutes');
 const adminVoucherRoutes = require('./routes/adminVoucherRoutes');
@@ -18,9 +18,13 @@ const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+const paymentRoutes = require('./routes/paymentRoutes');
+const adminReviewRoutes = require('./routes/adminReviewRoutes');
+const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
+const myJourneyRoutes = require('./routes/myJourneyRoutes');
 const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
-
+const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -57,9 +61,13 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/vouchers', voucherRoutes);
-app.use('/api/admin/schedules', adminScheduleRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin', adminDashboardRoutes);
+app.use('/api/my-journeys', myJourneyRoutes);
 app.use('/api/reviews', reviewRoutes);
-
+app.use('/api/admin/puzzles', adminPuzzleRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({

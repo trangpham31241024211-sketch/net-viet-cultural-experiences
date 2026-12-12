@@ -65,40 +65,6 @@ function createAdminAuthRouter(dependencies = {}) {
     controller.me
   );
 
-  /**
-   * @swagger
-   * /api/admin/auth/verify-2fa:
-   *   post:
-   *     summary: Verify demo Admin OTP
-   *     tags: [Admin Authentication]
-   *     security:
-   *       - bearerAuth: []
-   *     requestBody:
-   *       required: true
-   *       content:
-   *         application/json:
-   *           schema:
-   *             type: object
-   *             required: [code]
-   *             properties:
-   *               code:
-   *                 type: string
-   *                 example: "123456"
-   *     responses:
-   *       200:
-   *         description: OTP verified
-   *       400:
-   *         description: Invalid OTP format
-   *       401:
-   *         description: Invalid OTP
-   */
-  router.post(
-    "/verify-2fa",
-    middleware.authenticateToken,
-    middleware.requireAdmin,
-    controller.verify2FA
-  );
-
   return router;
 }
 
