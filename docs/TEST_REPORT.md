@@ -2047,7 +2047,6 @@ Trang Cẩm nang hiển thị các khu vực nội dung chính và các thẻ b�
 | TC-JOURNEY-11 | Căn chỉnh giá và liên kết Khám phá | Quan sát đồng thời bốn thẻ trải nghiệm trong cùng một hàng. | Dòng giá và liên kết Khám phá của các thẻ được căn thẳng hàng theo chiều ngang, không phụ thuộc độ dài tên hoặc mô tả. | Các dòng giá và liên kết Khám phá nằm ở những cao độ khác nhau. Thẻ Bát Tràng hiển thị 250.000đ/người và Khám phá cao hơn các thẻ còn lại. (Hình 2; BUG-JOURNEY-001) |
 
 ## 4. Hình ảnh minh chứng
-
 **Hình 1. Giao diện tổng thể trang Hành trình**
 
 ![Giao diện tổng thể trang Hành trình](../images/test-evidence/journey/t%E1%BB%95ng%20quan%20H%C3%A0nh%20tr%C3%ACnh.jpeg)
