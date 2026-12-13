@@ -2163,8 +2163,6 @@ Sau khi đổi ngày sang 18/12/2026, giao diện vẫn hiển thị thông báo
 Trang Đặt trải nghiệm hiển thị đầy đủ thông tin cần thiết và các thao tác đã kiểm thử khác hoạt động bình thường. Vấn đề cần khắc phục là khả năng cập nhật thông tin số chỗ trống theo ngày và khung giờ tham gia. Sau khi điều chỉnh, cần kiểm thử lại việc cập nhật số chỗ với các lịch tham gia khác nhau để bảo đảm tính chính xác của thông tin hiển thị.
 
 **Người kiểm thử:** Ngân
-<<<<<<< HEAD
-=======
 
 # BÁO CÁO KIỂM THỬ TRANG THANH TOÁN (PAYMENT PAGE) – FRONTEND
 

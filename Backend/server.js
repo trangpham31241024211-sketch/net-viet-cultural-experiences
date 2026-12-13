@@ -26,8 +26,6 @@ const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
-=======
-const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
