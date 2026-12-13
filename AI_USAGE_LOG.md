@@ -1388,3 +1388,21 @@ AI hỗ trợ xác định đúng hai nhóm bug, cô lập nguyên nhân gallery
 - Người chịu trách nhiệm xác minh: Huỳnh Khánh An
 - Kết quả kiểm tra: Đã đối chiếu báo cáo, HTML, JavaScript và CSS liên quan; chưa chạy test hoặc kiểm thử trình duyệt.
 - Minh chứng liên quan: `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js`, `css/style.css`, ảnh minh chứng trong `images/test-evidence/experience details/`.
+
+## 13/12/2026 — Tích hợp Trải nghiệm của tôi (F23–F25)
+
+- Thành viên thực hiện chưa cung cấp tên. Công cụ sử dụng là OpenAI Codex.
+- Yêu cầu chính “Tích hợp luôn đi, giữ nguyên giao diện và Backend”.
+- Kết quả: js/profile.js dùng apiRequest để tải và lọc đơn, xem chi tiết thanh toán và gửi yêu cầu hủy sau xác nhận. Dùng lại giao diện hiện có. Không sửa Backend hay dữ liệu thật.
+- Kiểm chứng của Codex: node --check js/profile.js và git diff --check không báo lỗi. Chrome headless với HTML trang hồ sơ, api.js, profile.js và fetch mô phỏng đạt 10 kiểm tra (thiếu token, danh sách kèm Bearer, bộ lọc rỗng, phản hồi sai thứ tự, chi tiết, đóng xác nhận, giới hạn thời gian, đơn nhiều mục, PATCH và tải lại, lỗi 401). node --test Backend/test/myExperience.test.js đạt 9/9.
+- Giới hạn: chưa chạy xuyên suốt với tài khoản và MySQL thật. Frontend tính mốc 48 giờ theo giờ Việt Nam. Controller hiện chỉ xét ngày, cần nhóm rà soát FR-13 trước khi xác nhận quy tắc này ở máy chủ.
+- Phản biện và đánh giá của thành viên chưa được ghi nhận. Người dùng đã đồng ý triển khai Frontend. Chờ thành viên phụ trách xác minh và quyết định đưa vào bản chính thức.
+
+## 14/12/2026 — Tích hợp Dashboard Admin (F27)
+
+- Thành viên thực hiện chưa cung cấp tên. Công cụ sử dụng là OpenAI Codex.
+- Yêu cầu chính “Vậy Tích hợp luôn đc hog, giữ nguyên giao diện và Backend”.
+- Kết quả: admin.html nạp js/api.js, js/admin.js gọi GET /api/admin/dashboard theo kỳ 7, 30, 90 ngày. Giữ bố cục và CSS. Các mục thiếu dữ liệu (voucher, giải mã, địa điểm, sức chứa, tỷ lệ lấp đầy, trạng thái lịch) hiển thị thông báo hoặc dấu gạch ngang. Không sửa Backend.
+- Kiểm chứng của Codex: node --check js/admin.js và git diff --check không báo lỗi. node --test Backend/test/adminDashboard.test.js đạt 9/9. Chrome ẩn dùng hồ sơ tạm, HTML và JS của trang, bỏ liên kết CSS, mô phỏng fetch. Kiểm tra ban đầu phát hiện nhãn ngày dùng dấu gạch ngang. Sau khi chuẩn hóa DD/MM, chạy lại đạt 15 kiểm tra gồm đường dẫn và Bearer, KPI, biểu đồ, dữ liệu dạng văn bản, lịch, nội dung, đổi kỳ nhanh, làm mới, dữ liệu rỗng, 401/403/500, lỗi mạng, thiếu token và lỗi JavaScript.
+- Giới hạn: chưa chạy toàn bộ luồng bằng tài khoản Admin thật với MySQL, chưa đánh giá giao diện trực quan. Chưa có phản biện hay đánh giá từ thành viên.
+- Quyết định: người dùng đồng ý tích hợp Frontend. Chờ thành viên phụ trách đối chiếu số liệu thực và quyết định đưa vào bản chính thức.
