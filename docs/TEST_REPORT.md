@@ -2651,3 +2651,183 @@ Không ghi nhận lỗi giao diện hoặc lỗi chức năng trong phạm vi ki
 Trang Đánh giá trải nghiệm đáp ứng các yêu cầu hiển thị và tương tác trên giao diện trong phạm vi kiểm thử. Người dùng có thể điều chỉnh điểm đánh giá tổng thể và chi tiết, nhập nội dung, thêm hình ảnh và thực hiện các thao tác trên biểu mẫu. Kết quả 19/19 Test Case đạt được tổng hợp từ xác nhận của người kiểm thử, không phát hiện lỗi cần chuyển cho Frontend xử lý trong đợt này. Kết luận giới hạn ở phạm vi kiểm thử giao diện nêu trên.
 
 **Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT HÀNH TRÌNH VÀ NHẬT KÝ HÀNH TRÌNH (JOURNEY DETAIL & JOURNEY DIARY) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-JOURNEY-DETAIL-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Chi tiết hành trình, Thông tin hành trình, Nhật ký hành trình |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 14/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra danh sách trải nghiệm trong hành trình, thứ tự tham quan, thời gian, địa điểm, trạng thái và tiến độ check-in.
+- Kiểm tra hiển thị bản đồ tham khảo, chi phí dự kiến theo hạng mục, tổng ngân sách và thông tin chuẩn bị hành trình.
+- Kiểm tra điều hướng giữa Chi tiết hành trình, Thông tin hành trình, Nhật ký hành trình và Giải mã văn hóa.
+- Kiểm tra hiển thị nhật ký theo từng hành trình, các thành phần tạo/chỉnh sửa nội dung và tải ảnh kỷ niệm.
+- Kiểm tra bố cục biểu mẫu chỉnh sửa và chức năng in sổ nhật ký PDF.
+
+Báo cáo tập trung vào giao diện Desktop. Các thao tác điều hướng được ghi nhận đạt theo xác nhận của người kiểm thử. Các trường hợp quan sát giao diện được đánh giá theo tiêu chí hiển thị tương ứng, không đồng nghĩa với việc xác nhận lưu nội dung, tải ảnh thành công, đồng bộ dữ liệu hoặc xử lý phía máy chủ. Đợt kiểm thử ghi nhận ba vấn đề cụ thể liên quan đến chỉnh sửa nhật ký và in PDF. Không đánh giá responsive trong phạm vi báo cáo này.
+
+## 3. Các trường hợp kiểm thử
+
+
+### 3.1. Chi tiết hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-01 | Giao diện tổng thể | Mở trang Chi tiết hành trình, quan sát phần đầu trang và các khu vực nội dung. | Hiển thị tên, ảnh, thông tin tóm tắt hành trình và hai nút chuyển nội dung. | PASS – Hiển thị hành trình Sapa – Theo dấu những mùa vàng, địa điểm, ngày, thời lượng, số người và hai nút chuyển nội dung. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-02 | Chuyển giữa Chi tiết và Thông tin hành trình | Lần lượt nhấn Chi tiết hành trình và Thông tin hành trình. | Hiển thị đúng nội dung tương ứng và nhận diện được mục đang chọn. | PASS – Điều hướng đúng nội dung, nút đang chọn được tô màu chủ đạo. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-03 | Hiển thị tiến độ check-in | Quan sát thẻ tổng quan hành trình. | Hiển thị số điểm đã check-in, tổng số điểm và thanh tiến độ tương ứng. | PASS – Hiển thị 3/4 điểm đã check-in cùng thanh tiến độ tương ứng. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-04 | Danh sách và thứ tự tham quan | Quan sát danh sách điểm dừng theo từng ngày. | Các điểm được nhóm theo ngày, sắp xếp theo thứ tự tham quan. | PASS – Hiển thị 4 điểm dừng đánh số 01–04, được chia thành hai ngày. (Hình 1) |
+| TC-JOURNEY-DETAIL-05 | Thông tin từng điểm dừng | Quan sát các thẻ trải nghiệm trong lịch trình. | Hiển thị ảnh, tên, khung giờ, địa điểm, chi phí, thời lượng và trạng thái phù hợp. | PASS – Các thẻ hiển thị đầy đủ thông tin tóm tắt và phân biệt điểm đã hoàn thành với điểm tiếp theo. (Hình 1) |
+| TC-JOURNEY-DETAIL-06 | Điều hướng Nhật ký hành trình | Nhấn nút Nhật ký hành trình tại các điểm dừng. | Điều hướng đến khu vực nhật ký hành trình phù hợp. | PASS – Điều hướng hoạt động đúng theo ghi nhận của người kiểm thử. (Hình 1, 3) |
+| TC-JOURNEY-DETAIL-07 | Điều hướng Giải mã văn hóa | Nhấn nút Giải mã văn hóa tại các điểm dừng. | Điều hướng đến nội dung giải mã văn hóa tương ứng. | PASS – Điều hướng hoạt động đúng theo ghi nhận của người kiểm thử. (Hình 1) |
+
+### 3.2. Thông tin hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-08 | Hiển thị bản đồ tham khảo | Mở Thông tin hành trình và quan sát khu vực Tuyến đường hành trình. | Hiển thị sơ đồ tuyến di chuyển và các điểm dừng được đánh số tương ứng. | PASS – Sơ đồ tham khảo hiển thị 4 điểm dừng, có đường nối và thứ tự tham quan. (Hình 2) |
+| TC-JOURNEY-DETAIL-09 | Danh sách trải nghiệm trên tuyến | Quan sát danh sách bên cạnh bản đồ và khu vực thông tin điểm dừng. | Hiển thị thứ tự trải nghiệm, thời gian và thông tin của điểm được chọn. | PASS – Hiển thị đủ 4 trải nghiệm; khu vực chi tiết đang hiển thị Ruộng bậc thang Lao Chải. (Hình 2) |
+| TC-JOURNEY-DETAIL-10 | Chi phí dự kiến theo hạng mục | Quan sát bảng chi tiết ngân sách. | Hiển thị chi phí theo từng hạng mục và tổng chi phí dự kiến nhất quán. | PASS – Hiển thị trải nghiệm 1.080.000đ, di chuyển 340.000đ, ăn uống 580.000đ, lưu trú 700.000đ và quà tặng 180.000đ; tổng cộng 2.880.000đ. (Hình 2) |
+| TC-JOURNEY-DETAIL-11 | Đối chiếu ngân sách | Đối chiếu tổng chi phí dự kiến với ngân sách đề ra. | Hiển thị mức chênh lệch và thông báo ngân sách chính xác. | PASS – Ngân sách 3.000.000đ, chi phí dự kiến 2.880.000đ, còn 120.000đ; phép tính phù hợp. (Hình 2) |
+| TC-JOURNEY-DETAIL-12 | Thông tin chuẩn bị hành trình | Quan sát mục Thông tin cần biết. | Hiển thị điểm tập trung, vật dụng, thời tiết và địa hình, lưu ý hành trình. | PASS – Hiển thị đủ bốn nhóm thông tin chuẩn bị. (Hình 2) |
+
+### 3.3. Nhật ký hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-13 | Thông tin tổng quan nhật ký | Mở trang Nhật ký hành trình từ trang Chi tiết hành trình. | Hiển thị tên hành trình, thông tin tóm tắt và tiến độ check-in. | PASS – Hiển thị hành trình Sapa và tiến độ 3/4 trong dữ liệu minh họa của nhật ký. (Hình 3) |
+| TC-JOURNEY-DETAIL-14 | Hiển thị nội dung theo điểm dừng | Quan sát các trang sổ nhật ký. | Hiển thị nội dung kỷ niệm theo điểm dừng, gồm ảnh hoặc khung ảnh, tiêu đề, lời kể, ngày và địa điểm. | PASS – Các trang minh chứng hiển thị thông tin kỷ niệm theo điểm dừng, khung ảnh Polaroid và lời kể. (Hình 5, 6) |
+| TC-JOURNEY-DETAIL-15 | Mở biểu mẫu chỉnh sửa | Mở chức năng Chỉnh sửa kỷ niệm hoặc khung ảnh nhật ký. | Mở biểu mẫu chỉnh sửa trang nhật ký. | PASS – Biểu mẫu Chỉnh sửa trang nhật ký được mở. Kết quả này chỉ xác nhận thao tác mở; lỗi bố cục được ghi nhận ở TC-JOURNEY-DETAIL-17. (Hình 4) |
+| TC-JOURNEY-DETAIL-16 | Hiển thị điều khiển tạo và cập nhật kỷ niệm | Quan sát biểu mẫu chỉnh sửa trang nhật ký. | Có điều khiển chọn điểm dừng, chọn ảnh từ máy, nhập tiêu đề, lời kể và cập nhật trang sổ. | PASS – Hiển thị các trường và nút cập nhật theo yêu cầu. Kết quả này xác nhận thành phần giao diện, không xác nhận lưu ảnh hoặc dữ liệu sau tải lại. (Hình 4) |
+| TC-JOURNEY-DETAIL-17 | Bố cục biểu mẫu chỉnh sửa | Mở biểu mẫu Chỉnh sửa trang nhật ký trên Desktop và quan sát phần đầu biểu mẫu. | Toàn bộ biểu mẫu, đặc biệt là tiêu đề, hiển thị rõ ràng, không bị menu che hoặc đè chữ. | FAIL – Thanh menu nằm đè lên phần đầu biểu mẫu, khiến tiêu đề Chỉnh sửa trang nhật ký bị khuất. (Hình 4; BUG-JOURNEY-DETAIL-002) |
+| TC-JOURNEY-DETAIL-18 | Hiển thị thao tác check-in | Quan sát trang nhật ký có nút Chạm để check-in. | Hiển thị điều khiển check-in rõ ràng tại điểm dừng. | PASS – Nút Chạm để check-in hiển thị trên trang sổ. Chỉ xác nhận hiển thị, không xác nhận thay đổi trạng thái khi nhấn. (Hình 5, 6) |
+
+### 3.4. In sổ nhật ký PDF
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-19 | Mở chức năng in sổ | Nhấn nút in/xuất PDF của sổ nhật ký. | Mở giao diện xem trước bản in hoặc lưu PDF. | PASS – Hộp thoại Print của trình duyệt được mở, có tùy chọn Save as PDF. (Hình 3, 6) |
+| TC-JOURNEY-DETAIL-20 | Bố cục thanh menu khi in | Nhấn in sổ PDF và quan sát bố cục trong bản xem trước. | Thanh menu website không xuất hiện chen giữa nội dung in. | FAIL – Thanh menu xuất hiện giữa thẻ tổng quan hành trình và tiêu đề Sổ nhật ký hành trình. (Hình 3; BUG-JOURNEY-DETAIL-001) |
+| TC-JOURNEY-DETAIL-21 | Phạm vi nội dung in PDF | Nhấn in sổ PDF và kiểm tra các trang trong bản xem trước. | Chỉ in nội dung sổ nhật ký theo trình tự trang, không in giao diện website bao quanh. | FAIL – Chức năng đang in trang website hiển thị thay vì tách riêng nội dung sổ nhật ký. (Hình 3, 6; BUG-JOURNEY-DETAIL-003) |
+
+### 3.5. Tổng hợp kết quả kiểm thử
+
+| **Nhóm kiểm thử** | **Tổng Test Case** | **PASS** | **FAIL** |
+| --- | ---: | ---: | ---: |
+| Chi tiết hành trình | 7 | 7 | 0 |
+| Thông tin hành trình | 5 | 5 | 0 |
+| Nhật ký hành trình | 6 | 5 | 1 |
+| In sổ nhật ký PDF | 3 | 1 | 2 |
+| **Tổng cộng** | **21** | **18** | **3** |
+
+Tỷ lệ đạt: 18/21 = 85,71%. Tỷ lệ chưa đạt: 3/21 = 14,29%. Các trạng thái PASS chỉ áp dụng cho tiêu chí cụ thể của từng Test Case.
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Chi tiết hành trình**
+
+![Giao diện tổng thể trang Chi tiết hành trình](../images/test-evidence/journey/journey_detail/chi%20ti%E1%BA%BFt%20h%C3%A0nh%20tr%C3%ACnh_t%E1%BB%95ng%20quan.jpeg)
+
+Hiển thị thông tin hành trình, tiến độ, lịch trình hai ngày, bốn điểm dừng và các nút Nhật ký hành trình, Giải mã văn hóa. Test Case liên quan: TC-JOURNEY-DETAIL-01 đến TC-JOURNEY-DETAIL-07.
+
+**Hình 2. Giao diện tổng thể trang Thông tin hành trình**
+
+![Giao diện tổng thể trang Thông tin hành trình](../images/test-evidence/journey/journey_detail/th%C3%B4ng%20tin%20h%C3%A0nh%20tr%C3%ACnh.jpeg)
+
+Hiển thị bản đồ tham khảo, danh sách trải nghiệm trên tuyến, chi phí theo hạng mục, ngân sách và thông tin cần biết. Test Case liên quan: TC-JOURNEY-DETAIL-01 đến TC-JOURNEY-DETAIL-03, TC-JOURNEY-DETAIL-08 đến TC-JOURNEY-DETAIL-12.
+
+**Hình 3. Thanh menu xuất hiện giữa trang khi in**
+
+![Thanh menu xuất hiện giữa trang khi in](../images/test-evidence/journey/journey_detail/journey_l%E1%BB%97i%202.png)
+
+Bản xem trước in tại journey-diary.html hiển thị thanh menu giữa thẻ tổng quan và tiêu đề sổ nhật ký. Test Case liên quan: TC-JOURNEY-DETAIL-13, TC-JOURNEY-DETAIL-19 đến TC-JOURNEY-DETAIL-21.
+
+**Hình 4. Biểu mẫu chỉnh sửa nhật ký bị thanh menu che**
+
+![Biểu mẫu chỉnh sửa nhật ký bị thanh menu che](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20ch%E1%BB%89nh%20s%E1%BB%ADa.png)
+
+Phần tiêu đề của biểu mẫu Chỉnh sửa trang nhật ký bị khuất do thanh menu đè lên. Các trường chỉnh sửa vẫn xuất hiện bên dưới. Test Case liên quan: TC-JOURNEY-DETAIL-15 đến TC-JOURNEY-DETAIL-17.
+
+**Hình 5. Trang nhật ký kỷ niệm tại homestay bản địa**
+
+![Trang nhật ký kỷ niệm tại homestay bản địa](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20font%20ch%E1%BB%AF.png)
+
+Ảnh cận cảnh hiển thị khung ảnh Polaroid, tiêu đề và nút Chạm để check-in. Tệp minh chứng có tên lỗi font chữ.png, nhưng chưa có mô tả riêng về sai lệch font hoặc kiểu chữ nên không tách thành lỗi font độc lập. Test Case liên quan: TC-JOURNEY-DETAIL-14, TC-JOURNEY-DETAIL-18.
+
+**Hình 6. Bản xem trước khi in sổ PDF**
+
+![Bản xem trước khi in sổ PDF](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20in_1.png)
+
+Hộp thoại Print hiển thị tổng số ba trang và tùy chọn Save as PDF; phần xem trước chứa trang sổ. Kết hợp Hình 3 và ghi nhận của người kiểm thử cho thấy bản in lấy cả giao diện trang web thay vì chỉ nội dung sổ. Test Case liên quan: TC-JOURNEY-DETAIL-14, TC-JOURNEY-DETAIL-18 đến TC-JOURNEY-DETAIL-21.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Ba lỗi được ghi nhận từ kiểm thử thực tế và ảnh minh chứng. Mức độ nghiêm trọng và mức ưu tiên dưới đây là đề xuất xử lý. BUG-001 và BUG-003 cùng liên quan đến chức năng in nhưng được tách để phân biệt lỗi bố cục với lỗi phạm vi nội dung xuất PDF.
+
+### BUG-JOURNEY-DETAIL-001 – Thanh menu xuất hiện giữa nội dung khi in PDF
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – bản xem trước in PDF |
+| Test Case liên quan | TC-JOURNEY-DETAIL-20 |
+| Loại lỗi | UI / Print Layout |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, nhấn in sổ PDF, quan sát vùng sau thẻ tổng quan và trước tiêu đề sổ nhật ký. |
+| Kết quả mong đợi | Thanh menu và các điều khiển website không chen vào nội dung bản in. |
+| Kết quả thực tế | Thanh menu Nét Việt xuất hiện giữa trang in, trước tiêu đề Sổ nhật ký hành trình. |
+| Ảnh hưởng | Làm gián đoạn bố cục sổ, chiếm không gian in và giảm tính thẩm mỹ của PDF. |
+| Hướng khắc phục | Rà soát CSS @media print; ẩn header, navigation, footer và các điều khiển không thuộc nội dung in. Vô hiệu hóa vị trí sticky/fixed của các thành phần bị giữ lại khi in. Kiểm tra ngắt trang bằng CSS break-inside và break-before phù hợp. |
+| Kiểm thử lại | Mở bản xem trước sau khi sửa, kiểm tra tất cả trang và xác nhận thanh menu không xuất hiện chen giữa nội dung. |
+| Minh chứng | Hình 3 |
+
+### BUG-JOURNEY-DETAIL-002 – Khung chỉnh sửa nhật ký bị khuất và đè chữ
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – modal Chỉnh sửa trang nhật ký |
+| Test Case liên quan | TC-JOURNEY-DETAIL-17 |
+| Loại lỗi | UI / Layout / Modal |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, chọn chỉnh sửa kỷ niệm và quan sát phần đầu biểu mẫu. |
+| Kết quả mong đợi | Modal hiển thị phía trên giao diện nền; tiêu đề và các trường không bị thanh menu che khuất. |
+| Kết quả thực tế | Thanh menu hiển thị đè lên phần đầu modal; tiêu đề Chỉnh sửa trang nhật ký bị che một phần. |
+| Ảnh hưởng | Giảm khả năng đọc và thao tác trên biểu mẫu, đặc biệt khi chiều cao màn hình hạn chế. |
+| Hướng khắc phục | Rà soát stacking context và z-index của header, overlay và modal. Đặt modal ở lớp phù hợp, giới hạn chiều cao theo viewport, cho phép cuộn nội dung bên trong và giữ khoảng đệm để toàn bộ tiêu đề cùng các nút thao tác truy cập được. |
+| Kiểm thử lại | Mở biểu mẫu ở các vị trí cuộn khác nhau trên Desktop; xác nhận tiêu đề, trường nhập, nút Đóng và Cập nhật trang sổ đều nhìn thấy hoặc cuộn tới được mà không bị menu che. |
+| Minh chứng | Hình 4 |
+
+### BUG-JOURNEY-DETAIL-003 – Chức năng in sổ PDF in cả trang website
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – chức năng in/xuất PDF |
+| Test Case liên quan | TC-JOURNEY-DETAIL-21 |
+| Loại lỗi | Functional / PDF Export |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, nhấn in sổ PDF, kiểm tra phạm vi nội dung trong Print Preview. |
+| Kết quả mong đợi | Bản PDF chứa riêng nội dung sổ nhật ký, các trang kỷ niệm được sắp xếp đúng thứ tự; không kèm header, menu, phần giới thiệu hay các điều khiển website. |
+| Kết quả thực tế | Bản xem trước lấy nội dung của trang website hiện tại, bao gồm thành phần ngoài sổ nhật ký như thẻ tổng quan và thanh menu. |
+| Ảnh hưởng | Người dùng không nhận được bản sổ nhật ký độc lập đúng với mục đích lưu giữ kỷ niệm. |
+| Hướng khắc phục | Xác định vùng nội dung sổ cần xuất. Có thể tạo bố cục in riêng bằng @media print hoặc render riêng vùng sổ trước khi gọi window.print(); loại bỏ các thành phần ngoài phạm vi in. Bảo đảm ảnh, tiêu đề, lời kể, thứ tự trang và ngắt trang được giữ đúng. Không bắt buộc thay đổi cơ chế Save as PDF nếu cơ chế này xuất đúng nội dung sổ. |
+| Kiểm thử lại | In sổ có nhiều điểm dừng, lưu PDF và mở file kết quả; xác nhận chỉ có nội dung sổ, đầy đủ các trang kỷ niệm và không có giao diện website chen vào. |
+| Minh chứng | Hình 3, Hình 6 (bản xem trước; phạm vi in theo ghi nhận của người kiểm thử) |
+
+## 6. Kết luận
+
+Trang Chi tiết hành trình và Thông tin hành trình đã đáp ứng các tiêu chí hiển thị về danh sách điểm dừng, thứ tự tham quan, chi phí dự kiến, bản đồ tham khảo và các thông tin chuẩn bị. Các chức năng điều hướng giữa các khu vực và liên kết đến Nhật ký hành trình, Giải mã văn hóa hoạt động ổn định theo ghi nhận của người kiểm thử.
+
+Đợt kiểm thử có 21 Test Case, trong đó 18 đạt và 3 chưa đạt. Ba lỗi tập trung ở trang Nhật ký hành trình: thanh menu chen giữa bản in, khung chỉnh sửa bị khuất và chức năng in PDF chưa giới hạn nội dung trong phạm vi sổ nhật ký. Cần ưu tiên khắc phục ba lỗi này và kiểm thử lại các trường hợp tương ứng. Việc đánh giá lưu nội dung, tải ảnh thành công và duy trì dữ liệu nhật ký sau tải lại cần có kết quả kiểm thử trực tiếp riêng nếu chưa được xác nhận.
+
+**Người kiểm thử:** Ngân
