@@ -2082,3 +2082,84 @@ Các thẻ có cùng chiều cao tổng thể nhưng phần giá và liên kết
 Trang Hành trình hiển thị các khu vực lập lịch trình và hành trình đề xuất; các CTA điều hướng đã kiểm tra hoạt động đúng. Cần điều chỉnh bố cục thẻ trải nghiệm gợi ý để dòng giá và liên kết Khám phá được căn thẳng hàng, bảo đảm sự nhất quán về giao diện. Sau khi chỉnh sửa, kiểm tra lại cách căn hàng với các thẻ có độ dài nội dung khác nhau.
 
 **Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ TRANG ĐẶT TRẢI NGHIỆM (BOOKING PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-BOOKING-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Đặt trải nghiệm (Booking) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra hiển thị thông tin trải nghiệm, lịch tham gia, số lượng người tham gia và thông tin trước khi tham gia.
+- Kiểm tra tương tác chọn ngày, khung giờ, tăng giảm số lượng khách và phản hồi của khu vực thông tin đặt trải nghiệm.
+- Kiểm tra tính đồng bộ giữa lịch được chọn và thông tin số chỗ trống.
+- Kiểm tra hiển thị chi phí, tổng tạm tính và các nút điều hướng, thêm vào giỏ hàng.
+
+Phạm vi kiểm thử tập trung vào giao diện và các thao tác của người dùng trên trang Đặt trải nghiệm; không đánh giá giao dịch thanh toán thực tế.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-BOOKING-01 | Hiển thị giao diện tổng thể | Mở trang Đặt trải nghiệm và quan sát từ đầu đến cuối. | Hiển thị đầy đủ thông tin trải nghiệm, lịch tham gia, số lượng khách, thông tin trước khi tham gia và tóm tắt đặt chỗ. | Các khu vực chính hiển thị đầy đủ. (Hình 1) |
+| TC-BOOKING-02 | Hiển thị thông tin trải nghiệm | Quan sát thẻ thông tin trải nghiệm đã chọn. | Hiển thị ảnh, tên, loại hình, địa điểm, thời lượng, quy mô đoàn, điểm đánh giá và thông tin phù hợp. | Thông tin trải nghiệm Tự tay làm gốm ở Bát Tràng hiển thị đầy đủ. (Hình 1) |
+| TC-BOOKING-03 | Chọn ngày tham gia | Mở ô ngày tham gia và chọn ngày khác. | Có thể thay đổi ngày tham gia trên giao diện. | Ô chọn ngày hoạt động; ngày được chọn thay đổi theo thao tác. (Hình 1, Hình 2) |
+| TC-BOOKING-04 | Chọn khung giờ | Mở danh sách khung giờ và chọn một khung giờ khác. | Có thể chọn khung giờ tham gia. | Có thể thao tác lựa chọn khung giờ theo xác nhận kiểm thử. |
+| TC-BOOKING-05 | Cập nhật số chỗ trống theo lịch | Thay đổi ngày tham gia, sau đó thay đổi khung giờ và quan sát thông báo số chỗ còn lại. | Thông tin số chỗ trống được cập nhật tương ứng với ngày và khung giờ được chọn, phản ánh số chỗ còn lại của lịch đó. | Thông tin số chỗ trống không cập nhật tương ứng khi thay đổi ngày và khung giờ. Hai ảnh đều hiển thị còn 6 chỗ ở khung 09:00–11:00 dù ngày khác nhau (15/12 và 18/12/2026). (Hình 1, Hình 2; BUG-BOOKING-001) |
+| TC-BOOKING-06 | Tăng giảm số lượng người lớn | Nhấn nút cộng và trừ tại dòng Người lớn. | Số lượng người lớn thay đổi theo thao tác và được phản ánh trong tóm tắt đặt trải nghiệm. | Các nút tăng giảm số lượng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-07 | Tăng giảm số lượng trẻ em | Nhấn nút cộng và trừ tại dòng Trẻ em. | Số lượng trẻ em thay đổi theo thao tác. | Các nút tăng giảm số lượng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-08 | Hiển thị đơn giá theo đối tượng | Quan sát đơn giá người lớn và trẻ em. | Đơn giá được hiển thị riêng theo từng đối tượng. | Hiển thị 250.000đ/người lớn và 150.000đ/trẻ em đối với trải nghiệm đang chọn. (Hình 1) |
+| TC-BOOKING-09 | Đồng bộ thông tin tóm tắt | Thay đổi ngày, khung giờ và số lượng khách; quan sát khu vực Trải nghiệm của bạn. | Ngày, khung giờ và số lượng khách trong tóm tắt tương ứng với thông tin đã chọn. | Các thông tin tóm tắt cập nhật bình thường theo xác nhận kiểm thử; ảnh thể hiện ngày 15/12/2026, khung 09:00–11:00 và 2 người lớn. (Hình 1) |
+| TC-BOOKING-10 | Tính thành tiền và tổng tạm tính | Thay đổi số lượng khách và quan sát chi tiết hóa đơn. | Thành tiền từng đối tượng bằng đơn giá nhân số lượng; tổng tạm tính bằng tổng các khoản thành tiền. | Số tiền cập nhật theo số lượng khách theo xác nhận kiểm thử. Trong Hình 1: 2 × 250.000đ + 0 × 150.000đ = 500.000đ, khớp tổng tạm tính. |
+| TC-BOOKING-11 | Hiển thị thông tin trước khi tham gia | Quan sát khu vực Thông tin trước khi tham gia. | Hiển thị địa điểm tập trung, các khoản bao gồm và chưa bao gồm, nội dung cần chuẩn bị, điều kiện tham gia và chính sách thay đổi. | Hiển thị đầy đủ sáu nhóm thông tin. (Hình 1) |
+| TC-BOOKING-12 | Tương tác liên kết Xem trên bản đồ | Nhấn liên kết Xem trên bản đồ tại thông tin địa điểm tập trung. | Liên kết phản hồi và điều hướng phù hợp. | Chức năng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-13 | Tương tác nút Đặt ngay | Nhấn nút Đặt ngay với thông tin đã chọn hợp lệ. | Nút phản hồi và thực hiện điều hướng đến bước tiếp theo trong quy trình đặt trải nghiệm. | Tương tác và điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-14 | Tương tác nút Thêm vào giỏ hàng | Nhấn nút Thêm vào giỏ hàng với thông tin đã chọn. | Giao diện phản hồi phù hợp khi thêm trải nghiệm vào giỏ. | Chức năng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-15 | Điều hướng CTA cuối trang | Nhấn nút Tìm trải nghiệm của bạn. | Điều hướng đến khu vực khám phá trải nghiệm tương ứng. | CTA hoạt động bình thường theo xác nhận kiểm thử. |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Đặt trải nghiệm**
+
+![Giao diện tổng thể trang Booking](../images/test-evidence/journey/booking_t%E1%BB%95ng%20quan.jpeg)
+
+Trang hiển thị thông tin trải nghiệm, ngày 15/12/2026, khung giờ 09:00–11:00, thông báo còn 6 chỗ, số lượng 2 người lớn và tổng tạm tính 500.000đ.
+
+**Hình 2. Thông tin số chỗ trống khi thay đổi ngày tham gia**
+
+![Thông tin số chỗ trống khi thay đổi ngày tham gia](../images/test-evidence/journey/booking_l%E1%BB%97i1.png)
+
+Sau khi đổi ngày sang 18/12/2026, giao diện vẫn hiển thị thông báo “Còn 6 chỗ cho khung giờ đã chọn” ở khung giờ 09:00–11:00. Người kiểm thử ghi nhận tình trạng không cập nhật số chỗ trống khi thay đổi ngày và khung giờ. Hai ảnh minh họa việc thay đổi ngày; kết quả khi thay đổi khung giờ được ghi nhận theo xác nhận của người kiểm thử. Test Case liên quan: TC-BOOKING-05.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-BOOKING-001 – Số chỗ trống không cập nhật theo ngày và khung giờ tham gia
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trang Đặt trải nghiệm – khu vực Chọn lịch tham gia |
+| Test Case liên quan | TC-BOOKING-05 |
+| Loại lỗi | Functional / Data display |
+| Mức độ nghiêm trọng đề xuất | High |
+| Mức ưu tiên đề xuất | P1 |
+| Các bước tái hiện | Mở trang Đặt trải nghiệm, chọn ngày và khung giờ, quan sát số chỗ trống. Thay đổi ngày và lần lượt lựa chọn các khung giờ khác, kiểm tra thông báo số chỗ còn lại. |
+| Kết quả mong đợi | Số chỗ trống được cập nhật theo lịch tham gia đang chọn, không sử dụng một giá trị cố định cho mọi ngày và khung giờ. |
+| Kết quả thực tế | Thông báo số chỗ còn lại không cập nhật tương ứng khi người dùng thay đổi ngày và khung giờ. Ảnh minh chứng cho thấy hai ngày khác nhau cùng hiển thị 6 chỗ tại khung 09:00–11:00. |
+| Ảnh hưởng | Người dùng có thể hiểu sai khả năng đáp ứng chỗ của lịch tham gia, lựa chọn lịch hoặc số lượng khách không phù hợp, ảnh hưởng đến quá trình đặt trải nghiệm. |
+| Hướng khắc phục | Rà soát luồng cập nhật dữ liệu số chỗ trống mỗi khi ngày hoặc khung giờ thay đổi. Hiển thị số chỗ còn lại tương ứng với trải nghiệm, ngày và khung giờ hiện tại. Trong thời gian chờ cập nhật, hiển thị thông báo đang tải; khi không có chỗ hoặc chưa xác định được số chỗ, thông báo rõ và không tiếp tục hiển thị giá trị cũ như thông tin đã xác nhận. |
+| Kiểm thử lại | Thử các ngày và khung giờ có số chỗ còn lại khác nhau, lịch hết chỗ và trường hợp chuyển đổi liên tục. Xác nhận giao diện hiển thị đúng số chỗ của lựa chọn hiện tại. Các lịch khác nhau có thể có số chỗ bằng nhau nếu dữ liệu thực tế giống nhau. |
+| Minh chứng | Hình 1, Hình 2 |
+
+## 6. Kết luận
+
+Trang Đặt trải nghiệm hiển thị đầy đủ thông tin cần thiết và các thao tác đã kiểm thử khác hoạt động bình thường. Vấn đề cần khắc phục là khả năng cập nhật thông tin số chỗ trống theo ngày và khung giờ tham gia. Sau khi điều chỉnh, cần kiểm thử lại việc cập nhật số chỗ với các lịch tham gia khác nhau để bảo đảm tính chính xác của thông tin hiển thị.
+
+**Người kiểm thử:** Ngân
