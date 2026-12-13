@@ -1,4 +1,3 @@
-
 const DATABASE_UNAVAILABLE_CODES = new Set([
   "ECONNREFUSED",
   "ENOTFOUND",
@@ -15,6 +14,8 @@ const VALID_STATUSES = new Set([
   "completed",
   "cancelled"
 ]);
+
+const MIN_CANCEL_LEAD_HOURS = 48;
 
 function getDatabase(pool) {
   return pool || require("../config/database");
@@ -39,6 +40,24 @@ function parsePositiveInteger(value) {
   return Number.isSafeInteger(parsed) ? parsed : null;
 }
 
+function formatBookingCode(bookingId) {
+  return `NV${String(bookingId).padStart(5, "0")}`;
+}
+
+function getNowVNMs(nowDate = new Date()) {
+  const parts = new Intl.DateTimeFormat("sv-SE", {
+    timeZone: "Asia/Ho_Chi_Minh",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+    hour12: false
+  }).format(nowDate);
+  return Date.parse(parts.replace(" ", "T") + "Z");
+}
+
 function sendDatabaseError(res, error, code) {
   if (DATABASE_UNAVAILABLE_CODES.has(error.code)) {
     return res.status(503).json({
@@ -57,6 +76,7 @@ function sendDatabaseError(res, error, code) {
 
 function createMyExperienceController(dependencies = {}) {
   const pool = dependencies.pool;
+  const getNow = dependencies.now || (() => new Date());
 
   async function getMyExperiences(req, res) {
     const userId = getUserId(req);
@@ -141,6 +161,7 @@ function createMyExperienceController(dependencies = {}) {
         if (!grouped.has(row.booking_id)) {
           grouped.set(row.booking_id, {
             booking_id: row.booking_id,
+            booking_code: formatBookingCode(row.booking_id),
             booking_date: row.booking_date,
             total_amount: row.total_amount,
             booking_status: row.booking_status,
@@ -251,15 +272,19 @@ function createMyExperienceController(dependencies = {}) {
 
       const [bookingRows] = await db.execute(
         `SELECT
-          booking_id,
-          user_id,
-          booking_date,
-          total_amount,
-          booking_status,
-          payment_status,
-          customer_note
-        FROM bookings
-        WHERE booking_id = ? AND user_id = ?
+          b.booking_id,
+          b.user_id,
+          b.booking_date,
+          b.total_amount,
+          b.booking_status,
+          b.payment_status,
+          b.customer_note,
+          u.full_name AS customer_name,
+          u.email AS customer_email,
+          u.phone AS customer_phone
+        FROM bookings b
+        INNER JOIN users u ON u.user_id = b.user_id
+        WHERE b.booking_id = ? AND b.user_id = ?
         LIMIT 1`,
         [bookingId, userId]
       );
@@ -309,10 +334,25 @@ function createMyExperienceController(dependencies = {}) {
         [bookingId]
       );
 
+      const b = bookingRows[0];
+
       return res.status(200).json({
         success: true,
         data: {
-          ...bookingRows[0],
+          booking_id: b.booking_id,
+          booking_code: formatBookingCode(b.booking_id),
+          user_id: b.user_id,
+          booking_date: b.booking_date,
+          total_amount: b.total_amount,
+          booking_status: b.booking_status,
+          payment_status: b.payment_status,
+          customer_note: b.customer_note,
+          customer: {
+            user_id: b.user_id,
+            full_name: b.customer_name || "",
+            email: b.customer_email || "",
+            phone: b.customer_phone || ""
+          },
           items: itemRows
         }
       });
@@ -389,29 +429,48 @@ function createMyExperienceController(dependencies = {}) {
         });
       }
 
-      const [dateRows] = await connection.execute(
+      const [itemRows] = await connection.execute(
         `SELECT
-          COUNT(*) AS total_items,
-          SUM(experience_date < CURDATE()) AS past_items,
-          SUM(experience_date <= CURDATE()) AS started_items
-        FROM booking_details
-        WHERE booking_id = ?`,
+          bd.booking_detail_id,
+          DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
+          TIME_FORMAT(es.start_time, '%H:%i:%s') AS start_time
+        FROM booking_details bd
+        LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
+        WHERE bd.booking_id = ?`,
         [bookingId]
       );
 
-      const dates = dateRows[0];
-
-      if (
-        Number(dates.total_items) === 0 ||
-        Number(dates.past_items) > 0 ||
-        Number(dates.started_items) > 0
-      ) {
+      if (!itemRows.length) {
         await connection.rollback();
         return res.status(409).json({
           success: false,
           code: "BOOKING_NOT_CANCELLABLE",
-          message: "Chỉ có thể hủy đơn khi tất cả trải nghiệm chưa bắt đầu."
+          message: "Booking không có chi tiết lịch để xác minh điều kiện hủy."
         });
+      }
+
+      const nowVNMs = getNowVNMs(getNow());
+      const minLeadMs = MIN_CANCEL_LEAD_HOURS * 60 * 60 * 1000;
+
+      for (const item of itemRows) {
+        if (!item.experience_date || !item.start_time) {
+          await connection.rollback();
+          return res.status(409).json({
+            success: false,
+            code: "BOOKING_NOT_CANCELLABLE",
+            message: "Thiếu ngày hoặc giờ bắt đầu của trải nghiệm nên không thể xác minh điều kiện hủy."
+          });
+        }
+
+        const startVNMs = Date.parse(`${item.experience_date}T${item.start_time}Z`);
+        if (Number.isNaN(startVNMs) || startVNMs - nowVNMs < minLeadMs) {
+          await connection.rollback();
+          return res.status(409).json({
+            success: false,
+            code: "BOOKING_NOT_CANCELLABLE",
+            message: `Chỉ có thể hủy đơn trước giờ bắt đầu tối thiểu ${MIN_CANCEL_LEAD_HOURS} giờ.`
+          });
+        }
       }
 
       const newPaymentStatus = booking.payment_status === "paid"
@@ -426,6 +485,22 @@ function createMyExperienceController(dependencies = {}) {
         [newPaymentStatus, bookingId, userId]
       );
 
+      // Đồng bộ hủy giao dịch thanh toán đang pending (nếu bảng payment_transactions tồn tại)
+      if (booking.payment_status === "unpaid") {
+        try {
+          await connection.execute(
+            `UPDATE payment_transactions
+            SET transaction_status = 'cancelled'
+            WHERE booking_id = ? AND transaction_status = 'pending'`,
+            [bookingId]
+          );
+        } catch (txErr) {
+          if (txErr.code !== "ER_NO_SUCH_TABLE") {
+            throw txErr;
+          }
+        }
+      }
+
       await connection.commit();
 
       return res.status(200).json({
@@ -433,6 +508,7 @@ function createMyExperienceController(dependencies = {}) {
         message: "Đã hủy đơn đặt trải nghiệm thành công.",
         data: {
           booking_id: bookingId,
+          booking_code: formatBookingCode(bookingId),
           booking_status: "cancelled",
           payment_status: newPaymentStatus
         }

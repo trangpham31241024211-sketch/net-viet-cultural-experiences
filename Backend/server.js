@@ -15,6 +15,17 @@ const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+<<<<<<< HEAD
+=======
+const paymentRoutes = require('./routes/paymentRoutes');
+const adminReviewRoutes = require('./routes/adminReviewRoutes');
+const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
+const myJourneyRoutes = require('./routes/myJourneyRoutes');
+const voucherRoutes = require('./routes/voucherRoutes');
+const reviewRoutes = require('./routes/reviewRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
+const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
+>>>>>>> 7fdf9bd (feat: implement booking API)
 const app = express();
 const PORT = process.env.PORT || 3000;
 // Middleware
@@ -33,7 +44,19 @@ app.use('/api/my-experiences', myExperienceRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+<<<<<<< HEAD
 app.use('/api/admin/schedules', adminScheduleRoutes);
+=======
+app.use('/api/vouchers', voucherRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin', adminDashboardRoutes);
+app.use('/api/my-journeys', myJourneyRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin/puzzles', adminPuzzleRoutes);
+>>>>>>> 7fdf9bd (feat: implement booking API)
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
