@@ -55,6 +55,7 @@ function enrichProductInfo(item) {
 
   return {
     ...item,
+    name: item.name || product?.name || 'Trải nghiệm văn hóa',
     price: Number(item.price ?? product?.price ?? 0),
     quantity: Math.max(1, parseInt(item.quantity, 10) || 1),
     categoryName: item.categoryName || product?.categoryName || 'Trải nghiệm văn hóa',
@@ -71,6 +72,37 @@ function enrichProductInfo(item) {
   };
 }
 
+function getBookingUnitPrice(bookingMeta) {
+  if (!bookingMeta) return null;
+  const adultQty = Math.max(0, Number(bookingMeta.adultQty) || 0);
+  const childQty = Math.max(0, Number(bookingMeta.childQty) || 0);
+  const totalQty = adultQty + childQty;
+  if (!totalQty) return null;
+  const total = adultQty * (Number(bookingMeta.adultPrice) || 0) +
+    childQty * (Number(bookingMeta.childPrice) || 0);
+  return total / totalQty;
+}
+
+function mergeBookingMeta(previous, next) {
+  if (!previous) return next;
+  const sameSelection =
+    previous.date === next.date &&
+    previous.timeSlot === next.timeSlot &&
+    (previous.scheduleId ?? null) === (next.scheduleId ?? null) &&
+    previous.adultPriceId === next.adultPriceId &&
+    previous.childPriceId === next.childPriceId;
+  if (!sameSelection) return next;
+
+  const adultQty = (Number(previous.adultQty) || 0) + (Number(next.adultQty) || 0);
+  const childQty = (Number(previous.childQty) || 0) + (Number(next.childQty) || 0);
+  return {
+    ...next,
+    adultQty,
+    childQty,
+    totalGuests: adultQty + childQty
+  };
+}
+
 // 3. Thêm sản phẩm vào giỏ (xử lý cộng dồn số lượng)
 function addToCart(productId, quantity = 1, options = {}) {
   const pId = parseInt(productId, 10);
@@ -83,8 +115,11 @@ function addToCart(productId, quantity = 1, options = {}) {
 
   if (existingIndex !== -1) {
     cart[existingIndex].quantity = (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
+    cart[existingIndex].selected = true;
     if (bookingMeta) {
-      cart[existingIndex].bookingMeta = bookingMeta;
+      const mergedMeta = mergeBookingMeta(cart[existingIndex].bookingMeta, bookingMeta);
+      cart[existingIndex].bookingMeta = mergedMeta;
+      cart[existingIndex].price = getBookingUnitPrice(mergedMeta) ?? cart[existingIndex].price;
     }
   } else {
     const product = typeof getProductById === 'function'
@@ -97,17 +132,64 @@ function addToCart(productId, quantity = 1, options = {}) {
     cart.push({
       id: product.id,
       name: product.name,
-      price: product.price,
+      price: getBookingUnitPrice(bookingMeta) ?? product.price,
       image: product.image,
+      categoryName: product.categoryName,
+      location: product.location,
+      duration: product.duration,
       quantity: qty,
-      bookingMeta: bookingMeta
+      selected: true,
+      bookingMeta: {
+        date: getDefaultDate(),
+        timeSlot: DEFAULT_TIME_SLOTS[0],
+        availableSlots: (pId % 4) + 3,
+        ...(bookingMeta || {})
+      }
     });
   }
 
   saveCart(cart);
   if (typeof renderCart === 'function') renderCart();
   if (!silent) {
-    alert('Đã thêm trải nghiệm vào hành trình của bạn!');
+    alert('Đã thêm trải nghiệm vào giỏ trải nghiệm của bạn!');
+  }
+}
+
+// 4. Bật/tắt tick chọn trải nghiệm để tính tiền
+function toggleSelectItem(productId) {
+  const pId = parseInt(productId, 10);
+  const cart = getCart();
+  const item = cart.find(p => parseInt(p.id, 10) === pId);
+  if (item) {
+    item.selected = !(item.selected !== false);
+    saveCart(cart);
+    renderCart();
+  }
+}
+
+// 5. Cập nhật ngày tham gia hoặc khung giờ ngay trên giỏ
+function updateCartItemMeta(productId, field, value) {
+  const pId = parseInt(productId, 10);
+  const cart = getCart();
+  const item = cart.find(p => parseInt(p.id, 10) === pId);
+  if (item) {
+    item.bookingMeta = item.bookingMeta || {};
+    item.bookingMeta[field] = value;
+    saveCart(cart);
+    renderCart();
+  }
+}
+
+// 6. Đổi số lượng trực tiếp từ dropdown
+function setCartQuantity(productId, newQty) {
+  const pId = parseInt(productId, 10);
+  const qty = Math.max(1, parseInt(newQty, 10) || 1);
+  const cart = getCart();
+  const item = cart.find(p => parseInt(p.id, 10) === pId);
+  if (item) {
+    item.quantity = qty;
+    saveCart(cart);
+    renderCart();
   }
 }
 
@@ -223,32 +305,6 @@ function renderCart() {
     ).join('');
 
     return `
-      <tr style="border-bottom: 1px solid #eee;">
-       <td style="padding: 12px; display: flex; align-items: center; gap: 12px;">
-          <img src="${item.image}" alt="${item.name}" style="width: 60px; height: 60px; object-fit: cover; border-radius: 4px;">
-          <div>
-            <strong>${item.name}</strong>
-            ${item.bookingMeta ? `<div style="font-size: 0.78rem; color: #55665D; margin-top: 4px;">
-              ${item.bookingMeta.date ? 'Ngày: ' + item.bookingMeta.date : ''}
-              ${item.bookingMeta.timeSlot ? ' • Giờ: ' + item.bookingMeta.timeSlot : ''}
-              ${item.bookingMeta.adultQty ? ' • ' + item.bookingMeta.adultQty + ' người lớn' : ''}
-              ${item.bookingMeta.childQty ? ', ' + item.bookingMeta.childQty + ' trẻ em' : ''}
-            </div>` : ''}
-          </div>
-        </td>
-        <td style="padding: 12px;">${formattedPrice}</td>
-        <td style="padding: 12px; text-align: center;">
-          <button onclick="updateQuantity(${item.id}, -1)" style="padding: 4px 8px; cursor: pointer;">-</button>
-          <span style="margin: 0 8px; font-weight: 600;">${item.quantity}</span>
-          <button onclick="updateQuantity(${item.id}, 1)" style="padding: 4px 8px; cursor: pointer;">+</button>
-        </td>
-        <td style="padding: 12px; font-weight: 600; color: #b35e27;">${formattedSubtotal}</td>
-        <td style="padding: 12px; text-align: center;">
-          <button onclick="removeFromCart(${item.id})" style="color: red; border: none; background: none; cursor: pointer; font-size: 1.1rem;">
-            <i class="fa-solid fa-trash"></i>
-          </button>
-        </td>
-      </tr>
       <article class="cart-item-card">
         <div class="cart-check-wrap">
           <input

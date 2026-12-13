@@ -111,11 +111,14 @@ function createMyExperienceController(dependencies = {}) {
           b.payment_status,
           bd.booking_detail_id,
           bd.experience_id,
+          bd.price_id,
           bd.schedule_id,
           DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
           bd.quantity,
           bd.unit_price,
           bd.subtotal,
+          ep.age_group,
+          ep.price_label,
           e.experience_name,
           e.duration_text,
           e.description,
@@ -149,6 +152,7 @@ function createMyExperienceController(dependencies = {}) {
         INNER JOIN experiences e ON e.experience_id = bd.experience_id
         LEFT JOIN categories c ON c.category_id = e.category_id
         LEFT JOIN locations l ON l.location_id = e.location_id
+        LEFT JOIN experience_pricing ep ON ep.price_id = bd.price_id
         LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
         WHERE b.user_id = ?
         ORDER BY bd.experience_date DESC, b.booking_date DESC, b.booking_id DESC`,
@@ -175,6 +179,9 @@ function createMyExperienceController(dependencies = {}) {
         booking.items.push({
           booking_detail_id: row.booking_detail_id,
           experience_id: row.experience_id,
+          price_id: row.price_id,
+          age_group: row.age_group,
+          price_label: row.price_label,
           experience_name: row.experience_name,
           description: row.description,
           duration_text: row.duration_text,
@@ -301,11 +308,14 @@ function createMyExperienceController(dependencies = {}) {
         `SELECT
           bd.booking_detail_id,
           bd.experience_id,
+          bd.price_id,
           bd.schedule_id,
           DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
           bd.quantity,
           bd.unit_price,
           bd.subtotal,
+          ep.age_group,
+          ep.price_label,
           e.experience_name,
           e.description,
           e.duration_text,
@@ -328,6 +338,7 @@ function createMyExperienceController(dependencies = {}) {
         INNER JOIN experiences e ON e.experience_id = bd.experience_id
         LEFT JOIN categories c ON c.category_id = e.category_id
         LEFT JOIN locations l ON l.location_id = e.location_id
+        LEFT JOIN experience_pricing ep ON ep.price_id = bd.price_id
         LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
         WHERE bd.booking_id = ?
         ORDER BY bd.experience_date ASC, bd.booking_detail_id ASC`,
