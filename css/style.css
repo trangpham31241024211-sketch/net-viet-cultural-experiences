@@ -12058,3 +12058,81 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
   justify-content: space-between;
   gap: 12px;
 }
+
+/* ===== CHRISTMAS TREE - ABOUT PAGE ===== */
+.christmas-tree-box {
+  position: relative;
+  min-height: 520px;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 16px;
+  background: radial-gradient(ellipse at 50% 45%, #174b40 0%, #0b302d 48%, #071e20 100%);
+  border: 1px solid rgba(220, 183, 105, 0.35);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30px 15px 22px;
+  box-shadow: 0 15px 40px rgba(0, 0, 0, 0.15);
+}
+
+.christmas-heading {
+  text-align: center;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.christmas-heading span {
+  color: #e8c77d;
+  font-size: 11px;
+  letter-spacing: 4px;
+}
+
+.christmas-heading h3 {
+  color: #fff0c9;
+  font-family: Georgia, serif;
+  font-size: 27px;
+  font-weight: normal;
+  margin: 12px 0;
+}
+
+.christmas-heading p {
+  color: #d0d9ce;
+  font-size: 13px;
+}
+
+#christmas-tree {
+  position: absolute;
+  inset: 105px 0 55px;
+  width: 100%;
+}
+
+#christmas-tree canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.christmas-footer {
+  z-index: 2;
+  color: #e8c77d;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  letter-spacing: 2px;
+  pointer-events: none;
+}
+
+.christmas-footer span {
+  color: white;
+  margin: 0 7px;
+}
+
+@media (max-width: 768px) {
+  .christmas-tree-box {
+    min-height: 460px;
+  }
+
+  .christmas-heading h3 {
+    font-size: 23px;
+  }
+}
