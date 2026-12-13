@@ -61,13 +61,24 @@ function createPaymentController(dependencies = {}) {
      throw err;
    }
    const normalizedItems = [];
+   const requestedSlots = new Map();
    let subtotalAll = 0;
    for (const item of items) {
      const expId = Number(item?.experience_id);
+     const requestedPriceId = item?.price_id === undefined || item?.price_id === null || item?.price_id === ""
+       ? null
+       : Number(item.price_id);
      const qty = Number(item?.quantity);
      const expDate = String(item?.experience_date || "").trim();
      const scheduleId = item?.schedule_id ? Number(item.schedule_id) : null;
-     if (!Number.isSafeInteger(expId) || expId <= 0 || !Number.isSafeInteger(qty) || qty <= 0 || !/^\d{4}-\d{2}-\d{2}$/.test(expDate)) {
+     if (
+       !Number.isSafeInteger(expId) ||
+       expId <= 0 ||
+       (requestedPriceId !== null && (!Number.isSafeInteger(requestedPriceId) || requestedPriceId <= 0)) ||
+       !Number.isSafeInteger(qty) ||
+       qty <= 0 ||
+       !/^\d{4}-\d{2}-\d{2}$/.test(expDate)
+     ) {
        const err = new Error("Thông tin trải nghiệm, số lượng hoặc ngày tham gia không hợp lệ.");
        err.status = 400;
        throw err;
@@ -79,7 +90,7 @@ function createPaymentController(dependencies = {}) {
          throw err;
        }
        const [schedRows] = await connection.query(
-         "SELECT schedule_id FROM experience_schedules WHERE schedule_id = ? AND experience_id = ? LIMIT 1",
+         "SELECT schedule_id, max_capacity FROM experience_schedules WHERE schedule_id = ? AND experience_id = ? LIMIT 1 FOR UPDATE",
          [scheduleId, expId]
        );
        if (!schedRows.length) {
@@ -87,14 +98,68 @@ function createPaymentController(dependencies = {}) {
          err.status = 400;
          throw err;
        }
+       const slotKey = `${expId}:${expDate}:${scheduleId}`;
+       const slot = requestedSlots.get(slotKey) || {
+         experience_id: expId,
+         experience_date: expDate,
+         schedule_id: scheduleId,
+         max_capacity: Number(schedRows[0].max_capacity) || 15,
+         requested_quantity: 0
+       };
+       slot.requested_quantity += qty;
+       requestedSlots.set(slotKey, slot);
+     } else {
+       const slotKey = `${expId}:${expDate}:null`;
+       const slot = requestedSlots.get(slotKey) || {
+         experience_id: expId,
+         experience_date: expDate,
+         schedule_id: null,
+         max_capacity: 15,
+         requested_quantity: 0
+       };
+       slot.requested_quantity += qty;
+       requestedSlots.set(slotKey, slot);
      }
-     const [priceRows] = await connection.query(
-       "SELECT price_id, price_from FROM experience_pricing WHERE experience_id = ? ORDER BY is_default DESC, price_id ASC LIMIT 1",
-       [expId]
-     );
+     const priceQuery = requestedPriceId === null
+       ? `SELECT price_id, price_from, price_to
+          FROM experience_pricing
+          WHERE experience_id = ?
+            AND is_default = 1
+            AND (effective_from IS NULL OR effective_from <= ?)
+            AND (effective_to IS NULL OR effective_to >= ?)
+          ORDER BY effective_from DESC, price_id DESC
+          LIMIT 2`
+       : `SELECT price_id, price_from, price_to
+          FROM experience_pricing
+          WHERE price_id = ?
+            AND experience_id = ?
+            AND (effective_from IS NULL OR effective_from <= ?)
+            AND (effective_to IS NULL OR effective_to >= ?)
+          LIMIT 1`;
+     const priceParams = requestedPriceId === null
+       ? [expId, expDate, expDate]
+       : [requestedPriceId, expId, expDate, expDate];
+     const [priceRows] = await connection.query(priceQuery, priceParams);
      if (!priceRows.length) {
-       const err = new Error(`Không tìm thấy bảng giá cho trải nghiệm #${expId}.`);
-       err.status = 404;
+       const err = new Error(
+         requestedPriceId === null
+           ? `Không tìm thấy bảng giá cho trải nghiệm #${expId}.`
+           : `price_id không hợp lệ cho trải nghiệm #${expId}.`
+       );
+       err.status = requestedPriceId === null ? 404 : 400;
+       if (requestedPriceId !== null) err.code = "INVALID_PRICE_SELECTION";
+       throw err;
+     }
+     if (requestedPriceId === null && priceRows.length !== 1) {
+       const err = new Error(`Trải nghiệm #${expId} có nhiều giá mặc định; vui lòng gửi price_id.`);
+       err.status = 400;
+       err.code = "PRICE_SELECTION_REQUIRED";
+       throw err;
+     }
+     if (Number(priceRows[0].price_from) !== Number(priceRows[0].price_to)) {
+       const err = new Error(`Vui lòng chọn mức giá cụ thể cho trải nghiệm #${expId}.`);
+       err.status = 400;
+       err.code = "PRICE_SELECTION_REQUIRED";
        throw err;
      }
      const unitPrice = Number(priceRows[0].price_from || 0);
@@ -110,6 +175,37 @@ function createPaymentController(dependencies = {}) {
        subtotal
      });
    }
+
+   for (const slot of requestedSlots.values()) {
+     const [bookedRows] = await connection.query(
+       `SELECT COALESCE(SUM(bd.quantity), 0) AS booked
+        FROM booking_details bd
+        JOIN bookings b ON b.booking_id = bd.booking_id
+        WHERE bd.experience_id = ?
+          AND (? IS NULL OR bd.schedule_id = ?)
+          AND bd.experience_date = ?
+          AND b.booking_status <> 'cancelled'`,
+       [
+         slot.experience_id,
+         slot.schedule_id,
+         slot.schedule_id,
+         slot.experience_date
+       ]
+     );
+     const booked = Number(bookedRows[0]?.booked) || 0;
+     const remaining = Math.max(0, slot.max_capacity - booked);
+     if (slot.requested_quantity > remaining) {
+       const err = new Error(
+         remaining === 0
+           ? "Khung giờ và ngày đã chọn hiện đã hết chỗ."
+           : `Khung giờ này chỉ còn ${remaining} chỗ trống, không đủ cho ${slot.requested_quantity} người.`
+       );
+       err.status = 409;
+       err.code = "SLOT_CAPACITY_EXCEEDED";
+       throw err;
+     }
+   }
+
    let discountAmount = 0;
    if (typeof couponCode === "string" && couponCode.trim().toUpperCase() === "NETVIET10") {
      discountAmount = Math.round(subtotalAll * 0.1);
@@ -203,6 +299,7 @@ function createPaymentController(dependencies = {}) {
      console.error("VNPAY_CREATE_URL_ERROR", error.code || error.message);
      return res.status(error.status || 500).json({
        success: false,
+       code: error.code,
        message: error.message || "Không thể khởi tạo giao dịch VNPay."
      });
    } finally {
@@ -332,6 +429,7 @@ function createPaymentController(dependencies = {}) {
      console.error("OFFLINE_BOOKING_ERROR", error.code || error.message);
      return res.status(error.status || 500).json({
        success: false,
+       code: error.code,
        message: error.message || "Không thể ghi nhận đặt chỗ."
      });
    } finally {

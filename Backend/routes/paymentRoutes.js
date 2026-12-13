@@ -35,6 +35,14 @@ function createPaymentRouter(dependencies = {}) {
   *                     experience_id:
   *                       type: integer
   *                       example: 2
+  *                     price_id:
+  *                       type: integer
+  *                       description: Selected exact price row returned by GET /api/pricing/{experienceId}
+  *                       example: 47
+  *                     schedule_id:
+  *                       type: integer
+  *                       nullable: true
+  *                       example: 34
   *                     experience_date:
   *                       type: string
   *                       example: "2026-12-20"
