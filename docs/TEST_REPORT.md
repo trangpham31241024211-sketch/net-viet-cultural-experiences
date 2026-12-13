@@ -2556,3 +2556,98 @@ Các mã 001–004 là vấn đề giao diện, điều hướng hoặc thiết 
 Năm khu vực chi tiết của trang Tài khoản đã hiển thị các thành phần chính phục vụ quản lý hồ sơ, theo dõi hành trình và trải nghiệm, quản lý voucher và cài đặt tài khoản. Đợt kiểm thử ghi nhận bốn nhóm vấn đề về căn chỉnh, điều hướng và nhận diện CTA, cùng ba nhóm chức năng ngoài phạm vi cần loại bỏ. Cần ưu tiên sửa điều hướng tại Hành trình của tôi và Trải nghiệm của tôi, rà soát CTA theo trạng thái và loại bỏ các nhóm cài đặt ngoài phạm vi. Sau khi điều chỉnh, kiểm thử lại bảy vấn đề theo các trường hợp tương ứng; các thao tác chưa được xác nhận trong đợt này cần được kiểm tra trực tiếp trước khi kết luận hoạt động ổn định.
 
 **Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT TRANG ĐÁNH GIÁ TRẢI NGHIỆM (REVIEW) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-REVIEW-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Đánh giá trải nghiệm (Review) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra bố cục trang đánh giá và thông tin trải nghiệm của người dùng.
+- Kiểm tra khả năng lựa chọn, thay đổi điểm đánh giá tổng thể và đánh giá theo từng tiêu chí.
+- Kiểm tra thao tác nhập cảm nhận, chia sẻ khoảnh khắc văn hóa và thông báo xác thực biểu mẫu.
+- Kiểm tra chức năng thêm hình ảnh, hiển thị ảnh xem trước và tùy chọn công khai tên người đánh giá.
+- Kiểm tra thao tác gửi và hủy đánh giá trên giao diện.
+
+Báo cáo tập trung vào giao diện Desktop và các chức năng tương tác thông thường. Kết quả được tổng hợp theo xác nhận của người kiểm thử rằng các chức năng hoạt động ổn định. Không mở rộng kết luận sang kiểm thử responsive, dữ liệu biên, phân quyền hoặc xử lý dữ liệu phía máy chủ.
+
+## 3. Các trường hợp kiểm thử
+
+### 3.1. Giao diện và thông tin trải nghiệm
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-01 | Giao diện tổng thể | Mở trang Đánh giá trải nghiệm và quan sát bố cục. | Hiển thị tiêu đề, thẻ thông tin trải nghiệm, biểu mẫu đánh giá và các nút thao tác. | Các khu vực hiển thị đầy đủ, bố cục rõ ràng. (Hình 1) |
+| TC-REVIEW-02 | Hiển thị thông tin trải nghiệm | Quan sát thẻ thông tin bên trái biểu mẫu. | Hiển thị ảnh, tên, địa điểm, thời lượng, ngày tham gia, số lượng khách và trạng thái trải nghiệm. | Thẻ Tự tay làm gốm ở Bát Tràng hiển thị đầy đủ các thông tin và nhãn Đã hoàn thành. (Hình 1) |
+| TC-REVIEW-03 | Hiển thị các thành phần biểu mẫu | Quan sát các mục đánh giá và hướng dẫn nhập liệu. | Phân biệt rõ trường bắt buộc và tùy chọn, có hướng dẫn tương ứng. | Hiển thị năm mục đánh giá, dấu sao tại các trường bắt buộc và chú thích tại các trường tùy chọn. (Hình 1) |
+
+### 3.2. Đánh giá tổng thể và đánh giá chi tiết
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-04 | Điều chỉnh đánh giá tổng thể | Chọn và thay đổi mức sao tại mục Đánh giá tổng thể. | Số sao được cập nhật theo lựa chọn của người dùng. | Điều chỉnh mức sao thành công; giao diện phản ánh mức đánh giá đã chọn. (Hình 1) |
+| TC-REVIEW-05 | Hiển thị mức độ hài lòng | Quan sát nhãn bên cạnh cụm sao đánh giá tổng thể. | Nhãn thể hiện mức độ hài lòng tương ứng với điểm đánh giá. | Hiển thị mức 3 sao kèm nhãn Bình thường. (Hình 1) |
+| TC-REVIEW-06 | Đánh giá chất lượng hướng dẫn | Chọn và thay đổi số sao tại tiêu chí Chất lượng hướng dẫn. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-07 | Đánh giá giá trị văn hóa | Chọn và thay đổi số sao tại tiêu chí Giá trị văn hóa. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-08 | Đánh giá tổ chức trải nghiệm | Chọn và thay đổi số sao tại tiêu chí Tổ chức trải nghiệm. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-09 | Đánh giá mức độ tương xứng với chi phí | Chọn và thay đổi số sao tại tiêu chí Mức độ tương xứng với chi phí. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+
+### 3.3. Nhập nội dung đánh giá
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-10 | Nhập chia sẻ cảm nhận | Nhập và chỉnh sửa nội dung tại mục Chia sẻ cảm nhận. | Cho phép nhập và chỉnh sửa nội dung đánh giá trên giao diện. | Ô nhập cảm nhận hoạt động bình thường theo ghi nhận kiểm thử. (Hình 1) |
+| TC-REVIEW-11 | Hiển thị cảnh báo trường bắt buộc | Để trống mục Chia sẻ cảm nhận và quan sát thông báo xác thực. | Hiển thị thông báo hướng dẫn bổ sung cảm nhận trước khi gửi. | Hiển thị cảnh báo màu đỏ: “Vui lòng nhập cảm nhận của bạn ở mục 3 trước khi gửi.” (Hình 1) |
+| TC-REVIEW-12 | Nhập khoảnh khắc văn hóa đáng nhớ | Nhập và chỉnh sửa nội dung tại mục Khoảnh khắc văn hóa đáng nhớ. | Cho phép chia sẻ nội dung bổ sung; trường được thể hiện là tùy chọn. | Ô nhập hoạt động bình thường và có chú thích tùy chọn. (Hình 1) |
+| TC-REVIEW-13 | Hiển thị giới hạn ký tự | Quan sát bộ đếm ký tự dưới hai ô nhập nội dung. | Hiển thị số ký tự và giới hạn 1.000 ký tự cho mỗi ô. | Cả hai ô hiển thị bộ đếm 0/1.000 khi chưa nhập nội dung. (Hình 1) |
+
+### 3.4. Hình ảnh và tùy chọn công khai
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-14 | Thêm hình ảnh trải nghiệm | Nhấn khu vực thêm ảnh và chọn ảnh từ thiết bị. | Cho phép thêm hình ảnh hợp lệ vào biểu mẫu đánh giá. | Thêm hình ảnh thành công theo xác nhận của người kiểm thử. (Hình 1) |
+| TC-REVIEW-15 | Hiển thị ảnh xem trước | Quan sát khu vực hình ảnh sau khi thêm ảnh. | Các hình ảnh đã chọn được hiển thị để người dùng kiểm tra trước khi gửi. | Hiển thị ba ảnh xem trước với nhãn ảnh_01, ảnh_02 và ảnh_03. (Hình 1) |
+| TC-REVIEW-16 | Hiển thị hướng dẫn thêm ảnh | Quan sát vùng tải ảnh. | Hiển thị cách thêm ảnh, số lượng tối đa, định dạng và giới hạn dung lượng. | Hiển thị hướng dẫn kéo thả hoặc chọn từ thiết bị, tối đa 5 ảnh, định dạng JPG, PNG, WebP và dung lượng dưới 5 MB/ảnh. (Hình 1) |
+| TC-REVIEW-17 | Tùy chọn hiển thị tên công khai | Chọn và bỏ chọn ô Hiển thị đánh giá công khai với tên của tôi. | Cho phép thay đổi trạng thái lựa chọn trên biểu mẫu. | Tùy chọn hoạt động bình thường trên giao diện theo ghi nhận kiểm thử. (Hình 1) |
+
+### 3.5. Thao tác gửi và hủy đánh giá
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-18 | Thao tác gửi đánh giá | Chọn mức sao, nhập cảm nhận hợp lệ và nhấn Gửi đánh giá. | Biểu mẫu cho phép thực hiện thao tác gửi khi đáp ứng các yêu cầu bắt buộc. | Thao tác gửi đánh giá hoạt động bình thường trên giao diện theo xác nhận chung của người kiểm thử. (Hình 1) |
+| TC-REVIEW-19 | Thao tác hủy đánh giá | Nhấn nút Hủy trên biểu mẫu. | Cho phép người dùng hủy thao tác đánh giá. | Nút Hủy hoạt động bình thường theo xác nhận chung của người kiểm thử. (Hình 1) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Đánh giá trải nghiệm**
+
+![Giao diện tổng thể trang Đánh giá trải nghiệm](../images/test-evidence/review/review%20t%E1%BB%95ng%20quan.jpeg)
+
+Giao diện hiển thị thông tin trải nghiệm, đánh giá tổng thể, bốn tiêu chí đánh giá chi tiết, các ô nhập nội dung, ba hình ảnh xem trước, tùy chọn công khai tên và các nút Hủy, Gửi đánh giá. Thông báo yêu cầu nhập cảm nhận cũng được thể hiện trên giao diện. Test Case liên quan: TC-REVIEW-01 đến TC-REVIEW-19. Hình ảnh minh chứng cho trạng thái giao diện; kết quả tương tác được tổng hợp từ ghi nhận của người kiểm thử.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Không ghi nhận lỗi giao diện hoặc lỗi chức năng trong phạm vi kiểm thử. Các thành phần hiển thị và thao tác tương tác được người kiểm thử xác nhận hoạt động ổn định, đặc biệt là điều chỉnh điểm đánh giá và thêm hình ảnh. Không phát sinh mã BUG hoặc yêu cầu khắc phục trong đợt kiểm thử này.
+
+## 6. Kết luận
+
+| **Tiêu chí** | **Kết quả** |
+| --- | --- |
+| Tổng số Test Case | 19 |
+| PASS | 19 |
+| FAIL | 0 |
+| Tỷ lệ đạt trong phạm vi báo cáo | 100% |
+| Số lỗi ghi nhận | 0 |
+
+Trang Đánh giá trải nghiệm đáp ứng các yêu cầu hiển thị và tương tác trên giao diện trong phạm vi kiểm thử. Người dùng có thể điều chỉnh điểm đánh giá tổng thể và chi tiết, nhập nội dung, thêm hình ảnh và thực hiện các thao tác trên biểu mẫu. Kết quả 19/19 Test Case đạt được tổng hợp từ xác nhận của người kiểm thử, không phát hiện lỗi cần chuyển cho Frontend xử lý trong đợt này. Kết luận giới hạn ở phạm vi kiểm thử giao diện nêu trên.
+
+**Người kiểm thử:** Ngân
