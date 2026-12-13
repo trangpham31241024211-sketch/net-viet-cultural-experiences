@@ -380,8 +380,6 @@ img {
   color: #ffffff;
 }
 
-}
-
 .footer-column a:hover,
 .footer-col ul li a:hover,
 .nv-shared-footer-col a:hover {
@@ -602,8 +600,6 @@ img {
   gap: 20px;
 }
 
-}
-
 .img-wrapper-badge { position: relative; }
 .img-wrapper-badge img { border-radius: 8px; width: 100%; object-fit: cover; }
 
@@ -796,8 +792,6 @@ button.badge-overlay { border: 0; cursor: pointer; }
 .form-group textarea {
   height: 100px;
   resize: vertical;
-}
-
 }
 
 .form-group textarea { height: 100px; resize: vertical; }
@@ -11790,5 +11784,195 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
   .nv-shared-footer-bottom {
     flex-direction: column;
     align-items: flex-start;
+  }
+}
+/* TC-EXPLORE-40: Căn đều giá và nút CTA trên các thẻ cùng hàng */
+.explore-page .product-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+}
+
+.explore-page .product-info {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.explore-page .product-bottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #edf1ed;
+}
+/* Màn hình nhỏ: tránh ép giá dài và nút CTA trên cùng 1 hàng chật chội */
+@media (max-width: 680px) {
+  .explore-page .product-bottom {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+}
+/* TC-EXPLORE-41: Giữ liền số + đơn vị thời lượng (ví dụ: 4 giờ) */
+.explore-page .product-details span {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* TC-EXPLORE-42: Giữ liền giá + đơn vị "đ" và nút CTA + mũi tên */
+.explore-page .product-bottom > strong,
+.explore-page .product-bottom > strong small {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.explore-page .book-button,
+.explore-page .product-bottom > a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.explore-page .product-bottom,
+.product-card .product-bottom {
+  display: flex !important;
+  align-items: flex-end !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+}
+
+.explore-page .product-bottom > div,
+.explore-page .product-bottom > strong,
+.product-card .product-bottom > div,
+.product-card .product-bottom > strong {
+  display: flex !important;
+  flex-direction: column !important;
+  flex: 0 0 auto !important;
+  min-width: fit-content !important;
+  white-space: nowrap !important;
+}
+
+.explore-page .product-bottom span,
+.explore-page .product-bottom strong,
+.explore-page .product-bottom small,
+.product-card .product-bottom span,
+.product-card .product-bottom strong,
+.product-card .product-bottom small {
+  white-space: nowrap !important;
+}
+
+.explore-page .book-button,
+.product-card .book-button {
+  flex: 0 0 auto !important;
+  white-space: nowrap !important;
+}
+.explore-page .product-details,
+.product-card .product-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 6px;
+  row-gap: 2px;
+}
+
+.explore-page .product-details span:last-child,
+.product-card .product-details span:last-child,
+.duration-text,
+.card-duration {
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+.explore-page .product-details,
+.explore-page .product-details *,
+.product-card .product-details,
+.product-card .product-details *,
+.card-meta,
+.card-meta *,
+.tour-meta,
+.tour-meta * {
+  white-space: nowrap !important;
+}
+/* Giữ liền cụm thời lượng (VD: "4 giờ") và không làm rớt chữ "đ" */
+.explore-page .product-details,
+.product-card .product-details,
+.card-meta,
+.tour-meta {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px 10px !important;
+}
+
+.explore-page .product-details > span,
+.product-card .product-details > span,
+.card-meta > span,
+.tour-meta > span,
+.duration-text,
+.card-duration {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 3px;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
+}
+/* Giữ liền từng cụm trong .product-details (VD: "◷ 2 giờ", "★ 4.9") */
+.explore-page .product-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+}
+
+.explore-page .product-details > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Giữ liền cụm giá + "đ" + "/ người" và nút CTA trong .product-bottom */
+.explore-page .product-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: auto;
+  min-width: 0;
+}
+
+.explore-page .product-bottom > strong {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.explore-page .product-bottom > strong > small {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.explore-page .product-bottom > .book-button,
+.explore-page .product-bottom > a.book-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* Chỉ cho xuống dòng khi màn hình thật nhỏ để không bóp méo giá hoặc nút */
+@media (max-width: 480px) {
+  .explore-page .product-bottom {
+    flex-wrap: wrap;
   }
 }
