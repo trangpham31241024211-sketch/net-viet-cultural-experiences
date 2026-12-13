@@ -2163,3 +2163,119 @@ Sau khi đổi ngày sang 18/12/2026, giao diện vẫn hiển thị thông báo
 Trang Đặt trải nghiệm hiển thị đầy đủ thông tin cần thiết và các thao tác đã kiểm thử khác hoạt động bình thường. Vấn đề cần khắc phục là khả năng cập nhật thông tin số chỗ trống theo ngày và khung giờ tham gia. Sau khi điều chỉnh, cần kiểm thử lại việc cập nhật số chỗ với các lịch tham gia khác nhau để bảo đảm tính chính xác của thông tin hiển thị.
 
 **Người kiểm thử:** Ngân
+<<<<<<< HEAD
+=======
+
+# BÁO CÁO KIỂM THỬ TRANG THANH TOÁN (PAYMENT PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-PAYMENT-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Thanh toán (Payment) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra hiển thị tiến trình đặt trải nghiệm, phương thức thanh toán, mã ưu đãi và thông tin đơn hàng.
+- Kiểm tra thao tác lựa chọn phương thức, áp dụng và gỡ mã ưu đãi, cập nhật tổng thanh toán, điều hướng và phản hồi xác nhận đặt chỗ.
+- Kiểm tra luồng điều hướng VNPay và phản hồi giao diện đối với các phương thức còn lại.
+- Kiểm tra tính dễ đọc của CTA trong popup và khả năng hiển thị trên Mobile (393 × 852 px).
+
+Website hiện tích hợp cổng thanh toán VNPay. MoMo và chuyển khoản ngân hàng được triển khai dưới dạng mô phỏng; thanh toán tại địa điểm ghi nhận đặt chỗ và chờ thanh toán. Các phương thức này không được đánh giá như giao dịch trực tuyến đã hoàn tất. Phạm vi giới hạn ở hiển thị, tương tác và điều hướng trên Frontend.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-PAYMENT-01 | Hiển thị giao diện tổng thể | Mở trang Thanh toán, quan sát các khu vực nội dung trên Desktop. | Hiển thị phương thức thanh toán, mã ưu đãi và thông tin đơn hàng. | Các khu vực chính hiển thị đầy đủ. (Hình 1) |
+| TC-PAYMENT-02 | Hiển thị tiến trình đặt trải nghiệm | Quan sát thanh tiến trình đầu trang. | Hiển thị ba bước và làm rõ bước hiện tại. | Hiển thị Đặt trải nghiệm, Thanh toán, Hoàn tất; bước Thanh toán được đánh dấu. (Hình 1) |
+| TC-PAYMENT-03 | Hiển thị phương thức thanh toán | Quan sát danh sách phương thức. | Hiển thị tên, mô tả và thành phần lựa chọn từng phương thức. | Hiển thị MoMo, VNPay QR, chuyển khoản ngân hàng và thanh toán tại địa điểm. (Hình 1) |
+| TC-PAYMENT-04 | Lựa chọn phương thức thanh toán | Lần lượt chọn các phương thức trong danh sách. | Phương thức được chọn có dấu hiệu nhận biết rõ ràng và thay đổi theo thao tác. | Thao tác lựa chọn hoạt động bình thường theo xác nhận kiểm thử. (Hình 1 minh họa lựa chọn MoMo) |
+| TC-PAYMENT-05 | Điều hướng thanh toán qua VNPay | Chọn VNPay QR và nhấn Xác nhận đặt chỗ. | Điều hướng đến cổng thanh toán VNPay đã tích hợp. | Luồng điều hướng hoạt động bình thường theo xác nhận của người kiểm thử. Không kết luận về kết quả giao dịch thực tế. |
+| TC-PAYMENT-06 | Phản hồi khi chọn MoMo | Chọn MoMo và nhấn Xác nhận đặt chỗ. | Hiển thị phản hồi ghi nhận đặt chỗ theo luồng mô phỏng. | Popup Đã ghi nhận đặt chỗ hiển thị mã #NV00016, phương thức Ví điện tử MoMo và tổng thanh toán 930.000đ; nội dung thông báo chờ thanh toán. (Hình 2) |
+| TC-PAYMENT-07 | Phản hồi khi chọn chuyển khoản ngân hàng | Chọn chuyển khoản ngân hàng và nhấn Xác nhận đặt chỗ. | Hiển thị phản hồi ghi nhận đặt chỗ theo luồng mô phỏng. | Phản hồi ghi nhận đặt chỗ hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-08 | Phản hồi khi chọn thanh toán tại địa điểm | Chọn Thanh toán tại địa điểm và nhấn Xác nhận đặt chỗ. | Hiển thị thông báo ghi nhận đặt chỗ, chờ thanh toán tại địa điểm. | Popup hiển thị mã #NV00017, phương thức Thanh toán tại địa điểm và tổng thanh toán 930.000đ. (Hình 3) |
+| TC-PAYMENT-09 | Hiển thị thông tin đơn hàng | Quan sát danh sách trải nghiệm và thông tin tóm tắt; kiểm tra với lịch đã chọn. | Hiển thị trải nghiệm, số lượng khách, chi phí và thông tin lịch tương ứng với lựa chọn. | Danh sách và thông tin tóm tắt hoạt động bình thường theo xác nhận kiểm thử. Hình 1 minh họa hai trải nghiệm, ba khách; ngày và giờ đang hiển thị Chưa chọn. |
+| TC-PAYMENT-10 | Áp dụng mã ưu đãi hợp lệ | Nhập NETVIET10 và áp dụng mã. | Hiển thị thông báo áp dụng thành công và cập nhật khoản giảm giá. | Hiển thị thông báo áp dụng thành công NETVIET10 (giảm 10%) và khoản giảm 82.000đ trên tạm tính 820.000đ. (Hình 1) |
+| TC-PAYMENT-11 | Gỡ mã ưu đãi | Sau khi áp dụng mã, nhấn Gỡ mã. | Mã được gỡ và tổng thanh toán được cập nhật tương ứng. | Thao tác gỡ mã và cập nhật tổng thanh toán hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-12 | Nhập mã ưu đãi không hợp lệ | Nhập một mã không hợp lệ và thực hiện áp dụng. | Hiển thị phản hồi không áp dụng được mã, không giảm giá sai. | Giao diện phản hồi phù hợp theo xác nhận kiểm thử. |
+| TC-PAYMENT-13 | Tính tổng thanh toán | Quan sát tạm tính, giảm giá, phí dịch vụ và tổng thanh toán sau khi áp dụng mã. | Tổng thanh toán bằng tạm tính trừ giảm giá cộng phí dịch vụ. | Hình 1 hiển thị 820.000đ − 82.000đ + 0đ = 738.000đ, khớp tổng thanh toán. |
+| TC-PAYMENT-14 | Chỉnh sửa đơn hàng | Nhấn Chỉnh sửa tại khu vực Đơn hàng của bạn. | Điều hướng đến chức năng chỉnh sửa đơn hàng phù hợp. | Điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-15 | Hiển thị popup ghi nhận đặt chỗ | Xác nhận đặt chỗ bằng phương thức không chuyển đến cổng thanh toán. | Popup hiển thị thông báo, mã đặt chỗ, phương thức và tổng thanh toán. | Các thông tin trên được hiển thị đầy đủ trong popup; thông báo ghi rõ chờ thanh toán. (Hình 2, Hình 3) |
+| TC-PAYMENT-16 | Đóng popup | Nhấn nút Đóng trên popup. | Popup đóng và người dùng có thể tiếp tục thao tác trên giao diện. | Nút Đóng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-17 | Điều hướng Xem trải nghiệm của tôi | Nhấn nút Xem trải nghiệm của tôi trên popup. | Điều hướng đến khu vực trải nghiệm của người dùng. | Điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-18 | Khả năng đọc nội dung CTA trong popup | Quan sát nút Xem trải nghiệm của tôi sau khi xác nhận đặt chỗ. | Màu chữ tương phản rõ ràng với màu nền nút. | Chữ màu tối trên nền xanh đậm, khó đọc. (Hình 2, Hình 3; BUG-PAYMENT-002) |
+| TC-PAYMENT-19 | Responsive trên Mobile | Mở trang ở kích thước 393 × 852 px và quan sát bố cục. | Các thành phần nằm trong chiều rộng màn hình, nội dung và điều khiển không bị cắt ngang. | Header, tiến trình và khu vực phương thức thanh toán bị tràn hoặc cắt ở bên phải. (Hình 4; BUG-PAYMENT-001) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Thanh toán và áp dụng mã ưu đãi**
+
+![Giao diện tổng thể trang Thanh toán](../images/test-evidence/payment/payment_fullpage.jpeg)
+
+Giao diện hiển thị bốn phương thức, thông tin đơn hàng và mã NETVIET10 giảm 10%. Tổng thanh toán 738.000đ khớp với tạm tính 820.000đ, khoản giảm 82.000đ và phí dịch vụ 0đ. Ngày và khung giờ trong ảnh đang hiển thị Chưa chọn; không ghi nhận lỗi riêng từ hình ảnh này. Test Case liên quan: TC-PAYMENT-01 đến TC-PAYMENT-04, TC-PAYMENT-09, TC-PAYMENT-10, TC-PAYMENT-13.
+
+**Hình 2. Popup ghi nhận đặt chỗ khi chọn MoMo (mô phỏng)**
+
+![Popup ghi nhận đặt chỗ MoMo](../images/test-evidence/payment/thanh-toan-momo-mo-phong.png)
+
+Popup hiển thị mã #NV00016, phương thức Ví điện tử MoMo, tổng thanh toán 930.000đ và thông báo chờ thanh toán. Nút Xem trải nghiệm của tôi có màu chữ tối trên nền xanh đậm. Test Case liên quan: TC-PAYMENT-06, TC-PAYMENT-15, TC-PAYMENT-18.
+
+**Hình 3. Popup ghi nhận đặt chỗ khi chọn thanh toán tại địa điểm**
+
+![Popup ghi nhận đặt chỗ tại địa điểm](../images/test-evidence/payment/thanh-toan-sau.png)
+
+Popup hiển thị mã #NV00017, phương thức Thanh toán tại địa điểm, tổng thanh toán 930.000đ và thông báo chờ thanh toán. Lỗi tương phản màu chữ của CTA tiếp tục xuất hiện. Test Case liên quan: TC-PAYMENT-08, TC-PAYMENT-15, TC-PAYMENT-18.
+
+**Hình 4. Giao diện Thanh toán bị cắt trên Mobile**
+
+![Lỗi responsive Mobile](../images/test-evidence/payment/payment_responsive%20mobile.png)
+
+Tại kích thước 393 × 852 px, một phần Header, tiến trình và khu vực phương thức thanh toán nằm ngoài vùng hiển thị bên phải màn hình. Test Case liên quan: TC-PAYMENT-19.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-PAYMENT-001 – Giao diện bị tràn ngang trên Mobile
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trang Thanh toán trên Mobile |
+| Test Case liên quan | TC-PAYMENT-19 |
+| Loại lỗi | Responsive / Layout |
+| Mức độ nghiêm trọng đề xuất | High |
+| Mức ưu tiên đề xuất | P1 |
+| Các bước tái hiện | Mở payment.html, bật chế độ mô phỏng thiết bị di động, đặt viewport 393 × 852 px và quan sát khu vực đầu trang, tiến trình và phương thức thanh toán. |
+| Kết quả mong đợi | Bố cục co giãn theo chiều rộng màn hình; nội dung và các điều khiển hiển thị đầy đủ, không tràn ngang. |
+| Kết quả thực tế | Một phần Header, tiến trình và nội dung lựa chọn phương thức thanh toán bị cắt ở cạnh phải viewport. |
+| Ảnh hưởng | Người dùng điện thoại khó quan sát thông tin và có thể gặp trở ngại khi thao tác đặt chỗ. |
+| Hướng khắc phục | Rà soát media query và các phần tử có chiều rộng hoặc min-width cố định; chuyển bố cục hai cột sang một cột ở màn hình nhỏ, cho phép thanh tiến trình và nội dung xuống dòng, thiết lập max-width: 100% và box-sizing phù hợp. Xử lý nguyên nhân tràn ngang thay vì chỉ ẩn phần nội dung vượt khung. |
+| Kiểm thử lại | Kiểm tra tại viewport 393 × 852 px và các chiều rộng Mobile khác; cuộn trang, chọn phương thức, thao tác mã ưu đãi và xác nhận đặt chỗ để bảo đảm nội dung không bị cắt. |
+| Minh chứng | Hình 4 |
+
+### BUG-PAYMENT-002 – Màu chữ CTA Xem trải nghiệm của tôi khó đọc
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Popup Đã ghi nhận đặt chỗ |
+| Test Case liên quan | TC-PAYMENT-18 |
+| Loại lỗi | UI / Accessibility |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Chọn MoMo hoặc Thanh toán tại địa điểm, nhấn Xác nhận đặt chỗ, quan sát nút Xem trải nghiệm của tôi trong popup. |
+| Kết quả mong đợi | Nội dung chữ trên nút có độ tương phản phù hợp với nền xanh đậm và dễ đọc. |
+| Kết quả thực tế | Chữ màu tối trên nền xanh đậm khiến nội dung CTA khó đọc ở cả hai popup minh họa. |
+| Ảnh hưởng | Giảm khả năng nhận diện CTA và tính dễ sử dụng của giao diện. Không ghi nhận lỗi điều hướng của nút. |
+| Hướng khắc phục | Sử dụng màu chữ trắng hoặc màu sáng phù hợp với nền nút; kiểm tra độ tương phản và duy trì khả năng đọc ở các trạng thái tương tác của nút. |
+| Kiểm thử lại | Mở lại popup với các phương thức đã kiểm tra, xác nhận chữ dễ đọc và CTA vẫn điều hướng đúng. |
+| Minh chứng | Hình 2, Hình 3 |
+
+## 6. Kết luận
+
+Trang Thanh toán hiển thị các thông tin cần thiết, hỗ trợ lựa chọn phương thức thanh toán, sử dụng mã ưu đãi, cập nhật chi phí và điều hướng theo các thao tác đã kiểm thử. VNPay là phương thức đã tích hợp cổng thanh toán; các phương thức còn lại ghi nhận đặt chỗ theo phạm vi triển khai hiện tại. Cần ưu tiên khắc phục bố cục bị tràn ngang trên Mobile và điều chỉnh độ tương phản màu chữ của CTA trong popup. Sau khi sửa, kiểm thử lại hai lỗi để bảo đảm khả năng sử dụng và tính nhất quán của giao diện.
+
+**Người kiểm thử:** Ngân
