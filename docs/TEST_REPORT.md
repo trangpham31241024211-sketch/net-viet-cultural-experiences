@@ -2279,3 +2279,280 @@ Tại kích thước 393 × 852 px, một phần Header, tiến trình và khu v
 Trang Thanh toán hiển thị các thông tin cần thiết, hỗ trợ lựa chọn phương thức thanh toán, sử dụng mã ưu đãi, cập nhật chi phí và điều hướng theo các thao tác đã kiểm thử. VNPay là phương thức đã tích hợp cổng thanh toán; các phương thức còn lại ghi nhận đặt chỗ theo phạm vi triển khai hiện tại. Cần ưu tiên khắc phục bố cục bị tràn ngang trên Mobile và điều chỉnh độ tương phản màu chữ của CTA trong popup. Sau khi sửa, kiểm thử lại hai lỗi để bảo đảm khả năng sử dụng và tính nhất quán của giao diện.
 
 **Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT TRANG TÀI KHOẢN (ACCOUNT DETAIL) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-ACCOUNT-DETAIL-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Thông tin cá nhân, Hành trình của tôi, Trải nghiệm của tôi, Voucher của tôi, Cài đặt tài khoản |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra bố cục hồ sơ cá nhân, các trường thông tin và thành phần phục vụ chỉnh sửa hồ sơ.
+- Kiểm tra hiển thị hành trình, trải nghiệm đã đặt hoặc đã tham gia, tiến độ, trạng thái và các nút xem chi tiết.
+- Kiểm tra hiển thị danh sách voucher, điều kiện, thời hạn, các nhóm trạng thái và khả năng nhận diện CTA sử dụng voucher.
+- Kiểm tra giao diện cập nhật mật khẩu, tùy chọn tài khoản cơ bản và rà soát các chức năng không thuộc phạm vi triển khai.
+
+Báo cáo tập trung vào giao diện Desktop và các vấn đề tương tác, điều hướng đã được ghi nhận. Các trường hợp chỉ quan sát được từ ảnh minh chứng được mô tả ở mức hiển thị; không xác nhận thao tác lưu, đồng bộ dữ liệu, lọc, phân trang hoặc xử lý phía máy chủ nếu chưa có kết quả kiểm thử tương ứng. Không đánh giá responsive trong đợt kiểm thử này.
+
+## 3. Các trường hợp kiểm thử
+
+### 3.1. Thông tin cá nhân
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-01 | Giao diện tổng thể | Mở mục Thông tin cá nhân và quan sát bố cục. | Hiển thị khu vực hồ sơ và menu tài khoản; mục hiện tại được nhận diện rõ. | Hiển thị hồ sơ và menu bên trái, mục Thông tin cá nhân được đánh dấu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-02 | Hiển thị các trường hồ sơ | Quan sát biểu mẫu thông tin cá nhân. | Có các trường họ tên, email, số điện thoại, ngày sinh, giới tính, tỉnh/thành phố và địa chỉ. | Các trường thông tin được hiển thị trên biểu mẫu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-03 | Thành phần chỉnh sửa hồ sơ | Quan sát khu vực ảnh đại diện, các ô nhập và nút lưu. | Có điều khiển phù hợp để thay ảnh, nhập/chọn thông tin và lưu thay đổi. | Hiển thị nút Thay ảnh đại diện, các điều khiển nhập/chọn và nút Lưu thay đổi; chưa xác nhận kết quả lưu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-04 | Căn chỉnh trường giới tính và tỉnh/thành phố | Quan sát đồng thời hai trường trên cùng hàng. | Hai điều khiển có chiều cao và vị trí căn chỉnh nhất quán. | Ô Giới tính nằm thấp hơn và có chiều cao khác ô Tỉnh / Thành phố. (Hình 6; BUG-ACCOUNT-DETAIL-001) |
+| TC-ACCOUNT-DETAIL-05 | Thông tin giới hạn lưu tỉnh/thành phố | Quan sát chú thích bên dưới trường Tỉnh / Thành phố. | Nếu trường chỉ lưu cục bộ, giao diện thông báo rõ phạm vi lưu. | Có chú thích trường chỉ lưu trên trình duyệt, chưa đồng bộ với tài khoản. (Hình 1, Hình 6) |
+
+### 3.2. Hành trình của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-06 | Hiển thị danh sách hành trình | Mở mục Hành trình của tôi và quan sát các thẻ. | Hiển thị tên, địa điểm, thời lượng, ngày, số khách, giá và trạng thái hành trình. | Hiển thị các thẻ Hành trình Bát Tràng và Khám phá Sa Pa cùng thông tin tóm tắt. (Hình 2) |
+| TC-ACCOUNT-DETAIL-07 | Hiển thị nhóm trạng thái | Quan sát các bộ lọc đầu danh sách. | Có các nhóm Tất cả, Sắp diễn ra, Đang trải nghiệm, Đã hoàn thành và số lượng tương ứng. | Hiển thị Tất cả (3), Sắp diễn ra (1), Đang trải nghiệm (1), Đã hoàn thành (1); chưa xác nhận thao tác lọc. (Hình 2) |
+| TC-ACCOUNT-DETAIL-08 | Hiển thị lộ trình và tiến độ | Quan sát các điểm dừng, thời gian và nhãn trạng thái trong thẻ. | Hiển thị các hoạt động theo thứ tự, thời gian và tiến độ để người dùng theo dõi. | Các thẻ có lộ trình, danh sách điểm dừng và nhãn Đã lên lịch, Đã hoàn thành, Hôm nay, Sắp tới. (Hình 2) |
+| TC-ACCOUNT-DETAIL-09 | Hiển thị điều khiển phân trang | Quan sát cuối danh sách hành trình. | Hiển thị trang hiện tại, số trang và các nút điều hướng khi có nhiều trang. | Hiển thị trang 1, trang 2 và các nút trước/sau; chưa xác nhận thao tác chuyển trang. (Hình 2) |
+| TC-ACCOUNT-DETAIL-10 | Điều hướng Xem trải nghiệm | Nhấn nút Xem trải nghiệm của hành trình. | Điều hướng đến trang chi tiết đúng hành trình tương ứng. | Nút dẫn đến trang Khám phá thay vì trang chi tiết hành trình theo ghi nhận kiểm thử. (Hình 7; BUG-ACCOUNT-DETAIL-002) |
+
+### 3.3. Trải nghiệm của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-11 | Hiển thị danh sách trải nghiệm | Mở mục Trải nghiệm của tôi và quan sát danh sách. | Hiển thị trải nghiệm đã đặt/đã tham gia, ảnh, tên, ngày, số khách, giá, địa điểm và trạng thái. | Hiển thị ba trải nghiệm Bát Tràng, Hội An và Huế cùng thông tin tóm tắt. (Hình 3) |
+| TC-ACCOUNT-DETAIL-12 | Hiển thị nhóm trạng thái trải nghiệm | Quan sát các bộ lọc và nhãn trạng thái. | Có nhóm Tất cả, Sắp diễn ra, Đang trải nghiệm, Đã hoàn thành, Đã hủy và số lượng tương ứng. | Hiển thị năm nhóm trạng thái, lần lượt có số lượng 3, 1, 0, 1, 1; chưa xác nhận thao tác lọc. (Hình 3) |
+| TC-ACCOUNT-DETAIL-13 | Hiển thị thao tác cho trải nghiệm sắp diễn ra | Quan sát thẻ có trạng thái Sắp diễn ra. | Hiển thị điều khiển xem thông tin đặt chỗ và hủy đặt chỗ phù hợp. | Thẻ Bát Tràng có nút Xem chi tiết và Hủy đặt chỗ; chưa xác nhận thao tác hủy. (Hình 3) |
+| TC-ACCOUNT-DETAIL-14 | Điều hướng Xem chi tiết | Nhấn Xem chi tiết tại thẻ trải nghiệm đã đặt hoặc đã tham gia. | Hiển thị chi tiết bản ghi đặt trải nghiệm của người dùng, gồm thông tin đặt chỗ và trạng thái tương ứng. | Nút dẫn lại trang chi tiết trải nghiệm chung, không phải chi tiết bản ghi đặt chỗ cá nhân theo ghi nhận kiểm thử. (Hình 8; BUG-ACCOUNT-DETAIL-003) |
+| TC-ACCOUNT-DETAIL-15 | Hiển thị CTA đánh giá | Quan sát các thao tác trên thẻ trải nghiệm đã hoàn thành và đã hủy. | Có CTA Đánh giá cho trải nghiệm đủ điều kiện đánh giá; thao tác phải phù hợp với trạng thái. | Thẻ đã hoàn thành và đã hủy đang hiển thị nút Hỗ trợ; người kiểm thử đề nghị thay bằng CTA Đánh giá phù hợp. (Hình 8; BUG-ACCOUNT-DETAIL-003) |
+
+### 3.4. Voucher của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-16 | Hiển thị danh sách voucher | Mở mục Voucher của tôi và quan sát các thẻ. | Hiển thị ưu đãi, mã voucher, mô tả, trạng thái và số voucher hiện có. | Hiển thị bốn thẻ voucher với hai voucher chưa sử dụng; khu vực tổng quan hiển thị 02 voucher hiện có. (Hình 4) |
+| TC-ACCOUNT-DETAIL-17 | Hiển thị nhóm trạng thái voucher | Quan sát các tab phía trên danh sách. | Có Tất cả, Chưa sử dụng, Đã sử dụng, Hết hạn và số lượng tương ứng. | Hiển thị lần lượt 4, 2, 1, 1; chưa xác nhận kết quả lọc khi chuyển tab. (Hình 4) |
+| TC-ACCOUNT-DETAIL-18 | Hiển thị điều kiện và thời hạn | Quan sát thông tin trên từng thẻ voucher. | Hiển thị mức giảm, mã, điều kiện đơn tối thiểu, hạn dùng hoặc thời điểm sử dụng và nhãn trạng thái phù hợp. | Các thẻ hiển thị điều kiện đơn tối thiểu, hạn sử dụng hoặc ngày đã sử dụng; voucher đã dùng và hết hạn có thông báo tương ứng. (Hình 4) |
+| TC-ACCOUNT-DETAIL-19 | Khả năng nhận diện CTA Sử dụng ngay | Quan sát nút trên voucher chưa sử dụng. | CTA có màu sắc, độ tương phản và trạng thái nhận diện rõ, phân biệt với voucher không còn hiệu lực. | Nút Sử dụng ngay có chữ màu nhạt và nền trắng, chưa nổi bật, dễ bị hiểu là nút vô hiệu hóa. (Hình 9; BUG-ACCOUNT-DETAIL-004) |
+
+### 3.5. Cài đặt tài khoản
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-20 | Giao diện tổng thể cài đặt | Mở mục Cài đặt tài khoản. | Hiển thị các tùy chọn tài khoản cần thiết và mục hiện tại được đánh dấu. | Hiển thị giao diện cài đặt và menu tài khoản với mục hiện tại được đánh dấu. (Hình 5) |
+| TC-ACCOUNT-DETAIL-21 | Hiển thị tùy chọn tài khoản và bảo mật | Quan sát khu vực Tài khoản & bảo mật, tài khoản liên kết. | Có điều khiển cập nhật hồ sơ, đổi mật khẩu; nếu liên kết tài khoản chỉ mô phỏng, cần ghi rõ. | Có nút Cập nhật hồ sơ, Đổi mật khẩu và chú thích Google/Facebook chưa xác thực OAuth; chưa xác nhận luồng đổi mật khẩu hoặc liên kết. (Hình 5) |
+| TC-ACCOUNT-DETAIL-22 | Hiển thị tùy chọn cơ bản | Quan sát cài đặt thông báo, tùy chọn tài khoản và nút lưu. | Hiển thị công tắc thông báo, tùy chọn cá nhân hóa và điều khiển lưu cài đặt. | Hiển thị các công tắc, lựa chọn khu vực yêu thích và nút Lưu cài đặt; chưa xác nhận thao tác lưu. (Hình 5) |
+| TC-ACCOUNT-DETAIL-23 | Rà soát tùy chọn Ngôn ngữ hiển thị | Quan sát khu vực Tài khoản & bảo mật. | Không hiển thị tùy chọn đổi ngôn ngữ nếu chức năng không thuộc phạm vi. | Vẫn hiển thị danh sách chọn Ngôn ngữ hiển thị, mặc dù chức năng không thuộc phạm vi theo ghi nhận kiểm thử. (Hình 10; BUG-ACCOUNT-DETAIL-005) |
+| TC-ACCOUNT-DETAIL-24 | Rà soát khu vực Quyền riêng tư | Quan sát nhóm Quyền riêng tư. | Không hiển thị các tùy chọn quyền riêng tư ngoài phạm vi triển khai. | Vẫn hiển thị Hiển thị hồ sơ, Chia sẻ hành trình và Lịch sử hoạt động. (Hình 11; BUG-ACCOUNT-DETAIL-006) |
+| TC-ACCOUNT-DETAIL-25 | Rà soát chức năng Xóa tài khoản | Quan sát khu vực Quản lý tài khoản. | Không hiển thị chức năng yêu cầu xóa tài khoản nếu không thuộc phạm vi. | Vẫn hiển thị nhóm Quản lý tài khoản, mục Xóa tài khoản và nút Yêu cầu xóa. (Hình 12; BUG-ACCOUNT-DETAIL-007) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Thông tin cá nhân**
+
+![Giao diện trang Thông tin cá nhân](../images/test-evidence/account_detail/trang-thong-tin-ca-nhan.jpeg)
+
+Hiển thị khu vực hồ sơ, ảnh đại diện, các trường thông tin và nút lưu. Test Case liên quan: TC-ACCOUNT-DETAIL-01 đến TC-ACCOUNT-DETAIL-05.
+
+**Hình 2. Giao diện tổng thể trang Hành trình của tôi**
+
+![Giao diện trang Hành trình của tôi](../images/test-evidence/account_detail/trang-hanh-trinh-cua-toi.jpeg)
+
+Hiển thị nhóm trạng thái, danh sách hành trình, lộ trình, tiến độ và điều khiển phân trang. Test Case liên quan: TC-ACCOUNT-DETAIL-06 đến TC-ACCOUNT-DETAIL-10.
+
+**Hình 3. Giao diện tổng thể trang Trải nghiệm của tôi**
+
+![Giao diện trang Trải nghiệm của tôi](../images/test-evidence/account_detail/trang-trai-nghiem-cua-toi.jpeg)
+
+Hiển thị ba trải nghiệm với trạng thái và các CTA tương ứng. Test Case liên quan: TC-ACCOUNT-DETAIL-11 đến TC-ACCOUNT-DETAIL-15.
+
+**Hình 4. Giao diện tổng thể trang Voucher của tôi**
+
+![Giao diện trang Voucher của tôi](../images/test-evidence/account_detail/trang-voucher-cua-toi.jpeg)
+
+Hiển thị các nhóm voucher, mức giảm, mã, điều kiện, hạn dùng và trạng thái. Test Case liên quan: TC-ACCOUNT-DETAIL-16 đến TC-ACCOUNT-DETAIL-19.
+
+**Hình 5. Giao diện tổng thể trang Cài đặt tài khoản**
+
+![Giao diện trang Cài đặt tài khoản](../images/test-evidence/account_detail/trang-cai-dat-tai-khoan.jpeg)
+
+Hiển thị khu vực bảo mật, liên kết tài khoản mô phỏng, thông báo, tùy chọn và các nhóm chức năng cần rà soát phạm vi. Test Case liên quan: TC-ACCOUNT-DETAIL-20 đến TC-ACCOUNT-DETAIL-25.
+
+**Hình 6. Ô Giới tính và Tỉnh / Thành phố bị lệch**
+
+![Lỗi căn chỉnh trường giới tính và tỉnh thành phố](../images/test-evidence/account_detail/Loi-1.png)
+
+Hai điều khiển trên cùng một hàng không đồng nhất về vị trí và chiều cao. Test Case liên quan: TC-ACCOUNT-DETAIL-04.
+
+**Hình 7. Nút Xem trải nghiệm trên hành trình**
+
+![Nút Xem trải nghiệm cần điều chỉnh đích điều hướng](../images/test-evidence/account_detail/Loi-2.png)
+
+Ảnh xác định nút Xem trải nghiệm tại hành trình đã hoàn thành. Người kiểm thử ghi nhận nút dẫn sang trang Khám phá thay vì trang chi tiết hành trình. Test Case liên quan: TC-ACCOUNT-DETAIL-10.
+
+**Hình 8. Nút Xem chi tiết và Hỗ trợ tại Trải nghiệm của tôi**
+
+![Các CTA trên thẻ trải nghiệm](../images/test-evidence/account_detail/Loi-3.png)
+
+Hai thẻ đã hoàn thành và đã hủy đều có nút Xem chi tiết, Hỗ trợ. Người kiểm thử ghi nhận đích đến của Xem chi tiết không phù hợp và đề nghị điều chỉnh CTA đánh giá. Test Case liên quan: TC-ACCOUNT-DETAIL-14, TC-ACCOUNT-DETAIL-15.
+
+**Hình 9. Nút Sử dụng ngay chưa nổi bật**
+
+![Lỗi màu sắc CTA voucher](../images/test-evidence/account_detail/Loi-4.png)
+
+Nút sử dụng chữ màu nhạt trên nền trắng, làm giảm khả năng nhận diện. Test Case liên quan: TC-ACCOUNT-DETAIL-19.
+
+**Hình 10. Tùy chọn Ngôn ngữ hiển thị ngoài phạm vi**
+
+![Tùy chọn Ngôn ngữ hiển thị](../images/test-evidence/account_detail/Loi-5.png)
+
+Giao diện còn hiển thị điều khiển chọn ngôn ngữ; đề nghị loại bỏ khỏi phạm vi giao diện hiện tại. Test Case liên quan: TC-ACCOUNT-DETAIL-23.
+
+**Hình 11. Nhóm Quyền riêng tư ngoài phạm vi**
+
+![Nhóm Quyền riêng tư](../images/test-evidence/account_detail/Loi-6.png)
+
+Giao diện còn hiển thị các tùy chọn hồ sơ công khai, chia sẻ hành trình và lịch sử hoạt động; đề nghị loại bỏ nhóm này. Test Case liên quan: TC-ACCOUNT-DETAIL-24.
+
+**Hình 12. Chức năng Xóa tài khoản ngoài phạm vi**
+
+![Khu vực Quản lý tài khoản và Xóa tài khoản](../images/test-evidence/account_detail/Loi-7.png)
+
+Giao diện còn hiển thị chức năng yêu cầu xóa tài khoản; đề nghị loại bỏ khỏi giao diện hiện tại. Test Case liên quan: TC-ACCOUNT-DETAIL-25.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Các mã 001–004 là vấn đề giao diện, điều hướng hoặc thiết kế tương tác. Các mã 005–007 là điểm không phù hợp về phạm vi giao diện, không phải kết luận chức năng phía máy chủ bị lỗi. Mức độ và mức ưu tiên bên dưới là đề xuất xử lý.
+
+### BUG-ACCOUNT-DETAIL-001 – Ô Giới tính và Tỉnh / Thành phố bị lệch
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Thông tin cá nhân – hàng Giới tính và Tỉnh / Thành phố |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-04 |
+| Loại lỗi | UI / Layout |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở mục Thông tin cá nhân, quan sát hai điều khiển trên cùng một hàng. |
+| Kết quả mong đợi | Nhãn và điều khiển căn chỉnh nhất quán, chiều cao ô nhập/chọn đồng đều. |
+| Kết quả thực tế | Ô Giới tính thấp hơn và cao hơn về kích thước so với ô Tỉnh / Thành phố. |
+| Ảnh hưởng | Giảm tính nhất quán và thẩm mỹ của biểu mẫu. |
+| Hướng khắc phục | Căn các nhóm trường theo mép trên bằng grid hoặc flex; thống nhất chiều cao điều khiển, khoảng cách nhãn và ô nhập. Đặt chú thích dưới trường Tỉnh / Thành phố mà không làm lệch hàng điều khiển. |
+| Kiểm thử lại | Quan sát hai trường sau khi chỉnh CSS, kiểm tra nhãn, mép trên và chiều cao của ô chọn/ô nhập. |
+| Minh chứng | Hình 6 |
+
+### BUG-ACCOUNT-DETAIL-002 – Nút Xem trải nghiệm điều hướng sai trang
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Hành trình của tôi – CTA Xem trải nghiệm |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-10 |
+| Loại lỗi | Functional / Navigation |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Hành trình của tôi, nhấn Xem trải nghiệm tại hành trình cần xem. |
+| Kết quả mong đợi | Điều hướng đến trang chi tiết của đúng hành trình đã chọn. |
+| Kết quả thực tế | Điều hướng sang trang Khám phá theo ghi nhận kiểm thử. |
+| Ảnh hưởng | Người dùng không truy cập trực tiếp được thông tin chi tiết hành trình từ danh sách cá nhân. |
+| Hướng khắc phục | Sửa đích liên kết hoặc sự kiện điều hướng, truyền đúng mã hành trình tương ứng với thẻ; sử dụng trang chi tiết hành trình theo cấu trúc dự án. |
+| Kiểm thử lại | Nhấn CTA trên các hành trình khác nhau, xác nhận đích đến và nội dung tương ứng với hành trình đã chọn. |
+| Minh chứng | Hình 7 (vị trí CTA; đích điều hướng theo ghi nhận của người kiểm thử) |
+
+### BUG-ACCOUNT-DETAIL-003 – CTA xem chi tiết và đánh giá trải nghiệm chưa phù hợp
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trải nghiệm của tôi – các nút Xem chi tiết và Hỗ trợ |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-14, TC-ACCOUNT-DETAIL-15 |
+| Loại lỗi | Functional / Navigation; UI / UX |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Trải nghiệm của tôi, nhấn Xem chi tiết và quan sát CTA trên thẻ đã hoàn thành, đã hủy. |
+| Kết quả mong đợi | Xem chi tiết mở thông tin bản ghi đặt trải nghiệm cá nhân tương ứng; CTA Đánh giá xuất hiện với trải nghiệm đủ điều kiện đánh giá. |
+| Kết quả thực tế | Xem chi tiết dẫn lại trang chi tiết trải nghiệm chung; thẻ đã hoàn thành và đã hủy hiển thị Hỗ trợ thay vì CTA đánh giá theo yêu cầu điều chỉnh của người kiểm thử. |
+| Ảnh hưởng | Người dùng khó xem thông tin đặt chỗ riêng của mình; thao tác đánh giá sau trải nghiệm chưa được thể hiện phù hợp. |
+| Hướng khắc phục | Điều hướng Xem chi tiết đến thông tin bản ghi đặt trải nghiệm, dùng đúng mã đặt chỗ. Đổi Hỗ trợ thành Đánh giá đối với trải nghiệm đã hoàn thành và đủ điều kiện; đề xuất không cho đánh giá trải nghiệm đã hủy, trừ khi có quy định khác. |
+| Kiểm thử lại | Mở chi tiết các bản ghi có trạng thái khác nhau, xác nhận đúng thông tin đặt chỗ; kiểm tra CTA đánh giá theo trạng thái được thống nhất. |
+| Minh chứng | Hình 8 (vị trí CTA; đích điều hướng theo ghi nhận của người kiểm thử) |
+
+### BUG-ACCOUNT-DETAIL-004 – CTA Sử dụng ngay chưa nổi bật
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Voucher của tôi – voucher chưa sử dụng |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-19 |
+| Loại lỗi | UI / UX |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở Voucher của tôi, quan sát nút Sử dụng ngay trên voucher chưa sử dụng. |
+| Kết quả mong đợi | CTA có độ tương phản và màu sắc rõ, nhận diện được là thao tác khả dụng. |
+| Kết quả thực tế | Chữ nhạt trên nền trắng, CTA chưa nổi bật và dễ bị hiểu là nút bị vô hiệu hóa. |
+| Ảnh hưởng | Người dùng khó nhận biết hành động sử dụng voucher. |
+| Hướng khắc phục | Áp dụng màu CTA chủ đạo của website hoặc phối màu có độ tương phản phù hợp; phân biệt rõ trạng thái khả dụng và không khả dụng. |
+| Kiểm thử lại | Quan sát CTA trên voucher chưa sử dụng và đối chiếu với voucher đã sử dụng, hết hạn; kiểm tra các trạng thái tương tác của nút. |
+| Minh chứng | Hình 9 |
+
+### BUG-ACCOUNT-DETAIL-005 – Tùy chọn Ngôn ngữ hiển thị ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Tài khoản & bảo mật |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-23 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở Cài đặt tài khoản và quan sát tùy chọn Ngôn ngữ hiển thị. |
+| Kết quả mong đợi | Không hiển thị chức năng đổi ngôn ngữ ngoài phạm vi. |
+| Kết quả thực tế | Có nhãn Ngôn ngữ hiển thị và danh sách chọn Tiếng Việt. |
+| Ảnh hưởng | Gây kỳ vọng về khả năng thay đổi ngôn ngữ chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ cả nhãn, mô tả và danh sách chọn ngôn ngữ khỏi giao diện hiện tại; điều chỉnh khoảng cách các mục còn lại. |
+| Kiểm thử lại | Xác nhận mục Ngôn ngữ hiển thị không còn xuất hiện và bố cục các tùy chọn bảo mật vẫn nhất quán. |
+| Minh chứng | Hình 10 |
+
+### BUG-ACCOUNT-DETAIL-006 – Nhóm Quyền riêng tư ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Quyền riêng tư |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-24 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Cài đặt tài khoản và quan sát nhóm Quyền riêng tư. |
+| Kết quả mong đợi | Không hiển thị nhóm chức năng quyền riêng tư ngoài phạm vi. |
+| Kết quả thực tế | Có các công tắc Hiển thị hồ sơ, Chia sẻ hành trình và nút Xem cài đặt tại Lịch sử hoạt động. |
+| Ảnh hưởng | Có thể khiến người dùng kỳ vọng các tùy chọn quyền riêng tư có hiệu lực trong khi chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ toàn bộ nhóm Quyền riêng tư cùng các điều khiển liên quan khỏi giao diện hiện tại, không thay đổi các tùy chọn cơ bản thuộc phạm vi. |
+| Kiểm thử lại | Xác nhận nhóm không còn xuất hiện, các khu vực cài đặt còn lại hiển thị đúng và không để khoảng trống bất thường. |
+| Minh chứng | Hình 11 |
+
+### BUG-ACCOUNT-DETAIL-007 – Chức năng Xóa tài khoản ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Quản lý tài khoản |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-25 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Cài đặt tài khoản, quan sát nhóm Quản lý tài khoản và nút Yêu cầu xóa; không thực hiện xóa tài khoản. |
+| Kết quả mong đợi | Không hiển thị chức năng yêu cầu xóa tài khoản ngoài phạm vi. |
+| Kết quả thực tế | Có nhóm Quản lý tài khoản, nội dung Xóa tài khoản và nút Yêu cầu xóa. |
+| Ảnh hưởng | Tạo kỳ vọng về một thao tác tác động đến tài khoản và dữ liệu chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ khu vực Quản lý tài khoản chứa chức năng xóa và CTA Yêu cầu xóa khỏi giao diện hiện tại. Giữ nguyên nút Lưu cài đặt cho các tùy chọn còn lại. |
+| Kiểm thử lại | Xác nhận chức năng yêu cầu xóa không còn hiển thị, nút Lưu cài đặt và các khu vực thuộc phạm vi vẫn được bố trí phù hợp. |
+| Minh chứng | Hình 12 |
+
+## 6. Kết luận
+
+Năm khu vực chi tiết của trang Tài khoản đã hiển thị các thành phần chính phục vụ quản lý hồ sơ, theo dõi hành trình và trải nghiệm, quản lý voucher và cài đặt tài khoản. Đợt kiểm thử ghi nhận bốn nhóm vấn đề về căn chỉnh, điều hướng và nhận diện CTA, cùng ba nhóm chức năng ngoài phạm vi cần loại bỏ. Cần ưu tiên sửa điều hướng tại Hành trình của tôi và Trải nghiệm của tôi, rà soát CTA theo trạng thái và loại bỏ các nhóm cài đặt ngoài phạm vi. Sau khi điều chỉnh, kiểm thử lại bảy vấn đề theo các trường hợp tương ứng; các thao tác chưa được xác nhận trong đợt này cần được kiểm tra trực tiếp trước khi kết luận hoạt động ổn định.
+
+**Người kiểm thử:** Ngân
