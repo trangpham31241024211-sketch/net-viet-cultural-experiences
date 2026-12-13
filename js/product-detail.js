@@ -1,4 +1,4 @@
-/**
+﻿/**
  * DỰ ÁN: NÉT VIỆT
  * File: js/product-detail.js
  * Phụ trách: Huỳnh Khánh An
@@ -175,7 +175,92 @@ if (!productId) {
     }
   }
 }
+(async () => {
+  try {
+    const id = new URLSearchParams(window.location.search).get("id");
+    const { data: exp } = await apiRequest(`/experiences/${id}`);
 
+    const defaultPrice =
+  exp.pricing?.find((item) => Number(item.is_default) === 1)
+  || exp.pricing?.[0];
+
+const priceElement = document.getElementById("detail-price");
+
+if (defaultPrice?.price_from != null && priceElement) {
+  priceElement.textContent =
+    `${Number(defaultPrice.price_from).toLocaleString("vi-VN")}đ`;
+}
+
+    document.getElementById("detail-title").textContent = exp.experience_name;
+    document.getElementById("detail-description").textContent = exp.description;
+    document.getElementById("detail-location").textContent =
+      [exp.location_name, exp.district, exp.province].filter(Boolean).join(", ");
+    document.getElementById("detail-duration").textContent = exp.duration_text;
+
+    const image = exp.images?.find((item) => Number(item.is_main) === 1)
+      || exp.images?.[0];
+
+    if (image?.image_url) {
+      const path = image.image_url.startsWith("/uploads/")
+        ? apiAssetUrl(image.image_url)
+        : image.image_url;
+      document.getElementById("detail-image").src = path;
+    }
+
+    console.log("Đã cập nhật trang từ API:", exp.experience_name);
+  } catch (error) {
+    console.error("Không cập nhật được trang:", error);
+  }
+})();
+(() => {
+  const id = new URLSearchParams(window.location.search).get("id");
+  const dateInput = document.getElementById("visitDate");
+  const scheduleSelect = document.getElementById("visitSchedule");
+
+  if (!id || !dateInput || !scheduleSelect) return;
+
+  const loadAvailability = async () => {
+    const date = dateInput.value;
+
+    if (!date) {
+      scheduleSelect.replaceChildren(new Option("Chọn ngày trước", ""));
+      return;
+    }
+
+    scheduleSelect.replaceChildren(new Option("Đang tải lịch...", ""));
+
+    try {
+      const result = await apiRequest(
+        `/availability/experiences/${encodeURIComponent(id)}?date=${encodeURIComponent(date)}`
+      );
+
+      if (!Array.isArray(result.data)) {
+        throw new Error("Dữ liệu lịch không đúng định dạng.");
+      }
+
+      if (result.data.length === 0) {
+        scheduleSelect.replaceChildren(new Option("Ngày này chưa có lịch", ""));
+        return;
+      }
+
+      scheduleSelect.replaceChildren(new Option("Chọn khung giờ", ""));
+
+      result.data.forEach((slot) => {
+        const option = new Option(
+          `${String(slot.start_time).slice(0, 5)} - ${String(slot.end_time).slice(0, 5)} | Còn ${slot.remaining}/${slot.max_capacity} chỗ`,
+          String(slot.schedule_id)
+        );
+        option.disabled = Boolean(slot.is_full);
+        scheduleSelect.add(option);
+      });
+    } catch (error) {
+      console.error("Không tải được lịch và số chỗ:", error);
+      scheduleSelect.replaceChildren(new Option("Không tải được lịch", ""));
+    }
+  };
+
+  dateInput.addEventListener("change", loadAvailability);
+})();
 function showNotFound(container) {
   if (!container) return;
   container.innerHTML = `
