@@ -592,6 +592,17 @@
     ];
 
     const PAGE_SIZE = 2;
+
+    const JOURNEY_STATUS_LABELS = {
+        planned: "Sắp diễn ra",
+        ongoing: "Đang trải nghiệm",
+        completed: "Đã hoàn thành"
+    };
+    const JOURNEY_FILTER_LABELS = {
+        all: "Tất cả",
+        ...JOURNEY_STATUS_LABELS
+    };
+
     let journeyFilter = "all";
     let journeySearch = "";
     let journeySort = "newest";
@@ -873,17 +884,20 @@
             `;
         }).join("");
 
-        if (journeyEmpty) journeyEmpty.hidden = matches.length > 0;
+    const renderJourneyPagination = (page, totalPages) => {
         if (!journeyPagination) return;
 
-        journeyPagination.hidden = matches.length <= PAGE_SIZE;
+        journeyPagination.hidden = totalPages <= 1;
         journeyPagination.innerHTML = [
-            `<button type="button" data-journey-page="${journeyPage - 1}" aria-label="Trang trước" ${journeyPage === 1 ? "disabled" : ""}>‹</button>`,
-            ...Array.from({ length: pageCount }, (_, i) => {
-                const p = i + 1;
-                return `<button type="button" data-journey-page="${p}" ${p === journeyPage ? 'aria-current="page"' : ""}>${p}</button>`;
+            `<button type="button" data-journey-page="${page - 1}"
+            aria-label="Trang trước" ${page <= 1 ? "disabled" : ""}>‹</button>`,
+            ...Array.from({ length: totalPages }, (_, index) => {
+                const number = index + 1;
+                return `<button type="button" data-journey-page="${number}"
+                ${number === page ? 'aria-current="page"' : ""}>${number}</button>`;
             }),
-            `<button type="button" data-journey-page="${journeyPage + 1}" aria-label="Trang tiếp theo" ${journeyPage === pageCount ? "disabled" : ""}>›</button>`
+            `<button type="button" data-journey-page="${page + 1}"
+            aria-label="Trang tiếp theo" ${page >= totalPages ? "disabled" : ""}>›</button>`
         ].join("");
     };
 
@@ -898,8 +912,15 @@
         btn.addEventListener("click", () => {
             journeyFilter = filter;
             journeyPage = 1;
-            journeyFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
-            renderJourneys();
+
+            journeyFilters.forEach((filterButton) => {
+                filterButton.setAttribute(
+                    "aria-pressed",
+                    String(filterButton === button)
+                );
+            });
+
+            loadJourneys();
         });
     });
 
@@ -928,7 +949,7 @@
         journeyListEl?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    renderJourneys();
+    loadJourneys();
 
     /* ------------------------------------------------------------
        6. Experiences (đồng bộ với js/products.js + fallback an toàn)
