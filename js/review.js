@@ -4,7 +4,9 @@ document.addEventListener('DOMContentLoaded', function () {
   // 1. Đồng bộ thông tin trải nghiệm theo tham số ?id= trên URL
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id') || '2';
-
+  const bookingDetailId = params.get('booking_detail_id');
+let reviewEligibilityReady = false;
+let reviewIsEligible = false;
   const expData =
     (typeof getProductById === 'function' && getProductById(idParam)) ||
     (typeof products !== 'undefined'
@@ -116,6 +118,49 @@ document.addEventListener('DOMContentLoaded', function () {
     feedbackEl.classList.toggle('is-error', Boolean(isError));
     feedbackEl.classList.toggle('is-success', !isError && Boolean(message));
   }
+    const submitBtn = document.getElementById('submitReviewBtn');
+
+  async function checkReviewEligibility() {
+    if (!bookingDetailId || !Number.isSafeInteger(Number(bookingDetailId)) || Number(bookingDetailId) <= 0) {
+      reviewEligibilityReady = true;
+      showFeedback('Không tìm thấy mã đặt chỗ. Vui lòng mở đánh giá từ trải nghiệm đã hoàn thành.', true);
+      if (submitBtn) submitBtn.disabled = true;
+      return;
+    }
+
+    if (submitBtn) {
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Đang kiểm tra...';
+    }
+
+    try {
+      const result = await apiRequest(
+        `/reviews/eligibility?booking_detail_id=${encodeURIComponent(bookingDetailId)}`
+      );
+
+      reviewIsEligible = result.eligible === true;
+      reviewEligibilityReady = true;
+
+      if (!reviewIsEligible) {
+        showFeedback(
+          result.reason === 'ALREADY_REVIEWED'
+            ? 'Bạn đã gửi đánh giá cho trải nghiệm này.'
+            : (result.message || 'Bạn chưa đủ điều kiện đánh giá trải nghiệm này.'),
+          true
+        );
+      }
+    } catch (error) {
+      reviewEligibilityReady = false;
+      showFeedback(error.message || 'Không thể kiểm tra điều kiện đánh giá. Vui lòng tải lại trang.', true);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = !reviewIsEligible;
+        submitBtn.textContent = 'Gửi đánh giá';
+      }
+    }
+  }
+
+  checkReviewEligibility();
 
   function renderUploadedPhotos() {
     if (!previewList) return;
@@ -167,9 +212,10 @@ document.addEventListener('DOMContentLoaded', function () {
       const reader = new FileReader();
       reader.onload = function (ev) {
         uploadedPhotos.push({
-          name: file.name,
-          dataUrl: ev.target.result
-        });
+  name: file.name,
+  dataUrl: ev.target.result,
+  file: file
+});
         renderUploadedPhotos();
       };
       reader.readAsDataURL(file);
@@ -232,39 +278,99 @@ document.addEventListener('DOMContentLoaded', function () {
     cancelBtn.addEventListener('click', resetReviewForm);
   }
 
-  if (form) {
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      const commentVal = commentInput ? commentInput.value.trim() : '';
-      if (!commentVal) {
-        showFeedback('Vui lòng nhập cảm nhận của bạn ở mục 3 trước khi gửi.', true);
-        commentInput?.focus();
-        return;
+  
+if (form) {
+  form.addEventListener('submit', async function (e) {
+    e.preventDefault();
+        if (!reviewEligibilityReady) {
+      showFeedback('Đang kiểm tra điều kiện đánh giá, vui lòng đợi.', true);
+      return;
+    }
+
+    if (!reviewIsEligible) {
+      showFeedback('Bạn chưa đủ điều kiện gửi đánh giá trải nghiệm này.', true);
+      return;
+    }
+
+    const commentVal = commentInput ? commentInput.value.trim() : '';
+
+    if (!commentVal) {
+      showFeedback('Vui lòng nhập cảm nhận của bạn trước khi gửi.', true);
+      commentInput?.focus();
+      return;
+    }
+
+    if (!bookingDetailId || !Number.isSafeInteger(Number(bookingDetailId)) || Number(bookingDetailId) <= 0) {
+      showFeedback('Không tìm thấy mã đặt chỗ. Vui lòng mở đánh giá từ mục trải nghiệm đã hoàn thành.', true);
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append('booking_detail_id', bookingDetailId);
+    formData.append('rating', String(overallScore));
+    formData.append('guide_rating', String(criteriaScores.guide));
+    formData.append('culture_rating', String(criteriaScores.culture));
+    formData.append('organization_rating', String(criteriaScores.organization));
+    formData.append('value_rating', String(criteriaScores.value));
+    formData.append('comment', commentVal);
+    formData.append('cultural_moment', momentInput ? momentInput.value.trim() : '');
+    formData.append(
+      'is_public_name',
+      String(Boolean(document.getElementById('publicNameCheck')?.checked))
+    );
+
+    uploadedPhotos.forEach(function (photo) {
+      if (photo.file) {
+        formData.append('review_images', photo.file);
       }
-
-      const reviewRecord = {
-        experienceId: expData ? expData.id : Number(idParam) || 2,
-        experienceName: expData ? expData.name : 'Trải nghiệm làm gốm Bát Tràng',
-        overallRating: overallScore,
-        ratingText: ratingLabels[overallScore] || 'Rất hài lòng',
-        criteria: { ...criteriaScores },
-        comment: commentVal,
-        moment: momentInput ? momentInput.value.trim() : '',
-        isPublicName: Boolean(document.getElementById('publicNameCheck')?.checked),
-        photoCount: uploadedPhotos.length,
-        createdAt: new Date().toISOString()
-      };
-
-      try {
-        const existing = JSON.parse(localStorage.getItem(REVIEW_STORAGE_KEY) || '[]');
-        const list = Array.isArray(existing) ? existing : [];
-        list.unshift(reviewRecord);
-        localStorage.setItem(REVIEW_STORAGE_KEY, JSON.stringify(list));
-      } catch (err) {
-        // Bỏ qua nếu trình duyệt chặn localStorage
-      }
-
-      showFeedback('Cảm ơn bạn! Đánh giá trải nghiệm đã được gửi và lưu lại.', false);
     });
-  }
+
+    const submitBtn = document.getElementById('submitReviewBtn');
+    const originalText = submitBtn ? submitBtn.textContent : '';
+
+    try {
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Đang gửi...';
+      }
+
+      const result = await apiRequest('/reviews', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (result.success === false) {
+        throw new Error(result.message || 'Không thể gửi đánh giá.');
+      }
+
+      showFeedback('Cảm ơn bạn! Đánh giá đã được gửi thành công.', false);
+      uploadedPhotos = [];
+      renderUploadedPhotos();
+
+      if (form) form.reset();
+
+      overallScore = 5;
+      paintStars(overallButtons, 5);
+      if (overallTextEl) overallTextEl.textContent = ratingLabels[5];
+
+      document.querySelectorAll('.mini-stars').forEach(function (group) {
+        const key = group.dataset.criteria;
+        if (key) criteriaScores[key] = 5;
+        paintStars([...group.querySelectorAll('.mini-star')], 5);
+      });
+
+      bindCounter(commentInput, commentCount);
+      bindCounter(momentInput, momentCount);
+
+    } catch (error) {
+      showFeedback(error.message || 'Có lỗi khi gửi đánh giá. Vui lòng thử lại.', true);
+    } finally {
+      if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  });
+}
 });
