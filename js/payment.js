@@ -71,9 +71,9 @@
     const getBookingItem = () => {
         const draft = readJSON(BOOKING_KEY, null);
         if (!draft) return [];
-        const totalGuests = Number(draft.totalGuests) || (Number(draft.adultQty || 0) + Number(draft.childQty || 0));
+        const totalGuests = Number(draft.totalGuests || draft.guests) || (Number(draft.adultQty || 0) + Number(draft.childQty || 0));
         const common = {
-            id: draft.productId,
+            id: draft.productId || draft.experienceId,
             name: draft.name || "Trải nghiệm văn hóa",
             image: draft.image || "images/pottery-main.jpg",
             location: draft.location || "Việt Nam",
@@ -88,7 +88,7 @@
         if (adultQty > 0) {
             lines.push({
                 ...common,
-                priceId: draft.adultPriceId || null,
+                priceId: draft.adultPriceId || draft.priceId || null,
                 quantity: adultQty,
                 price: Number(draft.adultPrice) || 0,
                 subtotal: adultQty * (Number(draft.adultPrice) || 0),
@@ -98,7 +98,7 @@
         if (childQty > 0) {
             lines.push({
                 ...common,
-                priceId: draft.childPriceId || null,
+                priceId: draft.childPriceId || draft.priceId || null,
                 quantity: childQty,
                 price: Number(draft.childPrice) || 0,
                 subtotal: childQty * (Number(draft.childPrice) || 0),
@@ -344,6 +344,12 @@
         const customerNote = $("#customer-note")?.value.trim() || "";
 
         const submitBtn = $("#confirm-payment");
+        const paymentError = $("#payment-error");
+        const paymentErrorMessage = $("#payment-error-message");
+        const returnBookingLink = $("#payment-return-booking");
+        if (paymentError) paymentError.hidden = true;
+        if (paymentErrorMessage) paymentErrorMessage.textContent = "";
+        if (returnBookingLink) returnBookingLink.hidden = true;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = "Đang chuyển sang cổng thanh toán...";
@@ -360,7 +366,8 @@
                     quantity: Number(it.quantity) || 1
                 })),
                 coupon_code: couponCode,
-                customer_note: customerNote
+                customer_note: customerNote,
+                payment_method: method
             };
 
             if (method === "vnpay") {
@@ -379,7 +386,7 @@
             // Các phương thức trả sau / chuyển khoản / MoMo demo lưu booking vào MySQL
             const json = await apiRequest("/payment/offline-booking", {
                 method: "POST",
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ ...payload, payment_method: method })
             });
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
@@ -396,7 +403,27 @@
                 `
             });
         } catch (err) {
-            alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+if (err.status === 401) {
+  alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+  window.location.href = "account.html";
+  return;
+}
+
+const isOfflineSlotError =
+  method !== "vnpay" &&
+  err.status === 409 &&
+  ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
+
+if (isOfflineSlotError && paymentError && paymentErrorMessage) {
+  paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
+  paymentError.hidden = false;
+  if (source === "booking" && returnBookingLink) {
+    returnBookingLink.hidden = false;
+  }
+  paymentError.focus?.();
+} else {
+  alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+}
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -458,6 +485,29 @@
                 });
             }
 
+            if (bId && typeof apiRequest === "function" && localStorage.getItem("netviet_token")) {
+                apiRequest(`/payment/transactions/${encodeURIComponent(bId)}`).then((result) => {
+                    const booking = result?.data?.booking;
+                    if (!booking) return;
+                    const paid = booking.payment_status === "paid";
+                    showPaymentResultModal({
+                        title: paid ? "Thanh toán VNPay thành công!" : "Trạng thái thanh toán đã cập nhật",
+                        desc: paid
+                            ? "Trạng thái đơn đã được xác nhận từ hệ thống."
+                            : "Đơn chưa được xác nhận đã thanh toán; bạn có thể xem lại trong trang tài khoản.",
+                        isError: !paid,
+                        rowsHtml: `
+                            <div><span>Mã đơn</span><strong>${escapeHtml(booking.booking_code || `NV${String(booking.booking_id).padStart(5, "0")}`)}</strong></div>
+                            <div><span>Trạng thái đơn</span><strong>${escapeHtml(booking.booking_status || "-")}</strong></div>
+                            <div><span>Thanh toán</span><strong>${escapeHtml(booking.payment_status || "-")}</strong></div>
+                            <div><span>Mã giao dịch VNPay</span><strong>${escapeHtml(txnRef || "-")}</strong></div>
+                        `
+                    });
+                }).catch((error) => {
+                    if (error.status === 401) window.location.href = "account.html";
+                });
+            }
+
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
@@ -470,9 +520,18 @@
             return;
         }
 
-        $("#edit-order-link").href = source === "booking"
-            ? `booking-detail.html?id=${encodeURIComponent(orderItems[0].id || "")}`
-            : "cart.html";
+        if (source === "booking") {
+            const draft = readJSON(BOOKING_KEY, null) || {};
+            const editParams = new URLSearchParams({ id: String(draft.experienceId || draft.productId || orderItems[0].id || "") });
+            editParams.set("resume", "1");
+            if (draft.date) editParams.set("date", draft.date);
+            if (draft.scheduleId) editParams.set("schedule_id", String(draft.scheduleId));
+            $("#edit-order-link").href = `booking-detail.html?${editParams.toString()}`;
+        } else {
+            $("#edit-order-link").href = "cart.html";
+        }
+        const paymentReturnLink = $("#payment-return-booking");
+        if (paymentReturnLink) paymentReturnLink.href = $("#edit-order-link").href;
 
         prefillCustomerInfo();
         renderItems();
