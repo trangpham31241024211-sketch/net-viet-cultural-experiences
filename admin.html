@@ -2011,9 +2011,9 @@
           <p>Quản lý và kiểm duyệt phản hồi của khách hàng về các trải nghiệm trên Nét Việt.</p>
         </div>
         <div class="ad-head-controls">
-          <span class="ad-update-note">Dữ liệu đánh giá mô phỏng</span>
-          <button type="button" class="ad-btn-outline" id="btn-review-reset">
-            <i class="fa-solid fa-rotate-left"></i> Đặt lại dữ liệu demo
+          <span class="ad-update-note" id="review-api-status">Đang tải dữ liệu</span>
+          <button type="button" class="ad-btn-outline" id="btn-review-refresh">
+            <i class="fa-solid fa-rotate"></i> Tải lại
           </button>
         </div>
       </div>
@@ -2066,10 +2066,10 @@
             <label for="review-status-filter">Trạng thái</label>
             <select class="ad-input" id="review-status-filter">
               <option value="all">Tất cả trạng thái</option>
-              <option value="pending">Chờ duyệt</option>
-              <option value="approved">Đã duyệt</option>
+              <option value="visible">Đang hiển thị</option>
               <option value="hidden">Đã ẩn</option>
-              <option value="rejected">Đã từ chối</option>
+              <option value="flagged">Bị gắn cờ</option>
+              <option value="rejected">Vi phạm</option>
             </select>
           </div>
 
@@ -2092,16 +2092,35 @@
             </select>
           </div>
 
+          <div class="ad-field">
+            <label for="review-sort-filter">Sắp xếp</label>
+            <select class="ad-input" id="review-sort-filter">
+              <option value="newest">Mới nhất</option>
+              <option value="lowest_rating">Điểm thấp nhất</option>
+              <option value="highest_rating">Điểm cao nhất</option>
+            </select>
+          </div>
+
+          <div class="ad-field">
+            <label for="review-page-size">Số dòng / trang</label>
+            <select class="ad-input" id="review-page-size">
+              <option value="10">10</option>
+              <option value="20">20</option>
+              <option value="50">50</option>
+            </select>
+          </div>
+
           <button type="button" class="ad-btn-primary" id="review-filter-btn">Lọc kết quả</button>
         </div>
+        <p id="review-api-error" role="alert" hidden style="color:#b42318;margin:10px 0;"></p>
 
         <!-- TAB TRẠNG THÁI -->
         <div class="ad-pill-tabs ad-review-tabs" id="review-tabs">
           <button type="button" class="ad-pill-tab active" data-review-tab="all">Tất cả</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="pending">Chờ duyệt</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="approved">Đã duyệt</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="visible">Đang hiển thị</button>
           <button type="button" class="ad-pill-tab" data-review-tab="hidden">Đã ẩn</button>
-          <button type="button" class="ad-pill-tab" data-review-tab="rejected">Đã từ chối</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="flagged">Bị gắn cờ</button>
+          <button type="button" class="ad-pill-tab" data-review-tab="rejected">Vi phạm</button>
         </div>
 
         <!-- BẢNG ĐÁNH GIÁ -->
@@ -2173,14 +2192,22 @@
               <h2>Kiểm duyệt đánh giá</h2>
 
               <div class="ad-field">
-                <label for="review-moderation-status">Cập nhật trạng thái</label>
-                <select class="ad-input" id="review-moderation-status">
-                  <option value="pending">Chờ kiểm duyệt</option>
-                  <option value="approved">Đã duyệt</option>
-                  <option value="hidden">Ẩn đánh giá</option>
-                  <option value="rejected">Từ chối hiển thị</option>
+                <label for="review-moderation-status">Trạng thái hiện tại</label>
+                <select class="ad-input" id="review-moderation-status" disabled>
+                  <option value="visible">Đang hiển thị</option>
+                  <option value="hidden">Đã ẩn</option>
+                  <option value="flagged">Bị gắn cờ</option>
+                  <option value="rejected">Vi phạm</option>
                 </select>
               </div>
+
+              <div class="ad-field">
+                <label for="review-violation-reason">Lý do gắn cờ / vi phạm</label>
+                <textarea class="ad-textarea" id="review-violation-reason" rows="3"
+                  placeholder="Bắt buộc khi gắn cờ hoặc từ chối vì vi phạm..."></textarea>
+                <small class="ad-field-hint">Lý do được lưu trong lịch sử kiểm duyệt.</small>
+              </div>
+              <p id="review-detail-error" role="alert" hidden style="color:#b42318;margin:10px 0;"></p>
 
               <div class="ad-field">
                 <label for="review-admin-note">Ghi chú của quản trị viên</label>
@@ -2197,7 +2224,10 @@
                   Ẩn đánh giá
                 </button>
                 <button type="button" class="ad-btn-danger-outline" id="btn-review-reject">
-                  Từ chối hiển thị
+                  Từ chối vì vi phạm
+                </button>
+                <button type="button" class="ad-btn-outline" id="btn-review-flag">
+                  Gắn cờ để xem xét
                 </button>
               </div>
             </article>
@@ -2861,5 +2891,6 @@
  </div>
  <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
+ <script src="js/admin-reviews.js"></script>
 </body>
 </html>
