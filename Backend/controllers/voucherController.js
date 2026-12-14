@@ -39,6 +39,23 @@ function createVoucherController(dependencies = {}) {
 
     return 'available';
 }
+        if (userVoucherStatus === 'used') return 'used';
+
+        const currentTime = now();
+        const startAt = voucher.start_at ? new Date(voucher.start_at) : null;
+        const expiresAt = new Date(voucher.expires_at);
+
+        if (
+            !voucher.is_active ||
+            (startAt && currentTime < startAt) ||
+            currentTime > expiresAt ||
+            userVoucherStatus === 'expired'
+        ) {
+            return 'expired';
+        }
+
+        return 'available';
+    }
 
     function calculateDiscount(voucher, orderAmount) {
         const amount = Number(orderAmount);
@@ -178,6 +195,27 @@ if (
 const filtered = requestedStatus && requestedStatus !== 'all'
     ? vouchers.filter(v => v.status === requestedStatus)
     : vouchers;
+                all: vouchers.length,
+                available: vouchers.filter(v => v.status === 'available').length,
+                used: vouchers.filter(v => v.status === 'used').length,
+                expired: vouchers.filter(v => v.status === 'expired').length
+            };
+
+            const requestedStatus = String(req.query.status || '').toLowerCase();
+
+            if (
+                requestedStatus &&
+                !['all', 'available', 'used', 'expired'].includes(requestedStatus)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    message: 'Trạng thái voucher không hợp lệ.'
+                });
+            }
+
+            const filtered = requestedStatus && requestedStatus !== 'all'
+                ? vouchers.filter(v => v.status === requestedStatus)
+                : vouchers;
 
             return res.json({
                 success: true,

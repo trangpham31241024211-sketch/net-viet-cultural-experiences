@@ -101,6 +101,12 @@
             <label class="sr-only" for="visitDate">Ngày tham gia</label>
             <input type="date" id="visitDate" name="visitDate" required style="background:#fff; width: 100%; padding: 10px; border: 1px solid var(--border-light); border-radius: 4px;">
           </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+  <label for="visitSchedule">Khung giờ</label>
+  <select id="visitSchedule" style="width: 100%; padding: 10px;">
+    <option value="">Chọn ngày trước</option>
+  </select>
+</div>
           <div class="booking-row">
             <span style="font-size: 0.88rem; color: var(--text-muted);">Số lượng khách</span>
             <div class="quantity-counter">
@@ -230,6 +236,7 @@
   <script src="js/products.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/product-detail.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
@@ -240,19 +247,36 @@
       const freshBtn = oldBtn.cloneNode(true);
       oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
 
-      freshBtn.addEventListener('click', function () {
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get('id') || '2';
-        const visitDate = document.getElementById('visitDate')?.value || '';
-        const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+freshBtn.addEventListener('click', function () {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id') || '2';
+  const visitDate = document.getElementById('visitDate')?.value || '';
+  const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+  const scheduleSelect = document.getElementById('visitSchedule');
+  const scheduleId = scheduleSelect?.value || '';
 
-        const bookingUrl = new URL('booking-detail.html', window.location.href);
-        bookingUrl.searchParams.set('id', id);
-        if (visitDate) bookingUrl.searchParams.set('date', visitDate);
-        bookingUrl.searchParams.set('guests', guests);
+  if (!visitDate) {
+    alert('Vui lòng chọn ngày tham gia.');
+    return;
+  }
 
-        window.location.href = bookingUrl.toString();
-      });
+  if (!scheduleId) {
+    alert('Vui lòng chọn khung giờ.');
+    return;
+  }
+
+  const selectedTime =
+    scheduleSelect.selectedOptions[0]?.textContent?.split('|')[0].trim() || '';
+
+  const bookingUrl = new URL('booking-detail.html', window.location.href);
+  bookingUrl.searchParams.set('id', id);
+  bookingUrl.searchParams.set('date', visitDate);
+  bookingUrl.searchParams.set('guests', guests);
+  bookingUrl.searchParams.set('schedule_id', scheduleId);
+  bookingUrl.searchParams.set('time', selectedTime);
+
+  window.location.href = bookingUrl.toString();
+});
     });
   </script>
 

@@ -138,11 +138,14 @@ function createAdminBookingController(dependencies = {}) {
             bd.booking_detail_id,
             bd.booking_id,
             bd.experience_id,
+            bd.price_id,
             bd.schedule_id,
             DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
             bd.quantity,
             bd.unit_price,
             bd.subtotal,
+            ep.age_group,
+            ep.price_label,
             e.experience_name,
             COALESCE(NULLIF(l.address, ''), l.location_name) AS location,
             r.region_name,
@@ -163,6 +166,7 @@ function createAdminBookingController(dependencies = {}) {
           INNER JOIN experiences e ON e.experience_id = bd.experience_id
           INNER JOIN locations l ON l.location_id = e.location_id
           INNER JOIN regions r ON r.region_id = l.region_id
+          LEFT JOIN experience_pricing ep ON ep.price_id = bd.price_id
           LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
           LEFT JOIN booking_detail_tracking bdt
             ON bdt.booking_detail_id = bd.booking_detail_id
@@ -184,6 +188,9 @@ function createAdminBookingController(dependencies = {}) {
           detailsByBooking[detail.booking_id].push({
             booking_detail_id: detail.booking_detail_id,
             experience_id: detail.experience_id,
+            price_id: detail.price_id,
+            age_group: detail.age_group,
+            price_label: detail.price_label,
             experience_name: detail.experience_name,
             location: detail.location,
             region_name: detail.region_name,
@@ -448,11 +455,14 @@ function createAdminBookingController(dependencies = {}) {
         `SELECT
           bd.booking_detail_id,
           bd.experience_id,
+          bd.price_id,
           bd.schedule_id,
           DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
           bd.quantity,
           bd.unit_price,
           bd.subtotal,
+          ep.age_group,
+          ep.price_label,
           e.experience_name,
           COALESCE(NULLIF(l.address, ''), l.location_name) AS location,
           e.capacity_note,
@@ -487,6 +497,7 @@ function createAdminBookingController(dependencies = {}) {
         INNER JOIN bookings b ON b.booking_id = bd.booking_id
         INNER JOIN experiences e ON e.experience_id = bd.experience_id
         INNER JOIN locations l ON l.location_id = e.location_id
+        LEFT JOIN experience_pricing ep ON ep.price_id = bd.price_id
         LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
         LEFT JOIN booking_detail_tracking bdt
           ON bdt.booking_detail_id = bd.booking_detail_id
@@ -510,6 +521,9 @@ function createAdminBookingController(dependencies = {}) {
       const items = itemRows.map((item) => ({
         booking_detail_id: item.booking_detail_id,
         experience_id: item.experience_id,
+        price_id: item.price_id,
+        age_group: item.age_group,
+        price_label: item.price_label,
         schedule_id: item.schedule_id,
         experience_name: item.experience_name,
         location: item.location,
@@ -591,6 +605,7 @@ function createAdminBookingController(dependencies = {}) {
       schedule_id,
       slot_label,
       guests,
+      price_items,
       payment_status = "unpaid",
       customer_note = "",
     } = req.body;
@@ -599,7 +614,16 @@ function createAdminBookingController(dependencies = {}) {
     const scheduleId = schedule_id
       ? parsePositiveInt(schedule_id)
       : null;
-    const guestCount = parsePositiveInt(guests);
+    const hasPriceItems = price_items !== undefined;
+    const parsedPriceItems = Array.isArray(price_items)
+      ? price_items.map((item) => ({
+          priceId: parsePositiveInt(item?.price_id),
+          quantity: parsePositiveInt(item?.quantity),
+        }))
+      : [];
+    const guestCount = hasPriceItems
+      ? parsedPriceItems.reduce((sum, item) => sum + (item.quantity || 0), 0)
+      : parsePositiveInt(guests);
 
     const validDate =
       typeof experience_date === "string" &&
@@ -618,6 +642,10 @@ function createAdminBookingController(dependencies = {}) {
       !customer_phone.trim() ||
       !experienceId ||
       !guestCount ||
+      (hasPriceItems &&
+        (!Array.isArray(price_items) ||
+          parsedPriceItems.length === 0 ||
+          parsedPriceItems.some((item) => !item.priceId || !item.quantity))) ||
       !validDate ||
       !validPaymentStatuses.includes(payment_status) ||
       (schedule_id && !scheduleId) ||
@@ -697,34 +725,92 @@ function createAdminBookingController(dependencies = {}) {
         }
       }
 
-      // Lấy mức giá mặc định đang có hiệu lực
-      const [priceRows] = await connection.query(
-        `SELECT price_from
-         FROM experience_pricing
-         WHERE experience_id = ?
-           AND (effective_from IS NULL OR effective_from <= ?)
-           AND (effective_to IS NULL OR effective_to >= ?)
-         ORDER BY is_default DESC, effective_from DESC, price_id DESC
-         LIMIT 1`,
-        [experienceId, experience_date, experience_date]
-      );
-
-      if (!priceRows.length || priceRows[0].price_from === null) {
-        await connection.rollback();
-        return res.status(404).json({
-          success: false,
-          code: "EXPERIENCE_PRICE_NOT_FOUND",
-          message: "Không tìm thấy mức giá phù hợp cho trải nghiệm.",
-        });
+      let bookingPriceItems;
+      if (hasPriceItems) {
+        bookingPriceItems = [];
+        for (const item of parsedPriceItems) {
+          const [priceRows] = await connection.query(
+            `SELECT price_id, price_from, price_to
+             FROM experience_pricing
+             WHERE price_id = ?
+               AND experience_id = ?
+               AND (effective_from IS NULL OR effective_from <= ?)
+               AND (effective_to IS NULL OR effective_to >= ?)
+             LIMIT 1`,
+            [item.priceId, experienceId, experience_date, experience_date]
+          );
+          if (!priceRows.length) {
+            await connection.rollback();
+            return res.status(400).json({
+              success: false,
+              code: "INVALID_PRICE_SELECTION",
+              message: "Một mức giá đã chọn không thuộc trải nghiệm hoặc không còn hiệu lực.",
+            });
+          }
+          const unitPrice = Number(priceRows[0].price_from);
+          if (
+            !Number.isFinite(unitPrice) ||
+            unitPrice < 0 ||
+            unitPrice !== Number(priceRows[0].price_to)
+          ) {
+            await connection.rollback();
+            return res.status(400).json({
+              success: false,
+              code: "PRICE_SELECTION_REQUIRED",
+              message: "Vui lòng chọn mức giá có số tiền cố định.",
+            });
+          }
+          bookingPriceItems.push({
+            priceId: priceRows[0].price_id,
+            quantity: item.quantity,
+            unitPrice,
+            subtotal: unitPrice * item.quantity,
+          });
+        }
+      } else {
+        const [priceRows] = await connection.query(
+          `SELECT price_id, price_from, price_to
+           FROM experience_pricing
+           WHERE experience_id = ?
+             AND is_default = 1
+             AND (effective_from IS NULL OR effective_from <= ?)
+             AND (effective_to IS NULL OR effective_to >= ?)
+           ORDER BY effective_from DESC, price_id DESC
+           LIMIT 2`,
+          [experienceId, experience_date, experience_date]
+        );
+        if (!priceRows.length) {
+          await connection.rollback();
+          return res.status(404).json({
+            success: false,
+            code: "EXPERIENCE_PRICE_NOT_FOUND",
+            message: "Không tìm thấy mức giá phù hợp cho trải nghiệm.",
+          });
+        }
+        if (
+          priceRows.length !== 1 ||
+          Number(priceRows[0].price_from) !== Number(priceRows[0].price_to)
+        ) {
+          await connection.rollback();
+          return res.status(400).json({
+            success: false,
+            code: "PRICE_SELECTION_REQUIRED",
+            message: "Vui lòng chọn một mức giá cụ thể cho trải nghiệm.",
+          });
+        }
+        const unitPrice = Number(priceRows[0].price_from);
+        if (!Number.isFinite(unitPrice) || unitPrice < 0) {
+          throw new Error("Invalid experience price.");
+        }
+        bookingPriceItems = [{
+          priceId: priceRows[0].price_id,
+          quantity: guestCount,
+          unitPrice,
+          subtotal: unitPrice * guestCount,
+        }];
       }
 
-      const unitPrice = Number(priceRows[0].price_from);
-
-      if (!Number.isFinite(unitPrice) || unitPrice < 0) {
-        throw new Error("Invalid experience price.");
-      }
-
-      const totalAmount = unitPrice * guestCount;
+      const totalAmount = bookingPriceItems.reduce((sum, item) => sum + item.subtotal, 0);
 
       // Tìm hoặc tạo tài khoản khách hàng
       let userId;
@@ -799,32 +885,32 @@ function createAdminBookingController(dependencies = {}) {
 
       const bookingId = bookingResult.insertId;
 
-      // Tạo chi tiết booking
-      const [detailResult] = await connection.query(
-        `INSERT INTO booking_details
-          (booking_id, experience_id, schedule_id, experience_date,
-           quantity, unit_price, subtotal)
-         VALUES (?, ?, ?, ?, ?, ?, ?)`,
-        [
-          bookingId,
-          experienceId,
-          scheduleId,
-          experience_date,
-          guestCount,
-          unitPrice,
-          totalAmount,
-        ]
-      );
+      // Lưu mỗi mức giá đã chọn thành một dòng booking riêng.
+      for (const item of bookingPriceItems) {
+        const [detailResult] = await connection.query(
+          `INSERT INTO booking_details
+            (booking_id, experience_id, price_id, schedule_id, experience_date,
+             quantity, unit_price, subtotal)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+          [
+            bookingId,
+            experienceId,
+            item.priceId,
+            scheduleId,
+            experience_date,
+            item.quantity,
+            item.unitPrice,
+            item.subtotal,
+          ]
+        );
 
-      const detailId = detailResult.insertId;
-
-      // Theo dõi trạng thái từng trải nghiệm
-      await connection.query(
-        `INSERT INTO booking_detail_tracking
-          (booking_detail_id, item_status, attended, slot_label)
-         VALUES (?, 'confirmed', 0, ?)`,
-        [detailId, resolvedSlotLabel]
-      );
+        await connection.query(
+          `INSERT INTO booking_detail_tracking
+            (booking_detail_id, item_status, attended, slot_label)
+           VALUES (?, 'confirmed', 0, ?)`,
+          [detailResult.insertId, resolvedSlotLabel]
+        );
+      }
 
       // Lưu metadata quản trị
       await connection.query(

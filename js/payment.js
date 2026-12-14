@@ -72,22 +72,53 @@ let applyingCoupon = false;
     const getBookingItem = () => {
         const draft = readJSON(BOOKING_KEY, null);
         if (!draft) return [];
-        const totalGuests = Number(draft.totalGuests) || (Number(draft.adultQty || 0) + Number(draft.childQty || 0));
-
-        return [{
-            id: draft.productId,
+        const totalGuests = Number(draft.totalGuests || draft.guests) || (Number(draft.adultQty || 0) + Number(draft.childQty || 0));
+        const common = {
+            id: draft.productId || draft.experienceId,
             name: draft.name || "Trải nghiệm văn hóa",
             image: draft.image || "images/pottery-main.jpg",
             location: draft.location || "Việt Nam",
             date: draft.date || "",
-            timeSlot: draft.timeSlot || "",
+            scheduleId: draft.scheduleId || null,
+            timeSlot: draft.timeSlot || ""
+        };
+        const lines = [];
+        const adultQty = Math.max(0, Number(draft.adultQty) || 0);
+        const childQty = Math.max(0, Number(draft.childQty) || 0);
+
+        if (adultQty > 0) {
+            lines.push({
+                ...common,
+                priceId: draft.adultPriceId || draft.priceId || null,
+                quantity: adultQty,
+                price: Number(draft.adultPrice) || 0,
+                subtotal: adultQty * (Number(draft.adultPrice) || 0),
+                guestsLabel: `${adultQty} người lớn`
+            });
+        }
+        if (childQty > 0) {
+            lines.push({
+                ...common,
+                priceId: draft.childPriceId || draft.priceId || null,
+                quantity: childQty,
+                price: Number(draft.childPrice) || 0,
+                subtotal: childQty * (Number(draft.childPrice) || 0),
+                guestsLabel: `${childQty} trẻ em`
+            });
+        }
+
+        if (lines.length > 1 && lines[0].priceId && lines[0].priceId === lines[1].priceId) {
+            lines[0].quantity += lines[1].quantity;
+            lines[0].subtotal += lines[1].subtotal;
+            lines[0].guestsLabel += `, ${lines[1].guestsLabel}`;
+            lines.splice(1, 1);
+        }
+        return lines.length ? lines : [{
+            ...common,
             quantity: totalGuests || 1,
             price: totalGuests > 0 ? Number(draft.totalPrice || 0) / totalGuests : Number(draft.totalPrice || 0),
             subtotal: Number(draft.totalPrice || 0),
-            guestsLabel: [
-                Number(draft.adultQty) ? `${draft.adultQty} người lớn` : "",
-                Number(draft.childQty) ? `${draft.childQty} trẻ em` : ""
-            ].filter(Boolean).join(", ") || `${totalGuests || 1} khách`
+            guestsLabel: `${totalGuests || 1} khách`
         }];
     };
 
@@ -101,20 +132,77 @@ let applyingCoupon = false;
                 const quantity = Math.max(1, Number(item.quantity) || 1);
                 const price = Number(item.price) || 0;
                 const meta = item.bookingMeta || {};
-                return {
+                const common = {
                     id: item.id,
                     name: item.name || "Trải nghiệm Nét Việt",
                     image: item.image || "images/pottery-main.jpg",
                     location: item.location || "Việt Nam",
                     date: meta.date || "",
+                    scheduleId: meta.scheduleId || null,
                     timeSlot: meta.timeSlot || "",
                     quantity,
                     price,
                     subtotal: price * quantity,
                     guestsLabel: `${quantity} khách`
                 };
-            });
+                const lines = [];
+                const adultQty = Math.max(0, Number(meta.adultQty) || 0);
+                const childQty = Math.max(0, Number(meta.childQty) || 0);
+                if (adultQty > 0 && meta.adultPriceId) {
+                    const adultUnitPrice = meta.adultPrice !== undefined && meta.adultPrice !== null
+                        ? Number(meta.adultPrice)
+                        : price;
+                    lines.push({
+                        ...common,
+                        priceId: meta.adultPriceId,
+                        quantity: adultQty,
+                        price: adultUnitPrice,
+                        subtotal: adultQty * adultUnitPrice,
+                        guestsLabel: `${adultQty} người lớn`
+                    });
+                }
+                if (childQty > 0 && meta.childPriceId) {
+                    const childUnitPrice = meta.childPrice !== undefined && meta.childPrice !== null
+                        ? Number(meta.childPrice)
+                        : price;
+                    lines.push({
+                        ...common,
+                        priceId: meta.childPriceId,
+                        quantity: childQty,
+                        price: childUnitPrice,
+                        subtotal: childQty * childUnitPrice,
+                        guestsLabel: `${childQty} trẻ em`
+                    });
+                }
+                const pricedQuantity = lines.reduce((total, line) => total + line.quantity, 0);
+                const unpricedQuantity = Math.max(0, quantity - pricedQuantity);
+                if (lines.length && unpricedQuantity > 0) {
+                    lines.push({
+                        ...common,
+                        priceId: item.priceId || null,
+                        quantity: unpricedQuantity,
+                        subtotal: price * unpricedQuantity,
+                        guestsLabel: `${unpricedQuantity} khách`
+                    });
+                }
+                return lines.length ? lines : [{ ...common, priceId: item.priceId || null }];
+            })
+            .flat();
     };
+
+    const resolvePaymentPriceIds = async () => Promise.all(orderItems.map(async (item) => {
+        if (Number.isSafeInteger(Number(item.priceId)) && Number(item.priceId) > 0) return item;
+        if (typeof apiRequest !== "function") {
+            throw new Error("Không thể tải bảng giá để xác nhận giá trải nghiệm.");
+        }
+        const result = await apiRequest(`/pricing/${encodeURIComponent(item.id)}`);
+        const rows = Array.isArray(result?.data) ? result.data : [];
+        const defaults = rows.filter((row) => Number(row.is_default) === 1);
+        if (defaults.length !== 1 || Number(defaults[0].price_from) !== Number(defaults[0].price_to)) {
+            throw new Error(`Trải nghiệm "${item.name}" cần chọn một mức giá cụ thể trước khi thanh toán.`);
+        }
+        return { ...item, priceId: Number(defaults[0].price_id) };
+    }));
 
     const prefillCustomerInfo = () => {
         const authUser = readJSON("netviet_user", null);
@@ -315,23 +403,33 @@ const applyCoupon = async () => {
         const couponCode = appliedCouponCode;
         const customerNote = $("#customer-note")?.value.trim() || "";
 
-        const payload = {
-            items: orderItems.map((it) => ({
-                experience_id: Number(it.id),
-                experience_date: it.date || new Date().toISOString().slice(0, 10),
-                quantity: Number(it.quantity) || 1
-            })),
-            coupon_code: couponCode,
-            customer_note: customerNote
-        };
-
         const submitBtn = $("#confirm-payment");
+        const paymentError = $("#payment-error");
+        const paymentErrorMessage = $("#payment-error-message");
+        const returnBookingLink = $("#payment-return-booking");
+        if (paymentError) paymentError.hidden = true;
+        if (paymentErrorMessage) paymentErrorMessage.textContent = "";
+        if (returnBookingLink) returnBookingLink.hidden = true;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = "Đang chuyển sang cổng thanh toán...";
         }
 
         try {
+            const pricedItems = await resolvePaymentPriceIds();
+            const payload = {
+                items: pricedItems.map((it) => ({
+                    experience_id: Number(it.id),
+                    price_id: Number(it.priceId),
+                    schedule_id: it.scheduleId ? Number(it.scheduleId) : null,
+                    experience_date: it.date || new Date().toISOString().slice(0, 10),
+                    quantity: Number(it.quantity) || 1
+                })),
+                coupon_code: couponCode,
+                customer_note: customerNote,
+                payment_method: method
+            };
+
             if (method === "vnpay") {
                 const json = await apiRequest("/payment/vnpay/create-payment-url", {
                     method: "POST",
@@ -348,7 +446,7 @@ const applyCoupon = async () => {
             // Các phương thức trả sau / chuyển khoản / MoMo demo lưu booking vào MySQL
             const json = await apiRequest("/payment/offline-booking", {
                 method: "POST",
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ ...payload, payment_method: method })
             });
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
@@ -365,7 +463,27 @@ const applyCoupon = async () => {
                 `
             });
         } catch (err) {
-            alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+if (err.status === 401) {
+  alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+  window.location.href = "account.html";
+  return;
+}
+
+const isOfflineSlotError =
+  method !== "vnpay" &&
+  err.status === 409 &&
+  ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
+
+if (isOfflineSlotError && paymentError && paymentErrorMessage) {
+  paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
+  paymentError.hidden = false;
+  if (source === "booking" && returnBookingLink) {
+    returnBookingLink.hidden = false;
+  }
+  paymentError.focus?.();
+} else {
+  alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+}
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -427,6 +545,29 @@ const applyCoupon = async () => {
                 });
             }
 
+            if (bId && typeof apiRequest === "function" && localStorage.getItem("netviet_token")) {
+                apiRequest(`/payment/transactions/${encodeURIComponent(bId)}`).then((result) => {
+                    const booking = result?.data?.booking;
+                    if (!booking) return;
+                    const paid = booking.payment_status === "paid";
+                    showPaymentResultModal({
+                        title: paid ? "Thanh toán VNPay thành công!" : "Trạng thái thanh toán đã cập nhật",
+                        desc: paid
+                            ? "Trạng thái đơn đã được xác nhận từ hệ thống."
+                            : "Đơn chưa được xác nhận đã thanh toán; bạn có thể xem lại trong trang tài khoản.",
+                        isError: !paid,
+                        rowsHtml: `
+                            <div><span>Mã đơn</span><strong>${escapeHtml(booking.booking_code || `NV${String(booking.booking_id).padStart(5, "0")}`)}</strong></div>
+                            <div><span>Trạng thái đơn</span><strong>${escapeHtml(booking.booking_status || "-")}</strong></div>
+                            <div><span>Thanh toán</span><strong>${escapeHtml(booking.payment_status || "-")}</strong></div>
+                            <div><span>Mã giao dịch VNPay</span><strong>${escapeHtml(txnRef || "-")}</strong></div>
+                        `
+                    });
+                }).catch((error) => {
+                    if (error.status === 401) window.location.href = "account.html";
+                });
+            }
+
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
@@ -439,9 +580,18 @@ const applyCoupon = async () => {
             return;
         }
 
-        $("#edit-order-link").href = source === "booking"
-            ? `booking-detail.html?id=${encodeURIComponent(orderItems[0].id || "")}`
-            : "cart.html";
+        if (source === "booking") {
+            const draft = readJSON(BOOKING_KEY, null) || {};
+            const editParams = new URLSearchParams({ id: String(draft.experienceId || draft.productId || orderItems[0].id || "") });
+            editParams.set("resume", "1");
+            if (draft.date) editParams.set("date", draft.date);
+            if (draft.scheduleId) editParams.set("schedule_id", String(draft.scheduleId));
+            $("#edit-order-link").href = `booking-detail.html?${editParams.toString()}`;
+        } else {
+            $("#edit-order-link").href = "cart.html";
+        }
+        const paymentReturnLink = $("#payment-return-booking");
+        if (paymentReturnLink) paymentReturnLink.href = $("#edit-order-link").href;
 
         prefillCustomerInfo();
         renderItems();

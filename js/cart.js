@@ -72,6 +72,37 @@ function enrichProductInfo(item) {
   };
 }
 
+function getBookingUnitPrice(bookingMeta) {
+  if (!bookingMeta) return null;
+  const adultQty = Math.max(0, Number(bookingMeta.adultQty) || 0);
+  const childQty = Math.max(0, Number(bookingMeta.childQty) || 0);
+  const totalQty = adultQty + childQty;
+  if (!totalQty) return null;
+  const total = adultQty * (Number(bookingMeta.adultPrice) || 0) +
+    childQty * (Number(bookingMeta.childPrice) || 0);
+  return total / totalQty;
+}
+
+function mergeBookingMeta(previous, next) {
+  if (!previous) return next;
+  const sameSelection =
+    previous.date === next.date &&
+    previous.timeSlot === next.timeSlot &&
+    (previous.scheduleId ?? null) === (next.scheduleId ?? null) &&
+    previous.adultPriceId === next.adultPriceId &&
+    previous.childPriceId === next.childPriceId;
+  if (!sameSelection) return next;
+
+  const adultQty = (Number(previous.adultQty) || 0) + (Number(next.adultQty) || 0);
+  const childQty = (Number(previous.childQty) || 0) + (Number(next.childQty) || 0);
+  return {
+    ...next,
+    adultQty,
+    childQty,
+    totalGuests: adultQty + childQty
+  };
+}
+
 // 3. Thêm sản phẩm vào giỏ (xử lý cộng dồn số lượng)
 function addToCart(productId, quantity = 1, options = {}) {
   const pId = parseInt(productId, 10);
@@ -86,10 +117,9 @@ function addToCart(productId, quantity = 1, options = {}) {
     cart[existingIndex].quantity = (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
     cart[existingIndex].selected = true;
     if (bookingMeta) {
-      cart[existingIndex].bookingMeta = {
-        ...(cart[existingIndex].bookingMeta || {}),
-        ...bookingMeta
-      };
+      const mergedMeta = mergeBookingMeta(cart[existingIndex].bookingMeta, bookingMeta);
+      cart[existingIndex].bookingMeta = mergedMeta;
+      cart[existingIndex].price = getBookingUnitPrice(mergedMeta) ?? cart[existingIndex].price;
     }
   } else {
     const product = typeof getProductById === 'function'
@@ -102,7 +132,7 @@ function addToCart(productId, quantity = 1, options = {}) {
     cart.push({
       id: product.id,
       name: product.name,
-      price: product.price,
+      price: getBookingUnitPrice(bookingMeta) ?? product.price,
       image: product.image,
       categoryName: product.categoryName,
       location: product.location,
@@ -210,6 +240,7 @@ function proceedToCheckout() {
 
   localStorage.setItem('netviet_cart', JSON.stringify(selectedItems));
   window.location.href = 'payment.html';
+  window.location.href = 'payment.html?source=cart';
 }
 function addSelectedToJourney() {
   const selectedItems = getCart()
