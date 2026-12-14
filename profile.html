@@ -47,12 +47,8 @@
         .account-page {
             min-width: 320px;
             margin: 0;
-            background: var(--nv-bg);
+            background: var(--nv-green-soft);
             color: var(--nv-ink);
-            font-family: var(--nv-font-body);
-            font-size: 14px;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
         }
 
         .account-page *,
@@ -248,6 +244,7 @@
         }
 
         /* Sidebar */
+      /* Sidebar */
         .account-sidebar {
             position: sticky;
             top: 96px;
@@ -974,7 +971,57 @@
             gap: 8px;
             margin-top: 14px;
         }
-
+.tab-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--nv-surface-alt);
+    color: var(--nv-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.account-tab[aria-selected="true"] .tab-badge {
+    background: var(--nv-green);
+    color: #fff;
+}
+.favorites-list {
+    display: grid;
+    gap: 14px;
+}
+#favorites .experience-desc {
+    margin: 6px 0 0;
+    color: var(--nv-muted);
+    font-size: 13px;
+}
+#favorites .favorite-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nv-danger);
+    cursor: pointer;
+}
+#favorites .favorite-toggle-btn:hover {
+    background: var(--nv-danger-soft);
+}
+#favorites .favorite-toggle-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+#favorites .primary-button {
+    background: var(--nv-green) !important;
+    color: #ffffff !important;
+    border-color: var(--nv-green) !important;
+}
+#favorites .primary-button:hover {
+    background: var(--nv-green-hover) !important;
+}
         .empty-results {
             padding: 40px 20px;
             border: 1px dashed var(--nv-line-strong);
@@ -1504,56 +1551,7 @@
             color: var(--nv-ink);
             font-size: 13.5px;
         }
-        [data-password-form] {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px 20px;
-            max-width: 720px;
-            margin-top: 18px;
-        }
-        .password-field {
-            display: grid;
-            gap: 7px;
-            min-width: 0;
-        }
-        .password-field label {
-            color: var(--nv-ink);
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .password-field input {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
-        }
-        .password-field input:focus {
-            border-color: var(--nv-green);
-            outline: 0;
-            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
-        }
-        .password-message {
-            grid-column: 1 / -1;
-            margin: 0;
-            color: var(--nv-muted);
-            font-size: 13px;
-            overflow-wrap: anywhere;
-        }
-        .password-message:empty { display: none; }
-        .password-actions {
-            grid-column: 1 / -1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .password-actions button:disabled {
-            cursor: wait;
-            opacity: 0.65;
-        }
+
         .danger-card {
             border-color: #f0d0cb;
             background: #fffdfb;
@@ -1867,23 +1865,17 @@
             }
         }
 
-       @media (max-width: 540px) {
-    .profile-form {
-        grid-template-columns: 1fr;
-    }
+        @media (max-width: 540px) {
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
 
-    [data-password-form] {
-        grid-template-columns: 1fr;
-    }
+            .profile-footer,
+            .settings-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
 
-    .profile-footer,
-    .settings-footer {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    /* Giữ các quy tắc responsive khác đang có ở đây */
-}
             .experience-card {
                 grid-template-columns: 1fr;
             }
@@ -3570,6 +3562,13 @@
                         </svg>
                         <span>Trải nghiệm của tôi</span>
                     </button>
+                    <button class="account-tab" id="tab-favorites" type="button" role="tab" aria-selected="false" aria-controls="favorites" tabindex="-1" data-tab="favorites">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>Trải nghiệm yêu thích</span>
+    <span class="tab-badge" id="favorites-tab-count">3</span>
+</button>
+                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false" aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>
                     <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false"
                         aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3750,6 +3749,12 @@
                     </div>
 
                     <div class="filter-row" role="group" aria-label="Lọc trải nghiệm">
+                        <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất cả</button>
+                        <button class="filter-chip" type="button" data-experience-filter="upcoming" aria-pressed="false">Sắp diễn ra</button>
+                        <button class="filter-chip" type="button" data-experience-filter="ongoing" aria-pressed="false">Đang trải nghiệm</button>
+                        <button class="filter-chip" type="button" data-experience-filter="completed" aria-pressed="false">Đã hoàn thành</button>
+                        <button class="filter-chip" type="button" data-experience-filter="cancelled" aria-pressed="false">Đã hủy</button>
+                        
                         <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất
                             cả</button>
                         <button class="filter-chip" type="button" data-experience-filter="upcoming"
@@ -3766,7 +3771,26 @@
                     <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
                     </p>
                 </section>
+<!-- TAB 4: FAVORITES (TRẢI NGHIỆM YÊU THÍCH) -->
+<section class="account-panel" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" tabindex="0" data-panel="favorites" hidden>
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">Danh sách đã lưu</span>
+            <h1>Trải nghiệm yêu thích</h1>
+            <p>Những trải nghiệm bạn đã lưu để khám phá sau này.</p>
+        </div>
+        <span class="form-note" id="favorites-count-label">3 trải nghiệm đã lưu</span>
+    </div>
 
+    <div class="favorites-list" id="favorites-list"></div>
+
+    <div class="empty-results" id="favorites-empty" hidden>
+        <p>Bạn chưa lưu trải nghiệm yêu thích nào.</p>
+        <a class="secondary-button" href="products.html">Khám phá trải nghiệm →</a>
+    </div>
+</section>
+                <!-- TAB 5: VOUCHERS -->
+                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0" data-panel="vouchers" hidden>
                 <!-- TAB 4: VOUCHERS -->
                 <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0"
                     data-panel="vouchers" hidden>
@@ -3834,6 +3858,8 @@
                     </div>
                 </section>
 
+                <!-- TAB 6: SETTINGS -->
+                <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" data-panel="settings" hidden>
                 <!-- TAB 5: SETTINGS -->
                 <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0"
                     data-panel="settings" hidden>

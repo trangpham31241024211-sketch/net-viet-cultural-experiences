@@ -425,6 +425,11 @@
     ------------------------------------------------------------ */
     const settingsForm = $("#settings-form");
     const settingsMessage = $("#settings-message");
+
+    settingsForm?.querySelector('[name="language"]')?.closest(".settings-row")?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="privacy-title"]')?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="danger-title"]')?.remove();
+
     const settingsControls = settingsForm ? $$("[name]", settingsForm) : [];
     const savedSettings = storage.get(KEYS.settings);
 
@@ -1033,19 +1038,34 @@
             topGroup.append(topline, meta, loc);
 
             const actions = createEl("div", "experience-actions");
-            const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
-            detailLink.href = `product-detail.html?id=${encodeURIComponent(product.id)}`;
-
-            const actionBtn = createEl(
-                "button",
-                "quiet-button",
-                record.status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
+            const linkedJourney = journeysData.find(
+                (journey) => journey.productId === record.productId
             );
-            actionBtn.type = "button";
-            actionBtn.dataset.experienceAction = record.status;
-            actionBtn.dataset.experienceName = product.name;
 
-            actions.append(detailLink, actionBtn);
+            const detailLink = createEl("button", "secondary-button", "Xem chi tiết");
+            detailLink.type = "button";
+
+            detailLink.addEventListener("click", () => {
+                if (!linkedJourney) return;
+                activateTab("journeys");
+                openJourneyDetail(linkedJourney.id);
+            });
+            let actionBtn = null;
+
+            if (record.status === "upcoming") {
+                actionBtn = createEl("button", "quiet-button", "Hủy đặt chỗ");
+                actionBtn.type = "button";
+                actionBtn.dataset.experienceAction = "upcoming";
+                actionBtn.dataset.experienceName = product.name;
+            } else if (record.status === "completed" && linkedJourney) {
+                actionBtn = createEl("a", "quiet-button", "Đánh giá");
+                actionBtn.href =
+                    `review.html?id=${encodeURIComponent(product.id)}`
+                    + `&booking=${encodeURIComponent(linkedJourney.bookingCode)}`;
+            }
+
+            actions.append(detailLink);
+            if (actionBtn) actions.append(actionBtn);
             info.append(topGroup, actions);
             card.append(photo, info);
             fragment.append(card);
@@ -1221,7 +1241,7 @@
             footer.append(createEl("span", "", v.dateText));
 
             if (v.status === "available") {
-                const useLink = createEl("a", "secondary-button", "Sử dụng ngay →");
+                const useLink = createEl("a", "primary-button", "Sử dụng ngay →");
                 useLink.href = `products.html?voucher=${encodeURIComponent(v.code)}`;
                 footer.append(useLink);
             } else {
@@ -1256,6 +1276,147 @@
 
     updateVoucherCounts();
     renderVouchers();
+    /* ------------------------------------------------------------
+       6c. Favorites (Trải nghiệm yêu thích)
+    ------------------------------------------------------------ */
+    const FAVORITES_KEY = "netviet_favorite_experiences";
+    const DEFAULT_FAVORITES = [
+        {
+            id: 2,
+            title: "Làng gốm Bát Tràng",
+            location: "Bát Tràng, Hà Nội",
+            duration: "3 giờ",
+            price: 350000,
+            desc: "Khám phá làng gốm lâu đời, tự tay làm gốm và tìm hiểu nét đẹp nghề thủ công truyền thống.",
+            image: "images/pottery-main.jpg"
+        },
+        {
+            id: 4,
+            title: "Khám phá Sapa",
+            location: "Sapa, Lào Cai",
+            duration: "4 giờ",
+            price: 1200000,
+            desc: "Chiêm ngưỡng ruộng bậc thang, khám phá bản làng và đời sống văn hóa vùng cao.",
+            image: "images/about-landscape.jpg"
+        },
+        {
+            id: 7,
+            title: "Khám phá ẩm thực Huế",
+            location: "Thuận Hóa, Huế",
+            duration: "2 giờ",
+            price: 320000,
+            desc: "Khám phá hương vị cố đô, tự tay chế biến món Huế và tìm hiểu tinh hoa ẩm thực truyền thống.",
+            image: "images/related-1.jpg"
+        }
+    ];
+
+    const favoritesList = $("#favorites-list");
+    const favoritesEmpty = $("#favorites-empty");
+    const favoritesCountLabel = $("#favorites-count-label");
+    const favoritesTabBadge = $("#favorites-tab-count");
+
+    let favoriteItems = storage.get(FAVORITES_KEY);
+    if (!Array.isArray(favoriteItems)) {
+        favoriteItems = DEFAULT_FAVORITES.slice();
+    }
+
+    const renderFavorites = () => {
+        if (!favoritesList) return;
+        if (favoritesTabBadge) favoritesTabBadge.textContent = String(favoriteItems.length);
+        if (favoritesCountLabel) favoritesCountLabel.textContent = `${favoriteItems.length} trải nghiệm đã lưu`;
+
+        if (!favoriteItems.length) {
+            favoritesList.replaceChildren();
+            if (favoritesEmpty) favoritesEmpty.hidden = false;
+            return;
+        }
+
+        if (favoritesEmpty) favoritesEmpty.hidden = true;
+        const fragment = document.createDocumentFragment();
+
+        favoriteItems.forEach((item) => {
+            const card = createEl("article", "experience-card");
+            card.dataset.favoriteId = String(item.id);
+
+            const photo = createEl("div", "experience-photo");
+            const img = createEl("img");
+            img.src = item.image;
+            img.alt = item.title;
+            img.loading = "lazy";
+            img.addEventListener("error", () => {
+                img.src = "images/pottery-main.jpg";
+            }, { once: true });
+            photo.append(img);
+
+            const info = createEl("div", "experience-info");
+            const topGroup = createEl("div");
+
+            const topline = createEl("div", "experience-topline");
+            const removeBtn = createEl("button", "favorite-toggle-btn");
+            removeBtn.type = "button";
+            removeBtn.dataset.removeFavorite = String(item.id);
+            removeBtn.setAttribute("aria-label", `Bỏ ${item.title} khỏi danh sách yêu thích`);
+            removeBtn.title = "Bỏ yêu thích";
+            removeBtn.append(createSvgIcon('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'));
+
+            topline.append(createEl("h3", "", item.title), removeBtn);
+
+            const meta = createEl("div", "experience-meta");
+            meta.append(
+                createEl("span", "", `📍 ${item.location}`),
+                createEl("span", "", `🕒 Thời lượng: ${item.duration}`),
+                createEl("span", "experience-price", `🏷️ ${Number(item.price || 0).toLocaleString("vi-VN")}đ/người`)
+            );
+
+            const desc = createEl("p", "experience-desc", item.desc);
+            topGroup.append(topline, meta, desc);
+
+            const actions = createEl("div", "experience-actions");
+            const detailLink = createEl("a", "primary-button", "Xem chi tiết");
+            detailLink.href = `product-detail.html?id=${encodeURIComponent(item.id)}`;
+
+            const bookBtn = createEl("button", "secondary-button", "Đặt trải nghiệm");
+            bookBtn.type = "button";
+            bookBtn.dataset.bookFavorite = String(item.id);
+
+            actions.append(detailLink, bookBtn);
+            info.append(topGroup, actions);
+            card.append(photo, info);
+            fragment.append(card);
+        });
+
+        favoritesList.replaceChildren(fragment);
+    };
+
+    favoritesList?.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest("[data-remove-favorite]");
+        if (removeBtn) {
+            const id = Number(removeBtn.dataset.removeFavorite);
+            favoriteItems = favoriteItems.filter((item) => Number(item.id) !== id);
+            storage.set(FAVORITES_KEY, favoriteItems);
+            renderFavorites();
+            showToast("Đã xóa khỏi trải nghiệm yêu thích.");
+            return;
+        }
+
+        const bookBtn = e.target.closest("[data-book-favorite]");
+        if (bookBtn) {
+            const currentCart = storage.get(KEYS.cart);
+            const nextCart = Array.isArray(currentCart) ? currentCart.slice() : [];
+            const id = Number(bookBtn.dataset.bookFavorite);
+            const existing = nextCart.find((c) => Number(c?.id) === id);
+            if (existing) {
+                existing.quantity = (Number(existing.quantity) || 1) + 1;
+            } else {
+                nextCart.push({ id, quantity: 1 });
+            }
+            storage.set(KEYS.cart, nextCart);
+            updateCartBadge();
+            showToast("Đã thêm trải nghiệm vào giỏ đặt chỗ.");
+        }
+    });
+
+    renderFavorites();
 
     /* ------------------------------------------------------------
        7. Account Actions & Cart Badge
@@ -1310,28 +1471,6 @@
         } finally {
             passwordSubmit.disabled = false;
         }
-    });
-
-    $("[data-view-privacy]")?.addEventListener("click", () => {
-        const current = storage.get(KEYS.settings);
-        const summary = current
-            ? `Hồ sơ công khai: ${current.publicProfile ? "Bật" : "Tắt"} · Chia sẻ hành trình: ${current.shareJourneys ? "Bật" : "Tắt"}`
-            : "Đang sử dụng thiết lập quyền riêng tư mặc định.";
-        showToast(summary);
-    });
-
-    $("[data-delete-account]")?.addEventListener("click", () => {
-        openModal({
-            title: "Yêu cầu xóa tài khoản",
-            description: "Thao tác này sẽ xóa thông tin hồ sơ và cài đặt đã lưu trên thiết bị hiện tại. Bạn có chắc chắn muốn tiếp tục?",
-            confirmLabel: "Xóa dữ liệu",
-            onConfirm: () => {
-                storage.remove(KEYS.profile);
-                storage.remove(KEYS.settings);
-                storage.remove(KEYS.avatar);
-                showToast("Đã xóa dữ liệu tài khoản cục bộ trên thiết bị này.");
-            }
-        });
     });
 
     $("[data-signout]")?.addEventListener("click", () => {
