@@ -10,6 +10,16 @@
 
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
+    const createEl = (tag, className = "", text = "") => {
+    const element = document.createElement(tag);
+
+    if (className) element.className = className;
+    if (text !== undefined && text !== null) {
+        element.textContent = text;
+    }
+
+    return element;
+};
 
     const toastEl = $("#account-toast");
     const tabs = $$(".account-tab[data-tab]");
@@ -538,111 +548,159 @@
         ? products
         : fallbackCatalog;
 
-    const bookings = [
-        { productId: 2, status: "upcoming", date: "30/11/2026", guests: 2 },
-        { productId: 7, status: "completed", date: "20/10/2026", guests: 2 },
-        { productId: 5, status: "cancelled", date: "05/11/2026", guests: 2 }
-    ];
+    
+    (async () => {
+        if (!experienceList) return;
 
-    const createEl = (tag, className, text) => {
-        const el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
-    };
+        experienceList.textContent = "Đang tải trải nghiệm...";
 
-    const createSvgIcon = (pathD) => {
-        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-        svg.setAttribute("viewBox", "0 0 24 24");
-        svg.setAttribute("aria-hidden", "true");
-        svg.innerHTML = pathD;
-        return svg;
-    };
+        try {
+            const result = await apiRequest("/my-experiences?status=all");
+            const bookings = Array.isArray(result.data) ? result.data : [];
 
-    if (experienceList) {
-        const fragment = document.createDocumentFragment();
-        bookings.forEach((record) => {
-            const product = catalog.find((p) => p.id === record.productId);
-            if (!product) return;
-
-            const card = createEl("article", "experience-card");
-            card.dataset.experienceStatus = record.status;
-
-            const photo = createEl("div", "experience-photo");
-            const img = createEl("img");
-            img.src = product.image;
-            img.alt = product.name;
-            img.loading = "lazy";
-            photo.append(img);
-
-            const info = createEl("div", "experience-info");
-            const topGroup = createEl("div");
-
-            const topline = createEl("div", "experience-topline");
-            topline.append(
-                createEl("h3", "", product.name),
-                createEl("span", `status-badge ${record.status}`, STATUS_LABELS[record.status] || "Chưa xác định")
+            const items = bookings.flatMap((booking) =>
+                (booking.items || []).map((item) => ({
+                    ...item,
+                    booking_id: booking.booking_id
+                }))
             );
 
-            const meta = createEl("div", "experience-meta");
-            const dateFact = createEl("span", "fact-item");
-            dateFact.append(createSvgIcon('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'), document.createTextNode(record.date));
+            const fragment = document.createDocumentFragment();
 
-            const guestFact = createEl("span", "fact-item");
-            guestFact.append(createSvgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'), document.createTextNode(`${record.guests} người`));
+            const formatDate = (value) => {
+                if (!value) return "Chưa xác định";
+                const datePart = String(value).split("T")[0];
+                const parts = datePart.split("-");
+                if (parts.length !== 3) return datePart;
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            };
 
-            const priceFact = createEl("span", "fact-item");
-            priceFact.append(createSvgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 6v12"/>'), document.createTextNode(`${Number(product.price).toLocaleString("vi-VN")}đ/người`));
+            items.forEach((record) => {
+                const product = catalog.find(
+                    (p) => Number(p.id) === Number(record.experience_id)
+                );
 
-            meta.append(dateFact, guestFact, priceFact);
+                const name = record.experience_name || product?.name || "Trải nghiệm";
+                const status = record.status || "upcoming";
+                const imagePath = record.main_image || product?.image || "";
+                const location = [
+                    record.location_name || product?.location,
+                    record.category_name || product?.categoryName,
+                    record.duration_text || product?.duration
+                ].filter(Boolean).join(" · ");
 
-            const loc = createEl("div", "experience-location", `${product.location} · ${product.categoryName} · ${product.duration}`);
-            topGroup.append(topline, meta, loc);
+                const card = createEl("article", "experience-card");
+                card.dataset.experienceStatus = status;
 
-            const actions = createEl("div", "experience-actions");
-            const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
-            detailLink.href = `product-detail.html?id=${encodeURIComponent(product.id)}`;
+                const photo = createEl("div", "experience-photo");
+                const img = createEl("img");
+                if (imagePath) img.src = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
+                img.alt = name;
+                img.loading = "lazy";
+                photo.append(img);
 
-            const actionBtn = createEl(
-                "button",
-                "quiet-button",
-                record.status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
-            );
-            actionBtn.type = "button";
-            actionBtn.dataset.experienceAction = record.status;
-            actionBtn.dataset.experienceName = product.name;
+                const info = createEl("div", "experience-info");
+                const topGroup = createEl("div");
 
-            actions.append(detailLink, actionBtn);
-            info.append(topGroup, actions);
-            card.append(photo, info);
-            fragment.append(card);
-        });
+                const topline = createEl("div", "experience-topline");
+                topline.append(
+                    createEl("h3", "", name),
+                    createEl(
+                        "span",
+                        `status-badge ${status}`,
+                        STATUS_LABELS[status] || "Chưa xác định"
+                    )
+                );
 
-        experienceList.replaceChildren(fragment);
-    }
+                const meta = createEl("div", "experience-meta");
 
-    const experienceCards = $$(".experience-card[data-experience-status]");
+                const dateFact = createEl("span", "fact-item");
+                dateFact.textContent = `Ngày trải nghiệm: ${formatDate(record.experience_date)}`;
 
-    experienceFilters.forEach((btn) => {
-        const filter = btn.dataset.experienceFilter;
-        const count = filter === "all"
-            ? experienceCards.length
-            : experienceCards.filter((c) => c.dataset.experienceStatus === filter).length;
-        btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
+                const guestFact = createEl("span", "fact-item");
+                guestFact.textContent = `${record.quantity || 1} khách`;
 
-        btn.addEventListener("click", () => {
-            let visible = 0;
-            experienceCards.forEach((card) => {
-                const show = filter === "all" || card.dataset.experienceStatus === filter;
-                card.hidden = !show;
-                if (show) visible += 1;
+                const priceFact = createEl("span", "fact-item");
+                priceFact.textContent = `${Number(record.subtotal ?? record.unit_price ?? 0).toLocaleString("vi-VN")}đ`;
+
+                meta.append(dateFact, guestFact, priceFact);
+
+                const loc = createEl("div", "experience-location", location);
+                topGroup.append(topline, meta, loc);
+
+                const actions = createEl("div", "experience-actions");
+
+                const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
+                detailLink.href = `product-detail.html?id=${encodeURIComponent(record.experience_id)}`;
+                actions.append(detailLink);
+
+                if (status === "completed") {
+                    const reviewLink = createEl("a", "secondary-button", "Đánh giá");
+                    reviewLink.href =
+                        `review.html?id=${encodeURIComponent(record.experience_id)}` +
+                        `&booking_detail_id=${encodeURIComponent(record.booking_detail_id)}`;
+                    actions.append(reviewLink);
+                } else {
+                    const actionBtn = createEl(
+                        "button",
+                        "quiet-button",
+                        status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
+                    );
+                    actionBtn.type = "button";
+                    actionBtn.dataset.experienceAction = status;
+                    actionBtn.dataset.experienceName = name;
+                    actions.append(actionBtn);
+                }
+
+                info.append(topGroup, actions);
+                card.append(photo, info);
+                fragment.append(card);
             });
-            experienceFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
-            if (experienceEmpty) experienceEmpty.hidden = visible > 0;
-        });
-    });
 
-    if (experienceEmpty) experienceEmpty.hidden = experienceCards.length > 0;
+            experienceList.replaceChildren(fragment);
+
+            const experienceCards = $$(".experience-card[data-experience-status]");
+
+            experienceFilters.forEach((btn) => {
+                const filter = btn.dataset.experienceFilter;
+                const count = filter === "all"
+                    ? experienceCards.length
+                    : experienceCards.filter(
+                        (card) => card.dataset.experienceStatus === filter
+                    ).length;
+
+                btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
+
+                btn.addEventListener("click", () => {
+                    let visible = 0;
+
+                    experienceCards.forEach((card) => {
+                        const show = filter === "all" ||
+                            card.dataset.experienceStatus === filter;
+                        card.hidden = !show;
+                        if (show) visible++;
+                    });
+
+                    experienceFilters.forEach((f) =>
+                        f.setAttribute("aria-pressed", String(f === btn))
+                    );
+
+                    if (experienceEmpty) experienceEmpty.hidden = visible > 0;
+                });
+            });
+
+            if (experienceEmpty) {
+                experienceEmpty.hidden = experienceCards.length > 0;
+            }
+        } catch (error) {
+            console.error("Load my experiences failed:", error);
+            experienceList.replaceChildren(
+                createEl("p", "empty-results", error.message || "Không thể tải trải nghiệm.")
+            );
+            if (experienceEmpty) experienceEmpty.hidden = true;
+        }
+    })();
+
 
     experienceList?.addEventListener("click", (e) => {
         const btn = e.target.closest("[data-experience-action]");
