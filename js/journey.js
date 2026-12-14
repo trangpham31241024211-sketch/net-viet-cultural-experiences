@@ -529,12 +529,57 @@
       if (event.target.closest('[data-edit-criteria]')) scrollToForm();
     });
 
-    byId('confirmJourney').addEventListener('click', () => {
-      const result = updateJourney();
-      byId('confirmMessage').textContent = result && result.items.length
-        ? `Đã xác nhận ${result.items.length} điểm dừng trên bản demo. Hành trình chưa được lưu vào tài khoản hoặc đặt chỗ.`
-        : 'Chưa thể xác nhận vì chưa có trải nghiệm phù hợp với tiêu chí hiện tại.';
+    byId('confirmJourney').addEventListener('click', async () => {
+  const result = updateJourney();
+  if (!result || !result.items.length) {
+    byId('confirmMessage').textContent =
+      'Chưa thể lưu vì chưa có trải nghiệm phù hợp.';
+    return;
+  }
+
+  if (!localStorage.getItem('netviet_token')) {
+    byId('confirmMessage').textContent =
+      'Vui lòng đăng nhập trước khi lưu hành trình.';
+    return;
+  }
+
+  const criteria = getCriteria();
+  const destination = criteria.destination || criteria.region;
+  const button = byId('confirmJourney');
+
+  const payload = {
+    title: `Hành trình ${destination}`,
+    destination,
+    duration_label: result.days === 1 ? '1 ngày' : `${result.days} ngày`,
+    start_date: criteria.startDate,
+    end_date: criteria.endDate,
+    guests: criteria.travellers,
+    price_per_person: result.perPersonCost,
+    route_summary: result.items.map(item => item.name).join(' → '),
+    status: 'planned',
+    stops: result.items.map((item, index) => ({
+      stop_order: index + 1,
+      stop_time: item.time,
+      title: item.name,
+      description: item.description,
+      stop_status: 'Đã lên lịch'
+    }))
+  };
+
+  button.disabled = true;
+  try {
+    const response = await apiRequest('/my-journeys', {
+      method: 'POST',
+      body: JSON.stringify(payload)
     });
+    byId('confirmMessage').textContent =
+      `Đã lưu hành trình #${response.data.journey_id}.`;
+  } catch (error) {
+    byId('confirmMessage').textContent =
+      error.message || 'Không thể lưu hành trình.';
+    button.disabled = false;
+  }
+});
 
     updateJourney();
   }

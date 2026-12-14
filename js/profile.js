@@ -459,59 +459,211 @@
     /* ------------------------------------------------------------
        5. Journeys Filter & Pagination
     ------------------------------------------------------------ */
-    const journeyCards = $$(".journey-card[data-journey-status]");
+    const journeyList = $("#journey-list");
     const journeyFilters = $$("[data-journey-filter]");
     const journeyPagination = $("#journey-pagination");
     const journeyEmpty = $("#journey-empty");
     const PAGE_SIZE = 2;
+
+    const JOURNEY_STATUS_LABELS = {
+        planned: "Sắp diễn ra",
+        ongoing: "Đang trải nghiệm",
+        completed: "Đã hoàn thành"
+    };
+    const JOURNEY_FILTER_LABELS = {
+        all: "Tất cả",
+        ...JOURNEY_STATUS_LABELS
+    };
+
     let journeyFilter = "all";
     let journeyPage = 1;
 
-    const renderJourneys = () => {
-        const matches = journeyCards.filter(
-            (card) => journeyFilter === "all" || card.dataset.journeyStatus === journeyFilter
-        );
-        const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-        journeyPage = Math.min(journeyPage, pageCount);
-        const start = (journeyPage - 1) * PAGE_SIZE;
+    const escapeJourneyHtml = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (char) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
 
-        journeyCards.forEach((card) => {
-            const idx = matches.indexOf(card);
-            card.hidden = idx < 0 || idx < start || idx >= start + PAGE_SIZE;
+    const formatJourneyDate = (value) => {
+        if (!value) return "Chưa chọn";
+        const date = new Date(`${value}T00:00:00`);
+        return Number.isNaN(date.getTime())
+            ? value
+            : date.toLocaleDateString("vi-VN");
+    };
+
+    const renderJourneyCard = (journey, index) => {
+        const status = Object.prototype.hasOwnProperty.call(
+            JOURNEY_STATUS_LABELS,
+            journey.status
+        ) ? journey.status : "planned";
+
+        const stops = Array.isArray(journey.stops) ? journey.stops : [];
+        const route = journey.route_summary ||
+            stops.map((stop) => stop.title).filter(Boolean).join(" → ");
+
+        const stopsHtml = stops.map((stop, stopIndex) => `
+        <div class="stop-row">
+            <span class="stop-index">
+                ${String(stop.stop_order || stopIndex + 1).padStart(2, "0")}
+            </span>
+            <div>
+                <strong>${escapeJourneyHtml(stop.title || "Điểm dừng")}</strong>
+                <small>${escapeJourneyHtml(
+            [stop.stop_time, stop.description].filter(Boolean).join(" · ")
+        )}</small>
+            </div>
+            <span class="stop-state">
+                ${escapeJourneyHtml(stop.stop_status || "Đã lên lịch")}
+            </span>
+        </div>
+    `).join("");
+
+        return `
+        <article class="journey-card" data-journey-status="${status}">
+            <div class="journey-card-header">
+                <div class="journey-title-wrap">
+                    <span class="journey-number">
+                        ${String((journeyPage - 1) * PAGE_SIZE + index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                        <h3>${escapeJourneyHtml(journey.title)}</h3>
+                        <p>${escapeJourneyHtml(journey.destination)} ·
+                           ${escapeJourneyHtml(journey.duration_label)}</p>
+                    </div>
+                </div>
+                <span class="status-badge ${status}">
+                    ${JOURNEY_STATUS_LABELS[status]}
+                </span>
+            </div>
+            <div class="journey-card-body">
+                <div class="journey-facts">
+                    <span class="fact-item">
+                        ${formatJourneyDate(journey.start_date)} –
+                        ${formatJourneyDate(journey.end_date)}
+                    </span>
+                    <span class="fact-item">${Number(journey.guests) || 0} người</span>
+                    <span class="fact-item">
+                        ${Number(journey.price_per_person || 0).toLocaleString("vi-VN")}đ/người
+                    </span>
+                </div>
+                <div class="journey-route">
+                    <strong>Lộ trình:</strong> ${escapeJourneyHtml(route || "Chưa có điểm dừng")}
+                </div>
+                <div class="stop-list">${stopsHtml}</div>
+                <div class="journey-card-footer">
+                    <small>Mã hành trình: #${Number(journey.journey_id)}</small>
+                </div>
+            </div>
+        </article>
+    `;
+    };
+
+    const updateJourneyFilterLabels = (counts = {}) => {
+        journeyFilters.forEach((button) => {
+            const filter = button.dataset.journeyFilter;
+            button.textContent =
+                `${JOURNEY_FILTER_LABELS[filter] || filter} (${Number(counts[filter]) || 0})`;
         });
+    };
 
-        if (journeyEmpty) journeyEmpty.hidden = matches.length > 0;
+    const renderJourneyPagination = (page, totalPages) => {
         if (!journeyPagination) return;
 
-        journeyPagination.hidden = matches.length <= PAGE_SIZE;
+        journeyPagination.hidden = totalPages <= 1;
         journeyPagination.innerHTML = [
-            `<button type="button" data-journey-page="${journeyPage - 1}" aria-label="Trang trước" ${journeyPage === 1 ? "disabled" : ""}>‹</button>`,
-            ...Array.from({ length: pageCount }, (_, i) => {
-                const p = i + 1;
-                return `<button type="button" data-journey-page="${p}" ${p === journeyPage ? 'aria-current="page"' : ""}>${p}</button>`;
+            `<button type="button" data-journey-page="${page - 1}"
+            aria-label="Trang trước" ${page <= 1 ? "disabled" : ""}>‹</button>`,
+            ...Array.from({ length: totalPages }, (_, index) => {
+                const number = index + 1;
+                return `<button type="button" data-journey-page="${number}"
+                ${number === page ? 'aria-current="page"' : ""}>${number}</button>`;
             }),
-            `<button type="button" data-journey-page="${journeyPage + 1}" aria-label="Trang tiếp theo" ${journeyPage === pageCount ? "disabled" : ""}>›</button>`
+            `<button type="button" data-journey-page="${page + 1}"
+            aria-label="Trang tiếp theo" ${page >= totalPages ? "disabled" : ""}>›</button>`
         ].join("");
     };
 
-    journeyFilters.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            journeyFilter = btn.dataset.journeyFilter;
+    const loadJourneys = async () => {
+        if (!journeyList || !journeyEmpty) return;
+
+        if (!localStorage.getItem("netviet_token")) {
+            journeyList.replaceChildren();
+            journeyEmpty.textContent = "Vui lòng đăng nhập để xem hành trình đã lưu.";
+            journeyEmpty.hidden = false;
+            if (journeyPagination) journeyPagination.hidden = true;
+            return;
+        }
+
+        journeyList.textContent = "Đang tải hành trình…";
+        journeyEmpty.hidden = true;
+
+        const query = new URLSearchParams({
+            status: journeyFilter,
+            page: String(journeyPage),
+            limit: String(PAGE_SIZE)
+        });
+
+        try {
+            const response = await apiRequest(`/my-journeys?${query.toString()}`);
+            const data = response?.data;
+
+            if (!Array.isArray(data?.items) || !data?.pagination) {
+                throw new Error("Dữ liệu hành trình trả về không hợp lệ.");
+            }
+
+            updateJourneyFilterLabels(data.counts);
+            journeyPage = Number(data.pagination.page) || 1;
+
+            journeyList.innerHTML = data.items
+                .map(renderJourneyCard)
+                .join("");
+
+            journeyEmpty.textContent = "Chưa có hành trình ở trạng thái này.";
+            journeyEmpty.hidden = data.items.length > 0;
+
+            renderJourneyPagination(
+                journeyPage,
+                Number(data.pagination.total_pages) || 1
+            );
+        } catch (error) {
+            journeyList.replaceChildren();
+            journeyEmpty.textContent =
+                `Không tải được hành trình: ${error.message}`;
+            journeyEmpty.hidden = false;
+            if (journeyPagination) journeyPagination.hidden = true;
+        }
+    };
+
+    journeyFilters.forEach((button) => {
+        button.addEventListener("click", () => {
+            journeyFilter = button.dataset.journeyFilter || "all";
             journeyPage = 1;
-            journeyFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
-            renderJourneys();
+
+            journeyFilters.forEach((filterButton) => {
+                filterButton.setAttribute(
+                    "aria-pressed",
+                    String(filterButton === button)
+                );
+            });
+
+            loadJourneys();
         });
     });
 
-    journeyPagination?.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-journey-page]");
-        if (!btn || btn.disabled) return;
-        journeyPage = Number(btn.dataset.journeyPage);
-        renderJourneys();
-        $("#journey-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    journeyPagination?.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-journey-page]");
+        if (!button || button.disabled) return;
+
+        journeyPage = Number(button.dataset.journeyPage) || 1;
+        loadJourneys();
+        journeyList?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    renderJourneys();
+    loadJourneys();
 
     /* ------------------------------------------------------------
        6. Experiences (đồng bộ với js/products.js + fallback an toàn)
@@ -659,9 +811,9 @@
             showToast(`Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho trải nghiệm "${name}".`);
         }
     });
-        /* ------------------------------------------------------------
-       6b. Vouchers
-    ------------------------------------------------------------ */
+    /* ------------------------------------------------------------
+   6b. Vouchers
+------------------------------------------------------------ */
     const voucherList = $("#voucher-list");
     const voucherEmpty = $("#voucher-empty");
     const voucherFilters = $$("[data-voucher-filter]");
@@ -816,7 +968,7 @@
         const copyBtn = e.target.closest("[data-copy-voucher]");
         if (!copyBtn) return;
         const code = copyBtn.dataset.copyVoucher;
-        navigator.clipboard?.writeText(code).catch(() => {});
+        navigator.clipboard?.writeText(code).catch(() => { });
         showToast(`Đã sao chép mã ưu đãi "${code}".`);
     });
 
