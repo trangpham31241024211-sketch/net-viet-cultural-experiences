@@ -500,6 +500,7 @@ async function loadBackendExperiences() {
 
         return {
           productId: item.experience_id,
+          experienceId: Number(item.experience_id),
           dayIndex: Math.max(0, Number(item.day_number) - 1),
           time: item.scheduled_time || '',
           name: item.experience_name || 'Trải nghiệm văn hóa',
@@ -635,143 +636,75 @@ async function loadBackendExperiences() {
     });
 
     byId('confirmJourney').addEventListener('click', async () => {
-  const message = byId('confirmMessage');
-  const button = byId('confirmJourney');
-
-  if (!getAuthToken()) {
-    message.textContent = 'Vui lòng đăng nhập để lưu hành trình.';
-    return;
-  }
-
-  const result = updateJourney();
-  const criteria = getCriteria();
-
-  if (!result || !result.items.length) {
-    message.textContent = 'Chưa có trải nghiệm phù hợp để lưu.';
-    return;
-  }
-
-  if (!criteria.startDate || !criteria.endDate) {
-    message.textContent = 'Vui lòng chọn ngày bắt đầu và kết thúc.';
-    return;
-  }
-
-  if (result.items.some(item => !item.experienceId)) {
-    message.textContent = 'Có trải nghiệm chưa có ID hợp lệ từ hệ thống.';
-    return;
-  }
-
-  button.disabled = true;
-  message.textContent = 'Đang lưu hành trình...';
-
-  
-try {
-  const firstItem = result.items[0];
-
-  const startDate = new Date(`${criteria.startDate}T00:00:00`);
-  const endDate = new Date(`${criteria.endDate}T00:00:00`);
-  const totalDays = Math.max(
-    1,
-    Math.round((endDate - startDate) / 86400000) + 1
-  );
-
-  const destination =
-    criteria.destination || firstItem.location || criteria.region;
-
-  const response = await apiRequest('/my-journeys', {
-    method: 'POST',
-    body: JSON.stringify({
-      experience_id: firstItem.experienceId,
-      title: `Hành trình ${destination}`,
-      destination,
-      duration_label: `${totalDays} ngày ${totalDays - 1} đêm`,
-      start_date: criteria.startDate,
-      end_date: criteria.endDate,
-      guests: criteria.travellers,
-      price_per_person: result.perPersonCost,
-      route_summary: result.items.map(item => item.name).join(' → '),
-      status: 'planned',
-      stops: result.items.map((item, index) => ({
-        stop_order: index + 1,
-        stop_time: item.time,
-        title: item.name,
-        description: item.description || item.location || '',
-        stop_status: 'Đã lên lịch'
-      }))
-    })
-  });
-
-  message.textContent =
-    `Đã lưu hành trình thành công! Mã hành trình: ${response.data.journey_id}.`;
-
-} catch (error) {
-  message.textContent =
-    error.message || 'Không thể lưu hành trình. Vui lòng thử lại.';
-} finally {
-  button.disabled = false;
-}
-
-});
-        updateJourney();
-
-    loadBackendExperiences()
-      .then(() => updateJourney())
-      .catch(error => {
-        console.error('Không tải được trải nghiệm:', error);
-        byId('journeyMessage').textContent =
-          'Không thể tải danh sách trải nghiệm từ máy chủ.';
-      });
-      window.clearTimeout(suggestionTimer);
-      const result = await updateJourney();
-      if (!result || !result.items.length) {
-        byId('confirmMessage').textContent =
-          'Chưa thể lưu vì chưa có trải nghiệm phù hợp.';
+      const message = byId('confirmMessage');
+      const button = byId('confirmJourney');
+      if (!getAuthToken()) {
+        message.textContent = 'Vui lòng đăng nhập để lưu hành trình.';
         return;
       }
 
-      if (!localStorage.getItem('netviet_token')) {
-        byId('confirmMessage').textContent =
-          'Vui lòng đăng nhập trước khi lưu hành trình.';
+      window.clearTimeout(suggestionTimer);
+      const result = await updateJourney();
+      if (!result || !result.items.length) {
+        message.textContent = 'Chưa có trải nghiệm phù hợp để lưu.';
         return;
       }
 
       const criteria = getCriteria();
-      const destination = criteria.destination || criteria.region;
-      const button = byId('confirmJourney');
-      const payload = {
-        title: `Hành trình ${destination}`,
-        destination,
-        duration_label: result.days === 1 ? '1 ngày' : `${result.days} ngày`,
-        start_date: criteria.startDate,
-        end_date: criteria.endDate,
-        guests: criteria.travellers,
-        price_per_person: result.perPersonCost,
-        route_summary: result.items.map((item) => item.name).join(' → '),
-        status: 'planned',
-        stops: result.items.map((item, index) => ({
-          stop_order: index + 1,
-          stop_time: item.time,
-          title: item.name,
-          description: item.description,
-          stop_status: 'Đã lên lịch'
-        }))
-      };
+      if (!criteria.startDate || !criteria.endDate) {
+        message.textContent = 'Vui lòng chọn ngày bắt đầu và kết thúc.';
+        return;
+      }
+      if (result.items.some(item => !item.experienceId)) {
+        message.textContent = 'Có trải nghiệm chưa có ID hợp lệ từ hệ thống.';
+        return;
+      }
+
+      const firstItem = result.items[0];
+      const startDate = new Date(`${criteria.startDate}T00:00:00`);
+      const endDate = new Date(`${criteria.endDate}T00:00:00`);
+      const totalDays = Math.max(
+        1,
+        Math.round((endDate - startDate) / 86400000) + 1
+      );
+      const destination =
+        criteria.destination || firstItem.location || criteria.region;
 
       button.disabled = true;
+      message.textContent = 'Đang lưu hành trình...';
       try {
         const response = await apiRequest('/my-journeys', {
           method: 'POST',
-          body: JSON.stringify(payload)
+          body: JSON.stringify({
+            experience_id: firstItem.experienceId,
+            title: `Hành trình ${destination}`,
+            destination,
+            duration_label: `${totalDays} ngày ${totalDays - 1} đêm`,
+            start_date: criteria.startDate,
+            end_date: criteria.endDate,
+            guests: criteria.travellers,
+            price_per_person: result.perPersonCost,
+            route_summary: result.items.map(item => item.name).join(' → '),
+            status: 'planned',
+            stops: result.items.map((item, index) => ({
+              stop_order: index + 1,
+              stop_time: item.time,
+              title: item.name,
+              description: item.description || item.location || '',
+              stop_status: 'Đã lên lịch'
+            }))
+          })
         });
-        byId('confirmMessage').textContent =
-          `Đã lưu hành trình #${response.data.journey_id}.`;
+        message.textContent =
+          `Đã lưu hành trình thành công! Mã hành trình: ${response.data.journey_id}.`;
       } catch (error) {
-        byId('confirmMessage').textContent =
+        message.textContent =
           error.message || 'Không thể lưu hành trình.';
+      } finally {
         button.disabled = false;
       }
     });
-    updateJourney();
+    void updateJourney();
   }
 
   if (document.readyState === 'loading') {
