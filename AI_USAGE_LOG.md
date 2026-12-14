@@ -1388,3 +1388,48 @@ AI hỗ trợ xác định đúng hai nhóm bug, cô lập nguyên nhân gallery
 - Người chịu trách nhiệm xác minh: Huỳnh Khánh An
 - Kết quả kiểm tra: Đã đối chiếu báo cáo, HTML, JavaScript và CSS liên quan; chưa chạy test hoặc kiểm thử trình duyệt.
 - Minh chứng liên quan: `docs/TEST_REPORT.md`, `product-detail.html`, `js/app.js`, `js/product-detail.js`, `css/style.css`, ảnh minh chứng trong `images/test-evidence/experience details/`.
+
+---
+
+## Nhật ký sử dụng AI 27
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-14
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Tích hợp giao diện Hành Trình Giải Mã với API Puzzle hiện có, không thay đổi SQL.
+
+### 2. Prompt chính
+Thực hiện các thay đổi dựa trên cấu trúc hiện tại của dự án để tích hợp Puzzle.
+
+### 3. Kết quả nhận được
+- Thay logic chấm điểm/lưu tiến độ cục bộ trong `js/puzzle.js` bằng tải danh sách, tải thử thách và gửi đáp án qua API.
+- Cập nhật `puzzle.html` để chọn hành trình, hiển thị thử thách/tiến độ/phần thưởng theo dữ liệu API; nạp `js/api.js` trước `js/puzzle.js`. `js/api.js` giữ mã HTTP/mã lỗi có cấu trúc để giao diện tải lại tiến độ khi nhận submit trùng.
+- Cập nhật mô tả liên kết Puzzle tại `index.html`.
+- Giới hạn các API người dùng vào câu đố đang công khai; bổ sung kiểm thử cho các route liên quan.
+- Áp dụng FR-40: mỗi người dùng chỉ có một câu trả lời chính thức cho mỗi thử thách; backend từ chối câu trả lời lặp và xử lý xung đột submit đồng thời, còn giao diện thông báo rõ khi đáp án sai.
+- Không sửa SQL hoặc dữ liệu.
+
+### 4. Kiểm chứng
+- Phương pháp kiểm chứng: Chạy `node --check` trên JavaScript đã sửa; chạy `Backend/test/puzzle.test.js`, toàn bộ Backend test và `git -c core.whitespace=cr-at-eol diff --check`; kiểm tra giao diện trong trình duyệt khi chưa đăng nhập và bằng API mock.
+- Kết quả kiểm chứng: Kiểm tra cú pháp và diff thành công; Puzzle tests: 10 passed. Toàn bộ Backend tests: 174 passed, 1 failed, 1 skipped. Test thất bại ở `Backend/test/diary.test.js`: GET private diary image allows its owner and sets no-store response headers for a legacy URL (thực tế 404, mong đợi 200); test bỏ qua do môi trường không cho phép tạo symlink. Trình duyệt xác nhận phiên chưa đăng nhập hiển thị yêu cầu đăng nhập; API mock xác nhận trả lời sai ẩn nút gửi lại và thông báo chỉ có một lượt chính thức.
+- Nội dung chưa xác minh: Chưa chạy luồng với API/MySQL thật. Cần xác nhận schema database thực tế khớp với các bảng/cột mà `puzzleController.js` và `adminPuzzleController.js` sử dụng; `database/migration_vouchers.sql` hiện mô tả schema Puzzle cũ.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Luồng giao diện đã được nối với API theo cấu trúc hiện có; giới hạn một câu trả lời chính thức khớp tiêu chí FR-40. Kiểm thử unit không thay thế được xác nhận bằng database và booking thật. Cần người phụ trách kiểm tra điều kiện quyền truy cập, dữ liệu câu đố công khai và phần thưởng trên môi trường tích hợp.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Tích hợp API phía giao diện, tiến độ theo tài khoản, kiểm soát câu đố công khai và một câu trả lời chính thức cho mỗi thử thách theo FR-40.
+- Nội dung điều chỉnh: Chưa có quyết định bổ sung từ nhóm.
+- Nội dung loại bỏ: Không thay đổi SQL và không giữ logic chấm đáp án phía trình duyệt làm nguồn dữ liệu chính.
+- Trạng thái: Đã thực hiện theo yêu cầu; chờ người phụ trách xác minh tích hợp thật.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Cú pháp, Puzzle tests, trạng thái chưa đăng nhập và luồng trả lời sai qua API mock đã được kiểm tra; chưa xác minh API/MySQL thật.
+- Minh chứng liên quan: `puzzle.html`, `js/puzzle.js`, `Backend/controllers/puzzleController.js`, `Backend/test/puzzle.test.js`, `AI_USAGE_LOG.md`.

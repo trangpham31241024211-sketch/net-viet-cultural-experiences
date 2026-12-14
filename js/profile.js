@@ -435,6 +435,11 @@
     ------------------------------------------------------------ */
     const settingsForm = $("#settings-form");
     const settingsMessage = $("#settings-message");
+
+    settingsForm?.querySelector('[name="language"]')?.closest(".settings-row")?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="privacy-title"]')?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="danger-title"]')?.remove();
+
     const settingsControls = settingsForm ? $$("[name]", settingsForm) : [];
     const savedSettings = storage.get(KEYS.settings);
 
@@ -467,61 +472,337 @@
     });
 
     /* ------------------------------------------------------------
-       5. Journeys Filter & Pagination
+       5. Journeys Filter, Search, Sort, Pagination & Detail Link
     ------------------------------------------------------------ */
-    const journeyCards = $$(".journey-card[data-journey-status]");
+    const journeyListView = $("#journey-list-view");
+    const journeyDetailView = $("#journey-detail-view");
+    const journeyListEl = $("#journey-list");
     const journeyFilters = $$("[data-journey-filter]");
+    const journeySearchInput = $("#journey-search");
+    const journeySortSelect = $("#journey-sort");
     const journeyPagination = $("#journey-pagination");
     const journeyEmpty = $("#journey-empty");
+
+    const JOURNEY_STATUS_META = {
+        planned: { label: "Sắp diễn ra", badgeClass: "" },
+        ongoing: { label: "Đang trải nghiệm", badgeClass: "ongoing" },
+        completed: { label: "Đã hoàn thành", badgeClass: "completed" },
+        cancelled: { label: "Đã hủy", badgeClass: "cancelled" }
+    };
+
+    const journeysData = [
+        {
+            id: "01",
+            bookingCode: "NV-2026-0915",
+            productId: 2,
+            title: "Làng gốm Bát Tràng",
+            subtitle: "HÀ NỘI · 2 NGÀY 1 ĐÊM",
+            status: "planned",
+            dateRange: "16/11/2026 – 17/11/2026",
+            sortDate: "2026-11-16",
+            guests: 2,
+            pricePerPerson: 850000,
+            image: "images/pottery-main.jpg",
+            route: "Chợ gốm → Làm gốm thủ công → Ăn trưa tại Bát Tràng → Bảo tàng Bát Tràng",
+            stops: [
+                { title: "Khám phá chợ gốm Bát Tràng", state: "Đã lên lịch", desc: "Tham quan không gian làng nghề, tìm hiểu câu chuyện gốm truyền thống.", time: "08:30 – 10:00 · 16/11/2026", price: 0 },
+                { title: "Tự tay làm gốm thủ công", state: "Đã lên lịch", desc: "Thực hành xoay bàn gốm dưới sự hướng dẫn của nghệ nhân.", time: "10:00 – 12:00 · 16/11/2026", price: 350000 },
+                { title: "Thưởng thức ẩm thực Bát Tràng", state: "Đã lên lịch", desc: "Dùng bữa trưa với mâm cơm cổ truyền đặc trưng làng gốm.", time: "12:00 – 13:30 · 16/11/2026", price: 250000 },
+                { title: "Tham quan Bảo tàng Bát Tràng", state: "Đã lên lịch", desc: "Khám phá kiến trúc bàn xoay và không gian nghệ thuật đương đại.", time: "14:00 – 15:30 · 16/11/2026", price: 250000 }
+            ],
+            meetingPoint: "Cổng chợ gốm Bát Tràng, Gia Lâm, Hà Nội",
+            rating: "4.8 (94 đánh giá)",
+            intro: [
+                "Một ngày hóa thân thành nghệ nhân tại làng gốm cổ truyền Bát Tràng bên bờ sông Hồng, tự tay xoay bàn gốm và vẽ men lam.",
+                "Bạn sẽ được nghệ nhân hướng dẫn từng công đoạn từ chọn đất, tạo hình đến nung sản phẩm mang về."
+            ],
+            highlight: "Sản phẩm gốm tự tay làm sẽ được nung hoàn thiện và gửi tận nhà trong vòng 5–7 ngày.",
+            prep: [
+                { title: "Trang phục phù hợp", desc: "Nên mặc quần áo gọn gàng; xưởng có sẵn tạp dề bảo hộ." },
+                { title: "Di chuyển & điểm hẹn", desc: "Có chỗ gửi xe máy và ô tô ngay gần cổng chợ gốm." },
+                { title: "Chính sách đổi / hủy", desc: "Hỗ trợ dời lịch miễn phí trước 48 giờ." }
+            ],
+            contact: {
+                guide: "Nghệ nhân Nguyễn Văn Hưng",
+                phone: "0912 345 678",
+                email: "battrang@netviet.vn",
+                address: "Xóm 3, Giang Cao, Bát Tràng, Hà Nội"
+            }
+        },
+        {
+            id: "02",
+            bookingCode: "NV-2026-0704",
+            productId: 20,
+            title: "Khám phá Sa Pa",
+            subtitle: "LÀO CAI · 3 NGÀY 2 ĐÊM",
+            status: "completed",
+            dateRange: "20/10/2026 – 22/10/2026",
+            sortDate: "2026-10-20",
+            guests: 2,
+            pricePerPerson: 3200000,
+            image: "images/amthucsapa-5.jpg",
+            route: "Ruộng bậc thang Lao Chải → Bản Tả Van → Homestay bản địa → Bản Cát Cát",
+            stops: [
+                { title: "Ngắm ruộng bậc thang Lao Chải", state: "Đã hoàn thành", desc: "Tìm hiểu văn hóa người H'Mông giữa thung lũng Mường Hoa.", time: "08:00 – 11:00 · 20/10/2026", price: 450000 },
+                { title: "Ghé thăm bản Tả Van", state: "Đã hoàn thành", desc: "Gặp gỡ gia đình bản địa và tìm hiểu nghề dệt lanh.", time: "11:00 – 14:30 · 20/10/2026", price: 350000 },
+                { title: "Nghỉ dưỡng tại homestay bản địa", state: "Đã hoàn thành", desc: "Trải nghiệm không gian nhà gỗ giữa thung lũng mây.", time: "15:00 – 08:00 hôm sau · 20/10/2026", price: 1850000 },
+                { title: "Khám phá bản Cát Cát", state: "Đã hoàn thành", desc: "Tìm hiểu nghề thủ công chạm bạc và nhuộm chàm.", time: "09:00 – 12:00 · 22/10/2026", price: 550000 }
+            ],
+            meetingPoint: "Nhà thờ Đá Sa Pa, Lào Cai",
+            rating: "4.9 (156 đánh giá)",
+            intro: [
+                "Hành trình 3 ngày 2 đêm khám phá bản làng Lao Chải – Tả Van, tìm hiểu nghề dệt lanh nhuộm chàm của người H'Mông đen."
+            ],
+            highlight: "Trải nghiệm nghỉ homestay view thung lũng Mường Hoa và bữa tối bên bếp lửa.",
+            prep: [
+                { title: "Trang phục phù hợp", desc: "Giày trekking có độ bám tốt và áo ấm chống gió." },
+                { title: "Chính sách đổi / hủy", desc: "Đổi lịch trước 72 giờ để đảm bảo sắp xếp homestay." }
+            ],
+            contact: {
+                guide: "Giàng A Páo",
+                phone: "0988 222 333",
+                email: "sapa@netviet.vn",
+                address: "Thôn Tả Van Giáy, Sa Pa, Lào Cai"
+            }
+        },
+        {
+            id: "03",
+            bookingCode: "NV-2026-0799",
+            productId: 5,
+            title: "Khám phá ẩm thực Huế",
+            subtitle: "THỪA THIÊN HUẾ · 1 NGÀY",
+            status: "cancelled",
+            dateRange: "05/11/2026",
+            sortDate: "2026-11-05",
+            guests: 2,
+            pricePerPerson: 650000,
+            image: "images/nauanhue-4.jpg",
+            route: "Chợ Đông Ba → Lớp học nấu món Huế → Ẩm thực cung đình Huế",
+            stops: [
+                { title: "Khám phá chợ Đông Ba", state: "Đã hủy", desc: "Chọn nguyên liệu và tìm hiểu gia vị địa phương.", time: "08:00 – 10:00 · 05/11/2026", price: 150000 },
+                { title: "Lớp học nấu món Huế", state: "Đã hủy", desc: "Tự tay chế biến bánh bèo, bánh nậm và bún bò Huế.", time: "10:00 – 12:30 · 05/11/2026", price: 250000 },
+                { title: "Thưởng thức ẩm thực cung đình Huế", state: "Đã hủy", desc: "Khép lại hành trình vị giác trong không gian nhã nhạc.", time: "13:00 – 15:00 · 05/11/2026", price: 250000 }
+            ],
+            meetingPoint: "Bến Tòa Khâm, TP. Huế",
+            rating: "4.7 (62 đánh giá)",
+            intro: [
+                "Khám phá tinh hoa ẩm thực cung đình Huế từ khâu chọn nguyên liệu tại chợ Đông Ba đến chế biến và thưởng thức."
+            ],
+            highlight: "Đơn đặt chỗ đã được hủy theo yêu cầu và hoàn tiền về phương thức thanh toán ban đầu.",
+            prep: [
+                { title: "Trạng thái đơn", desc: "Đơn đã hủy; bạn có thể đặt lại bất cứ lúc nào." }
+            ],
+            contact: {
+                guide: "Lê Thị Minh Tâm",
+                phone: "0905 777 888",
+                email: "hue@netviet.vn",
+                address: "24 Lê Lợi, TP. Huế"
+            }
+        }
+    ];
+
     const PAGE_SIZE = 2;
+
+    const JOURNEY_STATUS_LABELS = {
+        planned: "Sắp diễn ra",
+        ongoing: "Đang trải nghiệm",
+        completed: "Đã hoàn thành"
+    };
+    const JOURNEY_FILTER_LABELS = {
+        all: "Tất cả",
+        ...JOURNEY_STATUS_LABELS
+    };
+
     let journeyFilter = "all";
+    let journeySearch = "";
+    let journeySort = "newest";
     let journeyPage = 1;
 
-    const renderJourneys = () => {
-        const matches = journeyCards.filter(
-            (card) => journeyFilter === "all" || card.dataset.journeyStatus === journeyFilter
-        );
-        const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
-        journeyPage = Math.min(journeyPage, pageCount);
-        const start = (journeyPage - 1) * PAGE_SIZE;
+    const escapeJourneyHtml = (value) =>
+        String(value ?? "").replace(/[&<>"']/g, (char) => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        })[char]);
 
-        journeyCards.forEach((card) => {
-            const idx = matches.indexOf(card);
-            card.hidden = idx < 0 || idx < start || idx >= start + PAGE_SIZE;
+    const formatJourneyDate = (value) => {
+        if (!value) return "Chưa chọn";
+        const date = new Date(`${value}T00:00:00`);
+        return Number.isNaN(date.getTime())
+            ? value
+            : date.toLocaleDateString("vi-VN");
+    };
+
+    const renderJourneyCard = (journey, index) => {
+        const status = Object.prototype.hasOwnProperty.call(
+            JOURNEY_STATUS_LABELS,
+            journey.status
+        ) ? journey.status : "planned";
+
+        const stops = Array.isArray(journey.stops) ? journey.stops : [];
+        const route = journey.route_summary ||
+            stops.map((stop) => stop.title).filter(Boolean).join(" → ");
+
+        const stopsHtml = stops.map((stop, stopIndex) => `
+        <div class="stop-row">
+            <span class="stop-index">
+                ${String(stop.stop_order || stopIndex + 1).padStart(2, "0")}
+            </span>
+            <div>
+                <strong>${escapeJourneyHtml(stop.title || "Điểm dừng")}</strong>
+                <small>${escapeJourneyHtml(
+            [stop.stop_time, stop.description].filter(Boolean).join(" · ")
+        )}</small>
+            </div>
+            <span class="stop-state">
+                ${escapeJourneyHtml(stop.stop_status || "Đã lên lịch")}
+            </span>
+        </div>
+    `).join("");
+
+        return `
+        <article class="journey-card" data-journey-status="${status}">
+            <div class="journey-card-header">
+                <div class="journey-title-wrap">
+                    <span class="journey-number">
+                        ${String((journeyPage - 1) * PAGE_SIZE + index + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                        <h3>${escapeJourneyHtml(journey.title)}</h3>
+                        <p>${escapeJourneyHtml(journey.destination)} ·
+                           ${escapeJourneyHtml(journey.duration_label)}</p>
+                    </div>
+                </div>
+                <span class="status-badge ${status}">
+                    ${JOURNEY_STATUS_LABELS[status]}
+                </span>
+            </div>
+            <div class="journey-card-body">
+                <div class="journey-facts">
+                    <span class="fact-item">
+                        ${formatJourneyDate(journey.start_date)} –
+                        ${formatJourneyDate(journey.end_date)}
+                    </span>
+                    <span class="fact-item">${Number(journey.guests) || 0} người</span>
+                    <span class="fact-item">
+                        ${Number(journey.price_per_person || 0).toLocaleString("vi-VN")}đ/người
+                    </span>
+                </div>
+                <div class="journey-route">
+                    <strong>Lộ trình:</strong> ${escapeJourneyHtml(route || "Chưa có điểm dừng")}
+                </div>
+                <div class="stop-list">${stopsHtml}</div>
+                <div class="journey-card-footer">
+                    <small>Mã hành trình: #${Number(journey.journey_id)}</small>
+                </div>
+            </div>
+        </article>
+    `;
+    };
+
+    const updateJourneyFilterLabels = (counts = {}) => {
+        journeyFilters.forEach((button) => {
+            const filter = button.dataset.journeyFilter;
+            button.textContent =
+                `${JOURNEY_FILTER_LABELS[filter] || filter} (${Number(counts[filter]) || 0})`;
         });
+    };
 
-        if (journeyEmpty) journeyEmpty.hidden = matches.length > 0;
+    const renderJourneyPagination = (page, totalPages) => {
         if (!journeyPagination) return;
 
-        journeyPagination.hidden = matches.length <= PAGE_SIZE;
+        journeyPagination.hidden = totalPages <= 1;
         journeyPagination.innerHTML = [
-            `<button type="button" data-journey-page="${journeyPage - 1}" aria-label="Trang trước" ${journeyPage === 1 ? "disabled" : ""}>‹</button>`,
-            ...Array.from({ length: pageCount }, (_, i) => {
-                const p = i + 1;
-                return `<button type="button" data-journey-page="${p}" ${p === journeyPage ? 'aria-current="page"' : ""}>${p}</button>`;
+            `<button type="button" data-journey-page="${page - 1}"
+            aria-label="Trang trước" ${page <= 1 ? "disabled" : ""}>‹</button>`,
+            ...Array.from({ length: totalPages }, (_, index) => {
+                const number = index + 1;
+                return `<button type="button" data-journey-page="${number}"
+                ${number === page ? 'aria-current="page"' : ""}>${number}</button>`;
             }),
-            `<button type="button" data-journey-page="${journeyPage + 1}" aria-label="Trang tiếp theo" ${journeyPage === pageCount ? "disabled" : ""}>›</button>`
+            `<button type="button" data-journey-page="${page + 1}"
+            aria-label="Trang tiếp theo" ${page >= totalPages ? "disabled" : ""}>›</button>`
         ].join("");
     };
 
-    journeyFilters.forEach((btn) => {
-        btn.addEventListener("click", () => {
-            journeyFilter = btn.dataset.journeyFilter;
-            journeyPage = 1;
-            journeyFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
-            renderJourneys();
+    const loadJourneys = async () => {
+        if (!journeyList || !journeyEmpty) return;
+
+        if (!localStorage.getItem("netviet_token")) {
+            journeyList.replaceChildren();
+            journeyEmpty.textContent = "Vui lòng đăng nhập để xem hành trình đã lưu.";
+            journeyEmpty.hidden = false;
+            if (journeyPagination) journeyPagination.hidden = true;
+            return;
+        }
+
+        journeyList.textContent = "Đang tải hành trình…";
+        journeyEmpty.hidden = true;
+
+        const query = new URLSearchParams({
+            status: journeyFilter,
+            page: String(journeyPage),
+            limit: String(PAGE_SIZE)
         });
+
+        try {
+            const response = await apiRequest(`/my-journeys?${query.toString()}`);
+            const data = response?.data;
+
+            if (!Array.isArray(data?.items) || !data?.pagination) {
+                throw new Error("Dữ liệu hành trình trả về không hợp lệ.");
+            }
+
+            updateJourneyFilterLabels(data.counts);
+            journeyPage = Number(data.pagination.page) || 1;
+
+            journeyList.innerHTML = data.items
+                .map(renderJourneyCard)
+                .join("");
+
+            journeyEmpty.textContent = "Chưa có hành trình ở trạng thái này.";
+            journeyEmpty.hidden = data.items.length > 0;
+
+            renderJourneyPagination(
+                journeyPage,
+                Number(data.pagination.total_pages) || 1
+            );
+        } catch (error) {
+            journeyList.replaceChildren();
+            journeyEmpty.textContent =
+                `Không tải được hành trình: ${error.message}`;
+            journeyEmpty.hidden = false;
+            if (journeyPagination) journeyPagination.hidden = true;
+        }
+    };
+
+    journeyFilters.forEach((button) => {
+        button.addEventListener("click", () => {
+            journeyFilter = button.dataset.journeyFilter || "all";
+            journeyPage = 1;
+
+            journeyFilters.forEach((filterButton) => {
+                filterButton.setAttribute(
+                    "aria-pressed",
+                    String(filterButton === button)
+                );
+            });
+
+            loadJourneys();
+        });
+
+    journeyPagination?.addEventListener("click", (event) => {
+        const button = event.target.closest("button[data-journey-page]");
+        if (!button || button.disabled) return;
+
+        journeyPage = Number(button.dataset.journeyPage) || 1;
+        loadJourneys();
+        journeyListEl?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
-    journeyPagination?.addEventListener("click", (e) => {
-        const btn = e.target.closest("button[data-journey-page]");
-        if (!btn || btn.disabled) return;
-        journeyPage = Number(btn.dataset.journeyPage);
-        renderJourneys();
-        $("#journey-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    });
-
-    renderJourneys();
+    loadJourneys();
 
     /* ------------------------------------------------------------
        6. Experiences (đồng bộ với js/products.js + fallback an toàn)
@@ -539,9 +820,9 @@
     const FILTER_LABELS = { all: "Tất cả", ...STATUS_LABELS };
 
     const fallbackCatalog = [
-        { id: 2, name: "Trải nghiệm làm gốm Bát Tràng", price: 850000, location: "Gia Lâm, Hà Nội", categoryName: "Làng nghề", duration: "1 ngày", image: "images/bat-trang.jpg" },
-        { id: 7, name: "Khám phá văn hóa Sa Pa", price: 3200000, location: "Sa Pa, Lào Cai", categoryName: "Di sản", duration: "3 ngày 2 đêm", image: "images/sapa.jpg" },
-        { id: 5, name: "Ẩm thực cung đình Huế", price: 650000, location: "TP. Huế", categoryName: "Ẩm thực", duration: "Nửa ngày", image: "images/hue-food.jpg" }
+        { id: 2, name: "Tự tay làm gốm ở Bát Tràng", price: 250000, location: "Gia Lâm, Hà Nội", categoryName: "Làng nghề", duration: "2,5 giờ", image: "images/pottery-main.jpg" },
+        { id: 20, name: "Khám phá ẩm thực vùng cao tại Sapa", price: 500000, location: "Thị trấn Sa Pa", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/amthucsapa-5.jpg" },
+        { id: 5, name: "Vào bếp cùng người Huế", price: 420000, location: "Huế", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/nauanhue-4.jpg" }
     ];
 
     const catalog = (typeof products !== "undefined" && Array.isArray(products))
@@ -551,6 +832,18 @@
     
     (async () => {
         if (!experienceList) return;
+    const bookings = [
+        { productId: 2, status: "upcoming", date: "30/11/2026", guests: 2 },
+        { productId: 20, status: "completed", date: "20/10/2026", guests: 2 },
+        { productId: 5, status: "cancelled", date: "05/11/2026", guests: 2 }
+    ];
+
+    const createEl = (tag, className, text) => {
+        const el = document.createElement(tag);
+        if (className) el.className = className;
+        if (text !== undefined) el.textContent = text;
+        return el;
+    };
 
         experienceList.textContent = "Đang tải trải nghiệm...";
 
@@ -670,6 +963,39 @@
                     ).length;
 
                 btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
+            const actions = createEl("div", "experience-actions");
+            const linkedJourney = journeysData.find(
+                (journey) => journey.productId === record.productId
+            );
+
+            const detailLink = createEl("button", "secondary-button", "Xem chi tiết");
+            detailLink.type = "button";
+
+            detailLink.addEventListener("click", () => {
+                if (!linkedJourney) return;
+                activateTab("journeys");
+                openJourneyDetail(linkedJourney.id);
+            });
+            let actionBtn = null;
+
+            if (record.status === "upcoming") {
+                actionBtn = createEl("button", "quiet-button", "Hủy đặt chỗ");
+                actionBtn.type = "button";
+                actionBtn.dataset.experienceAction = "upcoming";
+                actionBtn.dataset.experienceName = product.name;
+            } else if (record.status === "completed" && linkedJourney) {
+                actionBtn = createEl("a", "quiet-button", "Đánh giá");
+                actionBtn.href =
+                    `review.html?id=${encodeURIComponent(product.id)}`
+                    + `&booking=${encodeURIComponent(linkedJourney.bookingCode)}`;
+            }
+
+            actions.append(detailLink);
+            if (actionBtn) actions.append(actionBtn);
+            info.append(topGroup, actions);
+            card.append(photo, info);
+            fragment.append(card);
+        });
 
                 btn.addEventListener("click", () => {
                     let visible = 0;
@@ -717,7 +1043,8 @@
             showToast(`Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho trải nghiệm "${name}".`);
         }
     });
-        /* ------------------------------------------------------------
+
+    /* ------------------------------------------------------------
        6b. Vouchers
     ------------------------------------------------------------ */
     const voucherList = $("#voucher-list");
@@ -845,7 +1172,7 @@
             footer.append(createEl("span", "", v.dateText));
 
             if (v.status === "available") {
-                const useLink = createEl("a", "secondary-button", "Sử dụng ngay →");
+                const useLink = createEl("a", "primary-button", "Sử dụng ngay →");
                 useLink.href = `products.html?voucher=${encodeURIComponent(v.code)}`;
                 footer.append(useLink);
             } else {
@@ -874,40 +1201,207 @@
         const copyBtn = e.target.closest("[data-copy-voucher]");
         if (!copyBtn) return;
         const code = copyBtn.dataset.copyVoucher;
-        navigator.clipboard?.writeText(code).catch(() => {});
+        navigator.clipboard?.writeText(code).catch(() => { });
         showToast(`Đã sao chép mã ưu đãi "${code}".`);
     });
 
     updateVoucherCounts();
     renderVouchers();
+    /* ------------------------------------------------------------
+       6c. Favorites (Trải nghiệm yêu thích)
+    ------------------------------------------------------------ */
+    const FAVORITES_KEY = "netviet_favorite_experiences";
+    const DEFAULT_FAVORITES = [
+        {
+            id: 2,
+            title: "Làng gốm Bát Tràng",
+            location: "Bát Tràng, Hà Nội",
+            duration: "3 giờ",
+            price: 350000,
+            desc: "Khám phá làng gốm lâu đời, tự tay làm gốm và tìm hiểu nét đẹp nghề thủ công truyền thống.",
+            image: "images/pottery-main.jpg"
+        },
+        {
+            id: 4,
+            title: "Khám phá Sapa",
+            location: "Sapa, Lào Cai",
+            duration: "4 giờ",
+            price: 1200000,
+            desc: "Chiêm ngưỡng ruộng bậc thang, khám phá bản làng và đời sống văn hóa vùng cao.",
+            image: "images/about-landscape.jpg"
+        },
+        {
+            id: 7,
+            title: "Khám phá ẩm thực Huế",
+            location: "Thuận Hóa, Huế",
+            duration: "2 giờ",
+            price: 320000,
+            desc: "Khám phá hương vị cố đô, tự tay chế biến món Huế và tìm hiểu tinh hoa ẩm thực truyền thống.",
+            image: "images/related-1.jpg"
+        }
+    ];
+
+    const favoritesList = $("#favorites-list");
+    const favoritesEmpty = $("#favorites-empty");
+    const favoritesCountLabel = $("#favorites-count-label");
+    const favoritesTabBadge = $("#favorites-tab-count");
+
+    let favoriteItems = storage.get(FAVORITES_KEY);
+    if (!Array.isArray(favoriteItems)) {
+        favoriteItems = DEFAULT_FAVORITES.slice();
+    }
+
+    const renderFavorites = () => {
+        if (!favoritesList) return;
+        if (favoritesTabBadge) favoritesTabBadge.textContent = String(favoriteItems.length);
+        if (favoritesCountLabel) favoritesCountLabel.textContent = `${favoriteItems.length} trải nghiệm đã lưu`;
+
+        if (!favoriteItems.length) {
+            favoritesList.replaceChildren();
+            if (favoritesEmpty) favoritesEmpty.hidden = false;
+            return;
+        }
+
+        if (favoritesEmpty) favoritesEmpty.hidden = true;
+        const fragment = document.createDocumentFragment();
+
+        favoriteItems.forEach((item) => {
+            const card = createEl("article", "experience-card");
+            card.dataset.favoriteId = String(item.id);
+
+            const photo = createEl("div", "experience-photo");
+            const img = createEl("img");
+            img.src = item.image;
+            img.alt = item.title;
+            img.loading = "lazy";
+            img.addEventListener("error", () => {
+                img.src = "images/pottery-main.jpg";
+            }, { once: true });
+            photo.append(img);
+
+            const info = createEl("div", "experience-info");
+            const topGroup = createEl("div");
+
+            const topline = createEl("div", "experience-topline");
+            const removeBtn = createEl("button", "favorite-toggle-btn");
+            removeBtn.type = "button";
+            removeBtn.dataset.removeFavorite = String(item.id);
+            removeBtn.setAttribute("aria-label", `Bỏ ${item.title} khỏi danh sách yêu thích`);
+            removeBtn.title = "Bỏ yêu thích";
+            removeBtn.append(createSvgIcon('<path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/>'));
+
+            topline.append(createEl("h3", "", item.title), removeBtn);
+
+            const meta = createEl("div", "experience-meta");
+            meta.append(
+                createEl("span", "", `📍 ${item.location}`),
+                createEl("span", "", `🕒 Thời lượng: ${item.duration}`),
+                createEl("span", "experience-price", `🏷️ ${Number(item.price || 0).toLocaleString("vi-VN")}đ/người`)
+            );
+
+            const desc = createEl("p", "experience-desc", item.desc);
+            topGroup.append(topline, meta, desc);
+
+            const actions = createEl("div", "experience-actions");
+            const detailLink = createEl("a", "primary-button", "Xem chi tiết");
+            detailLink.href = `product-detail.html?id=${encodeURIComponent(item.id)}`;
+
+            const bookBtn = createEl("button", "secondary-button", "Đặt trải nghiệm");
+            bookBtn.type = "button";
+            bookBtn.dataset.bookFavorite = String(item.id);
+
+            actions.append(detailLink, bookBtn);
+            info.append(topGroup, actions);
+            card.append(photo, info);
+            fragment.append(card);
+        });
+
+        favoritesList.replaceChildren(fragment);
+    };
+
+    favoritesList?.addEventListener("click", (e) => {
+        const removeBtn = e.target.closest("[data-remove-favorite]");
+        if (removeBtn) {
+            const id = Number(removeBtn.dataset.removeFavorite);
+            favoriteItems = favoriteItems.filter((item) => Number(item.id) !== id);
+            storage.set(FAVORITES_KEY, favoriteItems);
+            renderFavorites();
+            showToast("Đã xóa khỏi trải nghiệm yêu thích.");
+            return;
+        }
+
+        const bookBtn = e.target.closest("[data-book-favorite]");
+        if (bookBtn) {
+            const currentCart = storage.get(KEYS.cart);
+            const nextCart = Array.isArray(currentCart) ? currentCart.slice() : [];
+            const id = Number(bookBtn.dataset.bookFavorite);
+            const existing = nextCart.find((c) => Number(c?.id) === id);
+            if (existing) {
+                existing.quantity = (Number(existing.quantity) || 1) + 1;
+            } else {
+                nextCart.push({ id, quantity: 1 });
+            }
+            storage.set(KEYS.cart, nextCart);
+            updateCartBadge();
+            showToast("Đã thêm trải nghiệm vào giỏ đặt chỗ.");
+        }
+    });
+
+    renderFavorites();
 
     /* ------------------------------------------------------------
        7. Account Actions & Cart Badge
     ------------------------------------------------------------ */
+    const passwordPanel = $("[data-password-panel]");
+    const passwordForm = $("[data-password-form]");
+    const passwordMessage = $("[data-password-message]");
+    const passwordSubmit = passwordForm?.querySelector('button[type="submit"]');
+
     $("[data-password]")?.addEventListener("click", () => {
-        showToast("Tính năng đổi mật khẩu sẽ mở khi kết nối hệ thống xác thực.");
+        if (!passwordPanel) return;
+        passwordPanel.hidden = false;
+        passwordMessage.textContent = "";
+        $("#current-password", passwordForm)?.focus();
     });
 
-    $("[data-view-privacy]")?.addEventListener("click", () => {
-        const current = storage.get(KEYS.settings);
-        const summary = current
-            ? `Hồ sơ công khai: ${current.publicProfile ? "Bật" : "Tắt"} · Chia sẻ hành trình: ${current.shareJourneys ? "Bật" : "Tắt"}`
-            : "Đang sử dụng thiết lập quyền riêng tư mặc định.";
-        showToast(summary);
+    $("[data-password-cancel]")?.addEventListener("click", () => {
+        passwordForm.reset();
+        passwordMessage.textContent = "";
+        passwordPanel.hidden = true;
     });
 
-    $("[data-delete-account]")?.addEventListener("click", () => {
-        openModal({
-            title: "Yêu cầu xóa tài khoản",
-            description: "Thao tác này sẽ xóa thông tin hồ sơ và cài đặt đã lưu trên thiết bị hiện tại. Bạn có chắc chắn muốn tiếp tục?",
-            confirmLabel: "Xóa dữ liệu",
-            onConfirm: () => {
-                storage.remove(KEYS.profile);
-                storage.remove(KEYS.settings);
-                storage.remove(KEYS.avatar);
-                showToast("Đã xóa dữ liệu tài khoản cục bộ trên thiết bị này.");
-            }
-        });
+    passwordForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(passwordForm);
+        const currentPassword = String(formData.get("current_password") || "");
+        const newPassword = String(formData.get("new_password") || "");
+        const confirmPassword = String(formData.get("confirm_password") || "");
+
+        if (newPassword !== confirmPassword) {
+            passwordMessage.textContent = "Mật khẩu nhập lại không khớp.";
+            return;
+        }
+
+        passwordSubmit.disabled = true;
+        passwordMessage.textContent = "Đang cập nhật mật khẩu…";
+
+        try {
+            const result = await apiRequest("/auth/change-password", {
+                method: "POST",
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            });
+
+            passwordForm.reset();
+            passwordMessage.textContent = result.message || "Đổi mật khẩu thành công.";
+        } catch (error) {
+            passwordMessage.textContent = error.message || "Không thể đổi mật khẩu.";
+        } finally {
+            passwordSubmit.disabled = false;
+        }
     });
 
     $("[data-signout]")?.addEventListener("click", () => {
@@ -915,7 +1409,11 @@
             title: "Đăng xuất khỏi Nét Việt?",
             description: "Bạn sẽ kết thúc phiên truy cập hiện tại trên trình duyệt này.",
             confirmLabel: "Đăng xuất",
-            onConfirm: () => showToast("Đã đăng xuất phiên làm việc hiện tại.")
+                        onConfirm: () => {
+                localStorage.removeItem("netviet_token");
+                localStorage.removeItem("netviet_user");
+                window.location.replace("account.html");
+            }
         });
     });
 
