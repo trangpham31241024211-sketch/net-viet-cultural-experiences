@@ -136,7 +136,12 @@ function createAdminReviewController(dependencies = {}) {
          SUM(CASE WHEN moderation_status = 'hidden' THEN 1 ELSE 0 END) AS hidden_count,
          SUM(CASE WHEN moderation_status = 'flagged' THEN 1 ELSE 0 END) AS flagged_count,
          SUM(CASE WHEN moderation_status = 'rejected' THEN 1 ELSE 0 END) AS rejected_count,
-         ROUND(AVG(CASE WHEN moderation_status = 'visible' THEN rating END), 1) AS visible_avg_rating
+         ROUND(AVG(CASE WHEN moderation_status = 'visible' THEN rating END), 1) AS visible_avg_rating,
+         SUM(CASE WHEN moderation_status = 'visible' AND rating = 1 THEN 1 ELSE 0 END) AS visible_rating_1,
+         SUM(CASE WHEN moderation_status = 'visible' AND rating = 2 THEN 1 ELSE 0 END) AS visible_rating_2,
+         SUM(CASE WHEN moderation_status = 'visible' AND rating = 3 THEN 1 ELSE 0 END) AS visible_rating_3,
+         SUM(CASE WHEN moderation_status = 'visible' AND rating = 4 THEN 1 ELSE 0 END) AS visible_rating_4,
+         SUM(CASE WHEN moderation_status = 'visible' AND rating = 5 THEN 1 ELSE 0 END) AS visible_rating_5
        FROM reviews`
      );
      const kpiRaw = kpiRows[0] || {};
@@ -223,7 +228,16 @@ function createAdminReviewController(dependencies = {}) {
          visible: counts.visible,
          hidden: counts.hidden,
          flagged_or_rejected: counts.flagged + counts.rejected,
-         average_rating: kpiRaw.visible_avg_rating !== null ? Number(kpiRaw.visible_avg_rating) : null
+         average_rating: kpiRaw.visible_avg_rating !== null && kpiRaw.visible_avg_rating !== undefined
+           ? Number(kpiRaw.visible_avg_rating)
+           : null,
+         rating_distribution: {
+           1: Number(kpiRaw.visible_rating_1 || 0),
+           2: Number(kpiRaw.visible_rating_2 || 0),
+           3: Number(kpiRaw.visible_rating_3 || 0),
+           4: Number(kpiRaw.visible_rating_4 || 0),
+           5: Number(kpiRaw.visible_rating_5 || 0)
+         }
        },
        counts,
        pagination: {

@@ -634,11 +634,11 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
       document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
     }
     if (sectionKey === 'experiences') renderExperienceManager();
-    if (sectionKey === 'schedules') renderSchedulesManager();
+    if (sectionKey === 'schedules') loadAdminSchedules();
     if (sectionKey === 'bookings') renderBookingsManager();
     if (sectionKey === 'payments') renderPaymentsManager();
     if (sectionKey === 'contents') contents.loadAdminContents();
-    if (sectionKey === 'vouchers') renderVouchersManager();
+    voucherNavigation(sectionKey);
     if (sectionKey === 'reviews') renderReviewsManager();
 if (sectionKey === 'quizzes') renderQuizzesManager();
     document.getElementById('ad-sidebar').classList.remove('open');
@@ -933,29 +933,39 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     }
   });
   /* ===== QUẢN LÝ LỊCH & SỨC CHỨA ===== */
-  const SCHED_ADMIN_KEY = 'netviet_admin_schedules_v1';
-  const DEFAULT_SCHED_SHIFTS = [
-    { id: 1, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-01', start: '08:30', end: '12:00', capacity: 15, booked: 8, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 2, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-01', start: '14:00', end: '15:30', capacity: 15, booked: 13, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
-    { id: 3, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-02', start: '08:00', end: '10:00', capacity: 15, booked: 6, status: 'open', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 4, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-02', start: '15:00', end: '17:30', capacity: 15, booked: 15, status: 'full', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 5, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-03', start: '08:00', end: '10:30', capacity: 15, booked: 9, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 6, expId: 5, name: 'Vào bếp cùng người Huế', category: 'Ẩm thực', location: 'Huế', date: '2026-12-03', start: '14:00', end: '17:00', capacity: 15, booked: 13, status: 'almost_full', durationText: '3 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 7, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-04', start: '08:30', end: '10:30', capacity: 15, booked: 14, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
-    { id: 8, expId: 4, name: 'Ngắm bình minh trên vịnh Hạ Long', category: 'Thiên nhiên', location: 'Quảng Ninh', date: '2026-12-05', start: '06:00', end: '09:00', capacity: 15, booked: 10, status: 'open', durationText: '4 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 9, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-05', start: '08:00', end: '10:00', capacity: 15, booked: 15, status: 'full', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 10, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-06', start: '08:00', end: '10:30', capacity: 15, booked: 5, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 11, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-07', start: '14:00', end: '16:00', capacity: 15, booked: 0, status: 'closed', durationText: '2 giờ', note: 'Tổ chức hằng ngày' }
-  ];
-  let adminShifts = (() => {
+  let adminShifts = [];
+  const showScheduleError = (elementId, message = '') => {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    element.textContent = message;
+    element.hidden = !message;
+  };
+  async function loadAdminSchedules() {
+    showScheduleError('sched-api-error');
     try {
-      const saved = JSON.parse(localStorage.getItem(SCHED_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return DEFAULT_SCHED_SHIFTS.map(s => ({ ...s }));
-  })();
-  function saveAdminShifts() {
-    try { localStorage.setItem(SCHED_ADMIN_KEY, JSON.stringify(adminShifts)); } catch (e) { }
+      const result = await apiRequest('/admin/schedules?month=all&status=all&tab=all&limit=50');
+      const rows = Array.isArray(result?.data?.calendar_shifts) ? result.data.calendar_shifts : [];
+      adminShifts = rows.map(row => ({
+        id: Number(row.shift_id),
+        expId: Number(row.experience_id),
+        name: row.experience_name || 'Trải nghiệm',
+        category: row.category_name || '',
+        location: row.location || '',
+        date: String(row.shift_date || '').slice(0, 10),
+        start: String(row.start_time || '').slice(0, 5),
+        end: String(row.end_time || '').slice(0, 5),
+        capacity: Number(row.max_capacity) || 0,
+        booked: Number(row.booked_guests) || 0,
+        status: row.status || 'open',
+        durationText: row.duration_text || '',
+        note: row.note || ''
+      }));
+      renderSchedulesManager();
+    } catch (error) {
+      adminShifts = [];
+      renderSchedulesManager();
+      showScheduleError('sched-api-error', error.message || 'Không thể tải lịch tổ chức từ máy chủ.');
+    }
   }
   const SCHED_STATUS_META = {
     open: { label: 'Đang mở', cls: 'ok' },
@@ -1135,25 +1145,39 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     document.getElementById('sched-edit-end').value = s.end;
     document.getElementById('sched-edit-cap').value = s.capacity;
     document.getElementById('sched-edit-booked').value = s.booked;
-    document.getElementById('sched-edit-status').value = s.status;
+    document.getElementById('sched-edit-status').value = s.status === 'closed' ? 'closed' : 'open';
+    showScheduleError('sched-edit-error');
     document.getElementById('sched-edit-modal').hidden = false;
   });
   ['btn-close-sched-modal', 'btn-cancel-sched-modal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => { document.getElementById('sched-edit-modal').hidden = true; });
   });
-  document.getElementById('sched-edit-form')?.addEventListener('submit', e => {
+  document.getElementById('sched-edit-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const s = adminShifts.find(x => x.id === Number(document.getElementById('sched-edit-id').value));
-    if (!s) return;
-    s.date = document.getElementById('sched-edit-date').value;
-    s.start = document.getElementById('sched-edit-start').value;
-    s.end = document.getElementById('sched-edit-end').value;
-    s.capacity = Math.max(1, Number(document.getElementById('sched-edit-cap').value));
-    s.booked = Math.min(s.capacity, Math.max(0, Number(document.getElementById('sched-edit-booked').value)));
-    s.status = document.getElementById('sched-edit-status').value;
-    saveAdminShifts();
-    document.getElementById('sched-edit-modal').hidden = true;
-    renderSchedulesManager();
+    const shiftId = Number(document.getElementById('sched-edit-id').value);
+    const form = e.currentTarget;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const payload = {
+      shift_date: document.getElementById('sched-edit-date').value,
+      start_time: document.getElementById('sched-edit-start').value,
+      end_time: document.getElementById('sched-edit-end').value,
+      max_capacity: Number(document.getElementById('sched-edit-cap').value),
+      status: document.getElementById('sched-edit-status').value
+    };
+    showScheduleError('sched-edit-error');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      await apiRequest(`/admin/schedules/shifts/${encodeURIComponent(shiftId)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('sched-edit-modal').hidden = true;
+      await loadAdminSchedules();
+    } catch (error) {
+      showScheduleError('sched-edit-error', error.message || 'Không thể cập nhật ca trải nghiệm.');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
   // Màn Thêm lịch mới + Live Preview (đọc danh sách trải nghiệm từ adminExps có sẵn)
   let createSchedSlots = [{ start: '08:00', end: '10:00' }, { start: '14:00', end: '16:00' }];
@@ -1241,43 +1265,45 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       r.closest('.ad-radio-card').classList.add('selected');
     });
   });
-  document.getElementById('sched-create-form')?.addEventListener('submit', e => {
+  document.getElementById('sched-create-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const daysSet = new Set(Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active')).map(b => Number(b.dataset.day)));
-    if (!daysSet.size) return alert('Vui lòng chọn ít nhất 1 ngày hoạt động trong tuần!');
-    const opt = document.getElementById('sched-form-exp').selectedOptions[0];
-    const maxCap = Math.max(1, Number(document.getElementById('sched-form-max').value) || 15);
-    const startD = new Date(document.getElementById('sched-form-start').value + 'T00:00:00');
-    const endD = new Date(document.getElementById('sched-form-end').value + 'T00:00:00');
-    const st = document.querySelector('input[name="sched-form-status"]:checked').value;
-    let added = 0;
-    for (let d = new Date(startD); d <= endD && added < 14; d.setDate(d.getDate() + 1)) {
-      if (!daysSet.has(d.getDay())) continue;
-      const iso = toIsoDate(d);
-      createSchedSlots.forEach(sl => {
-        adminShifts.push({
-          id: Date.now() + added + Math.floor(Math.random() * 1000),
-          expId: Number(opt.value),
-          name: opt.textContent,
-          category: opt.dataset.cat || 'Làng nghề',
-          location: opt.dataset.location || '',
-          date: iso,
-          start: sl.start,
-          end: sl.end,
-          capacity: maxCap,
-          booked: 0,
-          status: st === 'draft' ? 'closed' : 'open',
-          durationText: opt.dataset.duration || '2,5 giờ',
-          note: document.getElementById('sched-form-name').value.trim() || 'Theo lịch định kỳ'
-        });
-        added += 1;
-      });
+    const form = e.currentTarget;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const weekdays = Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active'))
+      .map(button => Number(button.dataset.day));
+    if (!weekdays.length) {
+      showScheduleError('sched-create-error', 'Vui lòng chọn ít nhất 1 ngày hoạt động trong tuần.');
+      return;
     }
-    saveAdminShifts();
-    alert(`Đã lưu lịch mới và tạo ${added} ca trải nghiệm!`);
-    openSection('schedules');
+    const payload = {
+      schedule_name: document.getElementById('sched-form-name').value.trim(),
+      experience_id: Number(document.getElementById('sched-form-exp').value),
+      description: document.getElementById('sched-form-desc').value.trim(),
+      start_date: document.getElementById('sched-form-start').value,
+      end_date: document.getElementById('sched-form-end').value,
+      weekdays,
+      excluded_dates: document.getElementById('sched-form-exclude').value.trim(),
+      min_guests: Number(document.getElementById('sched-form-min').value),
+      max_capacity: Number(document.getElementById('sched-form-max').value),
+      break_minutes: Number(document.getElementById('sched-form-break').value),
+      status: document.querySelector('input[name="sched-form-status"]:checked')?.value || 'active',
+      slots: createSchedSlots.map(slot => ({ start_time: slot.start, end_time: slot.end }))
+    };
+    showScheduleError('sched-create-error');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      await apiRequest('/admin/schedules', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      openSection('schedules');
+    } catch (error) {
+      showScheduleError('sched-create-error', error.message || 'Không thể lưu lịch mới.');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
-  /* ===== QUẢN LÝ BOOKING & CHI TIẾT BOOKING ===== */
+  // Dữ liệu cũ chỉ phục vụ thẻ liên kết của module Thanh toán mô phỏng.
   const BOOKING_ADMIN_KEY = 'netviet_admin_bookings_v1';
   const DEFAULT_ADMIN_BOOKINGS = [
     {
@@ -1360,9 +1386,8 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     } catch (e) { }
     return JSON.parse(JSON.stringify(DEFAULT_ADMIN_BOOKINGS));
   })();
-  function saveAdminBookings() {
-    try { localStorage.setItem(BOOKING_ADMIN_KEY, JSON.stringify(adminBookings)); } catch (e) { }
-  }
+
+  /* ===== QUẢN LÝ BOOKING & CHI TIẾT BOOKING ===== */
   const BK_STATUS_META = {
     pending: { label: 'Chờ xác nhận', cls: 'warn' },
     confirmed: { label: 'Đã xác nhận', cls: 'ok' },
@@ -1375,15 +1400,6 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     refunded: { label: 'Đã hoàn tiền', cls: '' },
     failed: { label: 'Thanh toán lỗi', cls: 'danger' }
   };
-  let bkActiveTab = 'all';
-  let bkPage = 1;
-  let currentDetailCode = null;
-  function calcBookingTotals(bk) {
-    const subtotal = bk.items.reduce((s, it) => s + (it.status === 'cancelled' ? 0 : it.unitPrice * it.guests), 0);
-    const totalGuests = bk.items.reduce((s, it) => s + (it.status === 'cancelled' ? 0 : it.guests), 0);
-    const total = Math.max(0, subtotal - (bk.discountAmount || 0));
-    return { subtotal, totalGuests, total };
-  }
   function fmtDateVi(iso) {
     if (!iso) return '';
     const [y, m, d] = iso.split('-');
@@ -1393,108 +1409,172 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     const parts = String(name || 'NV').trim().split(/\s+/);
     return ((parts[0]?.[0] || '') + (parts[parts.length - 1]?.[0] || '')).toUpperCase();
   }
-  function addBookingLog(bk, title, actor = 'Admin') {
-    const now = new Date();
-    const stamp = `${toIsoDate(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    bk.history.unshift({ title, actor, time: stamp });
+  const bkNode = id => document.getElementById('bk-' + id);
+  const bkButton = id => document.getElementById('btn-bk-' + id);
+  const bookingsPath = '/admin/bookings';
+  let bkActiveTab = 'all', bkPage = 1, bkRows = [], bkDetail = null;
+  let listVersion = 0, detailVersion = 0, searchTimer, bookingSaving = false;
+  const bkId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+  const bkText = value => value == null || value === '' ? '—' : String(value);
+  const bkEscape = value => bkText(value).replace(/[&<>"']/g, c => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[c]);
+  const bkDate = value => /^\d{4}-\d{2}-\d{2}$/.test(value) ? fmtDateVi(value) : '—';
+  const bkMoney = value => Number.isFinite(value) ? value.toLocaleString('vi-VN') + 'đ' : '—';
+  const bkMeta = (map, key) => Object.hasOwn(map, key) ? map[key] : { label: '—', cls: '' };
+  const bkError = error => error instanceof TypeError || error instanceof SyntaxError
+    ? 'Không xác định được kết quả. Kiểm tra kết nối và tải lại dữ liệu trước khi thử lại.'
+    : error.message;
+
+  async function bookingRequest(path, method = 'GET', body) {
+    const token = getAuthToken();
+    if (!token) throw new Error('Vui lòng đăng nhập bằng tài khoản quản trị.');
+    const result = await apiRequest(path, {
+      method, cache: 'no-store', body: body === undefined ? undefined : JSON.stringify(body)
+    });
+    if (token !== getAuthToken()) throw new Error('Phiên đăng nhập đã thay đổi.');
+    if (result?.success !== true || result.data == null) throw new Error(result?.message || 'Phản hồi không hợp lệ.');
+    if (method !== 'GET' && !bkId(result.data.booking_id)) {
+      throw new Error('Chưa xác minh được kết quả. Tải lại booking trước khi thử lại.');
+    }
+    return result;
   }
-  function getFilteredBookings() {
-    const kw = (document.getElementById('bk-search')?.value || '').trim().toLowerCase();
-    const joinDate = document.getElementById('bk-date')?.value || '';
-    const expName = document.getElementById('bk-exp-filter')?.value || 'all';
-    const paySt = document.getElementById('bk-pay-filter')?.value || 'all';
-    const fromDate = document.getElementById('bk-created-from')?.value || '';
-    const toDate = document.getElementById('bk-created-to')?.value || '';
-    const region = document.getElementById('bk-region-filter')?.value || 'all';
-    const bkSt = document.getElementById('bk-status-filter')?.value || 'all';
-    const sortBy = document.getElementById('bk-sort')?.value || 'newest';
-    let list = adminBookings.filter(b => {
-      if (kw) {
-        const matchText = [b.code, b.customer.name, b.customer.email, b.customer.phone].join(' ').toLowerCase();
-        if (!matchText.includes(kw)) return false;
+
+  // Chỉ dùng bản ánh xạ đã escape cho các mẫu HTML. Form và clipboard lấy dữ liệu gốc.
+  function bookingImage(path) {
+    const src = String(path || '');
+    if (/^\/?uploads\//.test(src)) return apiAssetUrl(src);
+    if (/^(?:\/?images\/|https?:\/\/)/i.test(src)) return src;
+    return '';
+  }
+
+  function bookingView(row) {
+    const c = row.customer || {};
+    return {
+      id: bkId(row.booking_id), code: bkEscape(row.booking_code), region: bkEscape(row.region),
+      createdDate: bkEscape(row.created_date), createdTime: bkEscape(row.created_time),
+      source: bkEscape(row.source), status: row.booking_status, paymentStatus: row.payment_status,
+      paymentMethod: bkEscape(row.payment_method), transactionCode: bkEscape(row.transaction_code),
+      discountCode: row.discount_code && bkEscape(row.discount_code), discountAmount: row.discount_amount,
+      changeRequest: row.change_request && bkEscape(row.change_request),
+      customer: { name: bkEscape(c.full_name), phone: bkEscape(c.phone), email: bkEscape(c.email),
+        note: bkEscape(c.note), avatar: bkEscape(initials(bkText(c.full_name))) },
+      history: (row.history || []).map(h => ({
+        title: bkEscape(h.action_title), actor: bkEscape(h.actor_name), time: bkEscape(h.created_at)
+      })),
+      items: (row.items || []).map(it => ({
+        id: bkId(it.booking_detail_id), status: it.item_status, attended: it.attended,
+        img: bookingImage(it.image_url), name: bkEscape(it.experience_name), place: bkEscape(it.location),
+        date: bkEscape(it.experience_date), slot: bkEscape(it.slot),
+        guestLabel: bkEscape(it.quantity) + ' × ' + bkEscape(it.price_label || it.age_group),
+        unitPrice: it.unit_price, subtotal: it.subtotal, bookedInSlot: it.booked_in_slot,
+        capInSlot: it.cap_in_slot, available: it.available_in_slot, capacityNote: bkEscape(it.capacity_note)
+      }))
+    };
+  }
+
+  const bkFilters = {
+    search: 'search', experience_date: 'date', experience_id: 'exp-filter', payment_status: 'pay-filter',
+    created_from: 'created-from', created_to: 'created-to', region: 'region-filter',
+    status: 'status-filter', sort: 'sort', limit: 'page-size'
+  };
+  function bookingQuery() {
+    const query = new URLSearchParams({ tab: bkActiveTab, page: bkPage });
+    for (const [key, id] of Object.entries(bkFilters)) {
+      const value = bkNode(id).value.trim();
+      if (value && !(key === 'experience_id' && value === 'all')) query.set(key, value);
+    }
+    if (query.has('created_from') && query.has('created_to') && query.get('created_from') > query.get('created_to')) {
+      throw new Error('Ngày tạo bắt đầu phải trước hoặc bằng ngày kết thúc.');
+    }
+    return query;
+  }
+
+  function bookingListState(message) {
+    bkRows = [];
+    for (const id of ['kpi-grid','pagination','range-info','att-pending-count','att-change-count']) {
+      bkNode(id).replaceChildren();
+    }
+    bkNode('list-title').textContent = 'Danh sách booking';
+    bkNode('select-all').checked = false;
+    bkNode('table-body').innerHTML = `<tr><td colspan="10" role="status">${bkEscape(message)}</td></tr>`;
+    bkNode('tabs').querySelectorAll('button').forEach(btn => {
+      btn.textContent = btn.dataset.label;
+      btn.classList.toggle('active', btn.dataset.bkTab === bkActiveTab);
+    });
+  }
+
+  async function renderBookingsManager() {
+    clearTimeout(searchTimer);
+    const version = ++listVersion;
+    bookingListState('Đang tải booking…');
+    loadBookingCatalog();
+    try {
+      const query = bookingQuery();
+      const { data } = await bookingRequest(bookingsPath + '?' + query);
+      if (version !== listVersion) return;
+      const p = data.pagination;
+      if (!Array.isArray(data.items) || ![p?.page,p?.limit,p?.total_pages].every(bkId) ||
+          !Number.isSafeInteger(p.total) || p.total < 0 || data.items.some(row => !bkId(row.booking_id))) {
+        throw new Error('Danh sách booking không hợp lệ.');
       }
-      if (joinDate && !b.items.some(it => it.date === joinDate)) return false;
-      if (expName !== 'all' && !b.items.some(it => it.name === expName)) return false;
-      if (paySt !== 'all' && b.paymentStatus !== paySt) return false;
-      if (fromDate && b.createdDate < fromDate) return false;
-      if (toDate && b.createdDate > toDate) return false;
-      if (region !== 'all' && b.region !== region) return false;
-      if (bkSt !== 'all' && b.status !== bkSt) return false;
-      if (bkActiveTab === 'change_request') return Boolean(b.changeRequest);
-      if (bkActiveTab !== 'all' && b.status !== bkActiveTab) return false;
-      return true;
-    });
-    list.sort((a, b) => {
-      if (sortBy === 'oldest') return a.createdDate.localeCompare(b.createdDate);
-      if (sortBy === 'amount_desc') return calcBookingTotals(b).total - calcBookingTotals(a).total;
-      return b.code.localeCompare(a.code);
-    });
-    return list;
+      if (!data.items.length && p.total > 0 && bkPage > p.total_pages) {
+        bkPage = p.total_pages;
+        return renderBookingsManager();
+      }
+      bkPage = p.page;
+      bkRows = data.items;
+      renderBookingRows(data);
+    } catch (error) {
+      if (version === listVersion) bookingListState(bkError(error));
+    }
   }
-  function renderBookingsManager() {
-    if (!bkSection) return;
-    // Nạp danh sách trải nghiệm vào dropdown lọc
-    const expSel = document.getElementById('bk-exp-filter');
-    const prevExp = expSel.value;
-    const uniqueNames = Array.from(new Set(adminBookings.flatMap(b => b.items.map(i => i.name))));
-    expSel.innerHTML = `<option value="all">Tất cả trải nghiệm</option>` + uniqueNames.map(n => `<option value="${n}">${n}</option>`).join('');
-    if (uniqueNames.includes(prevExp)) expSel.value = prevExp;
-    const totalCount = adminBookings.length;
-    const pendingCount = adminBookings.filter(b => b.status === 'pending').length;
-    const upcomingCount = adminBookings.filter(b => b.status === 'pending' || b.status === 'confirmed').length;
-    const changeCount = adminBookings.filter(b => Boolean(b.changeRequest)).length;
+
+  function renderBookingRows({ kpis = {}, counts = {}, pagination: p, items: paged }) {
+    const totalCount = bkEscape(kpis?.total_bookings), pendingCount = bkEscape(kpis?.pending_bookings);
+    const upcomingCount = bkEscape(kpis?.upcoming_bookings), changeCount = bkEscape(kpis?.change_requests);
     document.getElementById('bk-kpi-grid').innerHTML = `
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-rectangle-list"></i></span>Tổng booking</div><div class="ad-kpi-value">${totalCount}</div><div class="ad-kpi-sub">Trong bộ lọc hiện diện</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-rectangle-list"></i></span>Tổng booking</div><div class="ad-kpi-value">${totalCount}</div><div class="ad-kpi-sub">Toàn bộ booking</div></article>
     <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Chờ xác nhận</div><div class="ad-kpi-value">${pendingCount}</div><div class="ad-kpi-sub">Cần kiểm tra và xác nhận</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-calendar-check"></i></span>Booking sắp diễn ra</div><div class="ad-kpi-value">${upcomingCount}</div><div class="ad-kpi-sub">Lịch trong thời gian tới</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-calendar-check"></i></span>Booking sắp diễn ra</div><div class="ad-kpi-value">${upcomingCount}</div><div class="ad-kpi-sub">Chờ xác nhận và đã xác nhận</div></article>
     <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon" style="background:#fdeeee;color:#c53b2f;"><i class="fa-solid fa-triangle-exclamation"></i></span>Yêu cầu đổi/hủy</div><div class="ad-kpi-value">${changeCount}</div><div class="ad-kpi-sub">Đang chờ xử lý</div></article>
   `;
     document.getElementById('bk-att-pending-count').textContent = `${pendingCount} booking →`;
     document.getElementById('bk-att-change-count').textContent = `${changeCount} yêu cầu →`;
-    const tabs = [
-      ['all', `Tất cả (${totalCount})`],
-      ['pending', 'Chờ xác nhận'],
-      ['confirmed', 'Đã xác nhận'],
-      ['completed', 'Hoàn thành'],
-      ['cancelled', 'Đã hủy'],
-      ['change_request', 'Yêu cầu đổi/hủy']
-    ];
-    document.getElementById('bk-tabs').innerHTML = tabs.map(([k, lbl]) =>
-      `<button type="button" class="ad-pill-tab ${bkActiveTab === k ? 'active' : ''}" data-bk-tab="${k}">${lbl}</button>`
-    ).join('');
-    const filtered = getFilteredBookings();
-    document.getElementById('bk-list-title').textContent = `Tất cả booking (${filtered.length})`;
-    const pageSize = Number(document.getElementById('bk-page-size')?.value) || 8;
-    const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-    bkPage = Math.min(bkPage, totalPages);
-    const start = (bkPage - 1) * pageSize;
-    const paged = filtered.slice(start, start + pageSize);
-    document.getElementById('bk-table-body').innerHTML = paged.length ? paged.map(b => {
-      const first = b.items[0];
-      const more = b.items.length > 1 ? `+ ${b.items.length - 1} trải nghiệm khác` : first.place;
-      const { totalGuests, total } = calcBookingTotals(b);
-      const sm = BK_STATUS_META[b.status] || BK_STATUS_META.pending;
-      const pm = PAY_STATUS_META[b.paymentStatus] || PAY_STATUS_META.unpaid;
+    const labels = { all: 'Tất cả', pending: 'Chờ xác nhận', confirmed: 'Đã xác nhận',
+      completed: 'Hoàn thành', cancelled: 'Đã hủy', change_request: 'Yêu cầu đổi/hủy' };
+    bkNode('tabs').innerHTML = Object.entries(labels).map(([key, label]) => `
+      <button type="button" class="ad-pill-tab ${bkActiveTab === key ? 'active' : ''}"
+        data-bk-tab="${key}" data-label="${label}">${label} (${bkEscape(counts?.[key])})</button>`).join('');
+    bkNode('list-title').textContent = `${labels[bkActiveTab]} (${p.total})`;
+    const start = (p.page - 1) * p.limit;
+    const totalPages = p.total_pages;
+    bkNode('table-body').innerHTML = paged.length ? paged.map(row => {
+      const b = bookingView(row);
+      const first = b.items[0] || { name: '—', place: '—', slot: '—' };
+      const more = b.items.length > 1 ? '+' + (b.items.length - 1) + ' dòng khác' : first.place;
+      const totalGuests = bkEscape(row.total_guests), total = row.total_amount;
+      const sm = bkMeta(BK_STATUS_META, b.status), pm = bkMeta(PAY_STATUS_META, b.paymentStatus);
       return `
       <tr>
-        <td><input type="checkbox" class="bk-row-check" value="${b.code}"></td>
-        <td><button type="button" class="ad-card-link" style="border:none;background:none;padding:0;cursor:pointer;" data-open-bk="${b.code}">${b.code}</button><small style="display:block;color:var(--ad-muted);">${fmtDateVi(b.createdDate)}</small></td>
-        <td><div class="ad-bk-cust"><span class="ad-bk-avatar">${initials(b.customer.name)}</span><div><strong>${b.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${b.customer.phone}</small></div></div></td>
-        <td><div class="ad-top-exp"><img src="${first.img}" alt=""><div><strong>${first.name}</strong><small style="display:block;color:var(--ad-muted);font-weight:400;">${more}</small></div></div></td>
-        <td><strong>${fmtDateVi(first.date)}</strong><small style="display:block;color:var(--ad-muted);">${first.slot}</small></td>
+        <td><input type="checkbox" class="bk-row-check" value="${b.id}"></td>
+        <td><button type="button" class="ad-card-link" style="border:none;background:none;padding:0;cursor:pointer;" data-open-bk="${b.id}">${b.code}</button><small style="display:block;color:var(--ad-muted);">${bkDate(b.createdDate)} · ${b.createdTime}<br>${b.source}</small></td>
+        <td><div class="ad-bk-cust"><span class="ad-bk-avatar">${b.customer.avatar}</span><div><strong>${b.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${b.customer.phone}</small></div></div></td>
+        <td><div class="ad-top-exp">${first.img ? `<img src="${bkEscape(first.img)}" alt="">` : ''}<div><strong>${first.name}</strong><small style="display:block;color:var(--ad-muted);font-weight:400;">${more} · ${b.region}</small></div></div></td>
+        <td><strong>${bkDate(first.date)}</strong><small style="display:block;color:var(--ad-muted);">${first.slot}</small></td>
         <td><strong>${totalGuests} lượt</strong><small style="display:block;color:var(--ad-muted);">${b.items.length} trải nghiệm</small></td>
-        <td><strong>${total.toLocaleString('vi-VN')}đ</strong></td>
+        <td><strong>${bkMoney(total)}</strong></td>
         <td><span class="ad-pill ${sm.cls}">${sm.label}</span>${b.changeRequest ? '<small style="display:block;color:#c53b2f;font-size:0.7rem;margin-top:3px;">Yêu cầu đổi/hủy</small>' : ''}</td>
         <td><span class="ad-pill ${pm.cls}">${pm.label}</span></td>
         <td style="white-space:nowrap;">
-          <button type="button" class="ad-top-icon" title="Xem chi tiết" data-open-bk="${b.code}"><i class="fa-regular fa-eye"></i></button>
-          <button type="button" class="ad-top-icon" title="Xác nhận nhanh" data-quick-confirm="${b.code}"><i class="fa-solid fa-check"></i></button>
+          <button type="button" class="ad-top-icon" title="Xem chi tiết" data-open-bk="${b.id}"><i class="fa-regular fa-eye"></i></button>
+          <button type="button" class="ad-top-icon" title="Xác nhận nhanh" data-quick-confirm="${b.id}"><i class="fa-solid fa-check"></i></button>
         </td>
       </tr>`;
     }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--ad-muted);padding:22px;">Không có booking phù hợp bộ lọc.</td></tr>';
-    document.getElementById('bk-range-info').textContent = `Hiển thị ${filtered.length ? start + 1 : 0}–${start + paged.length} trên ${filtered.length} booking`;
+    document.getElementById('bk-range-info').textContent = `Hiển thị ${p.total ? start + 1 : 0}–${start + paged.length} trên ${p.total} booking`;
     const pagBtns = [];
-    if (filtered.length > pageSize) {
+    if (totalPages > 1) {
       pagBtns.push(`<button type="button" class="ad-page-btn" data-bk-page="${bkPage - 1}" ${bkPage === 1 ? 'disabled' : ''}>‹</button>`);
       for (let p = 1; p <= totalPages; p++) {
         pagBtns.push(`<button type="button" class="ad-page-btn ${p === bkPage ? 'active' : ''}" data-bk-page="${p}">${p}</button>`);
@@ -1503,14 +1583,45 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     }
     document.getElementById('bk-pagination').innerHTML = pagBtns.join('');
   }
-  function openBookingDetail(code) {
-    const bk = adminBookings.find(b => b.code === code);
-    if (!bk) return;
-    currentDetailCode = code;
-    const { subtotal, totalGuests, total } = calcBookingTotals(bk);
-    const sm = BK_STATUS_META[bk.status] || BK_STATUS_META.pending;
-    const pm = PAY_STATUS_META[bk.paymentStatus] || PAY_STATUS_META.unpaid;
-    document.getElementById('bk-det-breadcrumb').textContent = `#${bk.code}`;
+  const bkDetailFields = ['breadcrumb','hero','items-count','items-list','customer','payment','timeline','request-box'];
+  async function openBookingDetail(key, refresh = false) {
+    const version = ++detailVersion;
+    const draft = refresh && bkDetail && bkNode('det-note').value !== (bkDetail.internal_note || '')
+      ? bkNode('det-note').value : null;
+    bkDetail = null;
+    bkNode('resched-modal').hidden = true;
+    for (const field of bkDetailFields) bkNode('det-' + field).replaceChildren();
+    bkNode('det-note').value = '';
+    bkNode('det-note').readOnly = true;
+    bkNode('det-hero').textContent = 'Đang tải chi tiết booking…';
+    if (!refresh) openSection('booking-detail');
+    try {
+      let id = bkId(key);
+      // Liên kết từ Thanh toán chỉ mang mã hiển thị.
+      if (!id && key) {
+        const match = await findBooking(new URLSearchParams({search:key}), r => r.booking_code === key);
+        id = bkId(match?.booking_id);
+      }
+      if (!id) throw new Error('Không tìm thấy booking tương ứng.');
+      const {data} = await bookingRequest(bookingsPath + '/' + id);
+      if (version !== detailVersion || bkDetailSection.hidden) return;
+      if (Number(data.booking_id) !== id || !Array.isArray(data.items)) throw new Error('Chi tiết booking không hợp lệ.');
+      renderBookingDetail(data);
+      bkDetail = data;
+      bkNode('det-note').readOnly = false;
+      bkNode('det-note').value = draft ?? data.internal_note ?? '';
+    } catch (error) {
+      if (version !== detailVersion) return;
+      bkNode('det-hero').textContent = bkError(error);
+      if (draft != null) bkNode('det-note').value = draft;
+    }
+  }
+
+  function renderBookingDetail(row) {
+    const bk = bookingView(row);
+    const total = row.total_amount, subtotal = row.subtotal_amount, totalGuests = bkEscape(row.total_guests);
+    const sm = bkMeta(BK_STATUS_META, bk.status), pm = bkMeta(PAY_STATUS_META, bk.paymentStatus);
+    document.getElementById('bk-det-breadcrumb').textContent = `#${bkText(row.booking_code)}`;
     document.getElementById('bk-det-hero').innerHTML = `
     <div class="ad-bk-hero">
       <div>
@@ -1519,34 +1630,34 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
           <h2 style="font-family:'Playfair Display',serif; font-size:1.5rem; margin:0;">Booking #${bk.code}</h2>
           <span class="ad-pill ${sm.cls}">${sm.label}</span>
         </div>
-        <small style="color:var(--ad-muted);">Tạo ngày ${fmtDateVi(bk.createdDate)} · ${bk.createdTime} · Nguồn: ${bk.source}</small>
+        <small style="color:var(--ad-muted);">Tạo ngày ${bkDate(bk.createdDate)} · ${bk.createdTime} · Nguồn: ${bk.source}</small>
       </div>
       <div class="ad-bk-hero-metrics">
         <div><small>Trải nghiệm</small><strong>${bk.items.length}</strong></div>
         <div><small>Lượt khách</small><strong>${totalGuests}</strong></div>
-        <div><small>Tổng thanh toán</small><strong>${total.toLocaleString('vi-VN')}đ</strong></div>
+        <div><small>Tổng thanh toán</small><strong>${bkMoney(total)}</strong></div>
       </div>
     </div>`;
     document.getElementById('bk-det-items-count').textContent = `${bk.items.length} trải nghiệm`;
-    document.getElementById('bk-det-items-list').innerHTML = bk.items.map((it, idx) => {
-      const ism = BK_STATUS_META[it.status] || BK_STATUS_META.pending;
-      const pct = Math.min(100, Math.round((it.bookedInSlot / it.capInSlot) * 100));
-      const avail = Math.max(0, it.capInSlot - it.bookedInSlot);
+    document.getElementById('bk-det-items-list').innerHTML = bk.items.map(it => {
+      const ism = bkMeta(BK_STATUS_META, it.status);
+      const pct = Number.isFinite(it.bookedInSlot) && Number.isFinite(it.capInSlot) && it.capInSlot > 0
+        ? Math.min(100, Math.round(it.bookedInSlot * 100 / it.capInSlot)) : null;
       return `
       <div class="ad-bk-item-card">
         <div class="ad-bk-item-top">
           <div class="ad-bk-item-main">
-            <img class="ad-bk-item-img" src="${it.img}" alt="">
+            ${it.img ? `<img class="ad-bk-item-img" src="${bkEscape(it.img)}" alt="">` : ''}
             <div>
               <strong style="font-size:0.96rem;">${it.name}</strong>
               <small style="display:block;color:var(--ad-muted);margin:2px 0 8px;">📍 ${it.place}</small>
               <div style="display:flex;gap:14px;flex-wrap:wrap;font-size:0.78rem;color:var(--ad-muted);">
-                <span>📅 ${fmtDateVi(it.date)}</span>
+                <span>📅 ${bkDate(it.date)}</span>
                 <span>🕒 ${it.slot}</span>
                 <span>👥 ${it.guestLabel}</span>
               </div>
               <div style="margin-top:6px;font-size:0.8rem;">
-                Đơn giá: <strong>${it.unitPrice.toLocaleString('vi-VN')}đ/người</strong> · Thành tiền: <strong>${(it.unitPrice * it.guests).toLocaleString('vi-VN')}đ</strong>
+                Đơn giá: <strong>${bkMoney(it.unitPrice)}</strong> · Thành tiền: <strong>${bkMoney(it.subtotal)}</strong>
               </div>
             </div>
           </div>
@@ -1554,25 +1665,25 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
         </div>
         <div class="ad-bk-item-capbox">
           <div style="display:flex;justify-content:space-between;font-size:0.76rem;margin-bottom:5px;">
-            <span>Sức chứa ca: <strong>${it.bookedInSlot}/${it.capInSlot} chỗ đã đặt</strong></span>
-            <span style="color:var(--ad-green);font-weight:700;">Khả dụng: ${avail} chỗ</span>
+            <span>Sức chứa ca: <strong>${bkEscape(it.bookedInSlot)}/${bkEscape(it.capInSlot)} chỗ đã đặt</strong></span>
+            <span style="color:var(--ad-green);font-weight:700;">Khả dụng: ${bkEscape(it.available)} chỗ</span>
           </div>
-          <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%;"></div></div>
+          ${pct == null ? it.capacityNote : `<div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%;"></div></div>`}
         </div>
         <div class="ad-bk-item-actions">
-          <span style="font-size:0.78rem;color:var(--ad-muted);">Tham gia: <strong>${it.attended ? 'Đã tham gia' : 'Chưa ghi nhận'}</strong></span>
+          <span style="font-size:0.78rem;color:var(--ad-muted);">Tham gia: <strong>${it.attended == null ? '—' : it.attended ? 'Đã tham gia' : 'Chưa ghi nhận'}</strong></span>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-item-resched="${idx}">Đổi lịch</button>
-            ${it.status !== 'cancelled' ? `<button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;color:#c53b2f;border-color:#efc6c1;" data-item-cancel="${idx}">Hủy trải nghiệm này</button>` : ''}
+            <button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-item-resched="${it.id}">Đổi lịch</button>
+            ${it.status !== 'cancelled' ? `<button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;color:#c53b2f;border-color:#efc6c1;" data-item-cancel="${it.id}">Hủy trải nghiệm này</button>` : ''}
             <button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-jump="schedules">Xem lịch &amp; sức chứa</button>
-            <button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-item-attend="${idx}">${it.attended ? 'Bỏ ghi nhận' : 'Ghi nhận tham gia'}</button>
+            <button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-item-attend="${it.id}">${it.attended ? 'Bỏ ghi nhận' : 'Ghi nhận tham gia'}</button>
           </div>
         </div>
       </div>`;
-    }).join('');
+    }).join('') || 'Chưa có trải nghiệm.';
     document.getElementById('bk-det-customer').innerHTML = `
     <div class="ad-bk-cust-box">
-      <span class="ad-bk-avatar" style="width:40px;height:40px;">${initials(bk.customer.name)}</span>
+      <span class="ad-bk-avatar" style="width:40px;height:40px;">${bk.customer.avatar}</span>
       <div><strong>${bk.customer.name}</strong><small style="display:block;color:var(--ad-muted);">Người đại diện đặt booking</small></div>
     </div>
     <div class="ad-form-grid-2" style="margin-bottom:12px;">
@@ -1592,9 +1703,9 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     </div>
     <div class="ad-bk-pay-grid">
       <div>
-        <div class="ad-kv-row"><span>Tạm tính các trải nghiệm</span><strong>${subtotal.toLocaleString('vi-VN')}đ</strong></div>
-        <div class="ad-kv-row"><span>Giảm giá ${bk.discountCode ? `<span class="ad-pill warn">${bk.discountCode}</span>` : ''}</span><strong>-${(bk.discountAmount || 0).toLocaleString('vi-VN')}đ</strong></div>
-        <div class="ad-kv-row"><strong style="font-size:0.95rem;">Tổng thanh toán</strong><strong style="font-size:1.1rem;color:var(--ad-green);">${total.toLocaleString('vi-VN')}đ</strong></div>
+        <div class="ad-kv-row"><span>Tạm tính các trải nghiệm</span><strong>${bkMoney(subtotal)}</strong></div>
+        <div class="ad-kv-row"><span>Giảm giá ${bk.discountCode ? `<span class="ad-pill warn">${bk.discountCode}</span>` : ''}</span><strong>${bkMoney(bk.discountAmount)}</strong></div>
+        <div class="ad-kv-row"><strong style="font-size:0.95rem;">Tổng thanh toán</strong><strong style="font-size:1.1rem;color:var(--ad-green);">${bkMoney(total)}</strong></div>
       </div>
       <div style="background:#f7faf8;border:1px solid var(--ad-line);border-radius:11px;padding:12px 14px;">
         <div class="ad-kv-row"><span>Phương thức</span><strong>${bk.paymentMethod}</strong></div>
@@ -1607,203 +1718,367 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     <div class="ad-bk-tl-item">
       <div><strong>${h.title}</strong><small>${h.actor}</small></div>
       <span class="ad-bk-tl-time">${h.time}</span>
-    </div>`).join('');
+    </div>`).join('') || 'Chưa có lịch sử.';
     document.getElementById('bk-det-request-box').innerHTML = bk.changeRequest
       ? `<p style="font-size:0.82rem;color:#c53b2f;margin:0 0 10px;">${bk.changeRequest}</p>
        <button type="button" class="ad-btn-outline" id="btn-bk-resolve-req" style="width:100%;">Đánh dấu đã xử lý yêu cầu</button>`
       : `<p style="font-size:0.8rem;color:var(--ad-muted);margin:0;">Không có yêu cầu đổi lịch hoặc hủy đang chờ xử lý.</p>`;
-    document.getElementById('bk-det-note').value = bk.internalNote || '';
-    openSection('booking-detail');
   }
-  // Sự kiện danh sách Booking
-  ['bk-search', 'bk-date', 'bk-exp-filter', 'bk-pay-filter', 'bk-created-from', 'bk-created-to', 'bk-region-filter', 'bk-status-filter', 'bk-page-size', 'bk-sort'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', () => { bkPage = 1; renderBookingsManager(); });
-    document.getElementById(id)?.addEventListener('change', () => { bkPage = 1; renderBookingsManager(); });
+
+
+  function changeBookingFilters(tab = bkActiveTab) {
+    bkActiveTab = tab;
+    bkPage = 1;
+    renderBookingsManager();
+  }
+  for (const id of Object.values(bkFilters)) {
+    if (id !== 'search') bkNode(id).addEventListener('change', () => changeBookingFilters());
+  }
+  bkNode('search').addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    listVersion++;
+    bkPage = 1;
+    bookingListState('Đang tìm booking…');
+    searchTimer = setTimeout(renderBookingsManager, 350);
   });
-  document.getElementById('bk-clear-filter')?.addEventListener('click', () => {
-    ['bk-search', 'bk-date', 'bk-created-from', 'bk-created-to'].forEach(id => { document.getElementById(id).value = ''; });
-    ['bk-exp-filter', 'bk-pay-filter', 'bk-region-filter', 'bk-status-filter'].forEach(id => { document.getElementById(id).value = 'all'; });
-    bkActiveTab = 'all'; bkPage = 1; renderBookingsManager();
-  });
-  document.getElementById('btn-bk-refresh')?.addEventListener('click', renderBookingsManager);
-  document.getElementById('bk-tabs')?.addEventListener('click', e => {
-    const b = e.target.closest('[data-bk-tab]');
-    if (!b) return;
-    bkActiveTab = b.dataset.bkTab; bkPage = 1; renderBookingsManager();
-  });
-  document.getElementById('bk-pagination')?.addEventListener('click', e => {
-    const b = e.target.closest('[data-bk-page]');
-    if (!b || b.disabled) return;
-    bkPage = Number(b.dataset.bkPage); renderBookingsManager();
-  });
-  document.getElementById('bk-att-pending')?.addEventListener('click', () => { bkActiveTab = 'pending'; bkPage = 1; renderBookingsManager(); });
-  document.getElementById('bk-att-change')?.addEventListener('click', () => { bkActiveTab = 'change_request'; bkPage = 1; renderBookingsManager(); });
-  document.getElementById('bk-att-pay')?.addEventListener('click', () => { document.getElementById('bk-pay-filter').value = 'unpaid'; bkActiveTab = 'all'; bkPage = 1; renderBookingsManager(); });
-  document.getElementById('bk-select-all')?.addEventListener('change', e => {
-    document.querySelectorAll('.bk-row-check').forEach(cb => { cb.checked = e.target.checked; });
-  });
-  document.getElementById('btn-bk-export')?.addEventListener('click', () => {
-    const checked = Array.from(document.querySelectorAll('.bk-row-check:checked')).map(c => c.value);
-    const list = checked.length ? adminBookings.filter(b => checked.includes(b.code)) : getFilteredBookings();
-    const lines = ['Ma,Ngay dat,Khach hang,SDT,Trang thai,Thanh toan,Tong tien'].concat(
-      list.map(b => `${b.code},${b.createdDate},"${b.customer.name}","${b.customer.phone}","${BK_STATUS_META[b.status].label}","${PAY_STATUS_META[b.paymentStatus].label}",${calcBookingTotals(b).total}`)
-    );
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
-    a.download = 'danh-sach-booking-netviet.csv';
-    a.click();
-  });
-  document.getElementById('btn-bk-sample-multi')?.addEventListener('click', () => openBookingDetail('NV00128'));
-  // Click mở chi tiết, xác nhận nhanh, quay lại, thao tác chi tiết
-  document.body.addEventListener('click', e => {
-    const openBtn = e.target.closest('[data-open-bk]');
-    if (openBtn) return openBookingDetail(openBtn.dataset.openBk);
-    const quickBtn = e.target.closest('[data-quick-confirm]');
-    if (quickBtn) {
-      const bk = adminBookings.find(b => b.code === quickBtn.dataset.quickConfirm);
-      if (bk && bk.status === 'pending') {
-        bk.status = 'confirmed';
-        bk.items.forEach(i => { if (i.status === 'pending') i.status = 'confirmed'; });
-        addBookingLog(bk, 'Xác nhận nhanh booking');
-        saveAdminBookings();
-        renderBookingsManager();
-      }
+  bkNode('clear-filter').addEventListener('click', () => {
+    for (const id of Object.values(bkFilters)) {
+      const control = bkNode(id);
+      if (control.tagName === 'SELECT') control.selectedIndex = 0;
+      else control.value = '';
     }
-    const attendBtn = e.target.closest('[data-item-attend]');
-    if (attendBtn && currentDetailCode) {
-      const bk = adminBookings.find(b => b.code === currentDetailCode);
-      const it = bk?.items[Number(attendBtn.dataset.itemAttend)];
-      if (it) {
-        it.attended = !it.attended;
-        addBookingLog(bk, `${it.attended ? 'Ghi nhận' : 'Bỏ ghi nhận'} tham gia: ${it.name}`);
-        saveAdminBookings(); openBookingDetail(bk.code);
-      }
-    }
-    const cancelItemBtn = e.target.closest('[data-item-cancel]');
-    if (cancelItemBtn && currentDetailCode) {
-      const bk = adminBookings.find(b => b.code === currentDetailCode);
-      const it = bk?.items[Number(cancelItemBtn.dataset.itemCancel)];
-      if (it && confirm(`Hủy trải nghiệm "${it.name}" trong booking này?`)) {
-        it.status = 'cancelled';
-        if (bk.items.every(x => x.status === 'cancelled')) bk.status = 'cancelled';
-        addBookingLog(bk, `Hủy trải nghiệm: ${it.name}`);
-        saveAdminBookings(); openBookingDetail(bk.code);
-      }
-    }
-    const reschedBtn = e.target.closest('[data-item-resched]');
-    if (reschedBtn && currentDetailCode) {
-      const bk = adminBookings.find(b => b.code === currentDetailCode);
-      const idx = Number(reschedBtn.dataset.itemResched);
-      const it = bk?.items[idx];
-      if (it) {
-        document.getElementById('bk-resched-code').value = bk.code;
-        document.getElementById('bk-resched-item-idx').value = idx;
-        document.getElementById('bk-resched-exp').value = it.name;
-        document.getElementById('bk-resched-date').value = it.date;
-        document.getElementById('bk-resched-slot').value = it.slot;
-        document.getElementById('bk-resched-modal').hidden = false;
-      }
-    }
-    if (e.target.id === 'btn-bk-resolve-req' && currentDetailCode) {
-      const bk = adminBookings.find(b => b.code === currentDetailCode);
-      if (bk) { bk.changeRequest = null; addBookingLog(bk, 'Đã xử lý yêu cầu đổi/hủy của khách'); saveAdminBookings(); openBookingDetail(bk.code); }
-    }
-    const jumpBtn = e.target.closest('#section-booking-detail [data-jump], #section-schedules [data-jump]');
-    if (jumpBtn) openSection(jumpBtn.dataset.jump);
+    changeBookingFilters('all');
   });
-  document.getElementById('btn-bk-back')?.addEventListener('click', () => openSection('bookings'));
-  document.getElementById('btn-bk-print')?.addEventListener('click', () => window.print());
-  document.getElementById('btn-bk-copy-code')?.addEventListener('click', () => {
-    if (currentDetailCode) navigator.clipboard?.writeText(currentDetailCode);
-    alert(`Đã sao chép mã ${currentDetailCode}!`);
+  bkButton('refresh').addEventListener('click', renderBookingsManager);
+  bkNode('tabs').addEventListener('click', e => {
+    const btn = e.target.closest('[data-bk-tab]');
+    if (btn) changeBookingFilters(btn.dataset.bkTab);
   });
-  document.getElementById('btn-bk-copy-contact')?.addEventListener('click', () => {
-    const bk = adminBookings.find(b => b.code === currentDetailCode);
-    if (bk) navigator.clipboard?.writeText(`${bk.customer.name} - ${bk.customer.phone} - ${bk.customer.email}`);
-    alert('Đã sao chép thông tin liên hệ khách hàng!');
-  });
-  document.getElementById('btn-bk-confirm')?.addEventListener('click', () => {
-    const bk = adminBookings.find(b => b.code === currentDetailCode);
-    if (!bk) return;
-    bk.status = 'confirmed';
-    bk.items.forEach(i => { if (i.status === 'pending') i.status = 'confirmed'; });
-    addBookingLog(bk, 'Admin đã xác nhận booking');
-    saveAdminBookings(); openBookingDetail(bk.code);
-  });
-  document.getElementById('btn-bk-reschedule')?.addEventListener('click', () => {
-    const btn = document.querySelector('#bk-det-items-list [data-item-resched="0"]');
-    if (btn) btn.click();
-  });
-  document.getElementById('btn-bk-resend')?.addEventListener('click', () => {
-    const bk = adminBookings.find(b => b.code === currentDetailCode);
-    if (!bk) return;
-    addBookingLog(bk, `Đã gửi lại email xác nhận tới ${bk.customer.email}`);
-    saveAdminBookings(); openBookingDetail(bk.code);
-    alert('Đã gửi lại email xác nhận cho khách hàng!');
-  });
-  document.getElementById('btn-bk-cancel-all')?.addEventListener('click', () => {
-    const bk = adminBookings.find(b => b.code === currentDetailCode);
-    if (!bk || !confirm(`Xác nhận hủy toàn bộ booking #${bk.code}?`)) return;
-    bk.status = 'cancelled';
-    bk.items.forEach(i => { i.status = 'cancelled'; });
-    addBookingLog(bk, 'Admin đã hủy toàn bộ booking');
-    saveAdminBookings(); openBookingDetail(bk.code);
-  });
-  document.getElementById('btn-bk-save-note')?.addEventListener('click', () => {
-    const bk = adminBookings.find(b => b.code === currentDetailCode);
-    if (!bk) return;
-    bk.internalNote = document.getElementById('bk-det-note').value.trim();
-    addBookingLog(bk, 'Cập nhật ghi chú nội bộ');
-    saveAdminBookings(); openBookingDetail(bk.code);
-  });
-  // Modal tạo booking thủ công & đổi lịch
-  document.getElementById('btn-bk-create')?.addEventListener('click', () => {
-    document.getElementById('bk-new-exp').innerHTML = adminExps.map(x =>
-      `<option value="${x.id}" data-place="${x.location}" data-region="${x.region}" data-price="${x.price}" data-img="${x.image}">${x.name}</option>`
-    ).join('');
-    document.getElementById('bk-new-date').value = toIsoDate(new Date());
-    document.getElementById('bk-create-modal').hidden = false;
-  });
-  ['btn-close-bk-create', 'btn-cancel-bk-create'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => { document.getElementById('bk-create-modal').hidden = true; });
-  });
-  document.getElementById('bk-create-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const opt = document.getElementById('bk-new-exp').selectedOptions[0];
-    const guests = Math.max(1, Number(document.getElementById('bk-new-guests').value) || 1);
-    const nextNum = 129 + adminBookings.length;
-    const newCode = `NV00${nextNum}`;
-    const now = new Date();
-    adminBookings.unshift({
-      code: newCode, createdDate: toIsoDate(now), createdTime: `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`,
-      source: 'Admin tạo thủ công',
-      customer: { name: document.getElementById('bk-new-name').value.trim(), phone: document.getElementById('bk-new-phone').value.trim(), email: document.getElementById('bk-new-email').value.trim() || 'chua-cap-nhat@netviet.vn', note: document.getElementById('bk-new-note').value.trim() },
-      region: opt.dataset.region || 'Miền Bắc', status: 'confirmed',
-      paymentStatus: document.getElementById('bk-new-pay').value, paymentMethod: 'Tại quầy / Chuyển khoản', transactionCode: '',
-      discountCode: '', discountAmount: 0, changeRequest: null, internalNote: '',
-      items: [{ expId: Number(opt.value), name: opt.textContent, place: opt.dataset.place || '', img: opt.dataset.img || 'images/pottery-main.jpg', date: document.getElementById('bk-new-date').value, slot: document.getElementById('bk-new-slot').value.trim(), guests, guestLabel: `${guests} người lớn`, unitPrice: Number(opt.dataset.price) || 250000, bookedInSlot: guests, capInSlot: 15, status: 'confirmed', attended: false }],
-      history: [{ title: 'Admin tạo booking thủ công', actor: 'Admin', time: `${toIsoDate(now)} ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}` }]
-    });
-    saveAdminBookings();
-    document.getElementById('bk-create-modal').hidden = true;
-    document.getElementById('bk-create-form').reset();
+  bkNode('pagination').addEventListener('click', e => {
+    const btn = e.target.closest('[data-bk-page]');
+    if (!btn || btn.disabled) return;
+    bkPage = Number(btn.dataset.bkPage);
     renderBookingsManager();
   });
-  ['btn-close-bk-resched', 'btn-cancel-bk-resched'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => { document.getElementById('bk-resched-modal').hidden = true; });
+  bkNode('att-pending').onclick = () => changeBookingFilters('pending');
+  bkNode('att-change').onclick = () => changeBookingFilters('change_request');
+  bkNode('att-pay').onclick = () => {
+    bkNode('pay-filter').value = 'unpaid';
+    changeBookingFilters('all');
+  };
+  bkNode('select-all').onchange = e => {
+    bkSection.querySelectorAll('.bk-row-check').forEach(box => { box.checked = e.target.checked; });
+  };
+
+  // Duyệt các trang khi xuất toàn bộ kết quả hoặc tìm booking theo mã từ module khác.
+  async function* bookingPages(query) {
+    query.set('limit', '50');
+    for (let page = 1; ; page++) {
+      query.set('page', page);
+      const { data } = await bookingRequest(bookingsPath + '?' + query);
+      if (data.pagination?.page !== page || !bkId(data.pagination.total_pages)) {
+        throw new Error('Danh sách đã thay đổi. Vui lòng tải lại.');
+      }
+      yield data.items;
+      if (page >= data.pagination.total_pages) break;
+    }
+  }
+  async function findBooking(query, predicate) {
+    for await (const rows of bookingPages(query)) {
+      const match = rows.find(predicate);
+      if (match) return match;
+    }
+  }
+  bkButton('sample-multi').onclick = async function () {
+    this.disabled = true;
+    const version = listVersion;
+    try {
+      const row = await findBooking(bookingQuery(), b => b.items?.length > 1);
+      if (version !== listVersion || bkSection.hidden) return;
+      if (row) openBookingDetail(row.booking_id);
+      else alert('Không có booking nhiều dòng trong kết quả lọc.');
+    } catch (error) { alert(bkError(error)); }
+    finally { this.disabled = false; }
+  };
+  bkButton('export').onclick = async function () {
+    this.disabled = true;
+    try {
+      const selected = new Set(Array.from(bkSection.querySelectorAll('.bk-row-check:checked'), el => el.value));
+      const rows = bkRows.filter(row => selected.has(String(row.booking_id)));
+      if (!selected.size) {
+        for await (const page of bookingPages(bookingQuery())) rows.push(...page);
+      }
+      if (!rows.length) return alert('Không có booking để xuất.');
+      const cell = v => '"' + String(v ?? '').replace(/^([\s]*[=+@-])/, "'$1").replaceAll('"', '""') + '"';
+      const lines = ['Ma,Ngay dat,Khach hang,SDT,Trang thai,Thanh toan,Tong tien'];
+      for (const b of rows) {
+        lines.push([b.booking_code,b.created_date,b.customer?.full_name,b.customer?.phone,
+          bkMeta(BK_STATUS_META,b.booking_status).label,bkMeta(PAY_STATUS_META,b.payment_status).label,
+          b.total_amount].map(cell).join(','));
+      }
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + lines.join('\n')], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'danh-sach-booking-netviet.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    } catch (error) { alert(bkError(error)); }
+    finally { this.disabled = false; }
+  };
+
+  // Không thử lại lệnh ghi. Chỉ đọc lại sau khi máy chủ xác nhận thành công.
+  async function saveBooking(button, path, method, body, modal) {
+    if (bookingSaving) return;
+    bookingSaving = true;
+    const controls = modal ? Array.from(modal.querySelectorAll('input, select, button')) : [button];
+    if (button === bkButton('save-note')) controls.push(bkNode('det-note'));
+    const enabled = controls.filter(c => !c.disabled);
+    enabled.forEach(c => { c.disabled = true; });
+    const current = bkDetail;
+    try {
+      const result = await bookingRequest(path, method, body);
+      if (modal) modal.hidden = true;
+      let message = result.message || 'Đã lưu thay đổi.';
+      if (path.endsWith('/resend-confirmation')) {
+        message = result.data.email_sent === true ? 'Đã gửi lại email xác nhận.'
+          : result.data.email_sent === false ? 'Đã ghi nhận yêu cầu. Email chưa được gửi.'
+          : 'Đã ghi nhận yêu cầu. Chưa có xác nhận gửi email.';
+      }
+      if (path === bookingsPath) {
+        bkPage = 1;
+        message += ' ' + bkText(result.data.booking_code) + ' · ' + bkMeta(BK_STATUS_META, result.data.booking_status).label;
+      }
+      const reads = [renderBookingsManager()];
+      if (bkDetail && !bkDetailSection.hidden && Number(result.data.booking_id) === Number(bkDetail.booking_id)) {
+        if (path.endsWith('/note') && current === bkDetail) bkNode('det-note').value = current.internal_note || '';
+        reads.push(openBookingDetail(bkDetail.booking_id, true));
+      }
+      await Promise.all(reads);
+      alert(message);
+    } catch (error) {
+      alert(bkError(error));
+    } finally {
+      enabled.forEach(c => { c.disabled = false; });
+      bookingSaving = false;
+    }
+  }
+
+  function changeBookingStatus(button, id, status, resolve = false) {
+    if (!bkId(id) || !Object.hasOwn(BK_STATUS_META, status)) return alert('Thiếu thông tin trạng thái booking.');
+    const action = resolve ? 'Đánh dấu đã xử lý yêu cầu' : BK_STATUS_META[status].label;
+    if (confirm(`${action} cho booking ID ${id}?`)) {
+      saveBooking(button, bookingsPath + '/' + id + '/status', 'PATCH',
+        { booking_status: status, resolve_change_request: resolve });
+    }
+  }
+  bkNode('table-body').onclick = e => {
+    const btn = e.target.closest('button');
+    if (btn?.dataset.openBk) openBookingDetail(btn.dataset.openBk);
+    if (btn?.dataset.quickConfirm) changeBookingStatus(btn, btn.dataset.quickConfirm, 'confirmed');
+  };
+  bkButton('back').onclick = () => openSection('bookings');
+  bkButton('print').onclick = () => window.print();
+  async function copyBooking(value) {
+    if (!value) return alert('Chưa có thông tin để sao chép.');
+    try {
+      await navigator.clipboard.writeText(value);
+      alert('Đã sao chép.');
+    } catch { alert('Không thể sao chép.'); }
+  }
+  bkButton('copy-code').onclick = () => copyBooking(bkDetail?.booking_code);
+  bkButton('copy-contact').onclick = () => copyBooking(
+    [bkDetail?.customer?.phone, bkDetail?.customer?.email].filter(Boolean).join(' · ')
+  );
+  bkDetailSection.addEventListener('click', e => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    if (btn.dataset.jump) return openSection(btn.dataset.jump);
+    const row = bkDetail;
+    if (!row || bookingSaving) return;
+    const id = row.booking_id;
+    const path = bookingsPath + '/' + id;
+    switch (btn.id) {
+      case 'btn-bk-confirm': return changeBookingStatus(btn, id, 'confirmed');
+      case 'btn-bk-cancel-all': return changeBookingStatus(btn, id, 'cancelled');
+      case 'btn-bk-resolve-req': return changeBookingStatus(btn, id, row.booking_status, true);
+      case 'btn-bk-save-note': {
+        const note = bkNode('det-note').value;
+        if (note.length > 2000) return alert('Ghi chú tối đa 2000 ký tự.');
+        return saveBooking(btn, path + '/note', 'PATCH', { internal_note: note });
+      }
+      case 'btn-bk-resend':
+        if (confirm('Gửi yêu cầu xác nhận lại booking này?')) saveBooking(btn, path + '/resend-confirmation', 'POST');
+        return;
+      case 'btn-bk-reschedule':
+        if (!row.items.length) return alert('Booking không có trải nghiệm.');
+        return bkNode('det-items-list').querySelector('[data-item-resched]')?.click();
+    }
+    const { itemResched, itemAttend, itemCancel } = btn.dataset;
+    const detailId = bkId(itemResched || itemAttend || itemCancel);
+    if (!detailId) return;
+    const item = row.items.find(it => Number(it.booking_detail_id) === detailId);
+    if (!item) return;
+    const target = path + '/items/' + detailId;
+    if (itemResched) {
+      bkNode('resched-code').value = id;
+      bkNode('resched-item-idx').value = detailId;
+      bkNode('resched-exp').value = bkText(item.experience_name);
+      bkNode('resched-date').value = item.experience_date || '';
+      bkNode('resched-slot').value = item.slot || '';
+      bkNode('resched-modal').hidden = false;
+      loadBookingSlots(item.experience_id, 'resched');
+    } else if (itemAttend) {
+      const body = { action: 'toggle_attended' };
+      if (typeof item.attended === 'boolean') body.attended = !item.attended;
+      saveBooking(btn, target, 'PATCH', body);
+    } else if (itemCancel && confirm('Hủy trải nghiệm này trong booking?')) {
+      saveBooking(btn, target, 'PATCH', { action: 'cancel' });
+    }
   });
-  document.getElementById('bk-resched-form')?.addEventListener('submit', e => {
+  bkNode('resched-form').onsubmit = e => {
     e.preventDefault();
-    const bk = adminBookings.find(b => b.code === document.getElementById('bk-resched-code').value);
-    const it = bk?.items[Number(document.getElementById('bk-resched-item-idx').value)];
-    if (!it) return;
-    it.date = document.getElementById('bk-resched-date').value;
-    it.slot = document.getElementById('bk-resched-slot').value.trim();
-    addBookingLog(bk, `Đổi lịch "${it.name}" sang ${fmtDateVi(it.date)} (${it.slot})`);
-    saveAdminBookings();
-    document.getElementById('bk-resched-modal').hidden = true;
-    openBookingDetail(bk.code);
-  });
+    const id = bkId(bkNode('resched-code').value);
+    const detail = bkId(bkNode('resched-item-idx').value);
+    if (!detail || id !== Number(bkDetail?.booking_id)) return;
+    if (!bkNode('resched-slot').value.trim()) return alert('Vui lòng nhập khung giờ mới.');
+    saveBooking(e.submitter, bookingsPath + '/' + id + '/items/' + detail, 'PATCH', {
+      action: 'reschedule', experience_date: bkNode('resched-date').value,
+      slot_label: bkNode('resched-slot').value.trim()
+    }, bkNode('resched-modal'));
+  };
+  for (const key of ['create','resched']) {
+    for (const action of ['close','cancel']) {
+      document.getElementById('btn-' + action + '-bk-' + key).onclick = () => {
+        bkNode(key + '-modal').hidden = true;
+      };
+    }
+  }
+
+  let catalogRequest, priceVersion = 0;
+  const slotVersions = { new: 0, resched: 0 };
+  function loadBookingCatalog() {
+    if (catalogRequest) return catalogRequest;
+    catalogRequest = (async () => {
+      const options = new Map();
+      for (let page = 1; ; page++) {
+        const result = await bookingRequest('/admin/experiences?limit=50&page=' + page);
+        if (!bkId(result.pagination?.limit) || !Number.isInteger(result.pagination.total_items)) {
+          throw new Error('Không tải được danh mục trải nghiệm.');
+        }
+        for (const exp of result.data) {
+          if (bkId(exp.experience_id)) options.set(exp.experience_id, bkText(exp.experience_name));
+        }
+        if (!result.data.length || page * result.pagination.limit >= result.pagination.total_items) break;
+      }
+      const filter = bkNode('exp-filter'), select = bkNode('new-exp');
+      filter.replaceChildren(new Option('Tất cả trải nghiệm', 'all'));
+      select.replaceChildren(new Option(options.size ? 'Chọn trải nghiệm' : 'Chưa có trải nghiệm', ''));
+      for (const [id,name] of options) {
+        filter.add(new Option(name, id));
+        select.add(new Option(name, id));
+      }
+    })().catch(error => {
+      catalogRequest = null;
+      bkNode('new-exp').replaceChildren(new Option(bkError(error), ''));
+      bkNode('exp-filter').replaceChildren(new Option('Tất cả · lỗi tải trải nghiệm', 'all'));
+    });
+    return catalogRequest;
+  }
+
+  async function loadBookingSlots(id, key) {
+    const version = ++slotVersions[key];
+    const select = bkNode(key + '-slots');
+    const reset = () => select.replaceChildren(new Option('Nhập giờ thủ công', ''));
+    reset();
+    if (!bkId(id)) return;
+    try {
+      const { data } = await bookingRequest('/schedules/' + id);
+      if (version !== slotVersions[key]) return;
+      for (const s of data) {
+        if (!bkId(s.schedule_id) || !s.start_time || !s.end_time) continue;
+        const time = s.start_time.slice(0,5) + ' - ' + s.end_time.slice(0,5);
+        const option = new Option([time,s.operating_days].filter(Boolean).join(' · '), s.schedule_id);
+        option.dataset.time = time;
+        select.add(option);
+      }
+    } catch {
+      if (version === slotVersions[key]) select.options[0].text = 'Không tải được lịch · nhập giờ thủ công';
+    }
+  }
+  for (const key of ['new','resched']) {
+    const slots = bkNode(key + '-slots'), label = bkNode(key + '-slot');
+    slots.onchange = () => { label.value = slots.selectedOptions[0]?.dataset.time || ''; };
+    label.oninput = () => { slots.value = ''; };
+  }
+
+  function syncBookingGuests() {
+    const explicit = Array.from(bkNode('prices').querySelectorAll('input')).some(el => el.valueAsNumber > 0);
+    bkNode('new-guests').required = !explicit;
+    if (explicit) bkNode('new-guests').value = '';
+    bkNode('new-guests').closest('.ad-field').hidden = explicit;
+  }
+  bkNode('prices').oninput = syncBookingGuests;
+  bkNode('new-exp').onchange = async function () {
+    const version = ++priceVersion;
+    const prices = bkNode('prices');
+    prices.replaceChildren();
+    syncBookingGuests();
+    bkNode('new-slot').value = '';
+    loadBookingSlots(this.value, 'new');
+    if (!this.value) return;
+    prices.textContent = 'Đang tải giá vé…';
+    try {
+      const { data } = await bookingRequest('/pricing/' + this.value);
+      if (version !== priceVersion) return;
+      prices.textContent = 'Nhập số vé theo loại hoặc dùng số khách với giá mặc định.';
+      for (const p of data) {
+        if (!bkId(p.price_id)) continue;
+        const label = document.createElement('label');
+        label.textContent = [p.price_label, p.age_group, p.price_from == null ? '—' : bkMoney(Number(p.price_from)),
+          p.price_to != null && Number(p.price_from) !== Number(p.price_to) ? 'đến ' + bkMoney(Number(p.price_to)) : '']
+          .filter(Boolean).join(' · ');
+        const input = document.createElement('input');
+        input.type = 'number';
+        input.min = '0';
+        input.className = 'ad-input';
+        input.placeholder = 'Số vé';
+        input.dataset.priceId = p.price_id;
+        label.append(input);
+        prices.append(label);
+      }
+    } catch {
+      if (version === priceVersion) prices.textContent = 'Không tải được loại vé. Có thể dùng giá mặc định nếu có.';
+    }
+  };
+  bkButton('create').onclick = () => {
+    bkNode('create-form').reset();
+    bkNode('new-exp').value = '';
+    bkNode('new-exp').onchange();
+    bkNode('new-date').value = toIsoDate(new Date());
+    bkNode('create-modal').hidden = false;
+    loadBookingCatalog();
+  };
+  bkNode('create-form').onsubmit = e => {
+    e.preventDefault();
+    const value = name => bkNode('new-' + name).value.trim();
+    const body = {
+      customer_name: value('name'), customer_phone: value('phone'), customer_note: value('note'),
+      experience_id: bkId(value('exp')), experience_date: value('date'), payment_status: value('pay')
+    };
+    if (!body.customer_name || !body.customer_phone || !body.experience_id || !body.experience_date) {
+      return alert('Vui lòng nhập đủ tên, số điện thoại, trải nghiệm và ngày tham gia.');
+    }
+    if (value('email')) body.customer_email = value('email');
+    if (value('slots')) body.schedule_id = bkId(value('slots'));
+    if (value('slot')) body.slot_label = value('slot');
+    const prices = Array.from(bkNode('prices').querySelectorAll('input'))
+      .filter(el => el.valueAsNumber > 0)
+      .map(el => ({ price_id: bkId(el.dataset.priceId), quantity: bkId(el.value) }));
+    if (prices.some(p => !p.quantity || !p.price_id)) return alert('Số vé không hợp lệ.');
+    if (prices.length) body.price_items = prices;
+    else if (bkId(value('guests'))) body.guests = Number(value('guests'));
+    else return alert('Số khách phải là số nguyên dương.');
+    saveBooking(e.submitter, bookingsPath, 'POST', body, bkNode('create-modal'));
+  };
   /* ===== QUẢN LÝ THANH TOÁN, HOÀN TIỀN/ĐỐI SOÁT & CHI TIẾT ===== */
   const PAY_ADMIN_KEY = 'netviet_admin_payments_v1';
   const DEFAULT_ADMIN_PAYMENTS = {
@@ -2732,1088 +3007,9 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
    PHÂN HỆ KIỂM DUYỆT ĐÁNH GIÁ
 ===================================================== */
 
-const REVIEW_ADMIN_KEY = 'netviet_admin_reviews_v1';
-
-const DEFAULT_ADMIN_REVIEWS = [
-  {
-    id: 128,
-    code: 'DG-2026-0128',
-    bookingCode: 'NV-2026-0842',
-
-    customer: {
-      name: 'Nguyễn Minh Anh',
-      email: 'minhanh@example.com',
-      phone: '09xx xxx 258'
-    },
-
-    experience: 'Trải nghiệm làm gốm Bát Tràng',
-    location: 'Bát Tràng, Gia Lâm, Hà Nội',
-    participationDate: '2026-12-15',
-    submittedAt: '2026-12-16',
-
-    rating: 5,
-
-    criteria: {
-      guide: 4,
-      culture: 5,
-      organization: 5,
-      value: 4
-    },
-
-    content: 'Trải nghiệm làm gốm ở Bát Tràng rất thú vị. Mình được tìm hiểu về quy trình làm gốm truyền thống và tự tay tạo ra sản phẩm của riêng mình.',
-
-    memory: 'Khoảnh khắc đáng nhớ nhất là lúc tự tay xoay bàn xoay và tạo hình chiếc bát đầu tiên.',
-
-    public: true,
-
-    photos: [
-      'images/pottery-main.jpg',
-      'images/related-1.jpg',
-      'images/about-heritage.jpg'
-    ],
-
-    status: 'pending',
-    adminNote: '',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Nguyễn Minh Anh',
-        time: '16/12/2026 · 09:30'
-      },
-      {
-        title: 'Đánh giá được ghi nhận',
-        actor: 'Hệ thống',
-        time: '16/12/2026 · 09:31'
-      },
-      {
-        title: 'Chờ kiểm duyệt',
-        actor: 'Hệ thống',
-        time: '16/12/2026 · 09:31'
-      }
-    ]
-  },
-
-  {
-    id: 127,
-    code: 'DG-2026-0127',
-    bookingCode: 'NV-2026-0841',
-
-    customer: {
-      name: 'Trần Hoàng Nam',
-      email: 'nam@example.com',
-      phone: '09xx xxx 123'
-    },
-
-    experience: 'Ẩm thực Huế',
-    location: 'TP. Huế',
-    participationDate: '2026-12-13',
-    submittedAt: '2026-12-14',
-
-    rating: 5,
-
-    criteria: {
-      guide: 5,
-      culture: 5,
-      organization: 5,
-      value: 5
-    },
-
-    content: 'Món ăn ngon, người hướng dẫn thân thiện và nhiệt tình. Mình có cơ hội tìm hiểu thêm về ẩm thực Huế.',
-
-    memory: 'Được tự tay chế biến món ăn truyền thống.',
-
-    public: true,
-    photos: ['images/about-festival.jpg'],
-
-    status: 'approved',
-    adminNote: 'Nội dung phù hợp.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Trần Hoàng Nam',
-        time: '14/12/2026 · 10:20'
-      },
-      {
-        title: 'Đánh giá đã được duyệt',
-        actor: 'Admin',
-        time: '14/12/2026 · 11:00'
-      }
-    ]
-  },
-
-  {
-    id: 126,
-    code: 'DG-2026-0126',
-    bookingCode: 'NV-2026-0839',
-
-    customer: {
-      name: 'Lê Thu Hà',
-      email: 'ha@example.com',
-      phone: '09xx xxx 456'
-    },
-
-    experience: 'Dệt lụa Vạn Phúc',
-    location: 'Hà Nội',
-    participationDate: '2026-12-12',
-    submittedAt: '2026-12-13',
-
-    rating: 4,
-
-    criteria: {
-      guide: 4,
-      culture: 5,
-      organization: 4,
-      value: 3
-    },
-
-    content: 'Được tìm hiểu quy trình dệt truyền thống và có thêm kiến thức về nghề dệt lụa.',
-
-    memory: 'Được quan sát các công đoạn dệt lụa truyền thống.',
-
-    public: true,
-    photos: ['images/about-heritage.jpg'],
-
-    status: 'hidden',
-    adminNote: 'Ẩn theo yêu cầu kiểm tra nội dung.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Lê Thu Hà',
-        time: '13/12/2026 · 14:00'
-      },
-      {
-        title: 'Đánh giá được ẩn',
-        actor: 'Admin',
-        time: '14/12/2026 · 09:00'
-      }
-    ]
-  },
-
-  {
-    id: 125,
-    code: 'DG-2026-0125',
-    bookingCode: 'NV-2026-0835',
-
-    customer: {
-      name: 'Phạm Gia Bảo',
-      email: 'baopham@example.com',
-      phone: '09xx xxx 789'
-    },
-
-    experience: 'Tham quan làng nón',
-    location: 'Huế',
-    participationDate: '2026-12-10',
-    submittedAt: '2026-12-12',
-
-    rating: 3,
-
-    criteria: {
-      guide: 3,
-      culture: 4,
-      organization: 3,
-      value: 2
-    },
-
-    content: 'Thời gian tham quan hơi ngắn, cần thêm thời gian để tìm hiểu sâu hơn.',
-
-    memory: 'Được quan sát nghệ nhân làm nón.',
-
-    public: false,
-    photos: [],
-
-    status: 'rejected',
-    adminNote: 'Nội dung cần được xác minh thêm.',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Phạm Gia Bảo',
-        time: '12/12/2026 · 08:30'
-      },
-      {
-        title: 'Đánh giá bị từ chối hiển thị',
-        actor: 'Admin',
-        time: '12/12/2026 · 10:00'
-      }
-    ]
-  },
-
-  {
-    id: 124,
-    code: 'DG-2026-0124',
-    bookingCode: 'NV-2026-0830',
-
-    customer: {
-      name: 'Ngọc Khánh Linh',
-      email: 'linh@example.com',
-      phone: '09xx xxx 654'
-    },
-
-    experience: 'Làm gốm Bát Tràng',
-    location: 'Hà Nội',
-    participationDate: '2026-12-09',
-    submittedAt: '2026-12-11',
-
-    rating: 2,
-
-    criteria: {
-      guide: 2,
-      culture: 3,
-      organization: 2,
-      value: 2
-    },
-
-    content: 'Nội dung phản hồi cần được kiểm tra thêm.',
-
-    memory: '',
-
-    public: false,
-    photos: [],
-
-    status: 'pending',
-    adminNote: '',
-
-    logs: [
-      {
-        title: 'Khách hàng gửi đánh giá',
-        actor: 'Ngọc Khánh Linh',
-        time: '11/12/2026 · 15:00'
-      },
-      {
-        title: 'Chờ kiểm duyệt',
-        actor: 'Hệ thống',
-        time: '11/12/2026 · 15:01'
-      }
-    ]
+  function renderReviewsManager() {
+    window.dispatchEvent(new Event('admin-reviews-open'));
   }
-];
-
-/* Đọc dữ liệu đã lưu trên trình duyệt */
-
-let adminReviews = (() => {
-  try {
-    const saved = JSON.parse(
-      localStorage.getItem(REVIEW_ADMIN_KEY) || 'null'
-    );
-
-    if (Array.isArray(saved)) return saved;
-  } catch (e) { }
-
-  return JSON.parse(JSON.stringify(DEFAULT_ADMIN_REVIEWS));
-})();
-
-/* Lưu dữ liệu */
-
-function saveAdminReviews() {
-  try {
-    localStorage.setItem(
-      REVIEW_ADMIN_KEY,
-      JSON.stringify(adminReviews)
-    );
-  } catch (e) {
-    alert('Không thể lưu dữ liệu đánh giá trên trình duyệt.');
-  }
-}
-
-/* Trạng thái đánh giá */
-
-const REVIEW_STATUS_MAP = {
-  pending: {
-    label: 'Chờ duyệt',
-    cls: 'pending'
-  },
-  approved: {
-    label: 'Đã duyệt',
-    cls: 'approved'
-  },
-  hidden: {
-    label: 'Đã ẩn',
-    cls: 'hidden'
-  },
-  rejected: {
-    label: 'Đã từ chối',
-    cls: 'rejected'
-  }
-};
-
-let reviewTab = 'all';
-let reviewPage = 1;
-let currentReviewId = null;
-
-const REVIEW_PAGE_SIZE = 6;
-function renderReviewStatistics() {
-  const total = adminReviews.length;
-
-  const pending = adminReviews.filter(
-    r => r.status === 'pending'
-  ).length;
-
-  const approved = adminReviews.filter(
-    r => r.status === 'approved'
-  ).length;
-
-  const hidden = adminReviews.filter(
-    r => r.status === 'hidden'
-  ).length;
-
-  const rejected = adminReviews.filter(
-    r => r.status === 'rejected'
-  ).length;
-
-  const visibleReviews = adminReviews.filter(
-    r => r.status === 'approved' && r.public
-  );
-
-  const average = visibleReviews.length
-    ? (
-        visibleReviews.reduce((sum, r) => sum + r.rating, 0) /
-        visibleReviews.length
-      ).toFixed(1)
-    : '0.0';
-
-  const kpis = [
-    {
-      label: 'Tổng đánh giá',
-      value: total,
-      icon: 'fa-star',
-      cls: 'gold',
-      sub: 'Tổng số đánh giá ghi nhận'
-    },
-    {
-      label: 'Chờ duyệt',
-      value: pending,
-      icon: 'fa-clock',
-      cls: 'gold',
-      sub: 'Đang chờ kiểm tra'
-    },
-    {
-      label: 'Đã duyệt',
-      value: approved,
-      icon: 'fa-circle-check',
-      cls: 'green',
-      sub: 'Đã được chấp thuận'
-    },
-    {
-      label: 'Đã ẩn / Từ chối',
-      value: hidden + rejected,
-      icon: 'fa-eye-slash',
-      cls: 'gold',
-      sub: `${hidden} đã ẩn · ${rejected} từ chối`
-    }
-  ];
-
-  document.getElementById('review-kpi-grid').innerHTML =
-    kpis.map(k => `
-      <article class="ad-card">
-        <div class="ad-kpi-label">
-          <span class="ad-kpi-icon ${k.cls}">
-            <i class="fa-solid ${k.icon}"></i>
-          </span>
-          ${k.label}
-        </div>
-        <div class="ad-kpi-value">${k.value}</div>
-        <div class="ad-kpi-sub">${k.sub}</div>
-      </article>
-    `).join('');
-
-  document.getElementById('review-total-note').textContent =
-    `${total} lượt đánh giá`;
-
-  document.getElementById('review-pending-note').innerHTML = `
-    <div class="ad-review-pending-number">${pending}</div>
-    <p style="font-size:0.78rem;color:var(--ad-muted);">
-      Đánh giá đang chờ xử lý
-    </p>
-    <p style="font-size:0.76rem;color:var(--ad-muted);">
-      Hãy kiểm tra nội dung và quyền công khai trước khi duyệt.
-    </p>
-  `;
-
-  /* Điểm trung bình và phân bố số sao */
-
-  const ratingTotal = visibleReviews.length;
-
-  const ratingAverage = ratingTotal
-    ? (
-        visibleReviews.reduce((sum, r) => sum + r.rating, 0) /
-        ratingTotal
-      ).toFixed(1)
-    : '0.0';
-
-  const ratingBars = [5, 4, 3, 2, 1].map(star => {
-    const count = visibleReviews.filter(
-      r => r.rating === star
-    ).length;
-
-    const percent = ratingTotal
-      ? Math.round(count / ratingTotal * 100)
-      : 0;
-
-    return `
-      <div class="ad-review-rating-row">
-        <span>${star} sao</span>
-        <div class="ad-review-track">
-          <span style="width:${percent}%"></span>
-        </div>
-        <strong>${percent}%</strong>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('review-rating-overview').innerHTML = `
-    <div class="ad-review-rating">
-      <div class="ad-review-rating-main">
-        <strong>${ratingAverage}</strong>
-        <span class="ad-review-stars">★★★★★</span>
-        <small style="display:block;color:var(--ad-muted);">
-          ${ratingTotal} đánh giá đã duyệt và công khai
-        </small>
-      </div>
-      <div class="ad-review-rating-bars">
-        ${ratingBars}
-      </div>
-    </div>
-  `;
-}
-function getFilteredReviews() {
-  const keyword = (
-    document.getElementById('review-search')?.value || ''
-  ).trim().toLowerCase();
-
-  const status = (
-    document.getElementById('review-status-filter')?.value || 'all'
-  );
-
-  const star = (
-    document.getElementById('review-star-filter')?.value || 'all'
-  );
-
-  const experience = (
-    document.getElementById('review-experience-filter')?.value || 'all'
-  );
-
-  return adminReviews.filter(review => {
-
-    const searchText = [
-      review.code,
-      review.bookingCode,
-      review.customer.name,
-      review.customer.email,
-      review.experience,
-      review.content
-    ].join(' ').toLowerCase();
-
-    const matchKeyword =
-      !keyword || searchText.includes(keyword);
-
-    const matchStatus =
-      status === 'all' || review.status === status;
-
-    const matchTab =
-      reviewTab === 'all' || review.status === reviewTab;
-
-    const matchStar =
-      star === 'all' || review.rating === Number(star);
-
-    const matchExperience =
-      experience === 'all' ||
-      review.experience === experience;
-
-    return (
-      matchKeyword &&
-      matchStatus &&
-      matchTab &&
-      matchStar &&
-      matchExperience
-    );
-  });
-}
-function renderReviewTable() {
-  const filtered = getFilteredReviews();
-
-  const totalPages = Math.max(
-    1,
-    Math.ceil(filtered.length / REVIEW_PAGE_SIZE)
-  );
-
-  reviewPage = Math.min(reviewPage, totalPages);
-
-  const start = (reviewPage - 1) * REVIEW_PAGE_SIZE;
-
-  const paged = filtered.slice(
-    start,
-    start + REVIEW_PAGE_SIZE
-  );
-
-  const tbody = document.getElementById('review-table-body');
-
-  if (!paged.length) {
-    tbody.innerHTML = `
-      <tr>
-        <td colspan="8">
-          <div class="ad-review-empty">
-            Không tìm thấy đánh giá phù hợp.
-          </div>
-        </td>
-      </tr>
-    `;
-  } else {
-    tbody.innerHTML = paged.map(review => {
-      const status =
-        REVIEW_STATUS_MAP[review.status] ||
-        REVIEW_STATUS_MAP.pending;
-
-      const stars =
-        '★'.repeat(review.rating) +
-        '☆'.repeat(5 - review.rating);
-
-      return `
-        <tr>
-          <td>
-            <input type="checkbox"
-              class="review-row-check"
-              value="${review.id}">
-          </td>
-
-          <td>
-            <div class="ad-review-user">
-              <span class="ad-review-avatar">
-                ${review.customer.name.charAt(0)}
-              </span>
-              <div>
-                <strong>${review.customer.name}</strong>
-                <small>${review.customer.email}</small>
-              </div>
-            </div>
-          </td>
-
-          <td>
-            <strong>${review.experience}</strong>
-            <small style="display:block;color:var(--ad-muted);">
-              ${review.location}
-            </small>
-          </td>
-
-          <td>
-            <span class="ad-review-stars">${stars}</span>
-          </td>
-
-          <td>
-            <div class="ad-review-content-cell">
-              ${review.content.slice(0, 75)}
-              ${review.content.length > 75 ? '...' : ''}
-            </div>
-          </td>
-
-          <td>${review.submittedAt}</td>
-
-          <td>
-            <span class="ad-review-status ${status.cls}">
-              ${status.label}
-            </span>
-          </td>
-
-          <td>
-            <button type="button"
-              class="ad-review-view-btn"
-              data-open-review="${review.id}">
-              Xem chi tiết
-            </button>
-          </td>
-        </tr>
-      `;
-    }).join('');
-  }
-
-  /* Thông tin phân trang */
-
-  document.getElementById('review-range-info').textContent =
-    filtered.length
-      ? `Hiển thị ${start + 1}-${Math.min(start + REVIEW_PAGE_SIZE, filtered.length)} trong ${filtered.length} đánh giá`
-      : 'Không có đánh giá';
-
-  const pagination =
-    document.getElementById('review-pagination');
-
-  pagination.innerHTML = `
-    <button type="button" class="ad-page-btn"
-      data-review-page="${reviewPage - 1}"
-      ${reviewPage === 1 ? 'disabled' : ''}>
-      Trước
-    </button>
-
-    <button type="button" class="ad-page-btn active">
-      ${reviewPage}
-    </button>
-
-    <button type="button" class="ad-page-btn"
-      data-review-page="${reviewPage + 1}"
-      ${reviewPage === totalPages ? 'disabled' : ''}>
-      Sau
-    </button>
-  `;
-
-  /* Cập nhật trạng thái tab */
-
-  document.querySelectorAll('[data-review-tab]').forEach(tab => {
-    tab.classList.toggle(
-      'active',
-      tab.dataset.reviewTab === reviewTab
-    );
-  });
-}
-function renderReviewsManager() {
-  if (!reviewSection) return;
-
-  /* Nạp danh sách trải nghiệm vào bộ lọc */
-
-  const experienceSelect =
-    document.getElementById('review-experience-filter');
-
-  const currentExperience = experienceSelect.value;
-
-  const experiences = [
-    ...new Set(adminReviews.map(r => r.experience))
-  ];
-
- experienceSelect.innerHTML = `
-  <option value="all">Tất cả trải nghiệm</option>
-  ${experiences.map(name => `
-    <option value="${name}">${name}</option>
-  `).join('')}
-`;
-
-  experienceSelect.value = experiences.includes(currentExperience)
-    ? currentExperience
-    : 'all';
-
-  renderReviewStatistics();
-  renderReviewTable();
-}
-function openReviewDetail(reviewId) {
-  const review = adminReviews.find(
-    r => r.id === Number(reviewId)
-  );
-
-  if (!review) {
-    alert('Không tìm thấy đánh giá.');
-    return;
-  }
-
-  currentReviewId = review.id;
-
-  const status =
-    REVIEW_STATUS_MAP[review.status] ||
-    REVIEW_STATUS_MAP.pending;
-
-  const stars =
-    `${'★'.repeat(review.rating)}${'☆'.repeat(5 - review.rating)}`;
-
-  /* Thông tin mã đánh giá */
-
-  document.getElementById('review-detail-hero').innerHTML = `
-    <div>
-      <small>MÃ ĐÁNH GIÁ</small>
-      <strong>${review.code}</strong>
-      <p style="font-size:0.72rem;color:var(--ad-muted);">
-        Gửi ngày ${review.submittedAt} · Booking ${review.bookingCode}
-      </p>
-    </div>
-
-    <div>
-      <small>TRẠNG THÁI KIỂM DUYỆT</small>
-      <span class="ad-review-status ${status.cls}">
-        ${status.label}
-      </span>
-    </div>
-
-    <div>
-      <small>ĐÁNH GIÁ TỔNG THỂ</small>
-      <strong class="ad-review-stars">${stars}</strong>
-      <p style="font-size:0.72rem;color:var(--ad-muted);">
-        ${review.rating}/5 sao
-      </p>
-    </div>
-  `;
-
-  /* Thông tin khách hàng */
-
-  document.getElementById('review-detail-customer').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Thông tin khách hàng</h2>
-        <p>Thông tin tài khoản gửi đánh giá.</p>
-      </div>
-    </div>
-
-    <div class="ad-review-user">
-      <span class="ad-review-avatar">
-        ${review.customer.name.charAt(0)}
-      </span>
-      <div>
-        <strong>${review.customer.name}</strong>
-        <small>${review.customer.email}</small>
-        <small>${review.customer.phone}</small>
-      </div>
-    </div>
-  `;
-
-  /* Thông tin trải nghiệm */
-
-  document.getElementById('review-detail-experience').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Thông tin trải nghiệm</h2>
-        <p>Trải nghiệm khách hàng đã hoàn thành và gửi đánh giá.</p>
-      </div>
-    </div>
-
-    <h3>${review.experience}</h3>
-    <p style="color:var(--ad-muted);font-size:0.8rem;">
-      ${review.location}
-    </p>
-
-    <div class="ad-kv-row">
-      <span>Mã booking</span>
-      <strong>${review.bookingCode}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày tham gia</span>
-      <strong>${review.participationDate}</strong>
-    </div>
-  `;
-
-  /* Điểm đánh giá chi tiết */
-
-  const criteriaLabels = [
-    ['guide', 'Chất lượng hướng dẫn'],
-    ['culture', 'Giá trị văn hóa'],
-    ['organization', 'Tổ chức trải nghiệm'],
-    ['value', 'Mức độ tương xứng với chi phí']
-  ];
-
-  document.getElementById('review-detail-scores').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Đánh giá chi tiết</h2>
-        <p>Điểm đánh giá theo từng khía cạnh của trải nghiệm.</p>
-      </div>
-    </div>
-
-    <div class="ad-review-score-list">
-      ${criteriaLabels.map(([key, label]) => `
-        <div class="ad-review-score-item">
-          <small>${label}</small>
-          <strong>
-            ${review.criteria[key]}/5
-            <span class="ad-review-stars">
-              ${'★'.repeat(review.criteria[key])}${'☆'.repeat(5 - review.criteria[key])}
-            </span>
-          </strong>
-        </div>
-      `).join('')}
-    </div>
-  `;
-
-  /* Nội dung cảm nhận */
-
-  document.getElementById('review-detail-content').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Nội dung cảm nhận</h2>
-        <p>Nội dung khách hàng chia sẻ sau khi tham gia trải nghiệm.</p>
-      </div>
-    </div>
-
-    <h4>Chia sẻ cảm nhận</h4>
-    <div class="ad-review-text-box">${review.content}</div>
-
-    <h4>Khoảnh khắc văn hóa đáng nhớ</h4>
-    <div class="ad-review-text-box">
-      ${review.memory || 'Khách hàng không chia sẻ nội dung này.'}
-    </div>
-
-    <div class="ad-toggle-row" style="margin-top:14px;">
-      <div>
-        <strong>Cho phép hiển thị đánh giá công khai</strong>
-        <small style="display:block;color:var(--ad-muted);">
-          ${review.public ? 'Khách hàng đồng ý công khai.' : 'Khách hàng không đồng ý công khai.'}
-        </small>
-      </div>
-      <strong>${review.public ? 'Đồng ý công khai' : 'Không công khai'}</strong>
-    </div>
-  `;
-
-  /* Hình ảnh đính kèm */
-
-  document.getElementById('review-detail-photos').innerHTML = `
-    <div class="ad-card-head">
-      <div>
-        <h2>Hình ảnh trải nghiệm</h2>
-        <p>Hình ảnh khách hàng tải lên kèm theo đánh giá.</p>
-      </div>
-      <span class="ad-update-note">
-        ${(review.photos || []).length} hình ảnh
-      </span>
-    </div>
-
-    ${
-      review.photos && review.photos.length
-        ? `<div class="ad-review-photo-grid">
-            ${review.photos.map((src, index) => `
-              <img src="${src}" alt="Hình ảnh đánh giá ${index + 1}"
-                onerror="this.style.display='none'">
-            `).join('')}
-          </div>`
-        : '<div class="ad-review-empty">Không có hình ảnh đính kèm.</div>'
-    }
-  `;
-
-  /* Tóm tắt đánh giá */
-
-  document.getElementById('review-detail-summary').innerHTML = `
-    <h2>Tóm tắt đánh giá</h2>
-
-    <div style="text-align:center;padding:14px 0;">
-      <strong style="font-size:2.3rem;color:var(--ad-green);">
-        ${review.rating}.0
-      </strong>
-      <div class="ad-review-stars">${stars}</div>
-      <small style="color:var(--ad-muted);">
-        ${review.rating}/5 sao
-      </small>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Mã đánh giá</span>
-      <strong>${review.code}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày gửi</span>
-      <strong>${review.submittedAt}</strong>
-    </div>
-
-    <div class="ad-kv-row">
-      <span>Ngày tham gia</span>
-      <strong>${review.participationDate}</strong>
-    </div>
-  `;
-
-  /* Lịch sử xử lý */
-
-  document.getElementById('review-detail-logs').innerHTML =
-    (review.logs || []).length
-      ? review.logs.map(log => `
-          <div class="ad-review-log">
-            <strong>${log.title}</strong>
-            <small>${log.actor} · ${log.time}</small>
-          </div>
-        `).join('')
-      : '<div class="ad-review-empty">Chưa có lịch sử xử lý.</div>';
-
-  /* Cập nhật trạng thái và ghi chú */
-
-  document.getElementById('review-moderation-status').value =
-    review.status;
-
-  document.getElementById('review-admin-note').value =
-    review.adminNote || '';
-
-  /* Chuyển sang màn hình chi tiết */
-
-  openSection('review-detail', 'Kiểm duyệt đánh giá');
-
-  reviewDetailPanel.hidden = false;
-}
-function updateReviewStatus(newStatus) {
-  const review = adminReviews.find(
-    r => r.id === currentReviewId
-  );
-
-  if (!review) return;
-
-  const statusInfo = REVIEW_STATUS_MAP[newStatus];
-
-  if (!statusInfo) return;
-
-  const note = document.getElementById(
-    'review-admin-note'
-  ).value.trim();
-
-  const actionLabels = {
-    approved: 'Đã duyệt đánh giá',
-    hidden: 'Đã ẩn đánh giá',
-    rejected: 'Đã từ chối hiển thị đánh giá',
-    pending: 'Chuyển về trạng thái chờ kiểm duyệt'
-  };
-
-  const confirmMessage = {
-    approved: 'Bạn có chắc muốn duyệt đánh giá này?',
-    hidden: 'Bạn có chắc muốn ẩn đánh giá này?',
-    rejected: 'Bạn có chắc muốn từ chối hiển thị đánh giá này?',
-    pending: 'Bạn có chắc muốn chuyển đánh giá về trạng thái chờ duyệt?'
-  };
-
-  if (!confirm(confirmMessage[newStatus])) return;
-
-  review.status = newStatus;
-  review.adminNote = note;
-
-  const now = new Date();
-
-  const time = now.toLocaleString('vi-VN');
-
-  review.logs = review.logs || [];
-
-  review.logs.unshift({
-    title: actionLabels[newStatus],
-    actor: 'Admin Nét Việt',
-    time
-  });
-
-  saveAdminReviews();
-
-  alert(`Đã cập nhật trạng thái: ${statusInfo.label}`);
-
-  renderReviewStatistics();
-  openReviewDetail(review.id);
-}
-/* =====================================================
-   SỰ KIỆN TƯƠNG TÁC KIỂM DUYỆT ĐÁNH GIÁ
-===================================================== */
-
-/* Tìm kiếm */
-
-document.getElementById('review-search')
-  .addEventListener('input', () => {
-    reviewPage = 1;
-    renderReviewTable();
-  });
-
-/* Lọc trạng thái, số sao, trải nghiệm */
-
-document.getElementById('review-filter-btn')
-  .addEventListener('click', () => {
-    reviewPage = 1;
-    renderReviewTable();
-  });
-
-/* Chuyển tab trạng thái */
-
-document.getElementById('review-tabs')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-review-tab]');
-
-    if (!button) return;
-
-    reviewTab = button.dataset.reviewTab;
-    reviewPage = 1;
-
-    document.getElementById('review-status-filter').value = 'all';
-
-    renderReviewTable();
-  });
-
-/* Xem chi tiết đánh giá */
-
-document.getElementById('review-table-body')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-open-review]');
-
-    if (!button) return;
-
-    openReviewDetail(button.dataset.openReview);
-  });
-
-/* Phân trang */
-
-document.getElementById('review-pagination')
-  .addEventListener('click', e => {
-    const button = e.target.closest('[data-review-page]');
-
-    if (!button || button.disabled) return;
-
-    reviewPage = Number(button.dataset.reviewPage);
-
-    renderReviewTable();
-  });
-
-/* Quay lại danh sách */
-
-document.getElementById('btn-review-back')
-  .addEventListener('click', () => {
-    openSection('reviews', 'Kiểm duyệt đánh giá');
-  });
-
-/* Duyệt đánh giá */
-
-document.getElementById('btn-review-approve')
-  .addEventListener('click', () => {
-    updateReviewStatus('approved');
-  });
-
-/* Ẩn đánh giá */
-
-document.getElementById('btn-review-hide')
-  .addEventListener('click', () => {
-    updateReviewStatus('hidden');
-  });
-
-/* Từ chối hiển thị */
-
-document.getElementById('btn-review-reject')
-  .addEventListener('click', () => {
-    updateReviewStatus('rejected');
-  });
-
-/* Cập nhật trạng thái bằng danh sách chọn */
-
-document.getElementById('review-moderation-status')
-  .addEventListener('change', e => {
-    if (e.target.value !== 'pending') {
-      document.getElementById('review-admin-note').focus();
-    }
-  });
-
-/* Chọn tất cả checkbox trong trang hiện tại */
-
-document.getElementById('review-select-all')
-  .addEventListener('change', e => {
-    document.querySelectorAll('.review-row-check')
-      .forEach(input => {
-        input.checked = e.target.checked;
-      });
-  });
-
-/* Đặt lại dữ liệu demo */
-
-document.getElementById('btn-review-reset')
-  .addEventListener('click', () => {
-    if (!confirm('Bạn có chắc muốn đặt lại dữ liệu đánh giá demo?')) {
-      return;
-    }
-
-    adminReviews = JSON.parse(
-      JSON.stringify(DEFAULT_ADMIN_REVIEWS)
-    );
-    saveAdminReviews();
-
-    reviewPage = 1;
-    reviewTab = 'all';
-    currentReviewId = null;
-    document.getElementById('review-search').value = '';
-    document.getElementById('review-status-filter').value = 'all';
-    document.getElementById('review-star-filter').value = 'all';
-    document.getElementById('review-experience-filter').value = 'all';
-    document.getElementById('review-select-all').checked = false;
-
-    renderReviewsManager();
-  });
 
   /* ===== QUẢN LÝ HÀNH TRÌNH GIẢI MÃ (CÂU ĐỐ, ĐÁP ÁN & GỢI Ý) ===== */
   const QUIZ_ADMIN_KEY = 'netviet_admin_quizzes_v1';
@@ -4477,250 +3673,396 @@ document.getElementById('btn-review-reset')
     renderQuizDetail(q.id);
   });
   /* ===== QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER) ===== */
-  const VC_ADMIN_KEY = 'netviet_admin_vouchers_v1';
-  const DEFAULT_VOUCHERS = [
-    { id: 1, code: 'NETVIET20', category: 'Ưu đãi trải nghiệm', name: 'Giảm 20% cho hành trình khám phá', desc: 'Áp dụng cho hành trình và trải nghiệm văn hóa được chọn.', type: 'percent', value: 20, maxDiscount: 200000, minOrder: 500000, uses: 128, maxUses: 200, startDate: '2026-11-01', endDate: '2026-12-31', status: 'active', audience: 'Tất cả khách hàng' },
-    { id: 2, code: 'CHAOMUNG100', category: 'Ưu đãi đặc biệt', name: 'Ưu đãi 100.000đ cho đơn hàng', desc: 'Dành cho thành viên khi đặt trải nghiệm lần đầu.', type: 'fixed', value: 100000, maxDiscount: 0, minOrder: 800000, uses: 85, maxUses: 150, startDate: '2026-11-15', endDate: '2027-01-15', status: 'active', audience: 'Thành viên mới' },
-    { id: 3, code: 'TET2027', category: 'Ưu đãi đặc biệt', name: 'Đón Tết Việt – Nhận ưu đãi mới', desc: 'Áp dụng cho trải nghiệm mùa xuân và hành trình gia đình.', type: 'percent', value: 20, maxDiscount: 300000, minOrder: 600000, uses: 0, maxUses: 300, startDate: '2027-01-01', endDate: '2027-02-15', status: 'upcoming', audience: 'Tất cả khách hàng' },
-    { id: 4, code: 'FIRST15', category: 'Ưu đãi thành viên', name: 'Giảm 15% cho trải nghiệm đầu tiên', desc: 'Khám phá nét đẹp văn hóa bản địa cùng Nét Việt.', type: 'percent', value: 15, maxDiscount: 150000, minOrder: 400000, uses: 145, maxUses: 150, startDate: '2026-09-01', endDate: '2026-10-30', status: 'expired', audience: 'Khách hàng mới' },
-    { id: 5, code: 'VANPHUC30', category: 'Ưu đãi trải nghiệm', name: 'Ưu đãi làng lụa Vạn Phúc', desc: 'Áp dụng cho trải nghiệm dệt lụa truyền thống.', type: 'percent', value: 30, maxDiscount: 180000, minOrder: 600000, uses: 42, maxUses: 100, startDate: '2026-11-20', endDate: '2026-12-25', status: 'paused', audience: 'Tất cả khách hàng' }
-  ];
+  const voucherNavigation = createVoucherManager();
 
-  let adminVouchers = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(VC_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
-  })();
+  function createVoucherManager() {
+    const voucherId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+    const voucherText = value => value == null || value === '' ? '—' : String(value);
+    const voucherEscape = value => voucherText(value).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+    const voucherMoney = value => Number.isFinite(value) ? value.toLocaleString('vi-VN') + 'đ' : '—';
+    const voucherMeta = (map, key) => Object.hasOwn(map, key) ? map[key] : { label: '—', cls: '' };
 
-  const VC_STATUS_META = {
-    active: { label: 'Đang hoạt động', cls: 'ok' },
-    upcoming: { label: 'Sắp diễn ra', cls: 'warn' },
-    paused: { label: 'Tạm tắt', cls: '' },
-    expired: { label: 'Hết hạn', cls: 'danger' }
-  };
-
-  let vcActiveTab = 'all';
-
-  function saveVouchers() {
-    try { localStorage.setItem(VC_ADMIN_KEY, JSON.stringify(adminVouchers)); } catch (e) { }
-  }
-
-  function formatVoucherValue(v) {
-    return v.type === 'percent' ? `${v.value}%` : `${Number(v.value).toLocaleString('vi-VN')}đ`;
-  }
-
-  function renderVouchersManager() {
-    if (!voucherSection) return;
-    const activeCnt = adminVouchers.filter(v => v.status === 'active').length;
-    const upcomingCnt = adminVouchers.filter(v => v.status === 'upcoming').length;
-    const otherCnt = adminVouchers.filter(v => v.status === 'paused' || v.status === 'expired').length;
-
-    document.getElementById('vc-kpi-grid').innerHTML = [
-      { label: 'Tổng mã giảm giá', val: String(adminVouchers.length).padStart(2, '0'), sub: 'Tổng số voucher hiện có', cls: '' },
-      { label: 'Đang hoạt động', val: String(activeCnt).padStart(2, '0'), sub: 'Có thể sử dụng ngay', cls: 'up' },
-      { label: 'Sắp diễn ra', val: String(upcomingCnt).padStart(2, '0'), sub: 'Chưa đến thời gian áp dụng', cls: '' },
-      { label: 'Tạm tắt / Hết hạn', val: String(otherCnt).padStart(2, '0'), sub: 'Không còn hiệu lực', cls: '' }
-    ].map(k => `
-      <article class="ad-card">
-        <div class="ad-kpi-label">${k.label}</div>
-        <div class="ad-kpi-value">${k.val}</div>
-        <div class="ad-kpi-sub ${k.cls}">${k.sub}</div>
-      </article>
-    `).join('');
-
-    const counts = {
-      all: adminVouchers.length,
-      active: activeCnt,
-      upcoming: upcomingCnt,
-      paused: adminVouchers.filter(v => v.status === 'paused').length,
-      expired: adminVouchers.filter(v => v.status === 'expired').length
+    const el = id => document.getElementById(id);
+    const field = key => el('vcf-' + key);
+    const form = el('vc-form');
+    const submit = el('btn-vcf-submit');
+    const dialog = el('vc-history');
+    const table = el('vc-table-body');
+    const tabs = el('vc-tabs');
+    const notice = el('vc-notice');
+    const formNotice = el('vc-form-notice');
+    const pending = new Set();
+    const statuses = {
+      active: { label: 'Đang hoạt động', cls: 'ok' },
+      upcoming: { label: 'Sắp diễn ra', cls: 'warn' },
+      paused: { label: 'Tạm tắt', cls: '' },
+      expired: { label: 'Hết hạn', cls: 'danger' }
     };
-    const tabs = [['all', 'Tất cả'], ['active', 'Đang hoạt động'], ['upcoming', 'Sắp diễn ra'], ['paused', 'Tạm tắt'], ['expired', 'Hết hạn']];
-    document.getElementById('vc-tabs').innerHTML = tabs.map(([k, lbl]) =>
-      `<button type="button" class="ad-pill-tab ${vcActiveTab === k ? 'active' : ''}" data-vc-tab="${k}">${lbl} (${counts[k]})</button>`
-    ).join('');
-
-    const kw = (document.getElementById('vc-search')?.value || '').trim().toLowerCase();
-    const st = document.getElementById('vc-status-filter')?.value || 'all';
-    const tp = document.getElementById('vc-type-filter')?.value || 'all';
-
-    const list = adminVouchers.filter(v =>
-      (vcActiveTab === 'all' || v.status === vcActiveTab) &&
-      (st === 'all' || v.status === st) &&
-      (tp === 'all' || v.type === tp) &&
-      (!kw || v.code.toLowerCase().includes(kw) || v.name.toLowerCase().includes(kw))
-    );
-
-    document.getElementById('vc-total-badge').textContent = `${list.length} mã`;
-    document.getElementById('vc-table-body').innerHTML = list.length ? list.map(v => {
-      const meta = VC_STATUS_META[v.status] || VC_STATUS_META.paused;
-      const canToggle = v.status === 'active' || v.status === 'paused';
-      const usagePct = v.maxUses ? Math.min(100, Math.round((v.uses / v.maxUses) * 100)) : 0;
-      return `
-        <tr>
-          <td>
-            <span class="ad-vc-code-badge">${v.code}</span>
-            <small style="display:block; color:var(--ad-muted); margin-top:4px;">${v.category}</small>
-          </td>
-          <td>
-            <strong style="display:block;">${v.name}</strong>
-            <small style="color:var(--ad-muted);">Đơn tối thiểu: ${Number(v.minOrder).toLocaleString('vi-VN')}đ</small>
-          </td>
-          <td>
-            <strong style="color:var(--ad-green); font-size:0.95rem;">${formatVoucherValue(v)}</strong>
-            <small style="display:block; color:var(--ad-muted);">${v.type === 'percent' ? 'Phần trăm' : 'Số tiền cố định'}</small>
-          </td>
-          <td>
-            <strong>${fmtDateVi(v.endDate)}</strong>
-            <small style="display:block; color:var(--ad-muted);">Từ ${fmtDateVi(v.startDate)}</small>
-          </td>
-          <td>
-            <strong>${v.uses} / ${v.maxUses}</strong>
-            <div class="ad-bar-track" style="width:90px; margin-top:5px;"><div class="ad-bar-fill" style="width:${usagePct}%;"></div></div>
-          </td>
-          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
-          <td>
-            <div class="ad-vc-actions">
-              ${canToggle ? `<button type="button" class="ad-vc-toggle-btn" data-vc-toggle="${v.id}">${v.status === 'active' ? 'Tắt mã' : 'Bật mã'}</button>` : ''}
-              <button type="button" class="ad-vc-toggle-btn" data-vc-edit="${v.id}">Sửa</button>
-              <button type="button" class="ad-vc-toggle-btn" style="color:#c53b2f;" data-vc-del="${v.id}">Xóa</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('') : '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy mã giảm giá phù hợp.</td></tr>';
-
-    document.getElementById('vc-range-info').textContent = `Hiển thị ${list.length} trong tổng số ${adminVouchers.length} mã giảm giá`;
-  }
-
-  function updateVoucherPreview() {
-    const code = (document.getElementById('vcf-code').value || 'NETVIET20').trim().toUpperCase();
-    const name = (document.getElementById('vcf-name').value || 'Tên chương trình ưu đãi').trim();
-    const type = document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent';
-    const val = Number(document.getElementById('vcf-value').value) || 0;
-    const minOrder = Number(document.getElementById('vcf-min-order').value) || 0;
-    const endDate = document.getElementById('vcf-end').value;
-
-    document.getElementById('vc-prev-code').textContent = code;
-    document.getElementById('vc-prev-name').textContent = name;
-    document.getElementById('vc-prev-val').textContent = type === 'percent' ? `${val}%` : `${val.toLocaleString('vi-VN')}đ`;
-    document.getElementById('vc-prev-cond').textContent = `Đơn tối thiểu ${minOrder.toLocaleString('vi-VN')}đ`;
-    document.getElementById('vc-prev-exp').textContent = endDate ? `Hạn dùng: ${fmtDateVi(endDate)}` : 'Chưa chọn ngày kết thúc';
-  }
-
-  function openVoucherForm(vcId = null) {
-    const v = vcId ? adminVouchers.find(x => x.id === vcId) : null;
-    document.getElementById('vc-form-title').textContent = v ? `Chỉnh sửa: ${v.code}` : 'Thêm mã giảm giá';
-    document.getElementById('vc-form-breadcrumb').textContent = v ? 'Chỉnh sửa mã' : 'Thêm mã giảm giá';
-    document.getElementById('btn-vcf-submit').textContent = v ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
-    document.getElementById('vcf-id').value = v ? v.id : '';
-    document.getElementById('vcf-code').value = v?.code || '';
-    document.getElementById('vcf-name').value = v?.name || '';
-    document.getElementById('vcf-desc').value = v?.desc || '';
-    document.getElementById('vcf-category').value = v?.category || 'Ưu đãi trải nghiệm';
-    document.getElementById('vcf-status').value = v?.status || 'active';
-    const dtype = v?.type || 'percent';
-    document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
-      r.checked = r.value === dtype;
-      r.closest('.ad-vc-radio-card')?.classList.toggle('selected', r.checked);
-    });
-    document.getElementById('vcf-value').value = v?.value ?? 20;
-    document.getElementById('vcf-max-discount').value = v?.maxDiscount ?? 200000;
-    document.getElementById('vcf-min-order').value = v?.minOrder ?? 500000;
-    document.getElementById('vcf-max-uses').value = v?.maxUses ?? 200;
-    document.getElementById('vcf-start').value = v?.startDate || '2026-12-01';
-    document.getElementById('vcf-end').value = v?.endDate || '2026-12-31';
-    document.getElementById('vcf-audience').value = v?.audience || 'Tất cả khách hàng';
-
-    updateVoucherPreview();
-    openSection('voucher-form');
-  }
-
-  // Sự kiện danh sách & form Mã giảm giá
-  document.getElementById('vc-tabs')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-vc-tab]');
-    if (!btn) return;
-    vcActiveTab = btn.dataset.vcTab;
-    renderVouchersManager();
-  });
-  document.getElementById('vc-filter-btn')?.addEventListener('click', renderVouchersManager);
-  document.getElementById('vc-search')?.addEventListener('input', renderVouchersManager);
-  ['vc-status-filter', 'vc-type-filter'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', renderVouchersManager);
-  });
-  document.getElementById('btn-vc-reset')?.addEventListener('click', () => {
-    if (!confirm('Khôi phục dữ liệu mã giảm giá demo?')) return;
-    adminVouchers = JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
-    saveVouchers();
-    renderVouchersManager();
-  });
-  document.getElementById('btn-vc-create')?.addEventListener('click', () => openVoucherForm(null));
-  ['btn-vc-back', 'btn-vcf-cancel'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => openSection('vouchers'));
-  });
-
-  document.getElementById('vc-table-body')?.addEventListener('click', e => {
-    const toggleBtn = e.target.closest('[data-vc-toggle]');
-    const editBtn = e.target.closest('[data-vc-edit]');
-    const delBtn = e.target.closest('[data-vc-del]');
-    if (toggleBtn) {
-      const v = adminVouchers.find(x => x.id === Number(toggleBtn.dataset.vcToggle));
-      if (!v) return;
-      v.status = v.status === 'active' ? 'paused' : 'active';
-      saveVouchers();
-      renderVouchersManager();
-    }
-    if (editBtn) return openVoucherForm(Number(editBtn.dataset.vcEdit));
-    if (delBtn) {
-      const id = Number(delBtn.dataset.vcDel);
-      if (!confirm('Xóa mã giảm giá này?')) return;
-      adminVouchers = adminVouchers.filter(x => x.id !== id);
-      saveVouchers();
-      renderVouchersManager();
-    }
-  });
-
-  document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
-    r.addEventListener('change', () => {
-      document.querySelectorAll('#section-voucher-form .ad-vc-radio-card').forEach(c => c.classList.remove('selected'));
-      r.closest('.ad-vc-radio-card')?.classList.add('selected');
-      updateVoucherPreview();
-    });
-  });
-  ['vcf-code', 'vcf-name', 'vcf-value', 'vcf-min-order', 'vcf-end'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateVoucherPreview);
-    document.getElementById(id)?.addEventListener('change', updateVoucherPreview);
-  });
-
-  document.getElementById('vc-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const idVal = document.getElementById('vcf-id').value;
-    const payload = {
-      code: document.getElementById('vcf-code').value.trim().toUpperCase(),
-      name: document.getElementById('vcf-name').value.trim(),
-      desc: document.getElementById('vcf-desc').value.trim(),
-      category: document.getElementById('vcf-category').value,
-      status: document.getElementById('vcf-status').value,
-      type: document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent',
-      value: Number(document.getElementById('vcf-value').value) || 0,
-      maxDiscount: Number(document.getElementById('vcf-max-discount').value) || 0,
-      minOrder: Number(document.getElementById('vcf-min-order').value) || 0,
-      maxUses: Number(document.getElementById('vcf-max-uses').value) || 100,
-      startDate: document.getElementById('vcf-start').value,
-      endDate: document.getElementById('vcf-end').value,
-      audience: document.getElementById('vcf-audience').value.trim()
+    const labels = { all: 'Tất cả', ...Object.fromEntries(Object.entries(statuses).map(([k,v]) => [k,v.label])), exhausted: 'Hết lượt' };
+    let tab = 'all', timer, listVersion = 0, formVersion = 0, historyVersion = 0;
+    let current, saving = false, readOnly = false;
+    const errors = {
+      VOUCHER_CODE_EXISTS: 'Mã voucher đã tồn tại.',
+      MAX_USES_BELOW_USED_COUNT: 'Giới hạn lượt thấp hơn số lượt đã sử dụng.',
+      VOUCHER_EXPIRED: 'Voucher đã hết hạn.',
+      VOUCHER_ALREADY_USED: 'Không thể xóa voucher đã sử dụng.',
+      VOUCHER_ALREADY_ASSIGNED: 'Không thể xóa voucher đã phân bổ.',
+      VOUCHER_IN_USE: 'Voucher đang được dữ liệu khác tham chiếu.',
+      AUTH_TOKEN_EXPIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      FORBIDDEN: 'Bạn không có quyền quản trị.',
+      DATABASE_UNAVAILABLE: 'Dịch vụ dữ liệu tạm thời không khả dụng.',
+      ADMIN_VOUCHER_FAILED: 'Không thể thực hiện thao tác voucher.'
     };
-    if (idVal) {
-      const idx = adminVouchers.findIndex(x => x.id === Number(idVal));
-      if (idx !== -1) adminVouchers[idx] = { ...adminVouchers[idx], ...payload };
-    } else {
-      adminVouchers.unshift({ id: Date.now(), uses: 0, ...payload });
+
+    // apiRequest hiện chỉ giữ message khi lỗi. Module này cần cả code và errors[].
+    async function request(path, method = 'GET', payload) {
+      const token = getAuthToken();
+      if (!token) throw new Error('Vui lòng đăng nhập bằng tài khoản quản trị.');
+      let response, result;
+      try {
+        response = await fetch(API_BASE_URL + '/admin/vouchers' + path, {
+          method, cache: 'no-store',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: payload ? JSON.stringify(payload) : undefined
+        });
+        result = await response.json();
+      } catch {
+        throw new Error(method === 'GET' ? 'Không tải được dữ liệu. Hãy kiểm tra kết nối.' :
+          'Chưa xác định được kết quả. Hãy làm mới danh sách trước khi thử lại.');
+      }
+      if (token !== getAuthToken()) throw new Error('Phiên đăng nhập đã thay đổi.');
+      if (!response.ok || result?.success !== true) {
+        const fallback = {401:'Vui lòng đăng nhập lại.',403:errors.FORBIDDEN,503:errors.DATABASE_UNAVAILABLE};
+        const message = Object.hasOwn(errors, result?.code) ? errors[result.code] : fallback[response.status];
+        throw Object.assign(new Error(result?.message || message || errors.ADMIN_VOUCHER_FAILED), {
+          status: response.status, code: result?.code, errors: Array.isArray(result?.errors) ? result.errors : []
+        });
+      }
+      return result;
     }
-    saveVouchers();
-    openSection('vouchers');
-  });
+
+    function showError(node, error) {
+      node.textContent = [error.message, ...(error.errors || [])].join(' ');
+      node.style.color = 'var(--ad-red, #a32929)';
+    }
+
+    // MySQL DATETIME không có múi giờ. Chuỗi ISO có offset được hiển thị theo giờ Việt Nam.
+    const clock = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+    function localTime(value) {
+      if (!value) return '';
+      if (/(Z|[+-]\d\d:\d\d)$/i.test(value)) {
+        const date = new Date(value);
+        return Number.isFinite(date.getTime()) ? clock.format(date).replace(' ', 'T') : '';
+      }
+      return String(value).replace(' ', 'T').slice(0,19);
+    }
+
+    function dateText(value) {
+      const [date, time] = localTime(value).split('T');
+      return date ? [date.split('-').reverse().join('/'), time].join(' ').trim() : '—';
+    }
+    const money = n => n == null || n === '' ? '—' : voucherMoney(Number(n));
+    const rowMessage = text => `<tr><td colspan="7">${voucherEscape(text)}</td></tr>`;
+
+    function renderRow(v) {
+      const id = voucherId(v.voucher_id);
+      if (!id) throw new Error('ID voucher không hợp lệ.');
+      const meta = voucherMeta(statuses, v.status);
+      const limit = v.max_uses;
+      const pct = limit > 0 ? Math.min(100, Math.max(0, v.used_count / limit * 100)) : 0;
+      const scope = [v.apply_experiences && 'Trải nghiệm', v.apply_journeys && 'Hành trình'].filter(Boolean).join(' · ');
+      const toggle = !v.is_active || v.status === 'paused' ? 'Bật mã' : 'Tắt mã';
+      const buttons = { view:'Chi tiết', edit:'Sửa', history:'Lịch sử sử dụng', toggle, del:'Xóa' };
+      return `<tr>
+        <td><span class="ad-vc-code-badge">${voucherEscape(v.code)}</span><small style="display:block;color:var(--ad-muted)">${voucherEscape(v.eyebrow)}</small></td>
+        <td><strong>${voucherEscape(v.title)}</strong><small style="display:block;color:var(--ad-muted)">Đơn tối thiểu ${money(v.min_order_amount)}</small>
+          <small style="display:block;color:var(--ad-muted)">${voucherEscape(v.audience)}</small><small style="display:block;color:var(--ad-muted)">${voucherEscape(scope)}</small></td>
+        <td><strong style="color:var(--ad-green)">${v.discount_type === 'percent' ? voucherEscape(v.discount_value)+'%' : money(v.discount_value)}</strong>
+          <small style="display:block;color:var(--ad-muted)">${v.discount_type === 'percent' ? 'Phần trăm' : 'Số tiền cố định'}</small>
+          ${v.max_discount_amount == null ? '' : `<small style="display:block;color:var(--ad-muted)">Tối đa ${money(v.max_discount_amount)}</small>`}</td>
+        <td><strong>${voucherEscape(dateText(v.expires_at))}</strong><small style="display:block;color:var(--ad-muted)">Từ ${voucherEscape(dateText(v.start_at))}</small></td>
+        <td>${voucherEscape(v.used_count)} / ${limit == null ? 'Không giới hạn' : voucherEscape(limit)}
+          ${limit > 0 ? `<div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%"></div></div>` : ''}
+          ${limit > 0 && v.used_count >= limit ? '<small style="display:block;color:var(--ad-muted)">Hết lượt</small>' : ''}</td>
+        <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+        <td><div class="ad-vc-actions" style="flex-wrap:wrap;max-width:210px;white-space:normal" data-id="${id}" data-code="${voucherEscape(v.code)}">
+          ${Object.entries(buttons).map(([key,label]) => `<button type="button" class="ad-vc-toggle-btn" data-vc-${key}="${id}" ${pending.has(id) ? 'disabled' : ''}>${label}</button>`).join('')}
+        </div></td></tr>`;
+    }
+
+    function renderStats(k, counts) {
+      const cards = [
+        ['Tổng mã giảm giá', k.total, `Hết lượt: ${voucherText(k.exhausted)}`],
+        ['Đang hoạt động', k.active, 'Theo thống kê hệ thống'],
+        ['Sắp diễn ra', k.upcoming, 'Chưa đến thời gian áp dụng'],
+        ['Tạm tắt / Hết hạn', Number.isFinite(k.paused + k.expired) ? k.paused + k.expired : null, 'Không còn hiệu lực']
+      ];
+      el('vc-kpi-grid').innerHTML = cards.map(([name,n,sub]) => `<article class="ad-card">
+        <div class="ad-kpi-label">${name}</div><div class="ad-kpi-value">${voucherEscape(n)}</div>
+        <div class="ad-kpi-sub">${voucherEscape(sub)}</div></article>`).join('');
+      tabs.innerHTML = Object.entries(labels).map(([key,name]) =>
+        `<button class="ad-pill-tab ${tab === key ? 'active' : ''}" data-vc-tab="${key}">${name} (${voucherEscape(key === 'exhausted' ? k.exhausted : counts[key])})</button>`).join('');
+    }
+
+    async function load() {
+      clearTimeout(timer);
+      const version = ++listVersion;
+      const query = new URLSearchParams({
+        search: el('vc-search').value.trim(), tab,
+        status: el('vc-status-filter').value, discount_type: el('vc-type-filter').value
+      });
+      table.innerHTML = rowMessage('Đang tải mã giảm giá…');
+      el('vc-total-badge').textContent = '—';
+      el('vc-range-info').textContent = '';
+      renderStats({}, {});
+      try {
+        const {data} = await request('?' + query);
+        if (version !== listVersion) return;
+        if (!Array.isArray(data?.vouchers) || !data.kpis || !data.tabs) throw new Error('Dữ liệu voucher không hợp lệ.');
+        const rows = data.vouchers.map(renderRow);
+        renderStats(data.kpis, data.tabs);
+        table.innerHTML = rows.join('') || rowMessage(data.kpis.total === 0 ? 'Chưa có mã giảm giá.' : 'Không tìm thấy mã giảm giá phù hợp.');
+        el('vc-total-badge').textContent = rows.length + ' mã';
+        el('vc-range-info').textContent = `Hiển thị ${rows.length} mã giảm giá · Giờ Việt Nam`;
+      } catch (error) {
+        if (version !== listVersion) return;
+        table.innerHTML = rowMessage('Không thể tải danh sách. ' + error.message);
+        table.querySelector('td').insertAdjacentHTML('beforeend',' <button class="ad-btn-outline" data-retry>Thử lại</button>');
+      }
+    }
+
+    function refresh() {
+      notice.textContent = '';
+      load();
+    }
+    function success(message) {
+      notice.style.color = 'var(--ad-green)';
+      notice.textContent = message;
+      if (!voucherSection.hidden) load();
+    }
+    tabs.onclick = e => {
+      const key = e.target.dataset.vcTab;
+      if (Object.hasOwn(labels,key)) {
+        tab = key;
+        refresh();
+      }
+    };
+    el('vc-search').oninput = () => {
+      ++listVersion;
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 320);
+    };
+    el('vc-filter-btn').onclick = el('btn-vc-reset').onclick = refresh;
+    el('vc-status-filter').onchange = el('vc-type-filter').onchange = refresh;
+
+    const fields = {code:'code', title:'name', description:'desc', eyebrow:'category', status:'status',
+      discount_value:'value', max_discount_amount:'max-discount', min_order_amount:'min-order',
+      max_uses:'max-uses', audience:'audience'};
+    const radios = form.querySelectorAll('[name="vcf-discount-type"]');
+    function preview() {
+      radios.forEach(r => r.closest('.ad-vc-radio-card').classList.toggle('selected', r.checked));
+      el('vc-prev-code').textContent = field('code').value.trim().toUpperCase() || 'MÃ ƯU ĐÃI';
+      el('vc-prev-name').textContent = field('name').value.trim() || 'Tên chương trình ưu đãi';
+      const value = field('value').value;
+      el('vc-prev-val').textContent = !value ? '—' : form.elements['vcf-discount-type'].value === 'percent' ? value+'%' : money(value);
+      el('vc-prev-cond').textContent = 'Đơn tối thiểu ' + money(field('min-order').value);
+      el('vc-prev-exp').textContent = field('end').value ? 'Hạn dùng: ' + dateText(field('end').value) : 'Chưa chọn ngày kết thúc';
+    }
+    form.oninput = preview;
+
+    async function openForm(id, view = false) {
+      if (saving) {
+        notice.textContent = 'Đang lưu voucher, vui lòng đợi.';
+        return;
+      }
+      openSection('voucher-form');
+      const version = ++formVersion;
+      current = null;
+      readOnly = view;
+      form.hidden = true;
+      const title = view ? 'Chi tiết mã giảm giá' : id ? 'Chỉnh sửa mã giảm giá' : 'Thêm mã giảm giá';
+      el('vc-form-title').textContent = el('vc-form-breadcrumb').textContent = title;
+      formNotice.textContent = id ? 'Đang tải chi tiết…' : '';
+      try {
+        const v = id ? (await request('/' + id)).data : {
+          status:'active', eyebrow:'ƯU ĐÃI THÀNH VIÊN', audience:'Tất cả khách hàng',
+          discount_type:'percent', min_order_amount:0, apply_experiences:true, apply_journeys:true
+        };
+        if (version !== formVersion) return;
+        if (id && v?.voucher_id !== id) throw new Error('Không tìm thấy voucher.');
+        current = id ? v : null;
+        form.reset();
+        field('id').value = id || '';
+        for (const [key,name] of Object.entries(fields)) field(name).value = v[key] ?? '';
+        for (const r of radios) r.checked = r.value === v.discount_type;
+        field('scope-exp').checked = v.apply_experiences;
+        field('scope-journey').checked = v.apply_journeys;
+        field('start').value = localTime(v.start_at);
+        field('end').value = localTime(v.expires_at);
+        for (const input of form.querySelectorAll('input,select,textarea')) input.disabled = view;
+        submit.hidden = view;
+        submit.textContent = id ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
+        formNotice.style.color = 'var(--ad-muted)';
+        formNotice.textContent = id ? `Đã sử dụng ${voucherText(v.used_count)} lượt · ${v.is_active ? 'Đang bật' : 'Đang tắt'}` : '';
+        form.hidden = false;
+        preview();
+      } catch (error) {
+        if (version === formVersion) showError(formNotice,error);
+      }
+    }
+
+    function sqlTime(input, required) {
+      if (!input.value && !required && !input.validity.badInput) return null;
+      const value = input.value.length === 16 ? input.value + ':00' : input.value;
+      const date = new Date(value + 'Z');
+      if (!/^[1-9]\d{3}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(value) ||
+          !Number.isFinite(date.getTime()) || date.toISOString().slice(0,19) !== value) {
+        throw new Error(required ? 'Nhập ngày giờ hết hạn hợp lệ.' : 'Ngày giờ bắt đầu không hợp lệ.');
+      }
+      return value.replace('T',' ');
+    }
+
+    function payload() {
+      const data = {};
+      for (const [key,name] of Object.entries(fields)) data[key] = field(name).value.trim();
+      data.code = data.code.toUpperCase();
+      data.description = data.description || (current?.description === '' ? '' : null);
+      data.discount_type = form.elements['vcf-discount-type'].value;
+      data.apply_experiences = field('scope-exp').checked;
+      data.apply_journeys = field('scope-journey').checked;
+      if (!/^[A-Z0-9_-]{3,50}$/.test(data.code)) throw new Error('Mã cần 3–50 chữ cái A–Z, chữ số, dấu _ hoặc -.');
+      if (!data.title || !data.eyebrow || !data.audience) throw new Error('Nhập tên, nhãn và đối tượng áp dụng.');
+      if (!Object.hasOwn(statuses,data.status) || !['percent','fixed'].includes(data.discount_type)) throw new Error('Kiểm tra trạng thái và loại giảm giá.');
+      for (const key of ['discount_value','max_discount_amount','min_order_amount']) {
+        if (key === 'max_discount_amount' && !data[key]) {
+          data[key] = null;
+          continue;
+        }
+        const amount = Number(data[key]);
+        if (!data[key] || !Number.isFinite(amount) || amount > 9999999999.99 ||
+            amount < (key === 'min_order_amount' ? 0 : 0.01) || Number(amount.toFixed(2)) !== amount) {
+          throw new Error('Kiểm tra giá trị giảm và đơn tối thiểu. Tối đa 9.999.999.999,99 với hai chữ số thập phân.');
+        }
+        data[key] = amount;
+      }
+      if (data.discount_type === 'percent' && data.discount_value > 100) throw new Error('Mức giảm không được vượt 100%.');
+      data.max_uses = data.max_uses === '' ? null : Number(data.max_uses);
+      if (data.max_uses !== null) {
+        if (!Number.isInteger(data.max_uses) || data.max_uses < 1 || data.max_uses > 2147483647) throw new Error('Giới hạn lượt phải là số nguyên từ 1 đến 2.147.483.647.');
+        if (current && data.max_uses < current.used_count) throw new Error(errors.MAX_USES_BELOW_USED_COUNT);
+      }
+      if (!data.apply_experiences && !data.apply_journeys) throw new Error('Chọn ít nhất một phạm vi áp dụng.');
+      data.start_at = sqlTime(field('start'), false);
+      data.expires_at = sqlTime(field('end'), true);
+      if (data.start_at && data.start_at > data.expires_at) throw new Error('Ngày hết hạn không được trước ngày bắt đầu.');
+      return data;
+    }
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (saving || readOnly || form.hidden) return;
+      const id = current?.voucher_id;
+      const version = formVersion;
+      try {
+        const body = payload();
+        saving = true;
+        submit.disabled = true;
+        submit.textContent = 'Đang lưu…';
+        formNotice.textContent = '';
+        const result = await request(id ? '/' + id : '', id ? 'PUT' : 'POST', body);
+        success(result.message || 'Đã lưu voucher.');
+        if (version === formVersion) openSection('vouchers');
+      } catch (error) {
+        showError(version === formVersion ? formNotice : notice, error);
+      } finally {
+        saving = false;
+        submit.disabled = false;
+        submit.textContent = id ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
+      }
+    };
+    el('btn-vc-create').onclick = () => openForm(null);
+    el('btn-vc-back').onclick = el('btn-vcf-cancel').onclick = () => openSection('vouchers');
+
+    async function history(id) {
+      const version = ++historyVersion;
+      const body = el('vc-history-body');
+      const heading = el('vc-history-title');
+      heading.textContent = 'Lịch sử phân bổ và sử dụng';
+      body.style.color = '';
+      body.textContent = 'Đang tải lịch sử…';
+      dialog.showModal();
+      try {
+        const {data} = await request('/' + id + '/history');
+        if (version !== historyVersion || !dialog.open) return;
+        if (data?.voucher?.voucher_id !== id || !Array.isArray(data.history)) throw new Error('Lịch sử không hợp lệ.');
+        heading.textContent = `${data.voucher.code} · ${data.voucher.title} · ${data.total} bản ghi`;
+        if (!data.history.length) {
+          body.textContent = 'Chưa có lịch sử phân bổ hoặc sử dụng.';
+          return;
+        }
+        const usage = {available:{label:'Đã phân bổ',cls:'warn'},used:{label:'Đã sử dụng',cls:'ok'},expired:{label:'Hết hạn',cls:'danger'}};
+        const names = new Map(Object.entries({pending:'Chờ xác nhận',confirmed:'Đã xác nhận',completed:'Hoàn thành',
+          cancelled:'Đã hủy',paid:'Đã thanh toán',unpaid:'Chưa thanh toán',refunded:'Đã hoàn tiền'}));
+        const status = key => voucherEscape(names.get(key) || key);
+        body.innerHTML = `<table class="ad-table"><thead><tr><th>Khách hàng</th><th>Voucher</th><th>Phân bổ</th>
+          <th>Sử dụng</th><th>Booking</th><th>Giá trị đơn</th><th>Thanh toán</th><th>Giảm</th></tr></thead>
+          <tbody>${data.history.map(h => {
+            const meta = voucherMeta(usage,h.usage_status);
+            return `<tr><td>${voucherEscape(h.full_name)}<small style="display:block;color:var(--ad-muted)">${voucherEscape(h.email)}</small></td>
+              <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+              <td>${voucherEscape(dateText(h.assigned_at))}</td><td>${voucherEscape(dateText(h.used_at))}</td>
+              <td>${voucherEscape(h.booking_id)}<small style="display:block;color:var(--ad-muted)">${voucherEscape(dateText(h.booking_date))}</small>${status(h.booking_status)}</td>
+              <td>${money(h.total_amount)}</td><td>${status(h.payment_status)}</td><td>${money(h.discount_amount)}</td></tr>`;
+          }).join('')}</tbody></table>`;
+      } catch (error) {
+        if (version === historyVersion && dialog.open) showError(body,error);
+      }
+    }
+    el('vc-history-close').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      if (dialog.open) return;
+      ++historyVersion;
+      el('vc-history-body').replaceChildren();
+    };
+
+    table.onclick = async e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-retry')) return refresh();
+      const group = button.closest('[data-id]');
+      const id = voucherId(group?.dataset.id);
+      if (!id || pending.has(id)) return;
+      const action = button.dataset;
+      if (action.vcHistory) return history(id);
+      if (action.vcView || action.vcEdit) return openForm(id, !!action.vcView);
+      if (!action.vcDel && !action.vcToggle) return;
+      if (action.vcDel && !confirm(`Xóa vĩnh viễn voucher ${group.dataset.code}?`)) return;
+      pending.add(id);
+      group.querySelectorAll('button').forEach(b => b.disabled = true);
+      notice.textContent = '';
+      try {
+        const result = action.vcDel ? await request('/' + id, 'DELETE') : await request('/' + id + '/toggle', 'PATCH');
+        success(result.message || 'Đã cập nhật danh sách voucher.');
+      } catch (error) {
+        showError(notice,error);
+      } finally {
+        pending.delete(id);
+        table.querySelectorAll(`[data-id="${id}"] button`).forEach(b => b.disabled = false);
+      }
+    };
+
+    return function onSection(key) {
+      ++formVersion;
+      ++listVersion;
+      clearTimeout(timer);
+      if (key === 'vouchers') load();
+    };
+  }
 
   renderStaticBlocks();
   renderRecentBookings();
