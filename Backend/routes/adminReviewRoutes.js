@@ -48,9 +48,170 @@ function createAdminReviewRouter(dependencies = {}) {
   *       403: { description: Không có quyền Admin }
   */
  router.get("/", controller.getAdminReviews);
+ /**
+  * @swagger
+  * /api/admin/reviews/{reviewId}:
+  *   get:
+  *     summary: Xem chi tiết đánh giá và lịch sử kiểm duyệt
+  *     tags: [Admin Reviews]
+  *     security:
+  *       - bearerAuth: []
+  *     parameters:
+  *       - in: path
+  *         name: reviewId
+  *         required: true
+  *         schema:
+  *           type: integer
+  *           minimum: 1
+  *     responses:
+  *       200:
+  *         description: Chi tiết đánh giá, ảnh và moderation_logs
+  *       400:
+  *         description: Mã đánh giá không hợp lệ
+  *       401:
+  *         description: Chưa đăng nhập hoặc JWT không hợp lệ
+  *       403:
+  *         description: Không có quyền Admin
+  *       404:
+  *         description: Không tìm thấy đánh giá
+  */
  router.get("/:reviewId", controller.getAdminReviewDetail);
+ /**
+  * @swagger
+  * /api/admin/reviews/{reviewId}/visibility:
+  *   patch:
+  *     summary: Ẩn hoặc hiện một đánh giá
+  *     description: Nếu bỏ status, API tự đảo trạng thái hiện tại. Khi truyền status, chỉ nhận visible hoặc hidden.
+  *     tags: [Admin Reviews]
+  *     security:
+  *       - bearerAuth: []
+  *     parameters:
+  *       - in: path
+  *         name: reviewId
+  *         required: true
+  *         schema:
+  *           type: integer
+  *           minimum: 1
+  *     requestBody:
+  *       required: false
+  *       content:
+  *         application/json:
+  *           schema:
+  *             type: object
+  *             properties:
+  *               status:
+  *                 type: string
+  *                 enum: [visible, hidden]
+  *               reason:
+  *                 type: string
+  *               note:
+  *                 type: string
+  *           example:
+  *             status: hidden
+  *             reason: Nội dung cần rà soát
+  *             note: Ẩn tạm thời trong khi kiểm tra
+  *     responses:
+  *       200:
+  *         description: Đã cập nhật trạng thái hiển thị
+  *       400:
+  *         description: Mã đánh giá hoặc trạng thái không hợp lệ
+  *       401:
+  *         description: Chưa đăng nhập hoặc JWT không hợp lệ
+  *       403:
+  *         description: Không có quyền Admin
+  *       404:
+  *         description: Không tìm thấy đánh giá
+  */
  router.patch("/:reviewId/visibility", controller.toggleReviewVisibility);
+ /**
+  * @swagger
+  * /api/admin/reviews/{reviewId}/moderate:
+  *   patch:
+  *     summary: Xử lý đánh giá vi phạm, gắn cờ hoặc duyệt đánh giá
+  *     description: reason bắt buộc khi action là flag hoặc reject_violation.
+  *     tags: [Admin Reviews]
+  *     security:
+  *       - bearerAuth: []
+  *     parameters:
+  *       - in: path
+  *         name: reviewId
+  *         required: true
+  *         schema:
+  *           type: integer
+  *           minimum: 1
+  *     requestBody:
+  *       required: true
+  *       content:
+  *         application/json:
+  *           schema:
+  *             type: object
+  *             required: [action]
+  *             properties:
+  *               action:
+  *                 type: string
+  *                 enum: [flag, reject_violation, approve, hide, show]
+  *               reason:
+  *                 type: string
+  *                 description: Bắt buộc với flag và reject_violation
+  *               note:
+  *                 type: string
+  *           examples:
+  *             flag:
+  *               summary: Gắn cờ để rà soát
+  *               value:
+  *                 action: flag
+  *                 reason: Nội dung có dấu hiệu spam
+  *                 note: Chuyển cho người kiểm duyệt rà soát
+  *             rejectViolation:
+  *               summary: Xác nhận vi phạm và ẩn đánh giá
+  *               value:
+  *                 action: reject_violation
+  *                 reason: Nội dung quảng cáo không liên quan
+  *             approve:
+  *               summary: Duyệt hoặc hiện lại đánh giá
+  *               value:
+  *                 action: approve
+  *                 note: Nội dung phù hợp
+  *     responses:
+  *       200:
+  *         description: Đã cập nhật trạng thái kiểm duyệt
+  *       400:
+  *         description: Hành động không hợp lệ hoặc thiếu lý do (VIOLATION_REASON_REQUIRED)
+  *       401:
+  *         description: Chưa đăng nhập hoặc JWT không hợp lệ
+  *       403:
+  *         description: Không có quyền Admin
+  *       404:
+  *         description: Không tìm thấy đánh giá
+  */
  router.patch("/:reviewId/moderate", controller.moderateReview);
+ /**
+  * @swagger
+  * /api/admin/reviews/{reviewId}:
+  *   delete:
+  *     summary: Xóa đánh giá
+  *     tags: [Admin Reviews]
+  *     security:
+  *       - bearerAuth: []
+  *     parameters:
+  *       - in: path
+  *         name: reviewId
+  *         required: true
+  *         schema:
+  *           type: integer
+  *           minimum: 1
+  *     responses:
+  *       200:
+  *         description: Đã xóa đánh giá và tính lại điểm trải nghiệm
+  *       400:
+  *         description: Mã đánh giá không hợp lệ
+  *       401:
+  *         description: Chưa đăng nhập hoặc JWT không hợp lệ
+  *       403:
+  *         description: Không có quyền Admin
+  *       404:
+  *         description: Không tìm thấy đánh giá
+  */
  router.delete("/:reviewId", controller.deleteAdminReview);
  return router;
 }
