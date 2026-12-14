@@ -46,6 +46,8 @@ const SAMPLE_PUZZLES = [
    puzzle_id: 1,
    experience_id: 2,
    journey_key: "bat-trang",
+   status: "active",
+   is_active: 1,
    puzzle_order: 1,
    kicker: "THỬ THÁCH QUAN SÁT",
    title: "Đi tìm bí mật của đất sét",
@@ -64,6 +66,8 @@ const SAMPLE_PUZZLES = [
    puzzle_id: 2,
    experience_id: 2,
    journey_key: "bat-trang",
+   status: "active",
+   is_active: 1,
    puzzle_order: 2,
    kicker: "THỬ THÁCH KIẾN THỨC",
    title: "Bí mật phía sau bàn xoay",
@@ -82,6 +86,8 @@ const SAMPLE_PUZZLES = [
    puzzle_id: 3,
    experience_id: 2,
    journey_key: "bat-trang",
+   status: "active",
+   is_active: 1,
    puzzle_order: 3,
    kicker: "THỬ THÁCH SẮP XẾP",
    title: "Hành trình của một món gốm",
@@ -106,13 +112,45 @@ test("GET /api/puzzles/experience/:id - chặn 403 nếu user chưa đặt/thanh
  assert.equal(res.statusCode, 403);
  assert.equal(res.body.code, "PUZZLE_ACCESS_DENIED");
 });
+test("GET /api/puzzles/progress - chỉ liệt kê hành trình có câu đố đang công khai", async () => {
+ let query;
+ const controller = createPuzzleController({
+   pool: makePool(async (sql) => {
+     query = sql;
+     return [[{
+       experience_id: 2,
+       journey_key: "bat-trang",
+       experience_name: "Bát Tràng",
+       total_puzzles: 3,
+       solved_puzzles: 1
+     }]];
+   })
+ });
+ const res = makeResponse();
+ await controller.getMyPuzzleProgress({ user: { user_id: 7 } }, res);
+ assert.equal(res.statusCode, 200);
+ assert.match(query, /p\.status = 'active' AND p\.is_active = 1/);
+ assert.deepEqual(res.body.data[0], {
+   experience_id: 2,
+   journey_key: "bat-trang",
+   experience_name: "Bát Tràng",
+   solved_count: 1,
+   total_count: 3,
+   percent: 33,
+   all_completed: false
+ });
+});
 test("GET /api/puzzles/experience/:id - chỉ mở câu 1, khóa câu 2-3 và không lộ đáp án đúng", async () => {
+ const puzzleQueries = [];
  const controller = createPuzzleController({
    pool: makePool(async (sql) => {
      if (sql.includes("FROM booking_details")) {
        return [[{ booking_id: 9, experience_name: "Bát Tràng", experience_date: "2026-12-15" }]];
      }
-     if (sql.includes("FROM puzzles")) return [SAMPLE_PUZZLES];
+     if (sql.includes("FROM puzzles")) {
+       puzzleQueries.push(sql);
+       return [SAMPLE_PUZZLES];
+     }
      if (sql.includes("FROM user_puzzle_progress")) return [[]];
      return [[]];
    })
@@ -125,12 +163,96 @@ test("GET /api/puzzles/experience/:id - chỉ mở câu 1, khóa câu 2-3 và kh
  assert.equal(res.body.puzzles[1].is_unlocked, false);
  assert.equal(res.body.puzzles[1].question, undefined);
  assert.equal(res.body.puzzles[2].is_unlocked, false);
+ assert.match(puzzleQueries[0], /status = 'active' AND is_active = 1/);
+});
+test("POST /api/puzzles/:id/submit - không nhận câu đố chưa được công khai", async () => {
+ const hiddenPuzzle = { ...SAMPLE_PUZZLES[0], status: "hidden", is_active: 0 };
+ const conn = makeConnection(async (sql) => {
+   if (sql.includes("WHERE puzzle_id = ?")) return [[hiddenPuzzle]];
+   return [[]];
+ });
+ const controller = createPuzzleController({ pool: makePool(async () => [[]], conn) });
+ const res = makeResponse();
+ await controller.submitPuzzleAnswer(
+   { user: { user_id: 7 }, params: { puzzleId: "1" }, body: { answer: "B" } },
+   res
+ );
+ assert.equal(res.statusCode, 404);
+ assert.equal(res.body.code, "PUZZLE_NOT_FOUND");
+ assert.ok(conn.calls.includes("ROLLBACK"));
+});
+test("POST /api/puzzles/:id/submit - từ chối câu trả lời chính thức lần thứ hai", async () => {
+ const conn = makeConnection(async (sql) => {
+   if (sql.includes("WHERE puzzle_id = ?")) return [[SAMPLE_PUZZLES[0]]];
+   if (sql.includes("FROM booking_details")) return [[{ booking_id: 9, experience_name: "Bát Tràng" }]];
+   if (sql.includes("FROM user_puzzle_progress") && sql.includes("LIMIT 1")) {
+     return [[{ puzzle_id: 1 }]];
+   }
+   return [[]];
+ });
+ const controller = createPuzzleController({ pool: makePool(async () => [[]], conn) });
+ const res = makeResponse();
+ await controller.submitPuzzleAnswer(
+   { user: { user_id: 7 }, params: { puzzleId: "1" }, body: { answer: "A" } },
+   res
+ );
+ assert.equal(res.statusCode, 409);
+ assert.equal(res.body.code, "PUZZLE_ALREADY_ANSWERED");
+ assert.equal(conn.calls.some((call) => typeof call === "object" && call.sql.includes("INSERT INTO user_puzzle_progress")), false);
+ assert.ok(conn.calls.includes("ROLLBACK"));
+});
+test("POST /api/puzzles/:id/submit - từ chối submit đồng thời trùng khóa", async () => {
+ const conn = makeConnection(async (sql) => {
+   if (sql.includes("WHERE puzzle_id = ?")) return [[SAMPLE_PUZZLES[0]]];
+   if (sql.includes("FROM booking_details")) return [[{ booking_id: 9, experience_name: "Bát Tràng" }]];
+   if (sql.includes("FROM user_puzzle_progress") && sql.includes("LIMIT 1")) return [[]];
+   if (/FROM puzzles\s+WHERE experience_id/.test(sql)) return [SAMPLE_PUZZLES];
+   if (sql.includes("INSERT INTO user_puzzle_progress")) {
+     const error = new Error("duplicate progress row");
+     error.code = "ER_DUP_ENTRY";
+     throw error;
+   }
+   return [[]];
+ });
+ const controller = createPuzzleController({ pool: makePool(async () => [[]], conn) });
+ const res = makeResponse();
+ await controller.submitPuzzleAnswer(
+   { user: { user_id: 7 }, params: { puzzleId: "1" }, body: { answer: "B" } },
+   res
+ );
+ assert.equal(res.statusCode, 409);
+ assert.equal(res.body.code, "PUZZLE_ALREADY_ANSWERED");
+ assert.ok(conn.calls.includes("ROLLBACK"));
+});
+test("POST /api/puzzles/:id/submit - đáp án sai vẫn được ghi nhận là lượt chính thức duy nhất", async () => {
+ const conn = makeConnection(async (sql) => {
+   if (sql.includes("WHERE puzzle_id = ?")) return [[SAMPLE_PUZZLES[0]]];
+   if (sql.includes("FROM booking_details")) return [[{ booking_id: 9, experience_name: "Bát Tràng" }]];
+   if (sql.includes("FROM user_puzzle_progress") && sql.includes("LIMIT 1")) return [[]];
+   if (/FROM puzzles\s+WHERE experience_id/.test(sql)) return [SAMPLE_PUZZLES];
+   if (sql.includes("INSERT INTO user_puzzle_progress")) return [{ affectedRows: 1 }];
+   if (sql.includes("FROM user_puzzle_progress")) {
+     return [[{ puzzle_id: 1, is_solved: 0, attempts: 1, last_answer_json: '"A"', solved_at: null }]];
+   }
+   return [[]];
+ });
+ const controller = createPuzzleController({ pool: makePool(async () => [[]], conn) });
+ const res = makeResponse();
+ await controller.submitPuzzleAnswer(
+   { user: { user_id: 7 }, params: { puzzleId: "1" }, body: { answer: "A" } },
+   res
+ );
+ assert.equal(res.statusCode, 200);
+ assert.equal(res.body.is_correct, false);
+ assert.equal(res.body.puzzles[0].has_answered, true);
+ assert.equal(res.body.puzzles[0].is_solved, false);
+ assert.equal(res.body.puzzles[1].is_unlocked, false);
 });
 test("POST /api/puzzles/:id/submit - chặn 403 PUZZLE_LOCKED nếu chưa giải câu trước mà nhảy cóc", async () => {
  const conn = makeConnection(async (sql) => {
    if (sql.includes("WHERE puzzle_id = ?")) return [[SAMPLE_PUZZLES[1]]];
    if (sql.includes("FROM booking_details")) return [[{ booking_id: 9, experience_name: "Bát Tràng" }]];
-   if (sql.includes("FROM puzzles WHERE experience_id")) return [SAMPLE_PUZZLES];
+   if (/FROM puzzles\s+WHERE experience_id/.test(sql)) return [SAMPLE_PUZZLES];
    if (sql.includes("COUNT(DISTINCT puzzle_id)")) return [[{ solved_prev: 0 }]];
    return [[]];
  });
@@ -147,7 +269,9 @@ test("POST /api/puzzles/:id/submit - giải đúng câu 1 sẽ lưu tiến độ
  const conn = makeConnection(async (sql) => {
    if (sql.includes("WHERE puzzle_id = ?")) return [[SAMPLE_PUZZLES[0]]];
    if (sql.includes("FROM booking_details")) return [[{ booking_id: 9, experience_name: "Bát Tràng" }]];
-   if (sql.includes("FROM puzzles WHERE experience_id")) return [SAMPLE_PUZZLES];
+   if (sql.includes("FROM user_puzzle_progress") && sql.includes("LIMIT 1")) return [[]];
+   if (/FROM puzzles\s+WHERE experience_id/.test(sql)) return [SAMPLE_PUZZLES];
+   if (sql.includes("COUNT(DISTINCT puzzle_id)")) return [[]];
    if (sql.includes("INSERT INTO user_puzzle_progress")) return [{ affectedRows: 1 }];
    if (sql.includes("FROM user_puzzle_progress")) {
      return [[{ puzzle_id: 1, is_solved: 1, attempts: 1, last_answer_json: '"B"', solved_at: "2026-12-11" }]];

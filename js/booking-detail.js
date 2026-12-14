@@ -1,8 +1,6 @@
 document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id') || '2';
-const params = new URLSearchParams(window.location.search);
-const idParam = params.get('id') || '2';
 let savedDraft = null;
 try {
   savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
