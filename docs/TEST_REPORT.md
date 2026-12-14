@@ -2082,3 +2082,750 @@ Các thẻ có cùng chiều cao tổng thể nhưng phần giá và liên kết
 Trang Hành trình hiển thị các khu vực lập lịch trình và hành trình đề xuất; các CTA điều hướng đã kiểm tra hoạt động đúng. Cần điều chỉnh bố cục thẻ trải nghiệm gợi ý để dòng giá và liên kết Khám phá được căn thẳng hàng, bảo đảm sự nhất quán về giao diện. Sau khi chỉnh sửa, kiểm tra lại cách căn hàng với các thẻ có độ dài nội dung khác nhau.
 
 **Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ TRANG ĐẶT TRẢI NGHIỆM (BOOKING PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-BOOKING-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Đặt trải nghiệm (Booking) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra hiển thị thông tin trải nghiệm, lịch tham gia, số lượng người tham gia và thông tin trước khi tham gia.
+- Kiểm tra tương tác chọn ngày, khung giờ, tăng giảm số lượng khách và phản hồi của khu vực thông tin đặt trải nghiệm.
+- Kiểm tra tính đồng bộ giữa lịch được chọn và thông tin số chỗ trống.
+- Kiểm tra hiển thị chi phí, tổng tạm tính và các nút điều hướng, thêm vào giỏ hàng.
+
+Phạm vi kiểm thử tập trung vào giao diện và các thao tác của người dùng trên trang Đặt trải nghiệm; không đánh giá giao dịch thanh toán thực tế.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-BOOKING-01 | Hiển thị giao diện tổng thể | Mở trang Đặt trải nghiệm và quan sát từ đầu đến cuối. | Hiển thị đầy đủ thông tin trải nghiệm, lịch tham gia, số lượng khách, thông tin trước khi tham gia và tóm tắt đặt chỗ. | Các khu vực chính hiển thị đầy đủ. (Hình 1) |
+| TC-BOOKING-02 | Hiển thị thông tin trải nghiệm | Quan sát thẻ thông tin trải nghiệm đã chọn. | Hiển thị ảnh, tên, loại hình, địa điểm, thời lượng, quy mô đoàn, điểm đánh giá và thông tin phù hợp. | Thông tin trải nghiệm Tự tay làm gốm ở Bát Tràng hiển thị đầy đủ. (Hình 1) |
+| TC-BOOKING-03 | Chọn ngày tham gia | Mở ô ngày tham gia và chọn ngày khác. | Có thể thay đổi ngày tham gia trên giao diện. | Ô chọn ngày hoạt động; ngày được chọn thay đổi theo thao tác. (Hình 1, Hình 2) |
+| TC-BOOKING-04 | Chọn khung giờ | Mở danh sách khung giờ và chọn một khung giờ khác. | Có thể chọn khung giờ tham gia. | Có thể thao tác lựa chọn khung giờ theo xác nhận kiểm thử. |
+| TC-BOOKING-05 | Cập nhật số chỗ trống theo lịch | Thay đổi ngày tham gia, sau đó thay đổi khung giờ và quan sát thông báo số chỗ còn lại. | Thông tin số chỗ trống được cập nhật tương ứng với ngày và khung giờ được chọn, phản ánh số chỗ còn lại của lịch đó. | Thông tin số chỗ trống không cập nhật tương ứng khi thay đổi ngày và khung giờ. Hai ảnh đều hiển thị còn 6 chỗ ở khung 09:00–11:00 dù ngày khác nhau (15/12 và 18/12/2026). (Hình 1, Hình 2; BUG-BOOKING-001) |
+| TC-BOOKING-06 | Tăng giảm số lượng người lớn | Nhấn nút cộng và trừ tại dòng Người lớn. | Số lượng người lớn thay đổi theo thao tác và được phản ánh trong tóm tắt đặt trải nghiệm. | Các nút tăng giảm số lượng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-07 | Tăng giảm số lượng trẻ em | Nhấn nút cộng và trừ tại dòng Trẻ em. | Số lượng trẻ em thay đổi theo thao tác. | Các nút tăng giảm số lượng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-08 | Hiển thị đơn giá theo đối tượng | Quan sát đơn giá người lớn và trẻ em. | Đơn giá được hiển thị riêng theo từng đối tượng. | Hiển thị 250.000đ/người lớn và 150.000đ/trẻ em đối với trải nghiệm đang chọn. (Hình 1) |
+| TC-BOOKING-09 | Đồng bộ thông tin tóm tắt | Thay đổi ngày, khung giờ và số lượng khách; quan sát khu vực Trải nghiệm của bạn. | Ngày, khung giờ và số lượng khách trong tóm tắt tương ứng với thông tin đã chọn. | Các thông tin tóm tắt cập nhật bình thường theo xác nhận kiểm thử; ảnh thể hiện ngày 15/12/2026, khung 09:00–11:00 và 2 người lớn. (Hình 1) |
+| TC-BOOKING-10 | Tính thành tiền và tổng tạm tính | Thay đổi số lượng khách và quan sát chi tiết hóa đơn. | Thành tiền từng đối tượng bằng đơn giá nhân số lượng; tổng tạm tính bằng tổng các khoản thành tiền. | Số tiền cập nhật theo số lượng khách theo xác nhận kiểm thử. Trong Hình 1: 2 × 250.000đ + 0 × 150.000đ = 500.000đ, khớp tổng tạm tính. |
+| TC-BOOKING-11 | Hiển thị thông tin trước khi tham gia | Quan sát khu vực Thông tin trước khi tham gia. | Hiển thị địa điểm tập trung, các khoản bao gồm và chưa bao gồm, nội dung cần chuẩn bị, điều kiện tham gia và chính sách thay đổi. | Hiển thị đầy đủ sáu nhóm thông tin. (Hình 1) |
+| TC-BOOKING-12 | Tương tác liên kết Xem trên bản đồ | Nhấn liên kết Xem trên bản đồ tại thông tin địa điểm tập trung. | Liên kết phản hồi và điều hướng phù hợp. | Chức năng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-13 | Tương tác nút Đặt ngay | Nhấn nút Đặt ngay với thông tin đã chọn hợp lệ. | Nút phản hồi và thực hiện điều hướng đến bước tiếp theo trong quy trình đặt trải nghiệm. | Tương tác và điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-14 | Tương tác nút Thêm vào giỏ hàng | Nhấn nút Thêm vào giỏ hàng với thông tin đã chọn. | Giao diện phản hồi phù hợp khi thêm trải nghiệm vào giỏ. | Chức năng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-BOOKING-15 | Điều hướng CTA cuối trang | Nhấn nút Tìm trải nghiệm của bạn. | Điều hướng đến khu vực khám phá trải nghiệm tương ứng. | CTA hoạt động bình thường theo xác nhận kiểm thử. |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Đặt trải nghiệm**
+
+![Giao diện tổng thể trang Booking](../images/test-evidence/journey/booking_t%E1%BB%95ng%20quan.jpeg)
+
+Trang hiển thị thông tin trải nghiệm, ngày 15/12/2026, khung giờ 09:00–11:00, thông báo còn 6 chỗ, số lượng 2 người lớn và tổng tạm tính 500.000đ.
+
+**Hình 2. Thông tin số chỗ trống khi thay đổi ngày tham gia**
+
+![Thông tin số chỗ trống khi thay đổi ngày tham gia](../images/test-evidence/journey/booking_l%E1%BB%97i1.png)
+
+Sau khi đổi ngày sang 18/12/2026, giao diện vẫn hiển thị thông báo “Còn 6 chỗ cho khung giờ đã chọn” ở khung giờ 09:00–11:00. Người kiểm thử ghi nhận tình trạng không cập nhật số chỗ trống khi thay đổi ngày và khung giờ. Hai ảnh minh họa việc thay đổi ngày; kết quả khi thay đổi khung giờ được ghi nhận theo xác nhận của người kiểm thử. Test Case liên quan: TC-BOOKING-05.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-BOOKING-001 – Số chỗ trống không cập nhật theo ngày và khung giờ tham gia
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trang Đặt trải nghiệm – khu vực Chọn lịch tham gia |
+| Test Case liên quan | TC-BOOKING-05 |
+| Loại lỗi | Functional / Data display |
+| Mức độ nghiêm trọng đề xuất | High |
+| Mức ưu tiên đề xuất | P1 |
+| Các bước tái hiện | Mở trang Đặt trải nghiệm, chọn ngày và khung giờ, quan sát số chỗ trống. Thay đổi ngày và lần lượt lựa chọn các khung giờ khác, kiểm tra thông báo số chỗ còn lại. |
+| Kết quả mong đợi | Số chỗ trống được cập nhật theo lịch tham gia đang chọn, không sử dụng một giá trị cố định cho mọi ngày và khung giờ. |
+| Kết quả thực tế | Thông báo số chỗ còn lại không cập nhật tương ứng khi người dùng thay đổi ngày và khung giờ. Ảnh minh chứng cho thấy hai ngày khác nhau cùng hiển thị 6 chỗ tại khung 09:00–11:00. |
+| Ảnh hưởng | Người dùng có thể hiểu sai khả năng đáp ứng chỗ của lịch tham gia, lựa chọn lịch hoặc số lượng khách không phù hợp, ảnh hưởng đến quá trình đặt trải nghiệm. |
+| Hướng khắc phục | Rà soát luồng cập nhật dữ liệu số chỗ trống mỗi khi ngày hoặc khung giờ thay đổi. Hiển thị số chỗ còn lại tương ứng với trải nghiệm, ngày và khung giờ hiện tại. Trong thời gian chờ cập nhật, hiển thị thông báo đang tải; khi không có chỗ hoặc chưa xác định được số chỗ, thông báo rõ và không tiếp tục hiển thị giá trị cũ như thông tin đã xác nhận. |
+| Kiểm thử lại | Thử các ngày và khung giờ có số chỗ còn lại khác nhau, lịch hết chỗ và trường hợp chuyển đổi liên tục. Xác nhận giao diện hiển thị đúng số chỗ của lựa chọn hiện tại. Các lịch khác nhau có thể có số chỗ bằng nhau nếu dữ liệu thực tế giống nhau. |
+| Minh chứng | Hình 1, Hình 2 |
+
+## 6. Kết luận
+
+Trang Đặt trải nghiệm hiển thị đầy đủ thông tin cần thiết và các thao tác đã kiểm thử khác hoạt động bình thường. Vấn đề cần khắc phục là khả năng cập nhật thông tin số chỗ trống theo ngày và khung giờ tham gia. Sau khi điều chỉnh, cần kiểm thử lại việc cập nhật số chỗ với các lịch tham gia khác nhau để bảo đảm tính chính xác của thông tin hiển thị.
+
+**Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ TRANG THANH TOÁN (PAYMENT PAGE) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-PAYMENT-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Thanh toán (Payment) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra hiển thị tiến trình đặt trải nghiệm, phương thức thanh toán, mã ưu đãi và thông tin đơn hàng.
+- Kiểm tra thao tác lựa chọn phương thức, áp dụng và gỡ mã ưu đãi, cập nhật tổng thanh toán, điều hướng và phản hồi xác nhận đặt chỗ.
+- Kiểm tra luồng điều hướng VNPay và phản hồi giao diện đối với các phương thức còn lại.
+- Kiểm tra tính dễ đọc của CTA trong popup và khả năng hiển thị trên Mobile (393 × 852 px).
+
+Website hiện tích hợp cổng thanh toán VNPay. MoMo và chuyển khoản ngân hàng được triển khai dưới dạng mô phỏng; thanh toán tại địa điểm ghi nhận đặt chỗ và chờ thanh toán. Các phương thức này không được đánh giá như giao dịch trực tuyến đã hoàn tất. Phạm vi giới hạn ở hiển thị, tương tác và điều hướng trên Frontend.
+
+## 3. Các trường hợp kiểm thử
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-PAYMENT-01 | Hiển thị giao diện tổng thể | Mở trang Thanh toán, quan sát các khu vực nội dung trên Desktop. | Hiển thị phương thức thanh toán, mã ưu đãi và thông tin đơn hàng. | Các khu vực chính hiển thị đầy đủ. (Hình 1) |
+| TC-PAYMENT-02 | Hiển thị tiến trình đặt trải nghiệm | Quan sát thanh tiến trình đầu trang. | Hiển thị ba bước và làm rõ bước hiện tại. | Hiển thị Đặt trải nghiệm, Thanh toán, Hoàn tất; bước Thanh toán được đánh dấu. (Hình 1) |
+| TC-PAYMENT-03 | Hiển thị phương thức thanh toán | Quan sát danh sách phương thức. | Hiển thị tên, mô tả và thành phần lựa chọn từng phương thức. | Hiển thị MoMo, VNPay QR, chuyển khoản ngân hàng và thanh toán tại địa điểm. (Hình 1) |
+| TC-PAYMENT-04 | Lựa chọn phương thức thanh toán | Lần lượt chọn các phương thức trong danh sách. | Phương thức được chọn có dấu hiệu nhận biết rõ ràng và thay đổi theo thao tác. | Thao tác lựa chọn hoạt động bình thường theo xác nhận kiểm thử. (Hình 1 minh họa lựa chọn MoMo) |
+| TC-PAYMENT-05 | Điều hướng thanh toán qua VNPay | Chọn VNPay QR và nhấn Xác nhận đặt chỗ. | Điều hướng đến cổng thanh toán VNPay đã tích hợp. | Luồng điều hướng hoạt động bình thường theo xác nhận của người kiểm thử. Không kết luận về kết quả giao dịch thực tế. |
+| TC-PAYMENT-06 | Phản hồi khi chọn MoMo | Chọn MoMo và nhấn Xác nhận đặt chỗ. | Hiển thị phản hồi ghi nhận đặt chỗ theo luồng mô phỏng. | Popup Đã ghi nhận đặt chỗ hiển thị mã #NV00016, phương thức Ví điện tử MoMo và tổng thanh toán 930.000đ; nội dung thông báo chờ thanh toán. (Hình 2) |
+| TC-PAYMENT-07 | Phản hồi khi chọn chuyển khoản ngân hàng | Chọn chuyển khoản ngân hàng và nhấn Xác nhận đặt chỗ. | Hiển thị phản hồi ghi nhận đặt chỗ theo luồng mô phỏng. | Phản hồi ghi nhận đặt chỗ hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-08 | Phản hồi khi chọn thanh toán tại địa điểm | Chọn Thanh toán tại địa điểm và nhấn Xác nhận đặt chỗ. | Hiển thị thông báo ghi nhận đặt chỗ, chờ thanh toán tại địa điểm. | Popup hiển thị mã #NV00017, phương thức Thanh toán tại địa điểm và tổng thanh toán 930.000đ. (Hình 3) |
+| TC-PAYMENT-09 | Hiển thị thông tin đơn hàng | Quan sát danh sách trải nghiệm và thông tin tóm tắt; kiểm tra với lịch đã chọn. | Hiển thị trải nghiệm, số lượng khách, chi phí và thông tin lịch tương ứng với lựa chọn. | Danh sách và thông tin tóm tắt hoạt động bình thường theo xác nhận kiểm thử. Hình 1 minh họa hai trải nghiệm, ba khách; ngày và giờ đang hiển thị Chưa chọn. |
+| TC-PAYMENT-10 | Áp dụng mã ưu đãi hợp lệ | Nhập NETVIET10 và áp dụng mã. | Hiển thị thông báo áp dụng thành công và cập nhật khoản giảm giá. | Hiển thị thông báo áp dụng thành công NETVIET10 (giảm 10%) và khoản giảm 82.000đ trên tạm tính 820.000đ. (Hình 1) |
+| TC-PAYMENT-11 | Gỡ mã ưu đãi | Sau khi áp dụng mã, nhấn Gỡ mã. | Mã được gỡ và tổng thanh toán được cập nhật tương ứng. | Thao tác gỡ mã và cập nhật tổng thanh toán hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-12 | Nhập mã ưu đãi không hợp lệ | Nhập một mã không hợp lệ và thực hiện áp dụng. | Hiển thị phản hồi không áp dụng được mã, không giảm giá sai. | Giao diện phản hồi phù hợp theo xác nhận kiểm thử. |
+| TC-PAYMENT-13 | Tính tổng thanh toán | Quan sát tạm tính, giảm giá, phí dịch vụ và tổng thanh toán sau khi áp dụng mã. | Tổng thanh toán bằng tạm tính trừ giảm giá cộng phí dịch vụ. | Hình 1 hiển thị 820.000đ − 82.000đ + 0đ = 738.000đ, khớp tổng thanh toán. |
+| TC-PAYMENT-14 | Chỉnh sửa đơn hàng | Nhấn Chỉnh sửa tại khu vực Đơn hàng của bạn. | Điều hướng đến chức năng chỉnh sửa đơn hàng phù hợp. | Điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-15 | Hiển thị popup ghi nhận đặt chỗ | Xác nhận đặt chỗ bằng phương thức không chuyển đến cổng thanh toán. | Popup hiển thị thông báo, mã đặt chỗ, phương thức và tổng thanh toán. | Các thông tin trên được hiển thị đầy đủ trong popup; thông báo ghi rõ chờ thanh toán. (Hình 2, Hình 3) |
+| TC-PAYMENT-16 | Đóng popup | Nhấn nút Đóng trên popup. | Popup đóng và người dùng có thể tiếp tục thao tác trên giao diện. | Nút Đóng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-17 | Điều hướng Xem trải nghiệm của tôi | Nhấn nút Xem trải nghiệm của tôi trên popup. | Điều hướng đến khu vực trải nghiệm của người dùng. | Điều hướng hoạt động bình thường theo xác nhận kiểm thử. |
+| TC-PAYMENT-18 | Khả năng đọc nội dung CTA trong popup | Quan sát nút Xem trải nghiệm của tôi sau khi xác nhận đặt chỗ. | Màu chữ tương phản rõ ràng với màu nền nút. | Chữ màu tối trên nền xanh đậm, khó đọc. (Hình 2, Hình 3; BUG-PAYMENT-002) |
+| TC-PAYMENT-19 | Responsive trên Mobile | Mở trang ở kích thước 393 × 852 px và quan sát bố cục. | Các thành phần nằm trong chiều rộng màn hình, nội dung và điều khiển không bị cắt ngang. | Header, tiến trình và khu vực phương thức thanh toán bị tràn hoặc cắt ở bên phải. (Hình 4; BUG-PAYMENT-001) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Thanh toán và áp dụng mã ưu đãi**
+
+![Giao diện tổng thể trang Thanh toán](../images/test-evidence/payment/payment_fullpage.jpeg)
+
+Giao diện hiển thị bốn phương thức, thông tin đơn hàng và mã NETVIET10 giảm 10%. Tổng thanh toán 738.000đ khớp với tạm tính 820.000đ, khoản giảm 82.000đ và phí dịch vụ 0đ. Ngày và khung giờ trong ảnh đang hiển thị Chưa chọn; không ghi nhận lỗi riêng từ hình ảnh này. Test Case liên quan: TC-PAYMENT-01 đến TC-PAYMENT-04, TC-PAYMENT-09, TC-PAYMENT-10, TC-PAYMENT-13.
+
+**Hình 2. Popup ghi nhận đặt chỗ khi chọn MoMo (mô phỏng)**
+
+![Popup ghi nhận đặt chỗ MoMo](../images/test-evidence/payment/thanh-toan-momo-mo-phong.png)
+
+Popup hiển thị mã #NV00016, phương thức Ví điện tử MoMo, tổng thanh toán 930.000đ và thông báo chờ thanh toán. Nút Xem trải nghiệm của tôi có màu chữ tối trên nền xanh đậm. Test Case liên quan: TC-PAYMENT-06, TC-PAYMENT-15, TC-PAYMENT-18.
+
+**Hình 3. Popup ghi nhận đặt chỗ khi chọn thanh toán tại địa điểm**
+
+![Popup ghi nhận đặt chỗ tại địa điểm](../images/test-evidence/payment/thanh-toan-sau.png)
+
+Popup hiển thị mã #NV00017, phương thức Thanh toán tại địa điểm, tổng thanh toán 930.000đ và thông báo chờ thanh toán. Lỗi tương phản màu chữ của CTA tiếp tục xuất hiện. Test Case liên quan: TC-PAYMENT-08, TC-PAYMENT-15, TC-PAYMENT-18.
+
+**Hình 4. Giao diện Thanh toán bị cắt trên Mobile**
+
+![Lỗi responsive Mobile](../images/test-evidence/payment/payment_responsive%20mobile.png)
+
+Tại kích thước 393 × 852 px, một phần Header, tiến trình và khu vực phương thức thanh toán nằm ngoài vùng hiển thị bên phải màn hình. Test Case liên quan: TC-PAYMENT-19.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+### BUG-PAYMENT-001 – Giao diện bị tràn ngang trên Mobile
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trang Thanh toán trên Mobile |
+| Test Case liên quan | TC-PAYMENT-19 |
+| Loại lỗi | Responsive / Layout |
+| Mức độ nghiêm trọng đề xuất | High |
+| Mức ưu tiên đề xuất | P1 |
+| Các bước tái hiện | Mở payment.html, bật chế độ mô phỏng thiết bị di động, đặt viewport 393 × 852 px và quan sát khu vực đầu trang, tiến trình và phương thức thanh toán. |
+| Kết quả mong đợi | Bố cục co giãn theo chiều rộng màn hình; nội dung và các điều khiển hiển thị đầy đủ, không tràn ngang. |
+| Kết quả thực tế | Một phần Header, tiến trình và nội dung lựa chọn phương thức thanh toán bị cắt ở cạnh phải viewport. |
+| Ảnh hưởng | Người dùng điện thoại khó quan sát thông tin và có thể gặp trở ngại khi thao tác đặt chỗ. |
+| Hướng khắc phục | Rà soát media query và các phần tử có chiều rộng hoặc min-width cố định; chuyển bố cục hai cột sang một cột ở màn hình nhỏ, cho phép thanh tiến trình và nội dung xuống dòng, thiết lập max-width: 100% và box-sizing phù hợp. Xử lý nguyên nhân tràn ngang thay vì chỉ ẩn phần nội dung vượt khung. |
+| Kiểm thử lại | Kiểm tra tại viewport 393 × 852 px và các chiều rộng Mobile khác; cuộn trang, chọn phương thức, thao tác mã ưu đãi và xác nhận đặt chỗ để bảo đảm nội dung không bị cắt. |
+| Minh chứng | Hình 4 |
+
+### BUG-PAYMENT-002 – Màu chữ CTA Xem trải nghiệm của tôi khó đọc
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Popup Đã ghi nhận đặt chỗ |
+| Test Case liên quan | TC-PAYMENT-18 |
+| Loại lỗi | UI / Accessibility |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Chọn MoMo hoặc Thanh toán tại địa điểm, nhấn Xác nhận đặt chỗ, quan sát nút Xem trải nghiệm của tôi trong popup. |
+| Kết quả mong đợi | Nội dung chữ trên nút có độ tương phản phù hợp với nền xanh đậm và dễ đọc. |
+| Kết quả thực tế | Chữ màu tối trên nền xanh đậm khiến nội dung CTA khó đọc ở cả hai popup minh họa. |
+| Ảnh hưởng | Giảm khả năng nhận diện CTA và tính dễ sử dụng của giao diện. Không ghi nhận lỗi điều hướng của nút. |
+| Hướng khắc phục | Sử dụng màu chữ trắng hoặc màu sáng phù hợp với nền nút; kiểm tra độ tương phản và duy trì khả năng đọc ở các trạng thái tương tác của nút. |
+| Kiểm thử lại | Mở lại popup với các phương thức đã kiểm tra, xác nhận chữ dễ đọc và CTA vẫn điều hướng đúng. |
+| Minh chứng | Hình 2, Hình 3 |
+
+## 6. Kết luận
+
+Trang Thanh toán hiển thị các thông tin cần thiết, hỗ trợ lựa chọn phương thức thanh toán, sử dụng mã ưu đãi, cập nhật chi phí và điều hướng theo các thao tác đã kiểm thử. VNPay là phương thức đã tích hợp cổng thanh toán; các phương thức còn lại ghi nhận đặt chỗ theo phạm vi triển khai hiện tại. Cần ưu tiên khắc phục bố cục bị tràn ngang trên Mobile và điều chỉnh độ tương phản màu chữ của CTA trong popup. Sau khi sửa, kiểm thử lại hai lỗi để bảo đảm khả năng sử dụng và tính nhất quán của giao diện.
+
+**Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT TRANG TÀI KHOẢN (ACCOUNT DETAIL) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-ACCOUNT-DETAIL-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Thông tin cá nhân, Hành trình của tôi, Trải nghiệm của tôi, Voucher của tôi, Cài đặt tài khoản |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra bố cục hồ sơ cá nhân, các trường thông tin và thành phần phục vụ chỉnh sửa hồ sơ.
+- Kiểm tra hiển thị hành trình, trải nghiệm đã đặt hoặc đã tham gia, tiến độ, trạng thái và các nút xem chi tiết.
+- Kiểm tra hiển thị danh sách voucher, điều kiện, thời hạn, các nhóm trạng thái và khả năng nhận diện CTA sử dụng voucher.
+- Kiểm tra giao diện cập nhật mật khẩu, tùy chọn tài khoản cơ bản và rà soát các chức năng không thuộc phạm vi triển khai.
+
+Báo cáo tập trung vào giao diện Desktop và các vấn đề tương tác, điều hướng đã được ghi nhận. Các trường hợp chỉ quan sát được từ ảnh minh chứng được mô tả ở mức hiển thị; không xác nhận thao tác lưu, đồng bộ dữ liệu, lọc, phân trang hoặc xử lý phía máy chủ nếu chưa có kết quả kiểm thử tương ứng. Không đánh giá responsive trong đợt kiểm thử này.
+
+## 3. Các trường hợp kiểm thử
+
+### 3.1. Thông tin cá nhân
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-01 | Giao diện tổng thể | Mở mục Thông tin cá nhân và quan sát bố cục. | Hiển thị khu vực hồ sơ và menu tài khoản; mục hiện tại được nhận diện rõ. | Hiển thị hồ sơ và menu bên trái, mục Thông tin cá nhân được đánh dấu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-02 | Hiển thị các trường hồ sơ | Quan sát biểu mẫu thông tin cá nhân. | Có các trường họ tên, email, số điện thoại, ngày sinh, giới tính, tỉnh/thành phố và địa chỉ. | Các trường thông tin được hiển thị trên biểu mẫu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-03 | Thành phần chỉnh sửa hồ sơ | Quan sát khu vực ảnh đại diện, các ô nhập và nút lưu. | Có điều khiển phù hợp để thay ảnh, nhập/chọn thông tin và lưu thay đổi. | Hiển thị nút Thay ảnh đại diện, các điều khiển nhập/chọn và nút Lưu thay đổi; chưa xác nhận kết quả lưu. (Hình 1) |
+| TC-ACCOUNT-DETAIL-04 | Căn chỉnh trường giới tính và tỉnh/thành phố | Quan sát đồng thời hai trường trên cùng hàng. | Hai điều khiển có chiều cao và vị trí căn chỉnh nhất quán. | Ô Giới tính nằm thấp hơn và có chiều cao khác ô Tỉnh / Thành phố. (Hình 6; BUG-ACCOUNT-DETAIL-001) |
+| TC-ACCOUNT-DETAIL-05 | Thông tin giới hạn lưu tỉnh/thành phố | Quan sát chú thích bên dưới trường Tỉnh / Thành phố. | Nếu trường chỉ lưu cục bộ, giao diện thông báo rõ phạm vi lưu. | Có chú thích trường chỉ lưu trên trình duyệt, chưa đồng bộ với tài khoản. (Hình 1, Hình 6) |
+
+### 3.2. Hành trình của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-06 | Hiển thị danh sách hành trình | Mở mục Hành trình của tôi và quan sát các thẻ. | Hiển thị tên, địa điểm, thời lượng, ngày, số khách, giá và trạng thái hành trình. | Hiển thị các thẻ Hành trình Bát Tràng và Khám phá Sa Pa cùng thông tin tóm tắt. (Hình 2) |
+| TC-ACCOUNT-DETAIL-07 | Hiển thị nhóm trạng thái | Quan sát các bộ lọc đầu danh sách. | Có các nhóm Tất cả, Sắp diễn ra, Đang trải nghiệm, Đã hoàn thành và số lượng tương ứng. | Hiển thị Tất cả (3), Sắp diễn ra (1), Đang trải nghiệm (1), Đã hoàn thành (1); chưa xác nhận thao tác lọc. (Hình 2) |
+| TC-ACCOUNT-DETAIL-08 | Hiển thị lộ trình và tiến độ | Quan sát các điểm dừng, thời gian và nhãn trạng thái trong thẻ. | Hiển thị các hoạt động theo thứ tự, thời gian và tiến độ để người dùng theo dõi. | Các thẻ có lộ trình, danh sách điểm dừng và nhãn Đã lên lịch, Đã hoàn thành, Hôm nay, Sắp tới. (Hình 2) |
+| TC-ACCOUNT-DETAIL-09 | Hiển thị điều khiển phân trang | Quan sát cuối danh sách hành trình. | Hiển thị trang hiện tại, số trang và các nút điều hướng khi có nhiều trang. | Hiển thị trang 1, trang 2 và các nút trước/sau; chưa xác nhận thao tác chuyển trang. (Hình 2) |
+| TC-ACCOUNT-DETAIL-10 | Điều hướng Xem trải nghiệm | Nhấn nút Xem trải nghiệm của hành trình. | Điều hướng đến trang chi tiết đúng hành trình tương ứng. | Nút dẫn đến trang Khám phá thay vì trang chi tiết hành trình theo ghi nhận kiểm thử. (Hình 7; BUG-ACCOUNT-DETAIL-002) |
+
+### 3.3. Trải nghiệm của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-11 | Hiển thị danh sách trải nghiệm | Mở mục Trải nghiệm của tôi và quan sát danh sách. | Hiển thị trải nghiệm đã đặt/đã tham gia, ảnh, tên, ngày, số khách, giá, địa điểm và trạng thái. | Hiển thị ba trải nghiệm Bát Tràng, Hội An và Huế cùng thông tin tóm tắt. (Hình 3) |
+| TC-ACCOUNT-DETAIL-12 | Hiển thị nhóm trạng thái trải nghiệm | Quan sát các bộ lọc và nhãn trạng thái. | Có nhóm Tất cả, Sắp diễn ra, Đang trải nghiệm, Đã hoàn thành, Đã hủy và số lượng tương ứng. | Hiển thị năm nhóm trạng thái, lần lượt có số lượng 3, 1, 0, 1, 1; chưa xác nhận thao tác lọc. (Hình 3) |
+| TC-ACCOUNT-DETAIL-13 | Hiển thị thao tác cho trải nghiệm sắp diễn ra | Quan sát thẻ có trạng thái Sắp diễn ra. | Hiển thị điều khiển xem thông tin đặt chỗ và hủy đặt chỗ phù hợp. | Thẻ Bát Tràng có nút Xem chi tiết và Hủy đặt chỗ; chưa xác nhận thao tác hủy. (Hình 3) |
+| TC-ACCOUNT-DETAIL-14 | Điều hướng Xem chi tiết | Nhấn Xem chi tiết tại thẻ trải nghiệm đã đặt hoặc đã tham gia. | Hiển thị chi tiết bản ghi đặt trải nghiệm của người dùng, gồm thông tin đặt chỗ và trạng thái tương ứng. | Nút dẫn lại trang chi tiết trải nghiệm chung, không phải chi tiết bản ghi đặt chỗ cá nhân theo ghi nhận kiểm thử. (Hình 8; BUG-ACCOUNT-DETAIL-003) |
+| TC-ACCOUNT-DETAIL-15 | Hiển thị CTA đánh giá | Quan sát các thao tác trên thẻ trải nghiệm đã hoàn thành và đã hủy. | Có CTA Đánh giá cho trải nghiệm đủ điều kiện đánh giá; thao tác phải phù hợp với trạng thái. | Thẻ đã hoàn thành và đã hủy đang hiển thị nút Hỗ trợ; người kiểm thử đề nghị thay bằng CTA Đánh giá phù hợp. (Hình 8; BUG-ACCOUNT-DETAIL-003) |
+
+### 3.4. Voucher của tôi
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-16 | Hiển thị danh sách voucher | Mở mục Voucher của tôi và quan sát các thẻ. | Hiển thị ưu đãi, mã voucher, mô tả, trạng thái và số voucher hiện có. | Hiển thị bốn thẻ voucher với hai voucher chưa sử dụng; khu vực tổng quan hiển thị 02 voucher hiện có. (Hình 4) |
+| TC-ACCOUNT-DETAIL-17 | Hiển thị nhóm trạng thái voucher | Quan sát các tab phía trên danh sách. | Có Tất cả, Chưa sử dụng, Đã sử dụng, Hết hạn và số lượng tương ứng. | Hiển thị lần lượt 4, 2, 1, 1; chưa xác nhận kết quả lọc khi chuyển tab. (Hình 4) |
+| TC-ACCOUNT-DETAIL-18 | Hiển thị điều kiện và thời hạn | Quan sát thông tin trên từng thẻ voucher. | Hiển thị mức giảm, mã, điều kiện đơn tối thiểu, hạn dùng hoặc thời điểm sử dụng và nhãn trạng thái phù hợp. | Các thẻ hiển thị điều kiện đơn tối thiểu, hạn sử dụng hoặc ngày đã sử dụng; voucher đã dùng và hết hạn có thông báo tương ứng. (Hình 4) |
+| TC-ACCOUNT-DETAIL-19 | Khả năng nhận diện CTA Sử dụng ngay | Quan sát nút trên voucher chưa sử dụng. | CTA có màu sắc, độ tương phản và trạng thái nhận diện rõ, phân biệt với voucher không còn hiệu lực. | Nút Sử dụng ngay có chữ màu nhạt và nền trắng, chưa nổi bật, dễ bị hiểu là nút vô hiệu hóa. (Hình 9; BUG-ACCOUNT-DETAIL-004) |
+
+### 3.5. Cài đặt tài khoản
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-ACCOUNT-DETAIL-20 | Giao diện tổng thể cài đặt | Mở mục Cài đặt tài khoản. | Hiển thị các tùy chọn tài khoản cần thiết và mục hiện tại được đánh dấu. | Hiển thị giao diện cài đặt và menu tài khoản với mục hiện tại được đánh dấu. (Hình 5) |
+| TC-ACCOUNT-DETAIL-21 | Hiển thị tùy chọn tài khoản và bảo mật | Quan sát khu vực Tài khoản & bảo mật, tài khoản liên kết. | Có điều khiển cập nhật hồ sơ, đổi mật khẩu; nếu liên kết tài khoản chỉ mô phỏng, cần ghi rõ. | Có nút Cập nhật hồ sơ, Đổi mật khẩu và chú thích Google/Facebook chưa xác thực OAuth; chưa xác nhận luồng đổi mật khẩu hoặc liên kết. (Hình 5) |
+| TC-ACCOUNT-DETAIL-22 | Hiển thị tùy chọn cơ bản | Quan sát cài đặt thông báo, tùy chọn tài khoản và nút lưu. | Hiển thị công tắc thông báo, tùy chọn cá nhân hóa và điều khiển lưu cài đặt. | Hiển thị các công tắc, lựa chọn khu vực yêu thích và nút Lưu cài đặt; chưa xác nhận thao tác lưu. (Hình 5) |
+| TC-ACCOUNT-DETAIL-23 | Rà soát tùy chọn Ngôn ngữ hiển thị | Quan sát khu vực Tài khoản & bảo mật. | Không hiển thị tùy chọn đổi ngôn ngữ nếu chức năng không thuộc phạm vi. | Vẫn hiển thị danh sách chọn Ngôn ngữ hiển thị, mặc dù chức năng không thuộc phạm vi theo ghi nhận kiểm thử. (Hình 10; BUG-ACCOUNT-DETAIL-005) |
+| TC-ACCOUNT-DETAIL-24 | Rà soát khu vực Quyền riêng tư | Quan sát nhóm Quyền riêng tư. | Không hiển thị các tùy chọn quyền riêng tư ngoài phạm vi triển khai. | Vẫn hiển thị Hiển thị hồ sơ, Chia sẻ hành trình và Lịch sử hoạt động. (Hình 11; BUG-ACCOUNT-DETAIL-006) |
+| TC-ACCOUNT-DETAIL-25 | Rà soát chức năng Xóa tài khoản | Quan sát khu vực Quản lý tài khoản. | Không hiển thị chức năng yêu cầu xóa tài khoản nếu không thuộc phạm vi. | Vẫn hiển thị nhóm Quản lý tài khoản, mục Xóa tài khoản và nút Yêu cầu xóa. (Hình 12; BUG-ACCOUNT-DETAIL-007) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Thông tin cá nhân**
+
+![Giao diện trang Thông tin cá nhân](../images/test-evidence/account_detail/trang-thong-tin-ca-nhan.jpeg)
+
+Hiển thị khu vực hồ sơ, ảnh đại diện, các trường thông tin và nút lưu. Test Case liên quan: TC-ACCOUNT-DETAIL-01 đến TC-ACCOUNT-DETAIL-05.
+
+**Hình 2. Giao diện tổng thể trang Hành trình của tôi**
+
+![Giao diện trang Hành trình của tôi](../images/test-evidence/account_detail/trang-hanh-trinh-cua-toi.jpeg)
+
+Hiển thị nhóm trạng thái, danh sách hành trình, lộ trình, tiến độ và điều khiển phân trang. Test Case liên quan: TC-ACCOUNT-DETAIL-06 đến TC-ACCOUNT-DETAIL-10.
+
+**Hình 3. Giao diện tổng thể trang Trải nghiệm của tôi**
+
+![Giao diện trang Trải nghiệm của tôi](../images/test-evidence/account_detail/trang-trai-nghiem-cua-toi.jpeg)
+
+Hiển thị ba trải nghiệm với trạng thái và các CTA tương ứng. Test Case liên quan: TC-ACCOUNT-DETAIL-11 đến TC-ACCOUNT-DETAIL-15.
+
+**Hình 4. Giao diện tổng thể trang Voucher của tôi**
+
+![Giao diện trang Voucher của tôi](../images/test-evidence/account_detail/trang-voucher-cua-toi.jpeg)
+
+Hiển thị các nhóm voucher, mức giảm, mã, điều kiện, hạn dùng và trạng thái. Test Case liên quan: TC-ACCOUNT-DETAIL-16 đến TC-ACCOUNT-DETAIL-19.
+
+**Hình 5. Giao diện tổng thể trang Cài đặt tài khoản**
+
+![Giao diện trang Cài đặt tài khoản](../images/test-evidence/account_detail/trang-cai-dat-tai-khoan.jpeg)
+
+Hiển thị khu vực bảo mật, liên kết tài khoản mô phỏng, thông báo, tùy chọn và các nhóm chức năng cần rà soát phạm vi. Test Case liên quan: TC-ACCOUNT-DETAIL-20 đến TC-ACCOUNT-DETAIL-25.
+
+**Hình 6. Ô Giới tính và Tỉnh / Thành phố bị lệch**
+
+![Lỗi căn chỉnh trường giới tính và tỉnh thành phố](../images/test-evidence/account_detail/Loi-1.png)
+
+Hai điều khiển trên cùng một hàng không đồng nhất về vị trí và chiều cao. Test Case liên quan: TC-ACCOUNT-DETAIL-04.
+
+**Hình 7. Nút Xem trải nghiệm trên hành trình**
+
+![Nút Xem trải nghiệm cần điều chỉnh đích điều hướng](../images/test-evidence/account_detail/Loi-2.png)
+
+Ảnh xác định nút Xem trải nghiệm tại hành trình đã hoàn thành. Người kiểm thử ghi nhận nút dẫn sang trang Khám phá thay vì trang chi tiết hành trình. Test Case liên quan: TC-ACCOUNT-DETAIL-10.
+
+**Hình 8. Nút Xem chi tiết và Hỗ trợ tại Trải nghiệm của tôi**
+
+![Các CTA trên thẻ trải nghiệm](../images/test-evidence/account_detail/Loi-3.png)
+
+Hai thẻ đã hoàn thành và đã hủy đều có nút Xem chi tiết, Hỗ trợ. Người kiểm thử ghi nhận đích đến của Xem chi tiết không phù hợp và đề nghị điều chỉnh CTA đánh giá. Test Case liên quan: TC-ACCOUNT-DETAIL-14, TC-ACCOUNT-DETAIL-15.
+
+**Hình 9. Nút Sử dụng ngay chưa nổi bật**
+
+![Lỗi màu sắc CTA voucher](../images/test-evidence/account_detail/Loi-4.png)
+
+Nút sử dụng chữ màu nhạt trên nền trắng, làm giảm khả năng nhận diện. Test Case liên quan: TC-ACCOUNT-DETAIL-19.
+
+**Hình 10. Tùy chọn Ngôn ngữ hiển thị ngoài phạm vi**
+
+![Tùy chọn Ngôn ngữ hiển thị](../images/test-evidence/account_detail/Loi-5.png)
+
+Giao diện còn hiển thị điều khiển chọn ngôn ngữ; đề nghị loại bỏ khỏi phạm vi giao diện hiện tại. Test Case liên quan: TC-ACCOUNT-DETAIL-23.
+
+**Hình 11. Nhóm Quyền riêng tư ngoài phạm vi**
+
+![Nhóm Quyền riêng tư](../images/test-evidence/account_detail/Loi-6.png)
+
+Giao diện còn hiển thị các tùy chọn hồ sơ công khai, chia sẻ hành trình và lịch sử hoạt động; đề nghị loại bỏ nhóm này. Test Case liên quan: TC-ACCOUNT-DETAIL-24.
+
+**Hình 12. Chức năng Xóa tài khoản ngoài phạm vi**
+
+![Khu vực Quản lý tài khoản và Xóa tài khoản](../images/test-evidence/account_detail/Loi-7.png)
+
+Giao diện còn hiển thị chức năng yêu cầu xóa tài khoản; đề nghị loại bỏ khỏi giao diện hiện tại. Test Case liên quan: TC-ACCOUNT-DETAIL-25.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Các mã 001–004 là vấn đề giao diện, điều hướng hoặc thiết kế tương tác. Các mã 005–007 là điểm không phù hợp về phạm vi giao diện, không phải kết luận chức năng phía máy chủ bị lỗi. Mức độ và mức ưu tiên bên dưới là đề xuất xử lý.
+
+### BUG-ACCOUNT-DETAIL-001 – Ô Giới tính và Tỉnh / Thành phố bị lệch
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Thông tin cá nhân – hàng Giới tính và Tỉnh / Thành phố |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-04 |
+| Loại lỗi | UI / Layout |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở mục Thông tin cá nhân, quan sát hai điều khiển trên cùng một hàng. |
+| Kết quả mong đợi | Nhãn và điều khiển căn chỉnh nhất quán, chiều cao ô nhập/chọn đồng đều. |
+| Kết quả thực tế | Ô Giới tính thấp hơn và cao hơn về kích thước so với ô Tỉnh / Thành phố. |
+| Ảnh hưởng | Giảm tính nhất quán và thẩm mỹ của biểu mẫu. |
+| Hướng khắc phục | Căn các nhóm trường theo mép trên bằng grid hoặc flex; thống nhất chiều cao điều khiển, khoảng cách nhãn và ô nhập. Đặt chú thích dưới trường Tỉnh / Thành phố mà không làm lệch hàng điều khiển. |
+| Kiểm thử lại | Quan sát hai trường sau khi chỉnh CSS, kiểm tra nhãn, mép trên và chiều cao của ô chọn/ô nhập. |
+| Minh chứng | Hình 6 |
+
+### BUG-ACCOUNT-DETAIL-002 – Nút Xem trải nghiệm điều hướng sai trang
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Hành trình của tôi – CTA Xem trải nghiệm |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-10 |
+| Loại lỗi | Functional / Navigation |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Hành trình của tôi, nhấn Xem trải nghiệm tại hành trình cần xem. |
+| Kết quả mong đợi | Điều hướng đến trang chi tiết của đúng hành trình đã chọn. |
+| Kết quả thực tế | Điều hướng sang trang Khám phá theo ghi nhận kiểm thử. |
+| Ảnh hưởng | Người dùng không truy cập trực tiếp được thông tin chi tiết hành trình từ danh sách cá nhân. |
+| Hướng khắc phục | Sửa đích liên kết hoặc sự kiện điều hướng, truyền đúng mã hành trình tương ứng với thẻ; sử dụng trang chi tiết hành trình theo cấu trúc dự án. |
+| Kiểm thử lại | Nhấn CTA trên các hành trình khác nhau, xác nhận đích đến và nội dung tương ứng với hành trình đã chọn. |
+| Minh chứng | Hình 7 (vị trí CTA; đích điều hướng theo ghi nhận của người kiểm thử) |
+
+### BUG-ACCOUNT-DETAIL-003 – CTA xem chi tiết và đánh giá trải nghiệm chưa phù hợp
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Trải nghiệm của tôi – các nút Xem chi tiết và Hỗ trợ |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-14, TC-ACCOUNT-DETAIL-15 |
+| Loại lỗi | Functional / Navigation; UI / UX |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Trải nghiệm của tôi, nhấn Xem chi tiết và quan sát CTA trên thẻ đã hoàn thành, đã hủy. |
+| Kết quả mong đợi | Xem chi tiết mở thông tin bản ghi đặt trải nghiệm cá nhân tương ứng; CTA Đánh giá xuất hiện với trải nghiệm đủ điều kiện đánh giá. |
+| Kết quả thực tế | Xem chi tiết dẫn lại trang chi tiết trải nghiệm chung; thẻ đã hoàn thành và đã hủy hiển thị Hỗ trợ thay vì CTA đánh giá theo yêu cầu điều chỉnh của người kiểm thử. |
+| Ảnh hưởng | Người dùng khó xem thông tin đặt chỗ riêng của mình; thao tác đánh giá sau trải nghiệm chưa được thể hiện phù hợp. |
+| Hướng khắc phục | Điều hướng Xem chi tiết đến thông tin bản ghi đặt trải nghiệm, dùng đúng mã đặt chỗ. Đổi Hỗ trợ thành Đánh giá đối với trải nghiệm đã hoàn thành và đủ điều kiện; đề xuất không cho đánh giá trải nghiệm đã hủy, trừ khi có quy định khác. |
+| Kiểm thử lại | Mở chi tiết các bản ghi có trạng thái khác nhau, xác nhận đúng thông tin đặt chỗ; kiểm tra CTA đánh giá theo trạng thái được thống nhất. |
+| Minh chứng | Hình 8 (vị trí CTA; đích điều hướng theo ghi nhận của người kiểm thử) |
+
+### BUG-ACCOUNT-DETAIL-004 – CTA Sử dụng ngay chưa nổi bật
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Voucher của tôi – voucher chưa sử dụng |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-19 |
+| Loại lỗi | UI / UX |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở Voucher của tôi, quan sát nút Sử dụng ngay trên voucher chưa sử dụng. |
+| Kết quả mong đợi | CTA có độ tương phản và màu sắc rõ, nhận diện được là thao tác khả dụng. |
+| Kết quả thực tế | Chữ nhạt trên nền trắng, CTA chưa nổi bật và dễ bị hiểu là nút bị vô hiệu hóa. |
+| Ảnh hưởng | Người dùng khó nhận biết hành động sử dụng voucher. |
+| Hướng khắc phục | Áp dụng màu CTA chủ đạo của website hoặc phối màu có độ tương phản phù hợp; phân biệt rõ trạng thái khả dụng và không khả dụng. |
+| Kiểm thử lại | Quan sát CTA trên voucher chưa sử dụng và đối chiếu với voucher đã sử dụng, hết hạn; kiểm tra các trạng thái tương tác của nút. |
+| Minh chứng | Hình 9 |
+
+### BUG-ACCOUNT-DETAIL-005 – Tùy chọn Ngôn ngữ hiển thị ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Tài khoản & bảo mật |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-23 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Low |
+| Mức ưu tiên đề xuất | P3 |
+| Các bước tái hiện | Mở Cài đặt tài khoản và quan sát tùy chọn Ngôn ngữ hiển thị. |
+| Kết quả mong đợi | Không hiển thị chức năng đổi ngôn ngữ ngoài phạm vi. |
+| Kết quả thực tế | Có nhãn Ngôn ngữ hiển thị và danh sách chọn Tiếng Việt. |
+| Ảnh hưởng | Gây kỳ vọng về khả năng thay đổi ngôn ngữ chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ cả nhãn, mô tả và danh sách chọn ngôn ngữ khỏi giao diện hiện tại; điều chỉnh khoảng cách các mục còn lại. |
+| Kiểm thử lại | Xác nhận mục Ngôn ngữ hiển thị không còn xuất hiện và bố cục các tùy chọn bảo mật vẫn nhất quán. |
+| Minh chứng | Hình 10 |
+
+### BUG-ACCOUNT-DETAIL-006 – Nhóm Quyền riêng tư ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Quyền riêng tư |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-24 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Cài đặt tài khoản và quan sát nhóm Quyền riêng tư. |
+| Kết quả mong đợi | Không hiển thị nhóm chức năng quyền riêng tư ngoài phạm vi. |
+| Kết quả thực tế | Có các công tắc Hiển thị hồ sơ, Chia sẻ hành trình và nút Xem cài đặt tại Lịch sử hoạt động. |
+| Ảnh hưởng | Có thể khiến người dùng kỳ vọng các tùy chọn quyền riêng tư có hiệu lực trong khi chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ toàn bộ nhóm Quyền riêng tư cùng các điều khiển liên quan khỏi giao diện hiện tại, không thay đổi các tùy chọn cơ bản thuộc phạm vi. |
+| Kiểm thử lại | Xác nhận nhóm không còn xuất hiện, các khu vực cài đặt còn lại hiển thị đúng và không để khoảng trống bất thường. |
+| Minh chứng | Hình 11 |
+
+### BUG-ACCOUNT-DETAIL-007 – Chức năng Xóa tài khoản ngoài phạm vi
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Cài đặt tài khoản – Quản lý tài khoản |
+| Test Case liên quan | TC-ACCOUNT-DETAIL-25 |
+| Loại lỗi | Scope / UI |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Cài đặt tài khoản, quan sát nhóm Quản lý tài khoản và nút Yêu cầu xóa; không thực hiện xóa tài khoản. |
+| Kết quả mong đợi | Không hiển thị chức năng yêu cầu xóa tài khoản ngoài phạm vi. |
+| Kết quả thực tế | Có nhóm Quản lý tài khoản, nội dung Xóa tài khoản và nút Yêu cầu xóa. |
+| Ảnh hưởng | Tạo kỳ vọng về một thao tác tác động đến tài khoản và dữ liệu chưa thuộc phạm vi triển khai. |
+| Hướng khắc phục | Loại bỏ khu vực Quản lý tài khoản chứa chức năng xóa và CTA Yêu cầu xóa khỏi giao diện hiện tại. Giữ nguyên nút Lưu cài đặt cho các tùy chọn còn lại. |
+| Kiểm thử lại | Xác nhận chức năng yêu cầu xóa không còn hiển thị, nút Lưu cài đặt và các khu vực thuộc phạm vi vẫn được bố trí phù hợp. |
+| Minh chứng | Hình 12 |
+
+## 6. Kết luận
+
+Năm khu vực chi tiết của trang Tài khoản đã hiển thị các thành phần chính phục vụ quản lý hồ sơ, theo dõi hành trình và trải nghiệm, quản lý voucher và cài đặt tài khoản. Đợt kiểm thử ghi nhận bốn nhóm vấn đề về căn chỉnh, điều hướng và nhận diện CTA, cùng ba nhóm chức năng ngoài phạm vi cần loại bỏ. Cần ưu tiên sửa điều hướng tại Hành trình của tôi và Trải nghiệm của tôi, rà soát CTA theo trạng thái và loại bỏ các nhóm cài đặt ngoài phạm vi. Sau khi điều chỉnh, kiểm thử lại bảy vấn đề theo các trường hợp tương ứng; các thao tác chưa được xác nhận trong đợt này cần được kiểm tra trực tiếp trước khi kết luận hoạt động ổn định.
+
+**Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT TRANG ĐÁNH GIÁ TRẢI NGHIỆM (REVIEW) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-REVIEW-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Đánh giá trải nghiệm (Review) |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 13/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra bố cục trang đánh giá và thông tin trải nghiệm của người dùng.
+- Kiểm tra khả năng lựa chọn, thay đổi điểm đánh giá tổng thể và đánh giá theo từng tiêu chí.
+- Kiểm tra thao tác nhập cảm nhận, chia sẻ khoảnh khắc văn hóa và thông báo xác thực biểu mẫu.
+- Kiểm tra chức năng thêm hình ảnh, hiển thị ảnh xem trước và tùy chọn công khai tên người đánh giá.
+- Kiểm tra thao tác gửi và hủy đánh giá trên giao diện.
+
+Báo cáo tập trung vào giao diện Desktop và các chức năng tương tác thông thường. Kết quả được tổng hợp theo xác nhận của người kiểm thử rằng các chức năng hoạt động ổn định. Không mở rộng kết luận sang kiểm thử responsive, dữ liệu biên, phân quyền hoặc xử lý dữ liệu phía máy chủ.
+
+## 3. Các trường hợp kiểm thử
+
+### 3.1. Giao diện và thông tin trải nghiệm
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-01 | Giao diện tổng thể | Mở trang Đánh giá trải nghiệm và quan sát bố cục. | Hiển thị tiêu đề, thẻ thông tin trải nghiệm, biểu mẫu đánh giá và các nút thao tác. | Các khu vực hiển thị đầy đủ, bố cục rõ ràng. (Hình 1) |
+| TC-REVIEW-02 | Hiển thị thông tin trải nghiệm | Quan sát thẻ thông tin bên trái biểu mẫu. | Hiển thị ảnh, tên, địa điểm, thời lượng, ngày tham gia, số lượng khách và trạng thái trải nghiệm. | Thẻ Tự tay làm gốm ở Bát Tràng hiển thị đầy đủ các thông tin và nhãn Đã hoàn thành. (Hình 1) |
+| TC-REVIEW-03 | Hiển thị các thành phần biểu mẫu | Quan sát các mục đánh giá và hướng dẫn nhập liệu. | Phân biệt rõ trường bắt buộc và tùy chọn, có hướng dẫn tương ứng. | Hiển thị năm mục đánh giá, dấu sao tại các trường bắt buộc và chú thích tại các trường tùy chọn. (Hình 1) |
+
+### 3.2. Đánh giá tổng thể và đánh giá chi tiết
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-04 | Điều chỉnh đánh giá tổng thể | Chọn và thay đổi mức sao tại mục Đánh giá tổng thể. | Số sao được cập nhật theo lựa chọn của người dùng. | Điều chỉnh mức sao thành công; giao diện phản ánh mức đánh giá đã chọn. (Hình 1) |
+| TC-REVIEW-05 | Hiển thị mức độ hài lòng | Quan sát nhãn bên cạnh cụm sao đánh giá tổng thể. | Nhãn thể hiện mức độ hài lòng tương ứng với điểm đánh giá. | Hiển thị mức 3 sao kèm nhãn Bình thường. (Hình 1) |
+| TC-REVIEW-06 | Đánh giá chất lượng hướng dẫn | Chọn và thay đổi số sao tại tiêu chí Chất lượng hướng dẫn. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-07 | Đánh giá giá trị văn hóa | Chọn và thay đổi số sao tại tiêu chí Giá trị văn hóa. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-08 | Đánh giá tổ chức trải nghiệm | Chọn và thay đổi số sao tại tiêu chí Tổ chức trải nghiệm. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+| TC-REVIEW-09 | Đánh giá mức độ tương xứng với chi phí | Chọn và thay đổi số sao tại tiêu chí Mức độ tương xứng với chi phí. | Điểm đánh giá thay đổi theo lựa chọn. | Có thể lựa chọn và điều chỉnh điểm đánh giá. (Hình 1) |
+
+### 3.3. Nhập nội dung đánh giá
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-10 | Nhập chia sẻ cảm nhận | Nhập và chỉnh sửa nội dung tại mục Chia sẻ cảm nhận. | Cho phép nhập và chỉnh sửa nội dung đánh giá trên giao diện. | Ô nhập cảm nhận hoạt động bình thường theo ghi nhận kiểm thử. (Hình 1) |
+| TC-REVIEW-11 | Hiển thị cảnh báo trường bắt buộc | Để trống mục Chia sẻ cảm nhận và quan sát thông báo xác thực. | Hiển thị thông báo hướng dẫn bổ sung cảm nhận trước khi gửi. | Hiển thị cảnh báo màu đỏ: “Vui lòng nhập cảm nhận của bạn ở mục 3 trước khi gửi.” (Hình 1) |
+| TC-REVIEW-12 | Nhập khoảnh khắc văn hóa đáng nhớ | Nhập và chỉnh sửa nội dung tại mục Khoảnh khắc văn hóa đáng nhớ. | Cho phép chia sẻ nội dung bổ sung; trường được thể hiện là tùy chọn. | Ô nhập hoạt động bình thường và có chú thích tùy chọn. (Hình 1) |
+| TC-REVIEW-13 | Hiển thị giới hạn ký tự | Quan sát bộ đếm ký tự dưới hai ô nhập nội dung. | Hiển thị số ký tự và giới hạn 1.000 ký tự cho mỗi ô. | Cả hai ô hiển thị bộ đếm 0/1.000 khi chưa nhập nội dung. (Hình 1) |
+
+### 3.4. Hình ảnh và tùy chọn công khai
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-14 | Thêm hình ảnh trải nghiệm | Nhấn khu vực thêm ảnh và chọn ảnh từ thiết bị. | Cho phép thêm hình ảnh hợp lệ vào biểu mẫu đánh giá. | Thêm hình ảnh thành công theo xác nhận của người kiểm thử. (Hình 1) |
+| TC-REVIEW-15 | Hiển thị ảnh xem trước | Quan sát khu vực hình ảnh sau khi thêm ảnh. | Các hình ảnh đã chọn được hiển thị để người dùng kiểm tra trước khi gửi. | Hiển thị ba ảnh xem trước với nhãn ảnh_01, ảnh_02 và ảnh_03. (Hình 1) |
+| TC-REVIEW-16 | Hiển thị hướng dẫn thêm ảnh | Quan sát vùng tải ảnh. | Hiển thị cách thêm ảnh, số lượng tối đa, định dạng và giới hạn dung lượng. | Hiển thị hướng dẫn kéo thả hoặc chọn từ thiết bị, tối đa 5 ảnh, định dạng JPG, PNG, WebP và dung lượng dưới 5 MB/ảnh. (Hình 1) |
+| TC-REVIEW-17 | Tùy chọn hiển thị tên công khai | Chọn và bỏ chọn ô Hiển thị đánh giá công khai với tên của tôi. | Cho phép thay đổi trạng thái lựa chọn trên biểu mẫu. | Tùy chọn hoạt động bình thường trên giao diện theo ghi nhận kiểm thử. (Hình 1) |
+
+### 3.5. Thao tác gửi và hủy đánh giá
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-REVIEW-18 | Thao tác gửi đánh giá | Chọn mức sao, nhập cảm nhận hợp lệ và nhấn Gửi đánh giá. | Biểu mẫu cho phép thực hiện thao tác gửi khi đáp ứng các yêu cầu bắt buộc. | Thao tác gửi đánh giá hoạt động bình thường trên giao diện theo xác nhận chung của người kiểm thử. (Hình 1) |
+| TC-REVIEW-19 | Thao tác hủy đánh giá | Nhấn nút Hủy trên biểu mẫu. | Cho phép người dùng hủy thao tác đánh giá. | Nút Hủy hoạt động bình thường theo xác nhận chung của người kiểm thử. (Hình 1) |
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Đánh giá trải nghiệm**
+
+![Giao diện tổng thể trang Đánh giá trải nghiệm](../images/test-evidence/review/review%20t%E1%BB%95ng%20quan.jpeg)
+
+Giao diện hiển thị thông tin trải nghiệm, đánh giá tổng thể, bốn tiêu chí đánh giá chi tiết, các ô nhập nội dung, ba hình ảnh xem trước, tùy chọn công khai tên và các nút Hủy, Gửi đánh giá. Thông báo yêu cầu nhập cảm nhận cũng được thể hiện trên giao diện. Test Case liên quan: TC-REVIEW-01 đến TC-REVIEW-19. Hình ảnh minh chứng cho trạng thái giao diện; kết quả tương tác được tổng hợp từ ghi nhận của người kiểm thử.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Không ghi nhận lỗi giao diện hoặc lỗi chức năng trong phạm vi kiểm thử. Các thành phần hiển thị và thao tác tương tác được người kiểm thử xác nhận hoạt động ổn định, đặc biệt là điều chỉnh điểm đánh giá và thêm hình ảnh. Không phát sinh mã BUG hoặc yêu cầu khắc phục trong đợt kiểm thử này.
+
+## 6. Kết luận
+
+| **Tiêu chí** | **Kết quả** |
+| --- | --- |
+| Tổng số Test Case | 19 |
+| PASS | 19 |
+| FAIL | 0 |
+| Tỷ lệ đạt trong phạm vi báo cáo | 100% |
+| Số lỗi ghi nhận | 0 |
+
+Trang Đánh giá trải nghiệm đáp ứng các yêu cầu hiển thị và tương tác trên giao diện trong phạm vi kiểm thử. Người dùng có thể điều chỉnh điểm đánh giá tổng thể và chi tiết, nhập nội dung, thêm hình ảnh và thực hiện các thao tác trên biểu mẫu. Kết quả 19/19 Test Case đạt được tổng hợp từ xác nhận của người kiểm thử, không phát hiện lỗi cần chuyển cho Frontend xử lý trong đợt này. Kết luận giới hạn ở phạm vi kiểm thử giao diện nêu trên.
+
+**Người kiểm thử:** Ngân
+
+# BÁO CÁO KIỂM THỬ CHI TIẾT HÀNH TRÌNH VÀ NHẬT KÝ HÀNH TRÌNH (JOURNEY DETAIL & JOURNEY DIARY) – FRONTEND
+
+## 1. Thông tin kiểm thử
+
+| **Nội dung** | **Chi tiết** |
+| --- | --- |
+| Mã báo cáo | TEST-JOURNEY-DETAIL-001 |
+| Dự án | Nét Việt – Trải nghiệm văn hóa bản địa Việt Nam |
+| Trang kiểm thử | Chi tiết hành trình, Thông tin hành trình, Nhật ký hành trình |
+| Người kiểm thử | Ngân |
+| Ngày kiểm thử | 14/12/2026 |
+| Phương pháp | Kiểm thử thủ công trên giao diện (Manual Frontend Testing) |
+
+## 2. Mục tiêu và phạm vi kiểm thử
+
+- Kiểm tra danh sách trải nghiệm trong hành trình, thứ tự tham quan, thời gian, địa điểm, trạng thái và tiến độ check-in.
+- Kiểm tra hiển thị bản đồ tham khảo, chi phí dự kiến theo hạng mục, tổng ngân sách và thông tin chuẩn bị hành trình.
+- Kiểm tra điều hướng giữa Chi tiết hành trình, Thông tin hành trình, Nhật ký hành trình và Giải mã văn hóa.
+- Kiểm tra hiển thị nhật ký theo từng hành trình, các thành phần tạo/chỉnh sửa nội dung và tải ảnh kỷ niệm.
+- Kiểm tra bố cục biểu mẫu chỉnh sửa và chức năng in sổ nhật ký PDF.
+
+Báo cáo tập trung vào giao diện Desktop. Các thao tác điều hướng được ghi nhận đạt theo xác nhận của người kiểm thử. Các trường hợp quan sát giao diện được đánh giá theo tiêu chí hiển thị tương ứng, không đồng nghĩa với việc xác nhận lưu nội dung, tải ảnh thành công, đồng bộ dữ liệu hoặc xử lý phía máy chủ. Đợt kiểm thử ghi nhận ba vấn đề cụ thể liên quan đến chỉnh sửa nhật ký và in PDF. Không đánh giá responsive trong phạm vi báo cáo này.
+
+## 3. Các trường hợp kiểm thử
+
+
+### 3.1. Chi tiết hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-01 | Giao diện tổng thể | Mở trang Chi tiết hành trình, quan sát phần đầu trang và các khu vực nội dung. | Hiển thị tên, ảnh, thông tin tóm tắt hành trình và hai nút chuyển nội dung. | PASS – Hiển thị hành trình Sapa – Theo dấu những mùa vàng, địa điểm, ngày, thời lượng, số người và hai nút chuyển nội dung. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-02 | Chuyển giữa Chi tiết và Thông tin hành trình | Lần lượt nhấn Chi tiết hành trình và Thông tin hành trình. | Hiển thị đúng nội dung tương ứng và nhận diện được mục đang chọn. | PASS – Điều hướng đúng nội dung, nút đang chọn được tô màu chủ đạo. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-03 | Hiển thị tiến độ check-in | Quan sát thẻ tổng quan hành trình. | Hiển thị số điểm đã check-in, tổng số điểm và thanh tiến độ tương ứng. | PASS – Hiển thị 3/4 điểm đã check-in cùng thanh tiến độ tương ứng. (Hình 1, 2) |
+| TC-JOURNEY-DETAIL-04 | Danh sách và thứ tự tham quan | Quan sát danh sách điểm dừng theo từng ngày. | Các điểm được nhóm theo ngày, sắp xếp theo thứ tự tham quan. | PASS – Hiển thị 4 điểm dừng đánh số 01–04, được chia thành hai ngày. (Hình 1) |
+| TC-JOURNEY-DETAIL-05 | Thông tin từng điểm dừng | Quan sát các thẻ trải nghiệm trong lịch trình. | Hiển thị ảnh, tên, khung giờ, địa điểm, chi phí, thời lượng và trạng thái phù hợp. | PASS – Các thẻ hiển thị đầy đủ thông tin tóm tắt và phân biệt điểm đã hoàn thành với điểm tiếp theo. (Hình 1) |
+| TC-JOURNEY-DETAIL-06 | Điều hướng Nhật ký hành trình | Nhấn nút Nhật ký hành trình tại các điểm dừng. | Điều hướng đến khu vực nhật ký hành trình phù hợp. | PASS – Điều hướng hoạt động đúng theo ghi nhận của người kiểm thử. (Hình 1, 3) |
+| TC-JOURNEY-DETAIL-07 | Điều hướng Giải mã văn hóa | Nhấn nút Giải mã văn hóa tại các điểm dừng. | Điều hướng đến nội dung giải mã văn hóa tương ứng. | PASS – Điều hướng hoạt động đúng theo ghi nhận của người kiểm thử. (Hình 1) |
+
+### 3.2. Thông tin hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-08 | Hiển thị bản đồ tham khảo | Mở Thông tin hành trình và quan sát khu vực Tuyến đường hành trình. | Hiển thị sơ đồ tuyến di chuyển và các điểm dừng được đánh số tương ứng. | PASS – Sơ đồ tham khảo hiển thị 4 điểm dừng, có đường nối và thứ tự tham quan. (Hình 2) |
+| TC-JOURNEY-DETAIL-09 | Danh sách trải nghiệm trên tuyến | Quan sát danh sách bên cạnh bản đồ và khu vực thông tin điểm dừng. | Hiển thị thứ tự trải nghiệm, thời gian và thông tin của điểm được chọn. | PASS – Hiển thị đủ 4 trải nghiệm; khu vực chi tiết đang hiển thị Ruộng bậc thang Lao Chải. (Hình 2) |
+| TC-JOURNEY-DETAIL-10 | Chi phí dự kiến theo hạng mục | Quan sát bảng chi tiết ngân sách. | Hiển thị chi phí theo từng hạng mục và tổng chi phí dự kiến nhất quán. | PASS – Hiển thị trải nghiệm 1.080.000đ, di chuyển 340.000đ, ăn uống 580.000đ, lưu trú 700.000đ và quà tặng 180.000đ; tổng cộng 2.880.000đ. (Hình 2) |
+| TC-JOURNEY-DETAIL-11 | Đối chiếu ngân sách | Đối chiếu tổng chi phí dự kiến với ngân sách đề ra. | Hiển thị mức chênh lệch và thông báo ngân sách chính xác. | PASS – Ngân sách 3.000.000đ, chi phí dự kiến 2.880.000đ, còn 120.000đ; phép tính phù hợp. (Hình 2) |
+| TC-JOURNEY-DETAIL-12 | Thông tin chuẩn bị hành trình | Quan sát mục Thông tin cần biết. | Hiển thị điểm tập trung, vật dụng, thời tiết và địa hình, lưu ý hành trình. | PASS – Hiển thị đủ bốn nhóm thông tin chuẩn bị. (Hình 2) |
+
+### 3.3. Nhật ký hành trình
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-13 | Thông tin tổng quan nhật ký | Mở trang Nhật ký hành trình từ trang Chi tiết hành trình. | Hiển thị tên hành trình, thông tin tóm tắt và tiến độ check-in. | PASS – Hiển thị hành trình Sapa và tiến độ 3/4 trong dữ liệu minh họa của nhật ký. (Hình 3) |
+| TC-JOURNEY-DETAIL-14 | Hiển thị nội dung theo điểm dừng | Quan sát các trang sổ nhật ký. | Hiển thị nội dung kỷ niệm theo điểm dừng, gồm ảnh hoặc khung ảnh, tiêu đề, lời kể, ngày và địa điểm. | PASS – Các trang minh chứng hiển thị thông tin kỷ niệm theo điểm dừng, khung ảnh Polaroid và lời kể. (Hình 5, 6) |
+| TC-JOURNEY-DETAIL-15 | Mở biểu mẫu chỉnh sửa | Mở chức năng Chỉnh sửa kỷ niệm hoặc khung ảnh nhật ký. | Mở biểu mẫu chỉnh sửa trang nhật ký. | PASS – Biểu mẫu Chỉnh sửa trang nhật ký được mở. Kết quả này chỉ xác nhận thao tác mở; lỗi bố cục được ghi nhận ở TC-JOURNEY-DETAIL-17. (Hình 4) |
+| TC-JOURNEY-DETAIL-16 | Hiển thị điều khiển tạo và cập nhật kỷ niệm | Quan sát biểu mẫu chỉnh sửa trang nhật ký. | Có điều khiển chọn điểm dừng, chọn ảnh từ máy, nhập tiêu đề, lời kể và cập nhật trang sổ. | PASS – Hiển thị các trường và nút cập nhật theo yêu cầu. Kết quả này xác nhận thành phần giao diện, không xác nhận lưu ảnh hoặc dữ liệu sau tải lại. (Hình 4) |
+| TC-JOURNEY-DETAIL-17 | Bố cục biểu mẫu chỉnh sửa | Mở biểu mẫu Chỉnh sửa trang nhật ký trên Desktop và quan sát phần đầu biểu mẫu. | Toàn bộ biểu mẫu, đặc biệt là tiêu đề, hiển thị rõ ràng, không bị menu che hoặc đè chữ. | FAIL – Thanh menu nằm đè lên phần đầu biểu mẫu, khiến tiêu đề Chỉnh sửa trang nhật ký bị khuất. (Hình 4; BUG-JOURNEY-DETAIL-002) |
+| TC-JOURNEY-DETAIL-18 | Hiển thị thao tác check-in | Quan sát trang nhật ký có nút Chạm để check-in. | Hiển thị điều khiển check-in rõ ràng tại điểm dừng. | PASS – Nút Chạm để check-in hiển thị trên trang sổ. Chỉ xác nhận hiển thị, không xác nhận thay đổi trạng thái khi nhấn. (Hình 5, 6) |
+
+### 3.4. In sổ nhật ký PDF
+
+| **Mã** | **Nội dung kiểm thử** | **Các bước thực hiện** | **Kết quả mong đợi** | **Kết quả thực tế** |
+| --- | --- | --- | --- | --- |
+| TC-JOURNEY-DETAIL-19 | Mở chức năng in sổ | Nhấn nút in/xuất PDF của sổ nhật ký. | Mở giao diện xem trước bản in hoặc lưu PDF. | PASS – Hộp thoại Print của trình duyệt được mở, có tùy chọn Save as PDF. (Hình 3, 6) |
+| TC-JOURNEY-DETAIL-20 | Bố cục thanh menu khi in | Nhấn in sổ PDF và quan sát bố cục trong bản xem trước. | Thanh menu website không xuất hiện chen giữa nội dung in. | FAIL – Thanh menu xuất hiện giữa thẻ tổng quan hành trình và tiêu đề Sổ nhật ký hành trình. (Hình 3; BUG-JOURNEY-DETAIL-001) |
+| TC-JOURNEY-DETAIL-21 | Phạm vi nội dung in PDF | Nhấn in sổ PDF và kiểm tra các trang trong bản xem trước. | Chỉ in nội dung sổ nhật ký theo trình tự trang, không in giao diện website bao quanh. | FAIL – Chức năng đang in trang website hiển thị thay vì tách riêng nội dung sổ nhật ký. (Hình 3, 6; BUG-JOURNEY-DETAIL-003) |
+
+### 3.5. Tổng hợp kết quả kiểm thử
+
+| **Nhóm kiểm thử** | **Tổng Test Case** | **PASS** | **FAIL** |
+| --- | ---: | ---: | ---: |
+| Chi tiết hành trình | 7 | 7 | 0 |
+| Thông tin hành trình | 5 | 5 | 0 |
+| Nhật ký hành trình | 6 | 5 | 1 |
+| In sổ nhật ký PDF | 3 | 1 | 2 |
+| **Tổng cộng** | **21** | **18** | **3** |
+
+Tỷ lệ đạt: 18/21 = 85,71%. Tỷ lệ chưa đạt: 3/21 = 14,29%. Các trạng thái PASS chỉ áp dụng cho tiêu chí cụ thể của từng Test Case.
+
+## 4. Hình ảnh minh chứng
+
+**Hình 1. Giao diện tổng thể trang Chi tiết hành trình**
+
+![Giao diện tổng thể trang Chi tiết hành trình](../images/test-evidence/journey/journey_detail/chi%20ti%E1%BA%BFt%20h%C3%A0nh%20tr%C3%ACnh_t%E1%BB%95ng%20quan.jpeg)
+
+Hiển thị thông tin hành trình, tiến độ, lịch trình hai ngày, bốn điểm dừng và các nút Nhật ký hành trình, Giải mã văn hóa. Test Case liên quan: TC-JOURNEY-DETAIL-01 đến TC-JOURNEY-DETAIL-07.
+
+**Hình 2. Giao diện tổng thể trang Thông tin hành trình**
+
+![Giao diện tổng thể trang Thông tin hành trình](../images/test-evidence/journey/journey_detail/th%C3%B4ng%20tin%20h%C3%A0nh%20tr%C3%ACnh.jpeg)
+
+Hiển thị bản đồ tham khảo, danh sách trải nghiệm trên tuyến, chi phí theo hạng mục, ngân sách và thông tin cần biết. Test Case liên quan: TC-JOURNEY-DETAIL-01 đến TC-JOURNEY-DETAIL-03, TC-JOURNEY-DETAIL-08 đến TC-JOURNEY-DETAIL-12.
+
+**Hình 3. Thanh menu xuất hiện giữa trang khi in**
+
+![Thanh menu xuất hiện giữa trang khi in](../images/test-evidence/journey/journey_detail/journey_l%E1%BB%97i%202.png)
+
+Bản xem trước in tại journey-diary.html hiển thị thanh menu giữa thẻ tổng quan và tiêu đề sổ nhật ký. Test Case liên quan: TC-JOURNEY-DETAIL-13, TC-JOURNEY-DETAIL-19 đến TC-JOURNEY-DETAIL-21.
+
+**Hình 4. Biểu mẫu chỉnh sửa nhật ký bị thanh menu che**
+
+![Biểu mẫu chỉnh sửa nhật ký bị thanh menu che](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20ch%E1%BB%89nh%20s%E1%BB%ADa.png)
+
+Phần tiêu đề của biểu mẫu Chỉnh sửa trang nhật ký bị khuất do thanh menu đè lên. Các trường chỉnh sửa vẫn xuất hiện bên dưới. Test Case liên quan: TC-JOURNEY-DETAIL-15 đến TC-JOURNEY-DETAIL-17.
+
+**Hình 5. Trang nhật ký kỷ niệm tại homestay bản địa**
+
+![Trang nhật ký kỷ niệm tại homestay bản địa](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20font%20ch%E1%BB%AF.png)
+
+Ảnh cận cảnh hiển thị khung ảnh Polaroid, tiêu đề và nút Chạm để check-in. Tệp minh chứng có tên lỗi font chữ.png, nhưng chưa có mô tả riêng về sai lệch font hoặc kiểu chữ nên không tách thành lỗi font độc lập. Test Case liên quan: TC-JOURNEY-DETAIL-14, TC-JOURNEY-DETAIL-18.
+
+**Hình 6. Bản xem trước khi in sổ PDF**
+
+![Bản xem trước khi in sổ PDF](../images/test-evidence/journey/journey_detail/l%E1%BB%97i%20in_1.png)
+
+Hộp thoại Print hiển thị tổng số ba trang và tùy chọn Save as PDF; phần xem trước chứa trang sổ. Kết hợp Hình 3 và ghi nhận của người kiểm thử cho thấy bản in lấy cả giao diện trang web thay vì chỉ nội dung sổ. Test Case liên quan: TC-JOURNEY-DETAIL-14, TC-JOURNEY-DETAIL-18 đến TC-JOURNEY-DETAIL-21.
+
+## 5. Lỗi ghi nhận và hướng khắc phục
+
+Ba lỗi được ghi nhận từ kiểm thử thực tế và ảnh minh chứng. Mức độ nghiêm trọng và mức ưu tiên dưới đây là đề xuất xử lý. BUG-001 và BUG-003 cùng liên quan đến chức năng in nhưng được tách để phân biệt lỗi bố cục với lỗi phạm vi nội dung xuất PDF.
+
+### BUG-JOURNEY-DETAIL-001 – Thanh menu xuất hiện giữa nội dung khi in PDF
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – bản xem trước in PDF |
+| Test Case liên quan | TC-JOURNEY-DETAIL-20 |
+| Loại lỗi | UI / Print Layout |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, nhấn in sổ PDF, quan sát vùng sau thẻ tổng quan và trước tiêu đề sổ nhật ký. |
+| Kết quả mong đợi | Thanh menu và các điều khiển website không chen vào nội dung bản in. |
+| Kết quả thực tế | Thanh menu Nét Việt xuất hiện giữa trang in, trước tiêu đề Sổ nhật ký hành trình. |
+| Ảnh hưởng | Làm gián đoạn bố cục sổ, chiếm không gian in và giảm tính thẩm mỹ của PDF. |
+| Hướng khắc phục | Rà soát CSS @media print; ẩn header, navigation, footer và các điều khiển không thuộc nội dung in. Vô hiệu hóa vị trí sticky/fixed của các thành phần bị giữ lại khi in. Kiểm tra ngắt trang bằng CSS break-inside và break-before phù hợp. |
+| Kiểm thử lại | Mở bản xem trước sau khi sửa, kiểm tra tất cả trang và xác nhận thanh menu không xuất hiện chen giữa nội dung. |
+| Minh chứng | Hình 3 |
+
+### BUG-JOURNEY-DETAIL-002 – Khung chỉnh sửa nhật ký bị khuất và đè chữ
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – modal Chỉnh sửa trang nhật ký |
+| Test Case liên quan | TC-JOURNEY-DETAIL-17 |
+| Loại lỗi | UI / Layout / Modal |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, chọn chỉnh sửa kỷ niệm và quan sát phần đầu biểu mẫu. |
+| Kết quả mong đợi | Modal hiển thị phía trên giao diện nền; tiêu đề và các trường không bị thanh menu che khuất. |
+| Kết quả thực tế | Thanh menu hiển thị đè lên phần đầu modal; tiêu đề Chỉnh sửa trang nhật ký bị che một phần. |
+| Ảnh hưởng | Giảm khả năng đọc và thao tác trên biểu mẫu, đặc biệt khi chiều cao màn hình hạn chế. |
+| Hướng khắc phục | Rà soát stacking context và z-index của header, overlay và modal. Đặt modal ở lớp phù hợp, giới hạn chiều cao theo viewport, cho phép cuộn nội dung bên trong và giữ khoảng đệm để toàn bộ tiêu đề cùng các nút thao tác truy cập được. |
+| Kiểm thử lại | Mở biểu mẫu ở các vị trí cuộn khác nhau trên Desktop; xác nhận tiêu đề, trường nhập, nút Đóng và Cập nhật trang sổ đều nhìn thấy hoặc cuộn tới được mà không bị menu che. |
+| Minh chứng | Hình 4 |
+
+### BUG-JOURNEY-DETAIL-003 – Chức năng in sổ PDF in cả trang website
+
+| **Tiêu chí** | **Chi tiết** |
+| --- | --- |
+| Vị trí | Nhật ký hành trình – chức năng in/xuất PDF |
+| Test Case liên quan | TC-JOURNEY-DETAIL-21 |
+| Loại lỗi | Functional / PDF Export |
+| Mức độ nghiêm trọng đề xuất | Medium |
+| Mức ưu tiên đề xuất | P2 |
+| Các bước tái hiện | Mở Nhật ký hành trình, nhấn in sổ PDF, kiểm tra phạm vi nội dung trong Print Preview. |
+| Kết quả mong đợi | Bản PDF chứa riêng nội dung sổ nhật ký, các trang kỷ niệm được sắp xếp đúng thứ tự; không kèm header, menu, phần giới thiệu hay các điều khiển website. |
+| Kết quả thực tế | Bản xem trước lấy nội dung của trang website hiện tại, bao gồm thành phần ngoài sổ nhật ký như thẻ tổng quan và thanh menu. |
+| Ảnh hưởng | Người dùng không nhận được bản sổ nhật ký độc lập đúng với mục đích lưu giữ kỷ niệm. |
+| Hướng khắc phục | Xác định vùng nội dung sổ cần xuất. Có thể tạo bố cục in riêng bằng @media print hoặc render riêng vùng sổ trước khi gọi window.print(); loại bỏ các thành phần ngoài phạm vi in. Bảo đảm ảnh, tiêu đề, lời kể, thứ tự trang và ngắt trang được giữ đúng. Không bắt buộc thay đổi cơ chế Save as PDF nếu cơ chế này xuất đúng nội dung sổ. |
+| Kiểm thử lại | In sổ có nhiều điểm dừng, lưu PDF và mở file kết quả; xác nhận chỉ có nội dung sổ, đầy đủ các trang kỷ niệm và không có giao diện website chen vào. |
+| Minh chứng | Hình 3, Hình 6 (bản xem trước; phạm vi in theo ghi nhận của người kiểm thử) |
+
+## 6. Kết luận
+
+Trang Chi tiết hành trình và Thông tin hành trình đã đáp ứng các tiêu chí hiển thị về danh sách điểm dừng, thứ tự tham quan, chi phí dự kiến, bản đồ tham khảo và các thông tin chuẩn bị. Các chức năng điều hướng giữa các khu vực và liên kết đến Nhật ký hành trình, Giải mã văn hóa hoạt động ổn định theo ghi nhận của người kiểm thử.
+
+Đợt kiểm thử có 21 Test Case, trong đó 18 đạt và 3 chưa đạt. Ba lỗi tập trung ở trang Nhật ký hành trình: thanh menu chen giữa bản in, khung chỉnh sửa bị khuất và chức năng in PDF chưa giới hạn nội dung trong phạm vi sổ nhật ký. Cần ưu tiên khắc phục ba lỗi này và kiểm thử lại các trường hợp tương ứng. Việc đánh giá lưu nội dung, tải ảnh thành công và duy trì dữ liệu nhật ký sau tải lại cần có kết quả kiểm thử trực tiếp riêng nếu chưa được xác nhận.
+
+**Người kiểm thử:** Ngân

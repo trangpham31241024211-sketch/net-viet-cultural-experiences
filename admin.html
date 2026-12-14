@@ -124,15 +124,152 @@
        </div>
        <div class="ad-subtabs-row">
          <div class="ad-pill-tabs">
-           <button type="button" class="ad-pill-tab" data-subtab="ops">
+           <button type="button" class="ad-pill-tab active" data-subtab="ops">
              <i class="fa-solid fa-sliders"></i> Tổng quan vận hành
            </button>
-           <button type="button" class="ad-pill-tab active" data-subtab="analytics">
+           <button type="button" class="ad-pill-tab" data-subtab="analytics">
              <i class="fa-solid fa-chart-column"></i> Phân tích &amp; hiệu suất
            </button>
          </div>
          <span class="ad-update-note"><i class="fa-regular fa-clock"></i> Dữ liệu minh họa · Cập nhật 01/12/2026</span>
        </div>
+
+       <!-- SUBTAB 1: TỔNG QUAN VẬN HÀNH -->
+       <div id="dashboard-ops-view">
+         <!-- Hàng 1: Hiệu suất vận hành -->
+         <article class="ad-card" style="margin-bottom:18px;">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-solid fa-chart-line" style="color:var(--ad-green);"></i> Hiệu suất vận hành</h2>
+             </div>
+             <span class="ad-update-note">Tổng hợp từ các module quản trị</span>
+           </div>
+           <div class="ad-ops-perf-grid" id="ops-perf-grid"></div>
+         </article>
+
+         <!-- Hàng 2: Doanh thu theo thời gian + Hoạt động và công việc -->
+         <div class="ad-grid-charts">
+           <article class="ad-card">
+             <div class="ad-card-head">
+               <div>
+                 <h2><i class="fa-solid fa-chart-area" style="color:var(--ad-green);"></i> Doanh thu theo thời gian</h2>
+               </div>
+               <div class="ad-range-pills" id="ops-chart-ranges">
+                 <button type="button" class="ad-range-pill" data-days="7">7 ngày</button>
+                 <button type="button" class="ad-range-pill active" data-days="30">30 ngày</button>
+                 <button type="button" class="ad-range-pill" data-days="90">90 ngày</button>
+               </div>
+             </div>
+             <div id="ops-revenue-chart"></div>
+             <div class="ad-chart-metrics" id="ops-revenue-summary"></div>
+           </article>
+           <article class="ad-card">
+             <div class="ad-card-head">
+               <div>
+                 <h2><i class="fa-regular fa-clock" style="color:var(--ad-green);"></i> Hoạt động và công việc</h2>
+               </div>
+               <a href="#bookings" class="ad-card-link" data-jump="bookings">Xem tất cả →</a>
+             </div>
+             <div class="ad-timeline" id="ops-activities-list"></div>
+           </article>
+         </div>
+
+         <!-- Hàng 3: 4 thẻ tóm tắt nhanh -->
+         <div class="ad-mini-stat-grid" id="ops-mini-stats"></div>
+
+         <!-- Hàng 4: Cần bạn xử lý -->
+         <article class="ad-card" style="margin-bottom:18px;">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-solid fa-triangle-exclamation" style="color:#c68d2c;"></i> Cần bạn xử lý</h2>
+             </div>
+             <a href="#bookings" class="ad-card-link" data-jump="bookings">Xem tất cả →</a>
+           </div>
+           <div class="ad-todo-list" id="ops-todo-list"></div>
+         </article>
+
+         <!-- Hàng 5: Booking gần đây -->
+         <article class="ad-card" id="ops-bookings-card" style="margin-bottom:18px;">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-regular fa-calendar-check" style="color:var(--ad-green);"></i> Booking gần đây</h2>
+             </div>
+             <a href="#bookings" class="ad-card-link" data-jump="bookings">Xem tất cả booking →</a>
+           </div>
+           <div class="ad-booking-toolbar">
+             <div class="ad-status-pills" id="ops-booking-filters"></div>
+             <div class="ad-booking-search">
+               <i class="fa-solid fa-magnifying-glass" style="color:#85938b;"></i>
+               <input type="search" id="ops-booking-search" placeholder="Tìm nhanh booking...">
+             </div>
+           </div>
+           <div class="ad-table-wrap">
+             <table class="ad-table">
+               <thead>
+                 <tr>
+                   <th>Mã booking</th><th>Khách hàng</th><th>Trải nghiệm</th>
+                   <th>Thời gian</th><th>Tổng tiền</th><th>Trạng thái</th><th>Thao tác</th>
+                 </tr>
+               </thead>
+               <tbody id="ops-bookings-body"></tbody>
+             </table>
+           </div>
+           <div class="ad-table-footer">
+             <span id="ops-booking-info">Hiển thị 0 booking</span>
+             <div class="ad-pagination" id="ops-booking-pagination"></div>
+           </div>
+         </article>
+
+         <!-- Hàng 6: Lịch trải nghiệm và sức chứa -->
+         <article class="ad-card" id="ops-schedules-card" style="margin-bottom:18px;">
+           <div class="ad-card-head">
+             <div>
+               <h2><i class="fa-regular fa-calendar" style="color:var(--ad-green);"></i> Lịch trải nghiệm và sức chứa</h2>
+             </div>
+             <a href="#schedules" class="ad-card-link" data-jump="schedules">Xem chi tiết lịch →</a>
+           </div>
+           <div class="ad-table-wrap">
+             <table class="ad-table">
+               <thead>
+                 <tr>
+                   <th>Thời gian</th><th>Trải nghiệm</th><th>Địa điểm</th>
+                   <th>Đã đặt / Sức chứa</th><th>Tỷ lệ lấp đầy</th><th>Trạng thái</th>
+                 </tr>
+               </thead>
+               <tbody id="ops-schedules-body"></tbody>
+             </table>
+           </div>
+         </article>
+
+         <!-- Hàng 7: Đánh giá chất lượng dịch vụ + Hành trình giải mã văn hóa -->
+         <div class="ad-grid-half">
+           <article class="ad-card">
+             <div class="ad-card-head">
+               <div>
+                 <h2><i class="fa-regular fa-star" style="color:var(--ad-green);"></i> Đánh giá chất lượng dịch vụ</h2>
+               </div>
+               <a href="#reviews" class="ad-card-link" data-jump="reviews">Xem tất cả →</a>
+             </div>
+             <div class="ad-rating-split" id="ops-rating-split"></div>
+           </article>
+           <article class="ad-card">
+             <div class="ad-card-head">
+               <div>
+                 <h2><i class="fa-solid fa-puzzle-piece" style="color:var(--ad-green);"></i> Hành trình giải mã văn hóa</h2>
+               </div>
+               <a href="#quizzes" class="ad-card-link" data-jump="quizzes">Xem tất cả →</a>
+             </div>
+             <div class="ad-quiz-stats" id="ops-quiz-stats"></div>
+             <div class="ad-ops-note-bar">
+               <i class="fa-solid fa-circle-info"></i>
+               <span>Cần kiểm tra 2 thử thách có tỷ lệ hoàn thành thấp để tối ưu nội dung.</span>
+             </div>
+           </article>
+         </div>
+       </div>
+
+       <!-- SUBTAB 2: PHÂN TÍCH & HIỆU SUẤT -->
+       <div id="dashboard-analytics-view" hidden>
        <!-- Hàng 1: 4 thẻ KPI -->
        <div class="ad-kpi-grid" id="ad-kpi-grid"></div>
        <!-- Hàng 2: Biểu đồ doanh thu + Trạng thái booking -->
@@ -255,6 +392,7 @@
            </table>
          </div>
        </article>
+       </div>
      </section>
      <!-- PHÂN HỆ 2A: QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH) -->
      <section id="section-experiences" hidden>
