@@ -18,6 +18,8 @@ const journeyRoutes = require('./routes/journeyRoutes');
 const cartRoutes = require('./routes/cartRoutes');
 const availabilityRoutes = require('./routes/availabilityRoutes');
 const adminScheduleRoutes = require('./routes/adminScheduleRoutes');
+const adminContentRoutes = require('./routes/adminContentRoutes');
+const adminContentController = require('./controllers/adminContentController');
 const paymentRoutes = require('./routes/paymentRoutes');
 const adminReviewRoutes = require('./routes/adminReviewRoutes');
 const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
@@ -26,7 +28,7 @@ const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
 const bookingRoutes = require('./routes/bookingRoutes');
 const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
-
+const puzzleRoutes = require('./models/puzzleRoutes');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -63,18 +65,21 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/admin/schedules', adminScheduleRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin/contents', adminContentRoutes);
+app.get('/api/guides', adminContentController.getPublicGuideArticles);
 app.use('/api/vouchers', voucherRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/vouchers', voucherRoutes);
-app.use('/api/admin/reviews', adminReviewRoutes);
 app.use('/api/payment', paymentRoutes);
 app.use('/api/admin/bookings', adminBookingRoutes);
 app.use('/api/admin', adminDashboardRoutes);
 app.use('/api/my-journeys', myJourneyRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/admin/puzzles', adminPuzzleRoutes);
+app.use('/api/puzzles', puzzleRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({

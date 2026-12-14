@@ -1826,7 +1826,7 @@
             .profile-footer,
             .settings-footer {
                 flex-direction: column;
-                align-items: stretch;
+                align-items: flex-start;
             }
 
             .experience-card {
@@ -3986,6 +3986,42 @@
                             <button class="primary-button" type="submit">Lưu cài đặt →</button>
                         </div>
                     </form>
+                    <section class="settings-card" data-password-panel hidden aria-labelledby="password-panel-title">
+                        <div class="card-heading">
+                            <div>
+                                <h3 id="password-panel-title">Đổi mật khẩu</h3>
+                                <p>Nhập mật khẩu hiện tại và chọn mật khẩu mới cho tài khoản.</p>
+                            </div>
+                        </div>
+
+                        <form data-password-form>
+                            <div class="password-field">
+                                <label for="current-password">Mật khẩu hiện tại</label>
+                                <input id="current-password" name="current_password"
+                                       type="password" autocomplete="current-password" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="new-password">Mật khẩu mới</label>
+                                <input id="new-password" name="new_password"
+                                       type="password" autocomplete="new-password"
+                                       minlength="8" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="confirm-password">Nhập lại mật khẩu mới</label>
+                                <input id="confirm-password" name="confirm_password"
+                                       type="password" autocomplete="new-password" required>
+                            </div>
+
+                            <p class="password-message" data-password-message role="status" aria-live="polite"></p>
+
+                            <div class="password-actions">
+                                <button class="primary-button" type="submit">Cập nhật mật khẩu</button>
+                                <button class="quiet-button" type="button" data-password-cancel>Hủy</button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
             </div>
         </div>
