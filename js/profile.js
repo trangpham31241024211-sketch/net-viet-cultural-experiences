@@ -11,15 +11,11 @@
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
     const createEl = (tag, className = "", text = "") => {
-    const element = document.createElement(tag);
-
-    if (className) element.className = className;
-    if (text !== undefined && text !== null) {
-        element.textContent = text;
-    }
-
-    return element;
-};
+        const element = document.createElement(tag);
+        if (className) element.className = className;
+        if (text !== undefined && text !== null) element.textContent = text;
+        return element;
+    };
 
     const toastEl = $("#account-toast");
     const tabs = $$(".account-tab[data-tab]");
@@ -824,13 +820,6 @@
     };
     const FILTER_LABELS = { all: "Tất cả", ...STATUS_LABELS };
 
-    const createEl = (tag, className, text) => {
-        const el = document.createElement(tag);
-        if (className) el.className = className;
-        if (text !== undefined) el.textContent = text;
-        return el;
-    };
-
     const createSvgIcon = (pathD) => {
         const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
         svg.setAttribute("viewBox", "0 0 24 24");
@@ -889,7 +878,8 @@
             img.loading = "lazy";
             photo.append(img);
 
-            const fragment = document.createDocumentFragment();
+            const info = createEl("div", "experience-info");
+            const topGroup = createEl("div");
 
             const topline = createEl("div", "experience-topline");
             topline.append(
@@ -907,12 +897,11 @@
             const priceFact = createEl("span", "fact-item");
             priceFact.append(createSvgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 6v12"/>'), document.createTextNode(multiple ? money(booking.total_amount) : money(item.unit_price) + '/người'));
 
-            const experienceCards = $$(".experience-card[data-experience-status]");
+            meta.append(dateFact, guestFact, priceFact);
 
             const loc = createEl("div", "experience-location", multiple ? items.map(entry => entry.experience_name).join(' · ') : [item.location_name, item.category_name, item.duration_text].filter(Boolean).join(' · '));
             topGroup.append(topline, meta, loc);
 
-                btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
             const actions = createEl("div", "experience-actions");
             const details = createEl("button", "secondary-button", "Xem chi tiết");
             details.type = "button";
