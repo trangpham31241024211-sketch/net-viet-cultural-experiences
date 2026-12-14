@@ -197,6 +197,7 @@ function buildPuzzleStatePayload(puzzleRows, progressRows) {
      options: parseJsonField(p.options_json, null),
      is_unlocked: true,
      is_solved: isSolved,
+     has_answered: Boolean(prog),
      attempts: prog ? Number(prog.attempts || 0) : 0,
      last_answer: prog ? parseJsonField(prog.last_answer_json, null) : null,
      solved_at: prog ? prog.solved_at : null,
@@ -252,7 +253,9 @@ function createPuzzleController(dependencies = {}) {
        });
      }
      const [puzzleRows] = await db.execute(
-       `SELECT * FROM puzzles WHERE experience_id = ? ORDER BY puzzle_order ASC`,
+       `SELECT * FROM puzzles
+        WHERE experience_id = ? AND status = 'active' AND is_active = 1
+        ORDER BY puzzle_order ASC`,
        [experienceId]
      );
      if (!puzzleRows.length) {
@@ -324,6 +327,14 @@ function createPuzzleController(dependencies = {}) {
        });
      }
      const targetPuzzle = targetRows[0];
+     if (targetPuzzle.status !== "active" || Number(targetPuzzle.is_active) !== 1) {
+       await connection.rollback();
+       return res.status(404).json({
+         success: false,
+         code: "PUZZLE_NOT_FOUND",
+         message: "Không tìm thấy câu đố."
+       });
+     }
      // Kiểm tra lại điều kiện truy cập trên chính connection transaction
      const eligibleBooking = await checkPuzzleEligibility(connection, userId, targetPuzzle.experience_id);
      if (!eligibleBooking) {
@@ -334,8 +345,25 @@ function createPuzzleController(dependencies = {}) {
          message: "Bạn chưa đủ điều kiện truy cập câu đố của trải nghiệm này."
        });
      }
+     const [existingProgressRows] = await connection.execute(
+       `SELECT puzzle_id
+        FROM user_puzzle_progress
+        WHERE user_id = ? AND puzzle_id = ?
+        LIMIT 1`,
+       [userId, puzzleId]
+     );
+     if (existingProgressRows.length) {
+       await connection.rollback();
+       return res.status(409).json({
+         success: false,
+         code: "PUZZLE_ALREADY_ANSWERED",
+         message: "Bạn đã gửi câu trả lời chính thức cho thử thách này và không thể gửi lại."
+       });
+     }
      const [allPuzzles] = await connection.execute(
-       "SELECT * FROM puzzles WHERE experience_id = ? ORDER BY puzzle_order ASC",
+       `SELECT * FROM puzzles
+        WHERE experience_id = ? AND status = 'active' AND is_active = 1
+        ORDER BY puzzle_order ASC`,
        [targetPuzzle.experience_id]
      );
      // Kiểm tra các câu trước đã giải xong hết chưa (chống nhảy cóc gửi API câu 2/3 trước)
@@ -370,23 +398,30 @@ function createPuzzleController(dependencies = {}) {
        });
      }
      const answerJson = JSON.stringify(evaluation.normalizedAnswer);
-     // Lưu/cập nhật tiến độ (nếu đã từng giải đúng trước đó thì vẫn giữ nguyên is_solved = 1)
-     await connection.execute(
-       `INSERT INTO user_puzzle_progress (user_id, puzzle_id, is_solved, attempts, last_answer_json, solved_at)
-        VALUES (?, ?, ?, 1, ?, ?)
-        ON DUPLICATE KEY UPDATE
-          attempts = attempts + 1,
-          last_answer_json = VALUES(last_answer_json),
-          is_solved = IF(is_solved = 1 OR VALUES(is_solved) = 1, 1, 0),
-          solved_at = IF(solved_at IS NOT NULL, solved_at, VALUES(solved_at))`,
-       [
-         userId,
-         puzzleId,
-         evaluation.isCorrect ? 1 : 0,
-         answerJson,
-         evaluation.isCorrect ? new Date() : null
-       ]
-     );
+     // Ghi nhận câu trả lời chính thức duy nhất cho người dùng và thử thách này.
+     try {
+       await connection.execute(
+         `INSERT INTO user_puzzle_progress (user_id, puzzle_id, is_solved, attempts, last_answer_json, solved_at)
+          VALUES (?, ?, ?, 1, ?, ?)`,
+         [
+           userId,
+           puzzleId,
+           evaluation.isCorrect ? 1 : 0,
+           answerJson,
+           evaluation.isCorrect ? new Date() : null
+         ]
+       );
+     } catch (error) {
+       if (error && error.code === "ER_DUP_ENTRY") {
+         await connection.rollback();
+         return res.status(409).json({
+           success: false,
+           code: "PUZZLE_ALREADY_ANSWERED",
+           message: "Bạn đã gửi câu trả lời chính thức cho thử thách này và không thể gửi lại."
+         });
+       }
+       throw error;
+     }
      // Tính lại toàn bộ tiến độ & manh mối mới nhất sau khi nộp bài
      const allIds = allPuzzles.map((p) => p.puzzle_id);
      const allPlaceholders = allIds.map(() => "?").join(", ");
@@ -420,9 +455,10 @@ function createPuzzleController(dependencies = {}) {
        }
      }
      await connection.commit();
-     const nextUnlockedPuzzle = updatedState.puzzles.find(
-       (p) => p.puzzle_order === Number(targetPuzzle.puzzle_order) + 1 && p.is_unlocked
-     ) || null;
+     const targetIndex = allPuzzles.findIndex((p) => Number(p.puzzle_id) === puzzleId);
+     const nextUnlockedPuzzle = updatedState.puzzles[targetIndex + 1]?.is_unlocked
+       ? updatedState.puzzles[targetIndex + 1]
+       : null;
      return res.status(200).json({
        success: true,
        is_correct: evaluation.isCorrect,
@@ -475,6 +511,7 @@ function createPuzzleController(dependencies = {}) {
        FROM puzzles p
        INNER JOIN experiences e ON e.experience_id = p.experience_id
        LEFT JOIN user_puzzle_progress upp ON upp.puzzle_id = p.puzzle_id AND upp.user_id = ?
+       WHERE p.status = 'active' AND p.is_active = 1
        GROUP BY p.experience_id, p.journey_key, e.experience_name
        ORDER BY p.experience_id ASC`,
        [userId]

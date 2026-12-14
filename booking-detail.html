@@ -60,7 +60,7 @@
         <div class="booking-top-header">
           <div>
             <span class="booking-eyebrow">HOÀN TẤT ĐẶT TRẢI NGHIỆM</span>
-            <h1 class="booking-page-title">Đặt trải nghiệm</h1>
+            <h1 class="booking-page-title" id="booking-page-title">Đặt trải nghiệm</h1>
             <p class="booking-page-subtitle">Chọn lịch tham gia và các thông tin cần thiết cho trải nghiệm của bạn.</p>
           </div>
 
@@ -109,14 +109,12 @@
               <div class="schedule-inputs-grid">
                 <div class="booking-field">
                   <label for="bookingDate">Ngày tham gia *</label>
-                  <input type="date" id="bookingDate" value="2026-12-15">
+                  <input type="date" id="bookingDate">
                 </div>
                 <div class="booking-field">
                   <label for="bookingTimeSlot">Khung giờ *</label>
                   <select id="bookingTimeSlot">
-                    <option value="09:00 - 11:00" selected>09:00 - 11:00</option>
-                    <option value="14:00 - 16:00">14:00 - 16:00</option>
-                    <option value="16:30 - 18:30">16:30 - 18:30</option>
+                    <option value="">Chọn ngày trước để xem khung giờ</option>
                   </select>
                 </div>
               </div>
@@ -140,6 +138,7 @@
                 </div>
                 <div class="guest-controls-right">
                   <span class="guest-unit-price" id="adultUnitPriceLabel">350.000đ/người</span>
+                  <select id="adultPriceSelect" class="guest-price-select" aria-label="Chọn mức giá người lớn" hidden></select>
                   <div class="qty-stepper">
                     <button type="button" class="qty-btn" id="adultMinusBtn" aria-label="Giảm số người lớn">-</button>
                     <span class="qty-value" id="adultQtyDisplay">2</span>
@@ -158,6 +157,7 @@
                 </div>
                 <div class="guest-controls-right">
                   <span class="guest-unit-price" id="childUnitPriceLabel">200.000đ/người</span>
+                  <select id="childPriceSelect" class="guest-price-select" aria-label="Chọn mức giá trẻ em" hidden></select>
                   <div class="qty-stepper">
                     <button type="button" class="qty-btn" id="childMinusBtn" aria-label="Giảm số trẻ em">-</button>
                     <span class="qty-value" id="childQtyDisplay">0</span>
@@ -277,13 +277,20 @@
               <span id="summaryGrandTotal" class="summary-total-price">700.000đ</span>
             </div>
 
-            <button type="button" id="bookNowBtn" class="btn-book-now">Đặt ngay</button>
+            <button type="button" id="bookNowBtn" class="btn-book-now" disabled>Đặt ngay</button>
             <button type="button" id="addToCartBookingBtn" class="btn-add-cart-outline">
               <i class="fa-solid fa-cart-plus"></i>
               <span>Thêm vào giỏ hàng</span>
             </button>
           </aside>
         </div>
+
+        <article class="booking-card" id="booking-payment-detail" hidden aria-live="polite">
+          <h2 class="booking-step-heading">Chi tiết thanh toán</h2>
+          <p id="booking-payment-message" role="status">Đang tải đơn đặt chỗ…</p>
+          <div id="booking-payment-summary"></div>
+          <div id="booking-payment-transactions"></div>
+        </article>
 
         <p class="booking-note-footer">Cảm ơn bạn đã lựa chọn Nét Việt – Cùng gìn giữ và lan tỏa những giá trị văn hóa Việt Nam.</p>
       </div>
@@ -341,6 +348,7 @@
   <script src="js/products.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/cart.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script src="js/booking-detail.js" defer></script>
 
   <script src="js/layout.js"></script>
