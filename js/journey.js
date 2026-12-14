@@ -322,6 +322,20 @@ async function loadBackendExperiences() {
       travellers: Math.max(1, Number(byId('travellers').value) || 1)
     };
   }
+  function buildSuggestionPayload(criteria) {
+    return {
+      region: criteria.region,
+      departure: criteria.startPoint,
+      destination: criteria.destination,
+      start_date: criteria.startDate,
+      end_date: criteria.endDate,
+      interests: criteria.interest ? [criteria.interest] : [],
+      travel_style: criteria.style,
+      keyword: criteria.notes,
+      budget_max: criteria.budgetCap * criteria.travellers,
+      guests: criteria.travellers
+    };
+  }
 
   function updateSummary(criteria, result) {
     const regionText = criteria.region === 'Tất cả' ? 'Tất cả khu vực' : criteria.region;
@@ -452,31 +466,93 @@ async function loadBackendExperiences() {
     svg.setAttribute('aria-label', `Sơ đồ minh họa ${criteria.startPoint ? `điểm xuất phát ${criteria.startPoint} và ` : ''}${items.length} điểm dừng tại ${target}`);
   }
 
-  function updateJourney({ announce = false } = {}) {
+  let suggestionRequestId = 0;
+  let suggestionTimer = null;
+
+  async function updateJourney({ announce = false } = {}) {
+    const requestId = ++suggestionRequestId;
     const criteria = getCriteria();
-    if (criteria.startDate && criteria.endDate && criteria.endDate < criteria.startDate) {
-      byId('journeyMessage').textContent = 'Ngày kết thúc cần sau ngày bắt đầu. Vui lòng kiểm tra lại.';
+
+    if (criteria.startDate && criteria.endDate &&
+        criteria.endDate < criteria.startDate) {
+      byId('journeyMessage').textContent =
+        'Ngày kết thúc cần sau ngày bắt đầu. Vui lòng kiểm tra lại.';
       return null;
     }
 
-    const candidates = getCandidateExperiences(criteria);
-    const result = chooseWithinBudget(candidates, criteria);
-    updateSummary(criteria, result);
-    renderTimeline(result.items, criteria);
-    renderMap(result.items, criteria);
+    byId('journeyMessage').textContent = 'Đang tạo gợi ý hành trình…';
 
-    byId('suggestedCount').textContent = `Tìm thấy ${result.items.length} trải nghiệm phù hợp`;
-    byId('fitBadge').textContent = result.items.length ? '+ PHÙ HỢP VỚI BẠN' : 'CẦN ĐIỀU CHỈNH';
-    byId('fitBadge').classList.toggle('is-empty', result.items.length === 0);
+    try {
+      const response = await apiRequest('/journeys/suggest', {
+        method: 'POST',
+        body: JSON.stringify(buildSuggestionPayload(criteria))
+      });
 
-    if (announce) {
-      byId('journeyMessage').textContent = result.items.length
-        ? `Đã cập nhật ${result.items.length} trải nghiệm theo tiêu chí bạn chọn. Xem lịch trình đề xuất bên dưới.`
-        : 'Chưa có trải nghiệm phù hợp. Bạn có thể thay đổi khu vực, chủ đề, địa điểm hoặc ngân sách.';
+      if (requestId !== suggestionRequestId) return null;
+
+      const data = response?.data;
+      if (!Array.isArray(data?.itinerary) || !data?.cost_summary) {
+        throw new Error('Dữ liệu gợi ý từ máy chủ không đúng định dạng.');
+      }
+
+      const items = data.itinerary.map((item) => {
+        const image = item.main_image || 'images/about-hero.jpg';
+
+        return {
+          productId: item.experience_id,
+          dayIndex: Math.max(0, Number(item.day_number) - 1),
+          time: item.scheduled_time || '',
+          name: item.experience_name || 'Trải nghiệm văn hóa',
+          categoryName: item.category_name || 'Trải nghiệm văn hóa',
+          location: [item.location_name, item.province].filter(Boolean).join(', ')
+            || item.address || 'Việt Nam',
+          duration: item.duration_text || 'Theo chương trình',
+          description: item.description || '',
+          price: Number(item.unit_price) || 0,
+          image: image.startsWith('/uploads/') ? apiAssetUrl(image) : image,
+          latitude: item.latitude,
+          longitude: item.longitude
+        };
+      });
+
+      const result = {
+        items,
+        perPersonCost: Number(data.cost_summary.per_person_estimated) || 0,
+        days: Number(data.criteria?.days_count) || 1
+      };
+
+      updateSummary(criteria, result);
+      renderTimeline(items, criteria);
+      renderMap(items, criteria);
+
+      byId('suggestedCount').textContent =
+        `Tìm thấy ${items.length} trải nghiệm phù hợp`;
+      byId('fitBadge').textContent =
+        items.length ? '+ PHÙ HỢP VỚI BẠN' : 'CẦN ĐIỀU CHỈNH';
+      byId('fitBadge').classList.toggle('is-empty', items.length === 0);
+
+      byId('journeyMessage').textContent = announce
+        ? (response.note || (items.length
+            ? `Đã nhận gợi ý gồm ${items.length} trải nghiệm từ hệ thống.`
+            : 'Chưa tìm thấy trải nghiệm phù hợp. Hãy thử đổi tiêu chí.'))
+        : '';
+
+      byId('confirmMessage').textContent = '';
+      return result;
+    } catch (error) {
+      if (requestId !== suggestionRequestId) return null;
+
+      byId('journeyMessage').textContent =
+        `Không tải được gợi ý: ${error.message}`;
+      return null;
     }
+  }
 
-    byId('confirmMessage').textContent = '';
-    return result;
+  function scheduleJourneyUpdate() {
+    window.clearTimeout(suggestionTimer);
+    suggestionTimer = window.setTimeout(() => {
+      updateJourney();
+    }, 350);
   }
 
   function syncChipButtons(targetId, value) {
@@ -526,7 +602,7 @@ async function loadBackendExperiences() {
         select.value = button.dataset.value;
         syncChipButtons(targetId, select.value);
         if (targetId === 'region') handleRegionChange();
-        updateJourney();
+        scheduleJourneyUpdate();
       });
     });
 
@@ -536,17 +612,18 @@ async function loadBackendExperiences() {
           endDate.min = field.value || today;
           if (endDate.value && endDate.value < field.value) endDate.value = field.value;
         }
-        updateJourney();
+        scheduleJourneyUpdate();
       });
       field.addEventListener('change', () => {
         if (field.id === 'region') handleRegionChange();
-        updateJourney();
+        scheduleJourneyUpdate();
       });
     });
 
-    form.addEventListener('submit', (event) => {
+    form.addEventListener('submit', async (event) => {
       event.preventDefault();
-      const result = updateJourney({ announce: true });
+      window.clearTimeout(suggestionTimer);
+      const result = await updateJourney({ announce: true });
       if (!result) return;
       byId('hanh-trinh-goi-y').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
@@ -644,6 +721,57 @@ try {
         byId('journeyMessage').textContent =
           'Không thể tải danh sách trải nghiệm từ máy chủ.';
       });
+      window.clearTimeout(suggestionTimer);
+      const result = await updateJourney();
+      if (!result || !result.items.length) {
+        byId('confirmMessage').textContent =
+          'Chưa thể lưu vì chưa có trải nghiệm phù hợp.';
+        return;
+      }
+
+      if (!localStorage.getItem('netviet_token')) {
+        byId('confirmMessage').textContent =
+          'Vui lòng đăng nhập trước khi lưu hành trình.';
+        return;
+      }
+
+      const criteria = getCriteria();
+      const destination = criteria.destination || criteria.region;
+      const button = byId('confirmJourney');
+      const payload = {
+        title: `Hành trình ${destination}`,
+        destination,
+        duration_label: result.days === 1 ? '1 ngày' : `${result.days} ngày`,
+        start_date: criteria.startDate,
+        end_date: criteria.endDate,
+        guests: criteria.travellers,
+        price_per_person: result.perPersonCost,
+        route_summary: result.items.map((item) => item.name).join(' → '),
+        status: 'planned',
+        stops: result.items.map((item, index) => ({
+          stop_order: index + 1,
+          stop_time: item.time,
+          title: item.name,
+          description: item.description,
+          stop_status: 'Đã lên lịch'
+        }))
+      };
+
+      button.disabled = true;
+      try {
+        const response = await apiRequest('/my-journeys', {
+          method: 'POST',
+          body: JSON.stringify(payload)
+        });
+        byId('confirmMessage').textContent =
+          `Đã lưu hành trình #${response.data.journey_id}.`;
+      } catch (error) {
+        byId('confirmMessage').textContent =
+          error.message || 'Không thể lưu hành trình.';
+        button.disabled = false;
+      }
+    });
+    updateJourney();
   }
 
   if (document.readyState === 'loading') {

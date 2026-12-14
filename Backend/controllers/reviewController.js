@@ -330,12 +330,12 @@ function createReviewController(dependencies = {}) {
                     rating_avg = (
                         SELECT ROUND(AVG(rating), 1)
                         FROM reviews
-                        WHERE experience_id = ?
+                        WHERE experience_id = ? AND moderation_status = 'visible'
                     ),
                     review_count = (
                         SELECT COUNT(*)
                         FROM reviews
-                        WHERE experience_id = ?
+                        WHERE experience_id = ? AND moderation_status = 'visible'
                     )
                  WHERE experience_id = ?`,
                 [
@@ -439,6 +439,7 @@ function createReviewController(dependencies = {}) {
                  FROM reviews r
                  INNER JOIN users u ON u.user_id = r.user_id
                  WHERE r.experience_id = ?
+                   AND r.moderation_status = 'visible'
                  ORDER BY r.created_at DESC`,
                 [experienceId]
             );

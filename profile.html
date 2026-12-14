@@ -1,14 +1,18 @@
 <!DOCTYPE html>
 <html lang="vi">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Quản lý thông tin cá nhân, hành trình trải nghiệm và cài đặt tài khoản tại Nét Việt.">
+    <meta name="description"
+        content="Quản lý thông tin cá nhân, hành trình trải nghiệm và cài đặt tài khoản tại Nét Việt.">
     <meta name="theme-color" content="#0f3d2e">
     <title>Tài khoản của tôi | Nét Việt</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500&display=swap"
+        rel="stylesheet">
     <link rel="stylesheet" href="css/style.css">
     <style>
         :root {
@@ -43,12 +47,8 @@
         .account-page {
             min-width: 320px;
             margin: 0;
-            background: var(--nv-bg);
+            background: var(--nv-green-soft);
             color: var(--nv-ink);
-            font-family: var(--nv-font-body);
-            font-size: 14px;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
         }
 
         .account-page *,
@@ -57,11 +57,20 @@
             box-sizing: border-box;
         }
 
-        .account-page a { color: inherit; text-decoration: none; }
+        .account-page a {
+            color: inherit;
+            text-decoration: none;
+        }
+
         .account-page button,
         .account-page input,
-        .account-page select { font: inherit; }
-        .account-page [hidden] { display: none !important; }
+        .account-page select {
+            font: inherit;
+        }
+
+        .account-page [hidden] {
+            display: none !important;
+        }
 
         .nv-container {
             width: min(100% - 48px, var(--nv-container));
@@ -79,8 +88,15 @@
             letter-spacing: 0.12em;
             text-transform: uppercase;
         }
-        .announcement-bar p { margin: 0; }
-        .announcement-bar span { color: #e5b864; font-weight: 600; }
+
+        .announcement-bar p {
+            margin: 0;
+        }
+
+        .announcement-bar span {
+            color: #e5b864;
+            font-weight: 600;
+        }
 
         /* Header */
         .site-header {
@@ -92,6 +108,7 @@
             -webkit-backdrop-filter: blur(12px);
             border-bottom: 1px solid var(--nv-line);
         }
+
         .header-inner {
             min-height: 72px;
             display: flex;
@@ -99,6 +116,7 @@
             justify-content: space-between;
             gap: 24px;
         }
+
         .brand {
             display: inline-flex;
             align-items: center;
@@ -111,6 +129,7 @@
             letter-spacing: -0.01em;
             flex-shrink: 0;
         }
+
         .brand img {
             width: 36px;
             height: 36px;
@@ -118,11 +137,13 @@
             object-fit: cover;
             border: 1px solid var(--nv-line);
         }
+
         .main-nav {
             display: flex;
             align-items: center;
             gap: clamp(18px, 2.4vw, 34px);
         }
+
         .nav-link {
             position: relative;
             padding: 24px 0;
@@ -132,10 +153,12 @@
             white-space: nowrap;
             transition: color 0.2s ease;
         }
+
         .nav-link:hover,
         .nav-link[aria-current="page"] {
             color: var(--nv-green);
         }
+
         .nav-link[aria-current="page"]::after {
             content: "";
             position: absolute;
@@ -145,11 +168,13 @@
             height: 2px;
             background: var(--nv-gold);
         }
+
         .header-actions {
             display: flex;
             align-items: center;
             gap: 6px;
         }
+
         .header-icon {
             position: relative;
             display: grid;
@@ -160,10 +185,12 @@
             color: var(--nv-green);
             transition: background 0.2s ease, transform 0.2s ease;
         }
+
         .header-icon:hover,
         .header-icon[aria-current="page"] {
             background: var(--nv-green-soft);
         }
+
         .header-icon svg {
             width: 19px;
             height: 19px;
@@ -173,6 +200,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .cart-count-badge {
             position: absolute;
             top: 3px;
@@ -189,6 +217,7 @@
             line-height: 13px;
             text-align: center;
         }
+
         .menu-toggle {
             display: none;
             width: 40px;
@@ -206,6 +235,7 @@
         .account-main {
             padding: 40px 0 88px;
         }
+
         .account-layout {
             display: grid;
             grid-template-columns: 280px minmax(0, 1fr);
@@ -214,6 +244,7 @@
         }
 
         /* Sidebar */
+      /* Sidebar */
         .account-sidebar {
             position: sticky;
             top: 96px;
@@ -223,12 +254,14 @@
             box-shadow: var(--nv-shadow-sm);
             overflow: hidden;
         }
+
         .account-identity {
             padding: 28px 20px 22px;
             text-align: center;
             background: linear-gradient(180deg, #f3f7f4 0%, #ffffff 100%);
             border-bottom: 1px solid var(--nv-line);
         }
+
         .account-avatar {
             display: grid;
             place-items: center;
@@ -246,6 +279,7 @@
             background-position: center;
             background-size: cover;
         }
+
         .account-identity h2 {
             margin: 0;
             color: var(--nv-green);
@@ -254,6 +288,7 @@
             font-weight: 600;
             line-height: 1.3;
         }
+
         .member-tier {
             display: inline-flex;
             align-items: center;
@@ -266,11 +301,13 @@
             font-size: 11.5px;
             font-weight: 600;
         }
+
         .account-nav {
             display: grid;
             gap: 4px;
             padding: 12px;
         }
+
         .account-tab {
             display: flex;
             align-items: center;
@@ -288,6 +325,7 @@
             cursor: pointer;
             transition: background 0.18s ease, color 0.18s ease;
         }
+
         .account-tab svg {
             width: 18px;
             height: 18px;
@@ -298,19 +336,23 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .account-tab:hover {
             background: var(--nv-surface-alt);
             color: var(--nv-green);
         }
+
         .account-tab[aria-selected="true"] {
             background: var(--nv-green-soft);
             color: var(--nv-green);
             font-weight: 600;
         }
+
         .account-sidebar-footer {
             padding: 8px 12px 14px;
             border-top: 1px solid var(--nv-line);
         }
+
         .account-signout {
             display: flex;
             align-items: center;
@@ -327,9 +369,11 @@
             cursor: pointer;
             transition: background 0.18s ease;
         }
+
         .account-signout:hover {
             background: var(--nv-danger-soft);
         }
+
         .account-signout svg {
             width: 18px;
             height: 18px;
@@ -349,6 +393,7 @@
             padding: 32px 36px;
             min-height: 540px;
         }
+
         .panel-heading {
             display: flex;
             align-items: flex-end;
@@ -358,6 +403,7 @@
             margin-bottom: 24px;
             border-bottom: 1px solid var(--nv-line);
         }
+
         .panel-eyebrow {
             display: block;
             margin-bottom: 4px;
@@ -367,6 +413,7 @@
             letter-spacing: 0.12em;
             text-transform: uppercase;
         }
+
         .panel-heading h1 {
             margin: 0;
             color: var(--nv-green);
@@ -375,6 +422,7 @@
             font-weight: 600;
             line-height: 1.25;
         }
+
         .panel-heading p {
             margin: 6px 0 0;
             color: var(--nv-muted);
@@ -389,10 +437,12 @@
             border-radius: var(--nv-radius-md);
             background: var(--nv-surface);
         }
+
         .panel-card:last-child,
         .settings-card:last-of-type {
             margin-bottom: 0;
         }
+
         .card-heading {
             display: flex;
             align-items: center;
@@ -401,12 +451,14 @@
             padding-bottom: 14px;
             border-bottom: 1px solid var(--nv-line);
         }
+
         .card-heading h3 {
             margin: 0;
             color: var(--nv-ink);
             font-size: 16px;
             font-weight: 600;
         }
+
         .card-heading p {
             margin: 3px 0 0;
             color: var(--nv-muted);
@@ -430,11 +482,13 @@
             cursor: pointer;
             transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
         }
+
         .primary-button:hover {
             background: var(--nv-green-hover);
             transform: translateY(-1px);
             box-shadow: 0 6px 16px rgba(15, 61, 46, 0.18);
         }
+
         .secondary-button,
         .quiet-button {
             display: inline-flex;
@@ -452,15 +506,18 @@
             cursor: pointer;
             transition: background 0.18s ease, border-color 0.18s ease;
         }
+
         .secondary-button:hover,
         .quiet-button:hover {
             background: var(--nv-green-soft);
             border-color: var(--nv-green);
         }
+
         .danger-button {
             border-color: #e7bdb6;
             color: var(--nv-danger);
         }
+
         .danger-button:hover {
             background: var(--nv-danger-soft);
             border-color: var(--nv-danger);
@@ -474,6 +531,7 @@
             padding: 18px 0;
             border-bottom: 1px solid var(--nv-line);
         }
+
         .avatar-upload .account-avatar {
             width: 64px;
             height: 64px;
@@ -481,20 +539,24 @@
             font-size: 21px;
             flex-shrink: 0;
         }
+
         .avatar-upload-meta p {
             margin: 0 0 8px;
             color: var(--nv-muted);
             font-size: 12.5px;
         }
+
         .avatar-upload-actions {
             display: flex;
             flex-wrap: wrap;
             gap: 8px;
         }
+
         .file-button {
             position: relative;
             overflow: hidden;
         }
+
         .file-button input {
             position: absolute;
             inset: 0;
@@ -508,18 +570,22 @@
             gap: 18px 20px;
             padding-top: 20px;
         }
+
         .form-field {
             display: grid;
             gap: 6px;
         }
+
         .form-field.full-width {
             grid-column: 1 / -1;
         }
+
         .form-field label {
             color: var(--nv-ink);
             font-size: 13px;
             font-weight: 600;
         }
+
         .form-field input,
         .form-field select {
             width: 100%;
@@ -533,11 +599,13 @@
             outline: none;
             transition: border-color 0.18s ease, box-shadow 0.18s ease;
         }
+
         .form-field input:focus,
         .form-field select:focus {
             border-color: var(--nv-green);
             box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.1);
         }
+
         .profile-footer {
             grid-column: 1 / -1;
             display: flex;
@@ -547,6 +615,7 @@
             padding-top: 8px;
             border-top: 1px solid var(--nv-line);
         }
+
         .form-note {
             margin: 0;
             color: var(--nv-muted);
@@ -560,6 +629,7 @@
             gap: 8px;
             margin-bottom: 20px;
         }
+
         .filter-chip {
             min-height: 36px;
             padding: 6px 14px;
@@ -572,10 +642,12 @@
             cursor: pointer;
             transition: all 0.18s ease;
         }
+
         .filter-chip:hover {
             border-color: var(--nv-green);
             color: var(--nv-green);
         }
+
         .filter-chip[aria-pressed="true"] {
             border-color: var(--nv-green);
             background: var(--nv-green);
@@ -595,14 +667,17 @@
             background: var(--nv-gold-soft);
             color: #8f641b;
         }
+
         .status-badge.ongoing {
             background: var(--nv-info-soft);
             color: var(--nv-info);
         }
+
         .status-badge.completed {
             background: var(--nv-green-soft);
             color: var(--nv-green);
         }
+
         .status-badge.cancelled {
             background: var(--nv-danger-soft);
             color: var(--nv-danger);
@@ -613,6 +688,7 @@
             display: grid;
             gap: 16px;
         }
+
         .journey-card {
             border: 1px solid var(--nv-line);
             border-radius: var(--nv-radius-md);
@@ -620,10 +696,12 @@
             overflow: hidden;
             transition: box-shadow 0.2s ease, border-color 0.2s ease;
         }
+
         .journey-card:hover {
             border-color: var(--nv-line-strong);
             box-shadow: var(--nv-shadow-md);
         }
+
         .journey-card-header {
             display: flex;
             align-items: flex-start;
@@ -631,11 +709,13 @@
             gap: 14px;
             padding: 18px 20px 14px;
         }
+
         .journey-title-wrap {
             display: flex;
             align-items: flex-start;
             gap: 12px;
         }
+
         .journey-number {
             display: grid;
             place-items: center;
@@ -648,6 +728,7 @@
             font-size: 13px;
             font-weight: 700;
         }
+
         .journey-title-wrap h3 {
             margin: 0;
             color: var(--nv-green);
@@ -656,6 +737,7 @@
             font-weight: 600;
             line-height: 1.3;
         }
+
         .journey-title-wrap p {
             margin: 3px 0 0;
             color: var(--nv-muted);
@@ -663,9 +745,11 @@
             font-weight: 600;
             letter-spacing: 0.05em;
         }
+
         .journey-card-body {
             padding: 0 20px 18px;
         }
+
         .journey-facts {
             display: flex;
             flex-wrap: wrap;
@@ -674,11 +758,13 @@
             color: var(--nv-muted);
             font-size: 13px;
         }
+
         .fact-item {
             display: inline-flex;
             align-items: center;
             gap: 6px;
         }
+
         .fact-item svg {
             width: 15px;
             height: 15px;
@@ -688,6 +774,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .journey-route {
             padding: 11px 14px;
             border-radius: var(--nv-radius-sm);
@@ -696,12 +783,15 @@
             font-size: 13px;
             line-height: 1.6;
         }
+
         .journey-route strong {
             color: var(--nv-green);
         }
+
         .stop-list {
             margin-top: 12px;
         }
+
         .stop-row {
             display: grid;
             grid-template-columns: 28px minmax(0, 1fr) auto;
@@ -710,7 +800,11 @@
             padding: 10px 0;
             border-bottom: 1px solid var(--nv-line);
         }
-        .stop-row:last-child { border-bottom: 0; }
+
+        .stop-row:last-child {
+            border-bottom: 0;
+        }
+
         .stop-index {
             display: grid;
             place-items: center;
@@ -722,23 +816,27 @@
             font-size: 11px;
             font-weight: 700;
         }
+
         .stop-row strong {
             display: block;
             color: var(--nv-ink);
             font-size: 13.5px;
             font-weight: 600;
         }
+
         .stop-row small {
             display: block;
             color: var(--nv-muted);
             font-size: 12.5px;
         }
+
         .stop-state {
             color: var(--nv-green);
             font-size: 12px;
             font-weight: 600;
             white-space: nowrap;
         }
+
         .journey-card-footer {
             display: flex;
             align-items: center;
@@ -748,6 +846,7 @@
             margin-top: 4px;
             border-top: 1px solid var(--nv-line);
         }
+
         .journey-card-footer small {
             color: var(--nv-subtle);
             font-size: 12px;
@@ -760,6 +859,7 @@
             gap: 6px;
             margin-top: 22px;
         }
+
         .pagination button {
             min-width: 36px;
             height: 36px;
@@ -772,16 +872,19 @@
             cursor: pointer;
             transition: all 0.16s ease;
         }
+
         .pagination button:hover:not(:disabled) {
             border-color: var(--nv-green);
             color: var(--nv-green);
         }
+
         .pagination button[aria-current="page"] {
             border-color: var(--nv-green);
             background: var(--nv-green);
             color: #fff;
             font-weight: 600;
         }
+
         .pagination button:disabled {
             opacity: 0.4;
             cursor: not-allowed;
@@ -792,6 +895,7 @@
             display: grid;
             gap: 14px;
         }
+
         .experience-card {
             display: grid;
             grid-template-columns: 164px minmax(0, 1fr);
@@ -801,20 +905,24 @@
             overflow: hidden;
             transition: transform 0.2s ease, box-shadow 0.2s ease;
         }
+
         .experience-card:hover {
             transform: translateY(-2px);
             box-shadow: var(--nv-shadow-md);
         }
+
         .experience-photo {
             background: var(--nv-green-soft);
             min-height: 152px;
         }
+
         .experience-photo img {
             width: 100%;
             height: 100%;
             object-fit: cover;
             display: block;
         }
+
         .experience-info {
             display: flex;
             flex-direction: column;
@@ -822,12 +930,14 @@
             padding: 16px 20px;
             min-width: 0;
         }
+
         .experience-topline {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
             gap: 12px;
         }
+
         .experience-info h3 {
             margin: 0;
             color: var(--nv-green);
@@ -836,6 +946,7 @@
             font-weight: 600;
             line-height: 1.35;
         }
+
         .experience-meta {
             display: flex;
             flex-wrap: wrap;
@@ -844,6 +955,7 @@
             color: var(--nv-muted);
             font-size: 13px;
         }
+
         .experience-location {
             color: var(--nv-muted);
             font-size: 13px;
@@ -851,6 +963,7 @@
             overflow: hidden;
             text-overflow: ellipsis;
         }
+
         .experience-actions {
             display: flex;
             align-items: center;
@@ -858,7 +971,57 @@
             gap: 8px;
             margin-top: 14px;
         }
-
+.tab-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--nv-surface-alt);
+    color: var(--nv-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.account-tab[aria-selected="true"] .tab-badge {
+    background: var(--nv-green);
+    color: #fff;
+}
+.favorites-list {
+    display: grid;
+    gap: 14px;
+}
+#favorites .experience-desc {
+    margin: 6px 0 0;
+    color: var(--nv-muted);
+    font-size: 13px;
+}
+#favorites .favorite-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nv-danger);
+    cursor: pointer;
+}
+#favorites .favorite-toggle-btn:hover {
+    background: var(--nv-danger-soft);
+}
+#favorites .favorite-toggle-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+#favorites .primary-button {
+    background: var(--nv-green) !important;
+    color: #ffffff !important;
+    border-color: var(--nv-green) !important;
+}
+#favorites .primary-button:hover {
+    background: var(--nv-green-hover) !important;
+}
         .empty-results {
             padding: 40px 20px;
             border: 1px dashed var(--nv-line-strong);
@@ -882,17 +1045,20 @@
             border-radius: var(--nv-radius-md);
             background: linear-gradient(135deg, #f3f7f4 0%, #faf8f4 100%);
         }
+
         .voucher-summary h3 {
             margin: 0;
             color: var(--nv-green);
             font-size: 15.5px;
             font-weight: 600;
         }
+
         .voucher-summary p {
             margin: 3px 0 0;
             color: var(--nv-muted);
             font-size: 13px;
         }
+
         .voucher-summary-count {
             display: flex;
             align-items: center;
@@ -901,6 +1067,7 @@
             padding-left: 20px;
             border-left: 1px solid var(--nv-line);
         }
+
         .voucher-summary-icon {
             display: grid;
             place-items: center;
@@ -911,6 +1078,7 @@
             color: var(--nv-green);
             border: 1px solid rgba(15, 61, 46, 0.08);
         }
+
         .voucher-summary-icon svg {
             width: 21px;
             height: 21px;
@@ -920,6 +1088,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .voucher-summary-count strong {
             display: block;
             color: var(--nv-green);
@@ -928,6 +1097,7 @@
             font-variant-numeric: tabular-nums;
             line-height: 1.1;
         }
+
         .voucher-summary-count span {
             color: var(--nv-muted);
             font-size: 12px;
@@ -942,7 +1112,11 @@
             margin-bottom: 20px;
             border-bottom: 1px solid var(--nv-line);
         }
-        .voucher-tabs::-webkit-scrollbar { display: none; }
+
+        .voucher-tabs::-webkit-scrollbar {
+            display: none;
+        }
+
         .voucher-tab-btn {
             position: relative;
             display: inline-flex;
@@ -959,11 +1133,16 @@
             cursor: pointer;
             transition: color 0.18s ease;
         }
-        .voucher-tab-btn:hover { color: var(--nv-green); }
+
+        .voucher-tab-btn:hover {
+            color: var(--nv-green);
+        }
+
         .voucher-tab-btn[aria-pressed="true"] {
             color: var(--nv-green);
             font-weight: 600;
         }
+
         .voucher-tab-btn[aria-pressed="true"]::after {
             content: "";
             position: absolute;
@@ -973,6 +1152,7 @@
             height: 2px;
             background: var(--nv-green);
         }
+
         .voucher-tab-count {
             display: inline-grid;
             place-items: center;
@@ -985,6 +1165,7 @@
             font-size: 11.5px;
             font-weight: 600;
         }
+
         .voucher-tab-btn[aria-pressed="true"] .voucher-tab-count {
             background: var(--nv-green-soft);
             color: var(--nv-green);
@@ -994,6 +1175,7 @@
             display: grid;
             gap: 14px;
         }
+
         .voucher-card {
             display: grid;
             grid-template-columns: 124px minmax(0, 1fr);
@@ -1003,10 +1185,12 @@
             overflow: hidden;
             transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
         }
+
         .voucher-card:hover {
             border-color: var(--nv-line-strong);
             box-shadow: var(--nv-shadow-md);
         }
+
         .voucher-stub {
             position: relative;
             display: flex;
@@ -1019,6 +1203,7 @@
             text-align: center;
             border-right: 1.5px dashed #c3d3c8;
         }
+
         .voucher-stub::before,
         .voucher-stub::after {
             content: "";
@@ -1031,13 +1216,21 @@
             border: 1px solid var(--nv-line);
             z-index: 1;
         }
-        .voucher-stub::before { top: -8px; }
-        .voucher-stub::after { bottom: -8px; }
+
+        .voucher-stub::before {
+            top: -8px;
+        }
+
+        .voucher-stub::after {
+            bottom: -8px;
+        }
+
         .voucher-card.is-muted .voucher-stub {
             background: #f2f4f1;
             color: var(--nv-subtle);
             border-right-color: var(--nv-line-strong);
         }
+
         .voucher-value {
             font-family: var(--nv-font-body);
             font-size: 25px;
@@ -1046,6 +1239,7 @@
             font-variant-numeric: tabular-nums;
             line-height: 1.1;
         }
+
         .voucher-stub-label {
             margin-top: 4px;
             font-size: 10px;
@@ -1062,12 +1256,14 @@
             padding: 16px 20px;
             min-width: 0;
         }
+
         .voucher-topline {
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
             gap: 12px;
         }
+
         .voucher-eyebrow {
             display: block;
             margin-bottom: 3px;
@@ -1077,9 +1273,11 @@
             letter-spacing: 0.08em;
             text-transform: uppercase;
         }
+
         .voucher-card.is-muted .voucher-eyebrow {
             color: var(--nv-subtle);
         }
+
         .voucher-body h3 {
             margin: 0;
             color: var(--nv-ink);
@@ -1087,14 +1285,17 @@
             font-weight: 600;
             line-height: 1.35;
         }
+
         .voucher-card.is-muted .voucher-body h3 {
             color: var(--nv-muted);
         }
+
         .voucher-desc {
             margin: 4px 0 10px;
             color: var(--nv-muted);
             font-size: 13px;
         }
+
         .voucher-meta {
             display: flex;
             flex-wrap: wrap;
@@ -1103,6 +1304,7 @@
             font-size: 12.5px;
             color: var(--nv-muted);
         }
+
         .voucher-code-btn {
             display: inline-flex;
             align-items: center;
@@ -1118,6 +1320,7 @@
             cursor: pointer;
             transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
         }
+
         .voucher-code-btn svg {
             width: 13px;
             height: 13px;
@@ -1128,15 +1331,18 @@
             stroke-linejoin: round;
             opacity: 0.75;
         }
+
         .voucher-code-btn:hover {
             background: var(--nv-green-soft);
             border-color: var(--nv-green);
         }
+
         .voucher-code-btn.is-copied {
             background: var(--nv-green);
             border-color: var(--nv-green);
             color: #fff;
         }
+
         .voucher-footer {
             display: flex;
             align-items: center;
@@ -1148,24 +1354,29 @@
             font-size: 12.5px;
             color: var(--nv-subtle);
         }
+
         .voucher-footer .secondary-button {
             min-height: 32px;
             padding: 5px 12px;
             font-size: 12.5px;
         }
+
         .voucher-status-note {
             font-size: 12.5px;
             color: var(--nv-subtle);
             font-weight: 500;
         }
+
         .status-badge.available {
             background: var(--nv-green-soft);
             color: var(--nv-green);
         }
+
         .status-badge.used {
             background: var(--nv-surface-alt);
             color: var(--nv-muted);
         }
+
         .status-badge.expired {
             background: var(--nv-danger-soft);
             color: var(--nv-danger);
@@ -1183,6 +1394,7 @@
             color: var(--nv-muted);
             font-size: 12.5px;
         }
+
         .voucher-notice-icon {
             display: grid;
             place-items: center;
@@ -1193,6 +1405,7 @@
             background: var(--nv-green-soft);
             color: var(--nv-green);
         }
+
         .voucher-notice-icon svg {
             width: 18px;
             height: 18px;
@@ -1202,6 +1415,7 @@
             stroke-linecap: round;
             stroke-linejoin: round;
         }
+
         .voucher-notice strong {
             display: block;
             margin-bottom: 2px;
@@ -1214,6 +1428,7 @@
                 flex-direction: column;
                 align-items: flex-start;
             }
+
             .voucher-summary-count {
                 padding-left: 0;
                 padding-top: 12px;
@@ -1221,9 +1436,11 @@
                 border-top: 1px solid var(--nv-line);
                 width: 100%;
             }
+
             .voucher-card {
                 grid-template-columns: 1fr;
             }
+
             .voucher-stub {
                 flex-direction: row;
                 gap: 10px;
@@ -1231,13 +1448,22 @@
                 border-right: 0;
                 border-bottom: 1.5px dashed var(--nv-line-strong);
             }
+
             .voucher-stub::before,
-            .voucher-stub::after { display: none; }
-            .voucher-stub-label { margin-top: 0; }
+            .voucher-stub::after {
+                display: none;
+            }
+
+            .voucher-stub-label {
+                margin-top: 0;
+            }
         }
 
         /* Settings */
-        .settings-card { padding-bottom: 10px; }
+        .settings-card {
+            padding-bottom: 10px;
+        }
+
         .settings-row {
             display: flex;
             align-items: center;
@@ -1246,31 +1472,39 @@
             padding: 15px 0;
             border-bottom: 1px solid var(--nv-line);
         }
-        .settings-row:last-child { border-bottom: 0; }
+
+        .settings-row:last-child {
+            border-bottom: 0;
+        }
+
         .setting-copy strong {
             display: block;
             color: var(--nv-ink);
             font-size: 14px;
             font-weight: 600;
         }
+
         .setting-copy small {
             display: block;
             margin-top: 2px;
             color: var(--nv-muted);
             font-size: 13px;
         }
+
         .toggle-control {
             position: relative;
             display: inline-flex;
             flex-shrink: 0;
             align-items: center;
         }
+
         .toggle-control input {
             position: absolute;
             width: 1px;
             height: 1px;
             opacity: 0;
         }
+
         .toggle-track {
             position: relative;
             width: 44px;
@@ -1280,6 +1514,7 @@
             cursor: pointer;
             transition: background 0.2s ease;
         }
+
         .toggle-track::after {
             content: "";
             position: absolute;
@@ -1292,16 +1527,20 @@
             box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
             transition: transform 0.2s ease;
         }
-        .toggle-control input:checked + .toggle-track {
+
+        .toggle-control input:checked+.toggle-track {
             background: var(--nv-green);
         }
-        .toggle-control input:checked + .toggle-track::after {
+
+        .toggle-control input:checked+.toggle-track::after {
             transform: translateX(20px);
         }
-        .toggle-control input:focus-visible + .toggle-track {
+
+        .toggle-control input:focus-visible+.toggle-track {
             outline: 3px solid rgba(15, 61, 46, 0.24);
             outline-offset: 2px;
         }
+
         .settings-select {
             min-width: 150px;
             min-height: 38px;
@@ -1312,11 +1551,16 @@
             color: var(--nv-ink);
             font-size: 13.5px;
         }
+
         .danger-card {
             border-color: #f0d0cb;
             background: #fffdfb;
         }
-        .danger-card .card-heading h3 { color: var(--nv-danger); }
+
+        .danger-card .card-heading h3 {
+            color: var(--nv-danger);
+        }
+
         .settings-footer {
             display: flex;
             align-items: center;
@@ -1335,16 +1579,19 @@
             background-color: #0d3326;
             color: #fff;
         }
+
         .closing-banner::before {
             content: "";
             position: absolute;
             inset: 0;
             background: linear-gradient(90deg, rgba(10, 40, 29, 0.9) 0%, rgba(10, 40, 29, 0.52) 100%);
         }
+
         .closing-content {
             position: relative;
             padding: 44px 0;
         }
+
         .closing-content .eyebrow {
             margin: 0 0 8px;
             color: #e5b864;
@@ -1353,12 +1600,14 @@
             letter-spacing: 0.14em;
             text-transform: uppercase;
         }
+
         .closing-content h2 {
             margin: 0;
             font-family: var(--nv-font-heading);
             font-size: clamp(26px, 3vw, 34px);
             line-height: 1.25;
         }
+
         .closing-content p:last-child {
             max-width: 480px;
             margin: 10px 0 0;
@@ -1371,12 +1620,17 @@
             background: #0b291f;
             color: #d6e2da;
         }
+
         .footer-grid {
             display: grid;
             grid-template-columns: 1.6fr 1fr 1fr 1fr;
             gap: 32px;
         }
-        .footer-brand .brand { color: #fff; }
+
+        .footer-brand .brand {
+            color: #fff;
+        }
+
         .footer-brand p {
             max-width: 290px;
             margin: 12px 0 0;
@@ -1384,11 +1638,13 @@
             font-size: 13px;
             line-height: 1.7;
         }
+
         .footer-column {
             display: grid;
             align-content: start;
             gap: 10px;
         }
+
         .footer-column h2 {
             margin: 0 0 4px;
             color: #fff;
@@ -1396,12 +1652,17 @@
             font-weight: 700;
             letter-spacing: 0.08em;
         }
+
         .footer-column a {
             color: #b4c7ba;
             font-size: 13px;
             transition: color 0.15s ease;
         }
-        .footer-column a:hover { color: #e5b864; }
+
+        .footer-column a:hover {
+            color: #e5b864;
+        }
+
         .footer-bottom {
             display: flex;
             justify-content: space-between;
@@ -1413,8 +1674,14 @@
             color: #93a99b;
             font-size: 12.5px;
         }
-        .footer-bottom p { margin: 0; }
-        .footer-bottom a:hover { color: #fff; }
+
+        .footer-bottom p {
+            margin: 0;
+        }
+
+        .footer-bottom a:hover {
+            color: #fff;
+        }
 
         /* Toast & Modal */
         .account-toast {
@@ -1435,6 +1702,7 @@
             transform: translateY(12px);
             transition: opacity 0.22s ease, transform 0.22s ease;
         }
+
         .account-toast.is-visible {
             opacity: 1;
             transform: translateY(0);
@@ -1450,6 +1718,7 @@
             background: rgba(11, 41, 31, 0.55);
             backdrop-filter: blur(4px);
         }
+
         .nv-modal {
             width: min(100%, 440px);
             padding: 24px;
@@ -1457,17 +1726,20 @@
             background: var(--nv-surface);
             box-shadow: var(--nv-shadow-lg);
         }
+
         .nv-modal h3 {
             margin: 0 0 8px;
             color: var(--nv-green);
             font-family: var(--nv-font-heading);
             font-size: 20px;
         }
+
         .nv-modal p {
             margin: 0 0 20px;
             color: var(--nv-muted);
             font-size: 14px;
         }
+
         .nv-modal-actions {
             display: flex;
             justify-content: flex-end;
@@ -1489,11 +1761,22 @@
                 grid-template-columns: 236px minmax(0, 1fr);
                 gap: 20px;
             }
-            .account-content { padding: 26px 24px; }
+
+            .account-content {
+                padding: 26px 24px;
+            }
         }
+
         @media (max-width: 768px) {
-            .nv-container { width: min(100% - 32px, var(--nv-container)); }
-            .menu-toggle { display: grid; order: 3; }
+            .nv-container {
+                width: min(100% - 32px, var(--nv-container));
+            }
+
+            .menu-toggle {
+                display: grid;
+                order: 3;
+            }
+
             .main-nav {
                 position: absolute;
                 top: 100%;
@@ -1505,14 +1788,36 @@
                 border-bottom: 1px solid var(--nv-line);
                 box-shadow: var(--nv-shadow-md);
             }
-            .main-nav.is-open { display: grid; gap: 4px; }
-            .nav-link { padding: 12px 4px; }
-            .nav-link[aria-current="page"]::after { display: none; }
-            .header-actions { margin-left: auto; }
 
-            .account-main { padding: 24px 0 64px; }
-            .account-layout { grid-template-columns: 1fr; }
-            .account-sidebar { position: static; }
+            .main-nav.is-open {
+                display: grid;
+                gap: 4px;
+            }
+
+            .nav-link {
+                padding: 12px 4px;
+            }
+
+            .nav-link[aria-current="page"]::after {
+                display: none;
+            }
+
+            .header-actions {
+                margin-left: auto;
+            }
+
+            .account-main {
+                padding: 24px 0 64px;
+            }
+
+            .account-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .account-sidebar {
+                position: static;
+            }
+
             .account-identity {
                 display: flex;
                 align-items: center;
@@ -1520,12 +1825,14 @@
                 padding: 18px;
                 text-align: left;
             }
+
             .account-identity .account-avatar {
                 width: 56px;
                 height: 56px;
                 margin: 0;
                 font-size: 20px;
             }
+
             .account-nav {
                 display: flex;
                 overflow-x: auto;
@@ -1533,31 +1840,1655 @@
                 padding: 10px 12px;
                 scrollbar-width: none;
             }
+
             .account-tab {
                 flex: 0 0 auto;
                 width: auto;
                 min-height: 38px;
                 padding: 8px 14px;
             }
-            .account-sidebar-footer { padding: 8px 12px 12px; }
-            .account-content { padding: 22px 18px; }
-            .footer-grid { grid-template-columns: 1fr 1fr; }
-            .footer-brand { grid-column: 1 / -1; }
+
+            .account-sidebar-footer {
+                padding: 8px 12px 12px;
+            }
+
+            .account-content {
+                padding: 22px 18px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .footer-brand {
+                grid-column: 1 / -1;
+            }
         }
+
         @media (max-width: 540px) {
-            .profile-form { grid-template-columns: 1fr; }
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
+
             .profile-footer,
             .settings-footer {
                 flex-direction: column;
-                align-items: stretch;
+                align-items: flex-start;
             }
-            .experience-card { grid-template-columns: 1fr; }
-            .experience-photo { height: 180px; }
-            .footer-grid { grid-template-columns: 1fr; }
-            .footer-bottom { flex-direction: column; align-items: flex-start; }
+
+            .experience-card {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-photo {
+                height: 180px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Experience Detail View (Tab Trải nghiệm của tôi) */
+        .exp-detail-hero {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .exp-detail-cover {
+            position: relative;
+            border-radius: var(--nv-radius-md);
+            overflow: hidden;
+            min-height: 210px;
+            background: var(--nv-green-soft);
+        }
+
+        .exp-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .exp-back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(15, 61, 46, 0.85);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        .exp-back-btn:hover {
+            background: var(--nv-green-hover);
+        }
+
+        .exp-detail-hero-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .exp-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .exp-booking-code {
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .exp-detail-hero-body h2 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(21px, 2.2vw, 26px);
+            font-weight: 600;
+            line-height: 1.28;
+        }
+
+        .exp-hero-desc {
+            margin: 0 0 12px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+
+        .exp-hero-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-ink);
+        }
+
+        .exp-hero-rating .star {
+            color: var(--nv-gold);
+        }
+
+        .exp-hero-rating span.muted {
+            color: var(--nv-muted);
+            font-weight: 400;
+        }
+
+        .exp-hero-facts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .exp-hero-fact small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11.5px;
+        }
+
+        .exp-hero-fact strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .exp-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .exp-detail-main {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .exp-detail-main .panel-card {
+            margin-bottom: 0;
+        }
+
+        .exp-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exp-card-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            flex-shrink: 0;
+        }
+
+        .exp-card-icon svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .exp-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .exp-info-tile {
+            padding: 12px 14px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .exp-info-tile small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .exp-info-tile strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-total-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .exp-total-bar span {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-total-bar strong {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .exp-intro-text {
+            margin: 14px 0;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .exp-intro-text p {
+            margin: 0 0 10px;
+        }
+
+        .exp-intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .exp-gallery-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+
+        .exp-gallery-2 img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--nv-radius-sm);
+            border: 1px solid var(--nv-line);
+            display: block;
+        }
+
+        .exp-highlight-box {
+            padding: 12px 14px;
+            border-left: 3px solid var(--nv-gold);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-gold-soft);
+            color: #6f4e16;
+            font-size: 13px;
+        }
+
+        .exp-timeline {
+            margin-top: 14px;
+        }
+
+        .exp-timeline-row {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr);
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-timeline-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .exp-time-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 6px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .exp-timeline-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-timeline-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .exp-prep-list {
+            margin-top: 14px;
+        }
+
+        .exp-prep-row {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-prep-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .exp-prep-dot {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--nv-surface-alt);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .exp-prep-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .exp-prep-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .exp-review-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 14px;
+            padding: 14px 16px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .exp-review-box strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .exp-review-box small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .exp-review-form {
+            margin-top: 14px;
+            padding: 16px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+            display: grid;
+            gap: 12px;
+        }
+
+        .exp-review-form textarea {
+            width: 100%;
+            min-height: 84px;
+            padding: 10px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            font: inherit;
+            resize: vertical;
+        }
+
+        .exp-star-picker {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .exp-star-btn {
+            border: 1px solid var(--nv-line-strong);
+            background: #fff;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-muted);
+            cursor: pointer;
+        }
+
+        .exp-star-btn[aria-pressed="true"] {
+            border-color: var(--nv-gold);
+            background: var(--nv-gold-soft);
+            color: #8f641b;
+        }
+
+        /* Sticky Summary Sidebar */
+        .exp-detail-aside {
+            position: sticky;
+            top: 96px;
+        }
+
+        .exp-summary-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-summary-mini img {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--nv-radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .exp-summary-mini h4 {
+            margin: 0 0 4px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .exp-summary-rows {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+            display: grid;
+            gap: 8px;
+        }
+
+        .exp-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .exp-summary-row span {
+            color: var(--nv-muted);
+        }
+
+        .exp-summary-row strong {
+            color: var(--nv-ink);
+            font-weight: 600;
+        }
+
+        .exp-summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 14px 0;
+        }
+
+        .exp-summary-total span {
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-summary-total strong {
+            color: var(--nv-green);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .exp-summary-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .exp-summary-actions .primary-button,
+        .exp-summary-actions .secondary-button,
+        .exp-summary-actions .quiet-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Related Experiences */
+        .exp-related-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .exp-related-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .exp-related-head h3 {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 20px;
+        }
+
+        .exp-related-head p {
+            margin: 3px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        .exp-related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .exp-related-card {
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .exp-related-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--nv-shadow-md);
+        }
+
+        .exp-related-card img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .exp-related-body {
+            padding: 12px 14px;
+        }
+
+        .exp-related-cat {
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--nv-gold);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .exp-related-body h4 {
+            margin: 0 0 6px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .exp-related-price {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+            .exp-detail-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-detail-aside {
+                position: static;
+            }
+
+            .exp-related-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .exp-hero-facts,
+            .exp-info-grid,
+            .exp-gallery-2,
+            .exp-related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-review-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Journeys Toolbar & Updated Card */
+        .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .journey-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Journeys Toolbar & Updated Card */
+        .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .journey-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* ===== JOURNEYS TOOLBAR & CARD ===== */
+        .account-page .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .account-page .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .account-page .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .account-page .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .account-page .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .account-page .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .account-page .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .account-page .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .account-page .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .account-page .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .account-page .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .account-page .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .account-page .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .account-page .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .account-page .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-page .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-page .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== DETAIL VIEW (CHI TIẾT HÀNH TRÌNH / TRẢI NGHIỆM) ===== */
+        .account-page .exp-detail-hero {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .account-page .exp-detail-cover {
+            position: relative;
+            border-radius: var(--nv-radius-md);
+            overflow: hidden;
+            min-height: 210px;
+            background: var(--nv-green-soft);
+        }
+
+        .account-page .exp-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .account-page .exp-back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(15, 61, 46, 0.88);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-page .exp-back-btn:hover {
+            background: var(--nv-green-hover);
+        }
+
+        .account-page .exp-detail-hero-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .account-page .exp-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .account-page .exp-booking-code {
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-detail-hero-body h2 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(21px, 2.2vw, 26px);
+            font-weight: 600;
+            line-height: 1.28;
+        }
+
+        .account-page .exp-hero-desc {
+            margin: 0 0 12px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+
+        .account-page .exp-hero-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-ink);
+        }
+
+        .account-page .exp-hero-rating .star {
+            color: var(--nv-gold);
+        }
+
+        .account-page .exp-hero-rating .muted {
+            color: var(--nv-muted);
+            font-weight: 400;
+        }
+
+        .account-page .exp-hero-facts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-hero-fact small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11.5px;
+        }
+
+        .account-page .exp-hero-fact strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .account-page .exp-detail-main {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .account-page .exp-detail-main .panel-card {
+            margin-bottom: 0;
+        }
+
+        .account-page .exp-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .account-page .exp-card-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-card-icon svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .account-page .exp-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .account-page .exp-info-tile {
+            padding: 12px 14px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .account-page .exp-info-tile small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .account-page .exp-info-tile strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-total-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .account-page .exp-total-bar span {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-total-bar strong {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-intro-text {
+            margin: 14px 0;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .account-page .exp-intro-text p {
+            margin: 0 0 10px;
+        }
+
+        .account-page .exp-intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .account-page .exp-gallery-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+
+        .account-page .exp-gallery-2 img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--nv-radius-sm);
+            border: 1px solid var(--nv-line);
+            display: block;
+        }
+
+        .account-page .exp-highlight-box {
+            padding: 12px 14px;
+            border-left: 3px solid var(--nv-gold);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-gold-soft);
+            color: #6f4e16;
+            font-size: 13px;
+        }
+
+        .account-page .exp-timeline {
+            margin-top: 14px;
+        }
+
+        .account-page .exp-timeline-row {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr);
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-timeline-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .account-page .exp-time-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 6px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .account-page .exp-timeline-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-timeline-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .account-page .exp-prep-list {
+            margin-top: 14px;
+        }
+
+        .account-page .exp-prep-row {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-prep-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .account-page .exp-prep-dot {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--nv-surface-alt);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-prep-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .account-page .exp-prep-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .account-page .exp-detail-aside {
+            position: sticky;
+            top: 96px;
+        }
+
+        .account-page .exp-summary-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-summary-mini img {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--nv-radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-summary-mini h4 {
+            margin: 0 0 4px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .account-page .exp-summary-rows {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+            display: grid;
+            gap: 8px;
+        }
+
+        .account-page .exp-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .account-page .exp-summary-row span {
+            color: var(--nv-muted);
+        }
+
+        .account-page .exp-summary-row strong {
+            color: var(--nv-ink);
+            font-weight: 600;
+        }
+
+        .account-page .exp-summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 14px 0;
+        }
+
+        .account-page .exp-summary-total span {
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-summary-total strong {
+            color: var(--nv-green);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-summary-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .account-page .exp-summary-actions .primary-button,
+        .account-page .exp-summary-actions .secondary-button,
+        .account-page .exp-summary-actions .quiet-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .account-page .exp-related-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-related-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .account-page .exp-related-head h3 {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 20px;
+        }
+
+        .account-page .exp-related-head p {
+            margin: 3px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        .account-page .exp-related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .account-page .exp-related-card {
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .account-page .exp-related-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--nv-shadow-md);
+        }
+
+        .account-page .exp-related-card img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .account-page .exp-related-body {
+            padding: 12px 14px;
+        }
+
+        .account-page .exp-related-cat {
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--nv-gold);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .account-page .exp-related-body h4 {
+            margin: 0 0 6px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .account-page .exp-related-price {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+            .account-page .exp-detail-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .exp-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .exp-detail-aside {
+                position: static;
+            }
+
+            .account-page .exp-related-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .account-page .journey-toolbar,
+            .account-page .exp-hero-facts,
+            .account-page .exp-info-grid,
+            .account-page .exp-gallery-2,
+            .account-page .exp-related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .experience-card {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-photo {
+                height: 180px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Fix màu chữ trắng cho thẻ <a> dùng class .primary-button */
+        .account-page a.primary-button,
+        .account-page .primary-button {
+            color: #fff;
+        }
+
+        /* Fix chữ ở cột tóm tắt bên phải không bị xuống dòng xấu */
+        .account-page .exp-summary-row span {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-summary-row strong {
+            text-align: right;
+        }
+
+        .account-page .exp-summary-total span {
+            white-space: nowrap;
         }
     </style>
 </head>
+
 <body class="account-page">
     <div class="announcement-bar">
         <p>Văn hóa không chỉ để ngắm nhìn <span>— Hãy trực tiếp trải nghiệm.</span></p>
@@ -1570,9 +3501,11 @@
                 <span>Nét Việt</span>
             </a>
 
-            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav" aria-label="Mở menu">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                    <path d="M4 7h16M4 12h16M4 17h16"/>
+            <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav"
+                aria-label="Mở menu">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                    stroke-linecap="round">
+                    <path d="M4 7h16M4 12h16M4 17h16" />
                 </svg>
             </button>
 
@@ -1586,13 +3519,24 @@
 
             <div class="header-actions">
                 <a class="header-icon" href="products.html#tim-kiem" aria-label="Tìm kiếm trải nghiệm">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="11" cy="11" r="7" />
+                        <path d="m20 20-3.8-3.8" />
+                    </svg>
                 </a>
-                <a class="header-icon" href="#profile" data-open-tab="profile" aria-label="Tài khoản của tôi" aria-current="page">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                <a class="header-icon" href="#profile" data-open-tab="profile" aria-label="Tài khoản của tôi"
+                    aria-current="page">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <circle cx="12" cy="8" r="4" />
+                        <path d="M5 20a7 7 0 0 1 14 0" />
+                    </svg>
                 </a>
                 <a class="header-icon cart-link" href="cart.html" aria-label="Giỏ hàng">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h2l2.2 10.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 1.9-1.4L21.5 8H6.2"/><circle cx="10" cy="20" r="1.2"/><circle cx="18" cy="20" r="1.2"/></svg>
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M3 5h2l2.2 10.5a2 2 0 0 0 2 1.5h8.6a2 2 0 0 0 1.9-1.4L21.5 8H6.2" />
+                        <circle cx="10" cy="20" r="1.2" />
+                        <circle cx="18" cy="20" r="1.2" />
+                    </svg>
                     <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
                 </a>
             </div>
@@ -1611,31 +3555,62 @@
                 </div>
 
                 <nav class="account-nav" role="tablist" aria-label="Các mục tài khoản" aria-orientation="vertical">
-                    <button class="account-tab" id="tab-profile" type="button" role="tab" aria-selected="true" aria-controls="profile" tabindex="0" data-tab="profile">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                    <button class="account-tab" id="tab-profile" type="button" role="tab" aria-selected="true"
+                        aria-controls="profile" tabindex="0" data-tab="profile">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="8" r="4" />
+                            <path d="M5 20a7 7 0 0 1 14 0" />
+                        </svg>
                         <span>Thông tin cá nhân</span>
                     </button>
-                    <button class="account-tab" id="tab-journeys" type="button" role="tab" aria-selected="false" aria-controls="journeys" tabindex="-1" data-tab="journeys">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z"/><path d="M9 3v15M15 6v15"/></svg>
+                    <button class="account-tab" id="tab-journeys" type="button" role="tab" aria-selected="false"
+                        aria-controls="journeys" tabindex="-1" data-tab="journeys">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3V6z" />
+                            <path d="M9 3v15M15 6v15" />
+                        </svg>
                         <span>Hành trình của tôi</span>
                     </button>
-                    <button class="account-tab" id="tab-experiences" type="button" role="tab" aria-selected="false" aria-controls="experiences" tabindex="-1" data-tab="experiences">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
+                    <button class="account-tab" id="tab-experiences" type="button" role="tab" aria-selected="false"
+                        aria-controls="experiences" tabindex="-1" data-tab="experiences">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="2" />
+                            <path d="M8 2v4M16 2v4M3 10h18" />
+                        </svg>
                         <span>Trải nghiệm của tôi</span>
                     </button>
-                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false" aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>
+                    <button class="account-tab" id="tab-favorites" type="button" role="tab" aria-selected="false" aria-controls="favorites" tabindex="-1" data-tab="favorites">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>Trải nghiệm yêu thích</span>
+    <span class="tab-badge" id="favorites-tab-count">3</span>
+</button>
+                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false"
+                        aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z" />
+                            <path d="M9 6v12" stroke-dasharray="2 2" />
+                        </svg>
                         <span>Voucher của tôi</span>
                     </button>
-                    <button class="account-tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="settings" tabindex="-1" data-tab="settings">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    <button class="account-tab" id="tab-settings" type="button" role="tab" aria-selected="false"
+                        aria-controls="settings" tabindex="-1" data-tab="settings">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <circle cx="12" cy="12" r="3" />
+                            <path
+                                d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+                        </svg>
                         <span>Cài đặt tài khoản</span>
                     </button>
                 </nav>
 
                 <div class="account-sidebar-footer">
                     <button class="account-signout" type="button" data-signout>
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                            <polyline points="16 17 21 12 16 7" />
+                            <line x1="21" y1="12" x2="9" y2="12" />
+                        </svg>
                         <span>Đăng xuất</span>
                     </button>
                 </div>
@@ -1643,7 +3618,8 @@
 
             <div class="account-content">
                 <!-- TAB 1: PROFILE -->
-                <section class="account-panel" id="profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0" data-panel="profile">
+                <section class="account-panel" id="profile" role="tabpanel" aria-labelledby="tab-profile" tabindex="0"
+                    data-panel="profile">
                     <div class="panel-heading">
                         <div>
                             <span class="panel-eyebrow">Hồ sơ cá nhân</span>
@@ -1667,7 +3643,8 @@
                                 <div class="avatar-upload-actions">
                                     <label class="secondary-button file-button">
                                         Thay ảnh đại diện
-                                        <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh đại diện">
+                                        <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp"
+                                            aria-label="Chọn ảnh đại diện">
                                     </label>
                                 </div>
                                 <p>API hiện hỗ trợ thay ảnh, chưa hỗ trợ gỡ ảnh khỏi tài khoản.</p>
@@ -1681,11 +3658,13 @@
                             </div>
                             <div class="form-field">
                                 <label for="profile-email">Email</label>
-                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120" required readonly>
+                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120"
+                                    required readonly>
                             </div>
                             <div class="form-field">
                                 <label for="profile-phone">Số điện thoại</label>
-                                <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="Ví dụ: 090 123 4567">
+                                <input id="profile-phone" name="phone" type="tel" autocomplete="tel" maxlength="20"
+                                    placeholder="Ví dụ: 090 123 4567">
                             </div>
                             <div class="form-field">
                                 <label for="profile-birthday">Ngày sinh</label>
@@ -1703,15 +3682,19 @@
                             </div>
                             <div class="form-field">
                                 <label for="profile-city">Tỉnh / Thành phố</label>
-                                <input id="profile-city" name="city" autocomplete="address-level2" maxlength="80" placeholder="Ví dụ: Hà Nội">
-                                <small class="form-note">Trường này hiện chỉ lưu trên trình duyệt, chưa đồng bộ với tài khoản.</small>
+                                <input id="profile-city" name="city" autocomplete="address-level2" maxlength="80"
+                                    placeholder="Ví dụ: Hà Nội">
+                                <small class="form-note">Trường này hiện chỉ lưu trên trình duyệt, chưa đồng bộ với tài
+                                    khoản.</small>
                             </div>
                             <div class="form-field full-width">
                                 <label for="profile-address">Địa chỉ</label>
-                                <input id="profile-address" name="address" autocomplete="street-address" maxlength="180" placeholder="Số nhà, đường, phường / xã">
+                                <input id="profile-address" name="address" autocomplete="street-address" maxlength="180"
+                                    placeholder="Số nhà, đường, phường / xã">
                             </div>
                             <div class="profile-footer">
-                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Đang tải hồ sơ từ tài khoản…</p>
+                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Đang tải hồ
+                                    sơ từ tài khoản…</p>
                                 <button class="primary-button" type="submit">Lưu thay đổi</button>
                             </div>
                         </form>
@@ -1719,53 +3702,28 @@
                 </section>
 
                 <!-- TAB 2: JOURNEYS -->
-                <section class="account-panel" id="journeys" role="tabpanel" aria-labelledby="tab-journeys" tabindex="0" data-panel="journeys" hidden>
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-eyebrow">Lịch trình cá nhân</span>
-                            <h1>Hành trình của tôi</h1>
-                            <p>Lưu giữ kế hoạch, điểm dừng và dấu ấn trên mỗi chuyến đi.</p>
+                <section class="account-panel" id="journeys" role="tabpanel" aria-labelledby="tab-journeys" tabindex="0"
+                    data-panel="journeys" hidden>
+                    <div id="journey-list-view">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-eyebrow">Lịch trình cá nhân</span>
+                                <h1>Hành trình của tôi</h1>
+                                <p>Lưu giữ kế hoạch, điểm dừng và dấu ấn trên mỗi chuyến đi.</p>
+                            </div>
                         </div>
-                    </div>
 
                     <div class="filter-row" role="group" aria-label="Lọc hành trình">
-                        <button class="filter-chip" type="button" data-journey-filter="all" aria-pressed="true">Tất cả (3)</button>
-                        <button class="filter-chip" type="button" data-journey-filter="planned" aria-pressed="false">Sắp diễn ra (1)</button>
-                        <button class="filter-chip" type="button" data-journey-filter="ongoing" aria-pressed="false">Đang trải nghiệm (1)</button>
-                        <button class="filter-chip" type="button" data-journey-filter="completed" aria-pressed="false">Đã hoàn thành (1)</button>
+                        <button class="filter-chip" type="button" data-journey-filter="all">Tất cả</button>
+                        <button class="filter-chip" type="button" data-journey-filter="planned">Sắp diễn ra</button>
+                        <button class="filter-chip" type="button" data-journey-filter="ongoing">Đang trải nghiệm</button>
+                        <button class="filter-chip" type="button" data-journey-filter="completed">Đã hoàn thành</button>
                     </div>
 
-                    <div class="journey-list" id="journey-list">
-                        <article class="journey-card" data-journey-status="planned">
-                            <div class="journey-card-header">
-                                <div class="journey-title-wrap">
-                                    <span class="journey-number">01</span>
-                                    <div>
-                                        <h3>Hành trình Bát Tràng</h3>
-                                        <p>HÀ NỘI · 2 NGÀY 1 ĐÊM</p>
-                                    </div>
-                                </div>
-                                <span class="status-badge">Sắp diễn ra</span>
-                            </div>
-                            <div class="journey-card-body">
-                                <div class="journey-facts">
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>16/11/2026 – 17/11/2026</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>2 người</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>850.000đ/người</span>
-                                </div>
-                                <div class="journey-route"><strong>Lộ trình:</strong> Chợ gốm → Làm gốm thủ công → Ăn trưa tại Bát Tràng → Bảo tàng Bát Tràng</div>
-                                <div class="stop-list">
-                                    <div class="stop-row"><span class="stop-index">01</span><div><strong>Khám phá chợ gốm Bát Tràng</strong><small>08:30 · Tìm hiểu lịch sử làng nghề</small></div><span class="stop-state">Đã lên lịch</span></div>
-                                    <div class="stop-row"><span class="stop-index">02</span><div><strong>Tự tay làm gốm thủ công</strong><small>10:00 · Gặp gỡ nghệ nhân địa phương</small></div><span class="stop-state">Đã lên lịch</span></div>
-                                    <div class="stop-row"><span class="stop-index">03</span><div><strong>Thưởng thức ẩm thực Bát Tràng</strong><small>12:00 · Bữa trưa món địa phương</small></div><span class="stop-state">Đã lên lịch</span></div>
-                                    <div class="stop-row"><span class="stop-index">04</span><div><strong>Tham quan Bảo tàng Bát Tràng</strong><small>14:00 · Khám phá câu chuyện gốm Việt</small></div><span class="stop-state">Đã lên lịch</span></div>
-                                </div>
-                                <div class="journey-card-footer">
-                                    <small>Cập nhật lần cuối: 12/10/2026</small>
-                                    <a class="quiet-button" href="product-detail.html?id=2">Xem trải nghiệm →</a>
-                                </div>
-                            </div>
-                        </article>
+                    <template>
+                        <div class="journey-list">
+                            <p>Đang tải hành trình…</p>
+                        </div>
 
                         <article class="journey-card" data-journey-status="ongoing">
                             <div class="journey-card-header">
@@ -1780,16 +3738,42 @@
                             </div>
                             <div class="journey-card-body">
                                 <div class="journey-facts">
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>12/10/2026 – 15/10/2026</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>4 người</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>3.200.000đ/người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>12/10/2026 – 15/10/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>4 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>3.200.000đ/người</span>
                                 </div>
-                                <div class="journey-route"><strong>Lộ trình:</strong> Ruộng bậc thang Lao Chải → Bản Tả Van → Homestay bản địa → Bản Cát Cát</div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Ruộng bậc thang Lao Chải → Bản Tả
+                                    Van → Homestay bản địa → Bản Cát Cát</div>
                                 <div class="stop-list">
-                                    <div class="stop-row"><span class="stop-index">01</span><div><strong>Ngắm ruộng bậc thang Lao Chải</strong><small>08:00 · Tìm hiểu văn hóa người H'Mông</small></div><span class="stop-state">Đã hoàn thành</span></div>
-                                    <div class="stop-row"><span class="stop-index">02</span><div><strong>Ghé thăm bản Tả Van</strong><small>11:00 · Gặp gỡ gia đình bản địa</small></div><span class="stop-state">Hôm nay</span></div>
-                                    <div class="stop-row"><span class="stop-index">03</span><div><strong>Trải nghiệm homestay bản địa</strong><small>15:00 · Nghỉ lại giữa thung lũng</small></div><span class="stop-state">Sắp tới</span></div>
-                                    <div class="stop-row"><span class="stop-index">04</span><div><strong>Khám phá bản Cát Cát</strong><small>09:00 · Tìm hiểu nghề thủ công truyền thống</small></div><span class="stop-state">Sắp tới</span></div>
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Ngắm ruộng bậc thang Lao Chải</strong><small>08:00 · Tìm hiểu văn
+                                                hóa người H'Mông</small></div><span class="stop-state">Đã hoàn
+                                            thành</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Ghé thăm bản Tả Van</strong><small>11:00 · Gặp gỡ gia đình bản
+                                                địa</small></div><span class="stop-state">Hôm nay</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Trải nghiệm homestay bản địa</strong><small>15:00 · Nghỉ lại giữa
+                                                thung lũng</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">04</span>
+                                        <div><strong>Khám phá bản Cát Cát</strong><small>09:00 · Tìm hiểu nghề thủ công
+                                                truyền thống</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
                                 </div>
                                 <div class="journey-card-footer">
                                     <small>Cập nhật lần cuối: 12/10/2026</small>
@@ -1811,15 +3795,37 @@
                             </div>
                             <div class="journey-card-body">
                                 <div class="journey-facts">
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>02/11/2026 – 04/11/2026</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>2 người</span>
-                                    <span class="fact-item"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12"/></svg>650.000đ/người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>02/11/2026 – 04/11/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>2 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>650.000đ/người</span>
                                 </div>
-                                <div class="journey-route"><strong>Lộ trình:</strong> Chợ Đông Ba → Lớp học nấu món Huế → Ẩm thực cung đình</div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Chợ Đông Ba → Lớp học nấu món Huế
+                                    → Ẩm thực cung đình</div>
                                 <div class="stop-list">
-                                    <div class="stop-row"><span class="stop-index">01</span><div><strong>Khám phá chợ Đông Ba</strong><small>08:00 · Chọn nguyên liệu cùng người địa phương</small></div><span class="stop-state">Đã xong</span></div>
-                                    <div class="stop-row"><span class="stop-index">02</span><div><strong>Lớp học nấu món Huế</strong><small>10:00 · Tự tay chế biến món ăn truyền thống</small></div><span class="stop-state">Đã xong</span></div>
-                                    <div class="stop-row"><span class="stop-index">03</span><div><strong>Thưởng thức ẩm thực cung đình</strong><small>13:00 · Khép lại hành trình vị giác</small></div><span class="stop-state">Đã xong</span></div>
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Khám phá chợ Đông Ba</strong><small>08:00 · Chọn nguyên liệu cùng
+                                                người địa phương</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Lớp học nấu món Huế</strong><small>10:00 · Tự tay chế biến món ăn
+                                                truyền thống</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Thưởng thức ẩm thực cung đình</strong><small>13:00 · Khép lại hành
+                                                trình vị giác</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
                                 </div>
                                 <div class="journey-card-footer">
                                     <small>Chuyến đi đã hoàn thành</small>
@@ -1827,13 +3833,28 @@
                                 </div>
                             </div>
                         </article>
+                    </template>
+                        <div>
+                            <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
+                                <option value="newest">Mới nhất</option>
+                                <option value="oldest">Cũ nhất</option>
+                                <option value="price-asc">Giá: Thấp → Cao</option>
+                                <option value="price-desc">Giá: Cao → Thấp</option>
+                            </select>
+                        </div>
+
+                        <div class="journey-list" id="journey-list"></div>
+                        <p class="empty-results" id="journey-empty" hidden>Chưa có hành trình phù hợp.</p>
+                        <nav class="pagination" id="journey-pagination" aria-label="Phân trang hành trình"></nav>
                     </div>
-                    <p class="empty-results" id="journey-empty" hidden>Chưa có hành trình ở trạng thái này.</p>
-                    <nav class="pagination" id="journey-pagination" aria-label="Phân trang hành trình"></nav>
+
+                    <div id="journey-detail-view" hidden></div>
                 </section>
 
+
                 <!-- TAB 3: EXPERIENCES -->
-                <section class="account-panel" id="experiences" role="tabpanel" aria-labelledby="tab-experiences" tabindex="0" data-panel="experiences" hidden>
+                <section class="account-panel" id="experiences" role="tabpanel" aria-labelledby="tab-experiences"
+                    tabindex="0" data-panel="experiences" hidden>
                     <div class="panel-heading">
                         <div>
                             <span class="panel-eyebrow">Đặt chỗ & Lưu trữ</span>
@@ -1843,19 +3864,43 @@
                     </div>
 
                     <div class="filter-row" role="group" aria-label="Lọc trải nghiệm">
-                        <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất cả</button>
-                        <button class="filter-chip" type="button" data-experience-filter="upcoming" aria-pressed="false">Sắp diễn ra</button>
-                        <button class="filter-chip" type="button" data-experience-filter="ongoing" aria-pressed="false">Đang trải nghiệm</button>
-                        <button class="filter-chip" type="button" data-experience-filter="completed" aria-pressed="false">Đã hoàn thành</button>
-                        <button class="filter-chip" type="button" data-experience-filter="cancelled" aria-pressed="false">Đã hủy</button>
+                        <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất
+                            cả</button>
+                        <button class="filter-chip" type="button" data-experience-filter="upcoming"
+                            aria-pressed="false">Sắp diễn ra</button>
+                        <button class="filter-chip" type="button" data-experience-filter="ongoing"
+                            aria-pressed="false">Đang trải nghiệm</button>
+                        <button class="filter-chip" type="button" data-experience-filter="completed"
+                            aria-pressed="false">Đã hoàn thành</button>
+                        <button class="filter-chip" type="button" data-experience-filter="cancelled"
+                            aria-pressed="false">Đã hủy</button>
                     </div>
 
                     <div class="experience-list" id="experience-list"></div>
-                    <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.</p>
+                    <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
+                    </p>
                 </section>
+<!-- TAB 4: FAVORITES (TRẢI NGHIỆM YÊU THÍCH) -->
+<section class="account-panel" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" tabindex="0" data-panel="favorites" hidden>
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">Danh sách đã lưu</span>
+            <h1>Trải nghiệm yêu thích</h1>
+            <p>Những trải nghiệm bạn đã lưu để khám phá sau này.</p>
+        </div>
+        <span class="form-note" id="favorites-count-label">3 trải nghiệm đã lưu</span>
+    </div>
 
-                <!-- TAB 4: VOUCHERS -->
-                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0" data-panel="vouchers" hidden>
+    <div class="favorites-list" id="favorites-list"></div>
+
+    <div class="empty-results" id="favorites-empty" hidden>
+        <p>Bạn chưa lưu trải nghiệm yêu thích nào.</p>
+        <a class="secondary-button" href="products.html">Khám phá trải nghiệm →</a>
+    </div>
+</section>
+                <!-- TAB 5: VOUCHERS -->
+                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0"
+                    data-panel="vouchers" hidden>
                     <div class="panel-heading">
                         <div>
                             <span class="panel-eyebrow">Ưu đãi thành viên</span>
@@ -1872,8 +3917,9 @@
                         <div class="voucher-summary-count">
                             <div class="voucher-summary-icon" aria-hidden="true">
                                 <svg viewBox="0 0 24 24">
-                                    <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/>
-                                    <path d="M9 6v12" stroke-dasharray="2 2"/>
+                                    <path
+                                        d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z" />
+                                    <path d="M9 6v12" stroke-dasharray="2 2" />
                                 </svg>
                             </div>
                             <div>
@@ -1887,13 +3933,15 @@
                         <button class="voucher-tab-btn" type="button" data-voucher-filter="all" aria-pressed="true">
                             Tất cả <span class="voucher-tab-count" data-voucher-count="all">0</span>
                         </button>
-                        <button class="voucher-tab-btn" type="button" data-voucher-filter="available" aria-pressed="false">
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="available"
+                            aria-pressed="false">
                             Chưa sử dụng <span class="voucher-tab-count" data-voucher-count="available">0</span>
                         </button>
                         <button class="voucher-tab-btn" type="button" data-voucher-filter="used" aria-pressed="false">
                             Đã sử dụng <span class="voucher-tab-count" data-voucher-count="used">0</span>
                         </button>
-                        <button class="voucher-tab-btn" type="button" data-voucher-filter="expired" aria-pressed="false">
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="expired"
+                            aria-pressed="false">
                             Hết hạn <span class="voucher-tab-count" data-voucher-count="expired">0</span>
                         </button>
                     </div>
@@ -1904,20 +3952,22 @@
                     <div class="voucher-notice">
                         <span class="voucher-notice-icon" aria-hidden="true">
                             <svg viewBox="0 0 24 24">
-                                <circle cx="12" cy="12" r="9"/>
-                                <path d="M12 11v5"/>
-                                <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/>
+                                <circle cx="12" cy="12" r="9" />
+                                <path d="M12 11v5" />
+                                <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none" />
                             </svg>
                         </span>
                         <div>
                             <strong>Lưu ý khi sử dụng voucher</strong>
-                            <span>Mỗi voucher có điều kiện và thời hạn sử dụng riêng. Vui lòng kiểm tra thông tin trước khi áp dụng cho đơn đặt dịch vụ.</span>
+                            <span>Mỗi voucher có điều kiện và thời hạn sử dụng riêng. Vui lòng kiểm tra thông tin trước
+                                khi áp dụng cho đơn đặt dịch vụ.</span>
                         </div>
                     </div>
                 </section>
 
                 <!-- TAB 5: SETTINGS -->
-                <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" data-panel="settings" hidden>
+                <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0"
+                    data-panel="settings" hidden>
                     <div class="panel-heading">
                         <div>
                             <span class="panel-eyebrow">Tùy chỉnh</span>
@@ -1937,9 +3987,11 @@
                             <div class="settings-row">
                                 <div class="setting-copy">
                                     <strong>Địa chỉ email</strong>
-                                    <small data-settings-email>nguyenvana@example.com · Dùng để nhận thông tin tài khoản.</small>
+                                    <small data-settings-email>nguyenvana@example.com · Dùng để nhận thông tin tài
+                                        khoản.</small>
                                 </div>
-                                <button class="secondary-button" type="button" data-open-tab="profile">Cập nhật hồ sơ</button>
+                                <button class="secondary-button" type="button" data-open-tab="profile">Cập nhật hồ
+                                    sơ</button>
                             </div>
                             <div class="settings-row">
                                 <div class="setting-copy">
@@ -1964,7 +4016,8 @@
                             <div class="card-heading">
                                 <div>
                                     <h3 id="linked-accounts-title">Tài khoản liên kết</h3>
-                                    <p>Trạng thái mô phỏng; hiện chưa thực hiện xác thực OAuth với Google hoặc Facebook.</p>
+                                    <p>Trạng thái mô phỏng; hiện chưa thực hiện xác thực OAuth với Google hoặc Facebook.
+                                    </p>
                                 </div>
                             </div>
                             <div class="settings-row">
@@ -1972,14 +4025,16 @@
                                     <strong>Google</strong>
                                     <small data-linked-status="google">Đang tải trạng thái…</small>
                                 </div>
-                                <button class="secondary-button" type="button" data-linked-toggle="google" disabled>Mô phỏng liên kết</button>
+                                <button class="secondary-button" type="button" data-linked-toggle="google" disabled>Mô
+                                    phỏng liên kết</button>
                             </div>
                             <div class="settings-row">
                                 <div class="setting-copy">
                                     <strong>Facebook</strong>
                                     <small data-linked-status="facebook">Đang tải trạng thái…</small>
                                 </div>
-                                <button class="secondary-button" type="button" data-linked-toggle="facebook" disabled>Mô phỏng liên kết</button>
+                                <button class="secondary-button" type="button" data-linked-toggle="facebook" disabled>Mô
+                                    phỏng liên kết</button>
                             </div>
                         </section>
 
@@ -2107,7 +4162,8 @@
                                     <strong>Xóa tài khoản</strong>
                                     <small>Yêu cầu xóa tài khoản và toàn bộ dữ liệu liên quan.</small>
                                 </div>
-                                <button class="quiet-button danger-button" type="button" data-delete-account>Yêu cầu xóa</button>
+                                <button class="quiet-button danger-button" type="button" data-delete-account>Yêu cầu
+                                    xóa</button>
                             </div>
                         </section>
 
@@ -2116,6 +4172,42 @@
                             <button class="primary-button" type="submit">Lưu cài đặt →</button>
                         </div>
                     </form>
+                    <section class="settings-card" data-password-panel hidden aria-labelledby="password-panel-title">
+                        <div class="card-heading">
+                            <div>
+                                <h3 id="password-panel-title">Đổi mật khẩu</h3>
+                                <p>Nhập mật khẩu hiện tại và chọn mật khẩu mới cho tài khoản.</p>
+                            </div>
+                        </div>
+
+                        <form data-password-form>
+                            <div class="password-field">
+                                <label for="current-password">Mật khẩu hiện tại</label>
+                                <input id="current-password" name="current_password"
+                                       type="password" autocomplete="current-password" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="new-password">Mật khẩu mới</label>
+                                <input id="new-password" name="new_password"
+                                       type="password" autocomplete="new-password"
+                                       minlength="8" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="confirm-password">Nhập lại mật khẩu mới</label>
+                                <input id="confirm-password" name="confirm_password"
+                                       type="password" autocomplete="new-password" required>
+                            </div>
+
+                            <p class="password-message" data-password-message role="status" aria-live="polite"></p>
+
+                            <div class="password-actions">
+                                <button class="primary-button" type="submit">Cập nhật mật khẩu</button>
+                                <button class="quiet-button" type="button" data-password-cancel>Hủy</button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
             </div>
         </div>
@@ -2134,7 +4226,8 @@
             <div class="footer-grid">
                 <div class="footer-brand">
                     <a class="brand" href="index.html"><img src="images/logo-icon.jpg" alt=""><span>Nét Việt</span></a>
-                    <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+                    <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để
+                        khám phá.</p>
                 </div>
                 <div class="footer-column">
                     <h2>NÉT VIỆT</h2>
@@ -2162,7 +4255,8 @@
     </footer>
 
     <!-- Custom Accessible Modal -->
-    <div class="nv-modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="nv-modal-backdrop" id="confirm-modal" hidden role="dialog" aria-modal="true"
+        aria-labelledby="modal-title">
         <div class="nv-modal">
             <h3 id="modal-title">Xác nhận thao tác</h3>
             <p id="modal-description"></p>
@@ -2178,6 +4272,7 @@
     <script src="js/products.js" defer></script>
     <script src="js/profile.js" defer></script>
 
-  <script src="js/layout.js"></script>
+    <script src="js/layout.js"></script>
 </body>
+
 </html>
