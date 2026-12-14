@@ -47,12 +47,8 @@
         .account-page {
             min-width: 320px;
             margin: 0;
-            background: var(--nv-bg);
+            background: var(--nv-green-soft);
             color: var(--nv-ink);
-            font-family: var(--nv-font-body);
-            font-size: 14px;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
         }
 
         .account-page *,
@@ -248,6 +244,7 @@
         }
 
         /* Sidebar */
+      /* Sidebar */
         .account-sidebar {
             position: sticky;
             top: 96px;
@@ -974,7 +971,57 @@
             gap: 8px;
             margin-top: 14px;
         }
-
+.tab-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--nv-surface-alt);
+    color: var(--nv-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.account-tab[aria-selected="true"] .tab-badge {
+    background: var(--nv-green);
+    color: #fff;
+}
+.favorites-list {
+    display: grid;
+    gap: 14px;
+}
+#favorites .experience-desc {
+    margin: 6px 0 0;
+    color: var(--nv-muted);
+    font-size: 13px;
+}
+#favorites .favorite-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nv-danger);
+    cursor: pointer;
+}
+#favorites .favorite-toggle-btn:hover {
+    background: var(--nv-danger-soft);
+}
+#favorites .favorite-toggle-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+#favorites .primary-button {
+    background: var(--nv-green) !important;
+    color: #ffffff !important;
+    border-color: var(--nv-green) !important;
+}
+#favorites .primary-button:hover {
+    background: var(--nv-green-hover) !important;
+}
         .empty-results {
             padding: 40px 20px;
             border: 1px dashed var(--nv-line-strong);
@@ -1504,56 +1551,7 @@
             color: var(--nv-ink);
             font-size: 13.5px;
         }
-        [data-password-form] {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px 20px;
-            max-width: 720px;
-            margin-top: 18px;
-        }
-        .password-field {
-            display: grid;
-            gap: 7px;
-            min-width: 0;
-        }
-        .password-field label {
-            color: var(--nv-ink);
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .password-field input {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
-        }
-        .password-field input:focus {
-            border-color: var(--nv-green);
-            outline: 0;
-            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
-        }
-        .password-message {
-            grid-column: 1 / -1;
-            margin: 0;
-            color: var(--nv-muted);
-            font-size: 13px;
-            overflow-wrap: anywhere;
-        }
-        .password-message:empty { display: none; }
-        .password-actions {
-            grid-column: 1 / -1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .password-actions button:disabled {
-            cursor: wait;
-            opacity: 0.65;
-        }
+
         .danger-card {
             border-color: #f0d0cb;
             background: #fffdfb;
@@ -1867,23 +1865,17 @@
             }
         }
 
-       @media (max-width: 540px) {
-    .profile-form {
-        grid-template-columns: 1fr;
-    }
+        @media (max-width: 540px) {
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
 
-    [data-password-form] {
-        grid-template-columns: 1fr;
-    }
+            .profile-footer,
+            .settings-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
 
-    .profile-footer,
-    .settings-footer {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    /* Giữ các quy tắc responsive khác đang có ở đây */
-}
             .experience-card {
                 grid-template-columns: 1fr;
             }
@@ -3456,6 +3448,23 @@
                 flex-direction: column;
                 align-items: flex-start;
             }
+
+            .experience-card {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-photo {
+                height: 180px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
 
         /* Fix màu chữ trắng cho thẻ <a> dùng class .primary-button */
@@ -3570,6 +3579,11 @@
                         </svg>
                         <span>Trải nghiệm của tôi</span>
                     </button>
+                    <button class="account-tab" id="tab-favorites" type="button" role="tab" aria-selected="false" aria-controls="favorites" tabindex="-1" data-tab="favorites">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>Trải nghiệm yêu thích</span>
+    <span class="tab-badge" id="favorites-tab-count">3</span>
+</button>
                     <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false"
                         aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3699,28 +3713,128 @@
                             </div>
                         </div>
 
-                        <div class="filter-row" role="group" aria-label="Lọc hành trình">
-                            <button class="filter-chip" type="button" data-journey-filter="all" aria-pressed="true">Tất
-                                cả (3)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="planned"
-                                aria-pressed="false">Sắp diễn ra (1)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="ongoing"
-                                aria-pressed="false">Đang trải nghiệm (0)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="completed"
-                                aria-pressed="false">Đã hoàn thành (1)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="cancelled"
-                                aria-pressed="false">Đã hủy (1)</button>
+                    <div class="filter-row" role="group" aria-label="Lọc hành trình">
+                        <button class="filter-chip" type="button" data-journey-filter="all">Tất cả</button>
+                        <button class="filter-chip" type="button" data-journey-filter="planned">Sắp diễn ra</button>
+                        <button class="filter-chip" type="button" data-journey-filter="ongoing">Đang trải nghiệm</button>
+                        <button class="filter-chip" type="button" data-journey-filter="completed">Đã hoàn thành</button>
+                    </div>
+
+                    <template>
+                        <div class="journey-list">
+                            <p>Đang tải hành trình…</p>
                         </div>
 
-                        <div class="journey-toolbar">
-                            <div class="journey-search-wrap">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="7" />
-                                    <path d="m20 20-3.8-3.8" />
-                                </svg>
-                                <input type="search" class="journey-search-input" id="journey-search"
-                                    placeholder="Tìm kiếm hành trình..." aria-label="Tìm kiếm hành trình">
+                        <article class="journey-card" data-journey-status="ongoing">
+                            <div class="journey-card-header">
+                                <div class="journey-title-wrap">
+                                    <span class="journey-number">02</span>
+                                    <div>
+                                        <h3>Khám phá Sa Pa</h3>
+                                        <p>LÀO CAI · 3 NGÀY 2 ĐÊM</p>
+                                    </div>
+                                </div>
+                                <span class="status-badge ongoing">Đang trải nghiệm</span>
                             </div>
+                            <div class="journey-card-body">
+                                <div class="journey-facts">
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>12/10/2026 – 15/10/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>4 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>3.200.000đ/người</span>
+                                </div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Ruộng bậc thang Lao Chải → Bản Tả
+                                    Van → Homestay bản địa → Bản Cát Cát</div>
+                                <div class="stop-list">
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Ngắm ruộng bậc thang Lao Chải</strong><small>08:00 · Tìm hiểu văn
+                                                hóa người H'Mông</small></div><span class="stop-state">Đã hoàn
+                                            thành</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Ghé thăm bản Tả Van</strong><small>11:00 · Gặp gỡ gia đình bản
+                                                địa</small></div><span class="stop-state">Hôm nay</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Trải nghiệm homestay bản địa</strong><small>15:00 · Nghỉ lại giữa
+                                                thung lũng</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">04</span>
+                                        <div><strong>Khám phá bản Cát Cát</strong><small>09:00 · Tìm hiểu nghề thủ công
+                                                truyền thống</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
+                                </div>
+                                <div class="journey-card-footer">
+                                    <small>Cập nhật lần cuối: 12/10/2026</small>
+                                    <a class="quiet-button" href="products.html">Khám phá thêm →</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="journey-card" data-journey-status="completed">
+                            <div class="journey-card-header">
+                                <div class="journey-title-wrap">
+                                    <span class="journey-number">03</span>
+                                    <div>
+                                        <h3>Khám phá ẩm thực Huế</h3>
+                                        <p>THỪA THIÊN HUẾ · 1 NGÀY</p>
+                                    </div>
+                                </div>
+                                <span class="status-badge completed">Đã hoàn thành</span>
+                            </div>
+                            <div class="journey-card-body">
+                                <div class="journey-facts">
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>02/11/2026 – 04/11/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>2 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>650.000đ/người</span>
+                                </div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Chợ Đông Ba → Lớp học nấu món Huế
+                                    → Ẩm thực cung đình</div>
+                                <div class="stop-list">
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Khám phá chợ Đông Ba</strong><small>08:00 · Chọn nguyên liệu cùng
+                                                người địa phương</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Lớp học nấu món Huế</strong><small>10:00 · Tự tay chế biến món ăn
+                                                truyền thống</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Thưởng thức ẩm thực cung đình</strong><small>13:00 · Khép lại hành
+                                                trình vị giác</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                </div>
+                                <div class="journey-card-footer">
+                                    <small>Chuyến đi đã hoàn thành</small>
+                                    <a class="quiet-button" href="product-detail.html?id=5">Xem trải nghiệm →</a>
+                                </div>
+                            </div>
+                        </article>
+                    </template>
+                        <div>
                             <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
                                 <option value="newest">Mới nhất</option>
                                 <option value="oldest">Cũ nhất</option>
@@ -3766,8 +3880,25 @@
                     <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
                     </p>
                 </section>
+<!-- TAB 4: FAVORITES (TRẢI NGHIỆM YÊU THÍCH) -->
+<section class="account-panel" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" tabindex="0" data-panel="favorites" hidden>
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">Danh sách đã lưu</span>
+            <h1>Trải nghiệm yêu thích</h1>
+            <p>Những trải nghiệm bạn đã lưu để khám phá sau này.</p>
+        </div>
+        <span class="form-note" id="favorites-count-label">3 trải nghiệm đã lưu</span>
+    </div>
 
-                <!-- TAB 4: VOUCHERS -->
+    <div class="favorites-list" id="favorites-list"></div>
+
+    <div class="empty-results" id="favorites-empty" hidden>
+        <p>Bạn chưa lưu trải nghiệm yêu thích nào.</p>
+        <a class="secondary-button" href="products.html">Khám phá trải nghiệm →</a>
+    </div>
+</section>
+                <!-- TAB 5: VOUCHERS -->
                 <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0"
                     data-panel="vouchers" hidden>
                     <div class="panel-heading">

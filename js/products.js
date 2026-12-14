@@ -834,14 +834,26 @@ function renderProducts(productList, showNextPage = false) {
     container.innerHTML = '';
   }
 
+  const favIds = new Set(getFavoriteExperienceIds());
+
   const renderCards = items => items.map(item => {
     const displayName = item.displayName || item.name;
+    const isFav = favIds.has(Number(item.id));
     return `
     <article class="product-card" data-id="${item.id}" data-category="${item.category}">
-      <a href="product-detail.html?id=${item.id}" class="product-visual" aria-label="Xem chi tiết ${item.name}" style="position: relative; display: block; overflow: hidden;">
-        <img src="${item.image}" alt="${item.name}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+      <div class="product-visual" style="position: relative; overflow: hidden;">
+        <a href="product-detail.html?id=${item.id}" aria-label="Xem chi tiết ${item.name}" style="display: block;">
+          <img src="${item.image}" alt="${item.name}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+        </a>
         <span class="product-badge" style="position: absolute; top: 12px; left: 12px; z-index: 2;">${item.categoryName ? item.categoryName.toUpperCase() : 'TRẢI NGHIỆM'}</span>
-      </a>
+        <button
+          type="button"
+          class="favorite-button ${isFav ? 'is-active' : ''}"
+          data-fav-toggle="${item.id}"
+          aria-label="${isFav ? 'Bỏ lưu' : 'Lưu'} ${displayName}"
+          aria-pressed="${isFav ? 'true' : 'false'}"
+        >${isFav ? '♥' : '♡'}</button>
+      </div>
       <div class="product-info" style="padding: 16px; display: flex; flex-direction: column; flex-grow: 1;">
         <small style="color: #666; font-size: 0.8rem; margin-bottom: 6px;">📍 ${item.location} • <span style="white-space: nowrap;">⏱️ ${item.duration}</span></small>
         <h3 style="margin: 0 0 8px 0; font-size: 1.1rem; line-height: 1.4;">
@@ -882,6 +894,7 @@ function renderProducts(productList, showNextPage = false) {
   }
 
   updateResultSummary(renderedIds.size, currentProductList.length);
+  syncFavoriteButtonsUI();
 }
 // ==============================================================
 
@@ -1061,5 +1074,79 @@ document.addEventListener('DOMContentLoaded', () => {
     loadMoreButton.addEventListener('click', () => {
       renderProducts(currentProductList, true);
     });
+  }
+});
+const FAVORITES_STORAGE_KEY = 'netviet_favorite_experiences';
+
+function readFavoriteExperiences() {
+  try {
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFavoriteExperiences(items) {
+  localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(items));
+}
+
+function getFavoriteExperienceIds() {
+  return readFavoriteExperiences().map(item => Number(item.id));
+}
+
+function syncFavoriteButtonsUI() {
+  const favIds = new Set(getFavoriteExperienceIds());
+  document.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+    const id = Number(btn.dataset.favToggle);
+    const active = favIds.has(id);
+    const product = typeof getProductById === 'function' ? getProductById(id) : null;
+    const title = (product && (product.displayName || product.name)) || `Trải nghiệm #${id}`;
+
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-label', `${active ? 'Bỏ lưu' : 'Lưu'} ${title}`);
+    btn.title = active ? 'Bỏ lưu khỏi yêu thích' : 'Lưu vào trải nghiệm yêu thích';
+    btn.textContent = active ? '♥' : '♡';
+  });
+}
+
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-fav-toggle]');
+  if (!btn) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const id = Number(btn.dataset.favToggle);
+  if (!id) return;
+
+  const currentList = readFavoriteExperiences();
+  const exists = currentList.some(item => Number(item.id) === id);
+
+  const nextList = exists
+    ? currentList.filter(item => Number(item.id) !== id)
+    : (() => {
+        const item = typeof getProductById === 'function' ? getProductById(id) : null;
+        if (!item) return currentList;
+        return [{
+          id: Number(item.id),
+          title: item.displayName || item.name,
+          location: item.location || '',
+          duration: item.duration || '',
+          price: Number(item.price) || 0,
+          desc: item.description || '',
+          image: item.image || ''
+        }, ...currentList];
+      })();
+
+  writeFavoriteExperiences(nextList);
+  syncFavoriteButtonsUI();
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === FAVORITES_STORAGE_KEY) {
+    syncFavoriteButtonsUI();
   }
 });

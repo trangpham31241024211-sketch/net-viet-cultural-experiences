@@ -161,6 +161,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } catch (e) { }
   let currentDays = 30;
+  let renderExperienceManager;
   function renderKPIs(data) {
     const kpis = [
       { icon: 'fa-sack-dollar', cls: 'green', label: 'Doanh thu đã thu', val: data.revenue, sub: data.revenueGrowth, up: true },
@@ -636,11 +637,14 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
     if (sectionKey === 'experiences') renderExperienceManager();
     if (sectionKey === 'schedules') loadAdminSchedules();
     if (sectionKey === 'bookings') renderBookingsManager();
-    if (sectionKey === 'payments') renderPaymentsManager();
+    if (sectionKey === 'payments') {
+      renderPaymentsManager();
+      if (!adminPaymentLoading) loadAdminPaymentTransactions();
+    }
     if (sectionKey === 'contents') contents.loadAdminContents();
     voucherNavigation(sectionKey);
     if (sectionKey === 'reviews') renderReviewsManager();
-if (sectionKey === 'quizzes') renderQuizzesManager();
+if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     document.getElementById('ad-sidebar').classList.remove('open');
   }
   navItems.forEach(btn => {
@@ -671,169 +675,219 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     }
   });
   /* ===== QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH & CHI TIẾT) ===== */
-  const EXP_ADMIN_KEY = 'netviet_admin_experiences_v1';
-  const DEFAULT_ADMIN_EXPERIENCES = [
-    { id: 1, code: 'TN001', name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', region: 'Miền Bắc', location: 'Bắc Ninh', duration: '2 giờ', price: 350000, rating: 4.9, reviews: 86, status: 'active', image: 'images/tranhdongho-1.jpg', shortDesc: 'Tìm hiểu nghệ thuật tranh dân gian Đông Hồ và tự tay in tranh khắc gỗ.', longDesc: 'Khám phá làng tranh Đông Hồ bên bờ sông Đuống, nghe nghệ nhân kể chuyện và tự tay in một bức tranh mang về.', scheduleDays: 'Hằng ngày', maxCap: 20, startTime: '08:30', endTime: '10:30', audience: 'Mọi lứa tuổi', createdAt: '10/10/2026', updatedAt: '28/11/2026', bookings: 92 },
-    { id: 2, code: 'TN002', name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', region: 'Miền Bắc', location: 'Gia Lâm, Hà Nội', duration: '2,5 giờ', price: 250000, rating: 4.8, reviews: 120, status: 'active', image: 'images/pottery-main.jpg', shortDesc: 'Trải nghiệm làm gốm tại làng nghề Bát Tràng. Tự tay nhào nặn đất sét, tạo hình trên bàn xoay.', longDesc: 'Làng gốm Bát Tràng là một làng nghề truyền thống nổi tiếng tại Hà Nội.\nTại xưởng gốm, nghệ nhân hướng dẫn chuẩn bị đất, tạo hình bàn xoay và trang trí sản phẩm của riêng bạn.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '08:00', endTime: '17:00', audience: 'Mọi lứa tuổi', createdAt: '10/10/2026', updatedAt: '28/11/2026', bookings: 186 },
-    { id: 3, code: 'TN003', name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', region: 'Miền Trung', location: 'Huế', duration: '1,5 giờ', price: 180000, rating: 4.9, reviews: 64, status: 'active', image: 'images/thuyxuanhue-1.jpg', shortDesc: 'Tìm hiểu quy trình se hương truyền thống và chụp ảnh giữa không gian sắc màu.', longDesc: 'Khám phá làng hương Thủy Xuân xứ Huế với những bó hương rực rỡ sắc màu.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '08:30', endTime: '16:30', audience: 'Mọi lứa tuổi', createdAt: '12/10/2026', updatedAt: '25/11/2026', bookings: 74 },
-    { id: 4, code: 'TN004', name: 'Ngắm bình minh trên vịnh Hạ Long', category: 'Thiên nhiên', region: 'Miền Bắc', location: 'Quảng Ninh', duration: '4 giờ', price: 650000, rating: 5.0, reviews: 145, status: 'active', image: 'images/lanha-1.jpg', shortDesc: 'Chiêm ngưỡng ánh bình minh trên mặt biển và các dãy núi đá vôi hùng vĩ.', longDesc: 'Du ngoạn giữa vịnh di sản vào sáng sớm và trải nghiệm chèo kayak.', scheduleDays: 'Hằng ngày', maxCap: 25, startTime: '05:30', endTime: '09:30', audience: 'Người lớn, gia đình', createdAt: '15/10/2026', updatedAt: '27/11/2026', bookings: 112 },
-    { id: 5, code: 'TN005', name: 'Vào bếp cùng người Huế', category: 'Ẩm thực', region: 'Miền Trung', location: 'Huế', duration: '3 giờ', price: 420000, rating: 4.9, reviews: 58, status: 'pending', image: 'images/nauanhue-4.jpg', shortDesc: 'Đi chợ địa phương và chế biến các món ăn truyền thống cố đô.', longDesc: 'Cùng đầu bếp bản địa chọn nguyên liệu và nấu thực đơn đặc sản Huế.', scheduleDays: 'Hằng ngày', maxCap: 12, startTime: '09:00', endTime: '12:00', audience: 'Từ 8 tuổi trở lên', createdAt: '18/10/2026', updatedAt: '29/11/2026', bookings: 48 },
-    { id: 6, code: 'TN006', name: 'Bình minh trên chợ nổi Cái Răng', category: 'Văn hóa', region: 'Miền Nam', location: 'Cần Thơ', duration: '3 giờ', price: 390000, rating: 4.8, reviews: 95, status: 'active', image: 'images/chonoi-3.jpg', shortDesc: 'Trải nghiệm không khí mua bán sông nước buổi sáng tại miền Tây.', longDesc: 'Thưởng thức bữa sáng trên ghe và tham quan lò hủ tiếu truyền thống.', scheduleDays: 'Hằng ngày', maxCap: 18, startTime: '05:30', endTime: '08:30', audience: 'Mọi lứa tuổi', createdAt: '20/10/2026', updatedAt: '29/11/2026', bookings: 89 },
-    { id: 7, code: 'TN007', name: 'Đêm phố cổ Hội An và đèn hoa đăng', category: 'Văn hóa', region: 'Miền Trung', location: 'Hội An', duration: '2 giờ', price: 320000, rating: 4.9, reviews: 110, status: 'hidden', image: 'images/amthuchoian-1.png', shortDesc: 'Dạo bước phố cổ lên đèn và thả hoa đăng trên sông Hoài.', longDesc: 'Khám phá kiến trúc cổ và trải nghiệm thuyền hoa đăng buổi tối.', scheduleDays: 'Hằng ngày', maxCap: 15, startTime: '18:00', endTime: '20:00', audience: 'Mọi lứa tuổi', createdAt: '22/10/2026', updatedAt: '30/11/2026', bookings: 65 },
-    { id: 8, code: 'TN008', name: 'Len lỏi rừng tràm Trà Sư xanh mát', category: 'Thiên nhiên', region: 'Miền Nam', location: 'An Giang', duration: '3 giờ', price: 480000, rating: 4.8, reviews: 77, status: 'active', image: 'images/about-heritage.jpg', shortDesc: 'Khám phá hệ sinh thái rừng tràm Trà Sư bằng xuồng chèo tay.', longDesc: 'Đi thuyền xuyên rừng tràm phủ bèo xanh và tìm hiểu hệ sinh thái miền Tây.', scheduleDays: 'Hằng ngày', maxCap: 16, startTime: '08:00', endTime: '11:00', audience: 'Mọi lứa tuổi', createdAt: '24/10/2026', updatedAt: '01/12/2026', bookings: 54 }
-  ];
+  /* ===== QUẢN LÝ TRẢI NGHIỆM: API ADMIN ===== */
   let adminExps = [];
-  try {
-    const saved = JSON.parse(localStorage.getItem(EXP_ADMIN_KEY) || 'null');
-    adminExps = Array.isArray(saved) && saved.length ? saved : JSON.parse(JSON.stringify(DEFAULT_ADMIN_EXPERIENCES));
-  } catch (e) {
-    adminExps = JSON.parse(JSON.stringify(DEFAULT_ADMIN_EXPERIENCES));
-  }
   let expPage = 1;
   const EXP_PER_PAGE = 5;
   let editingExpId = null;
   let tempDetailImage = '';
-  function saveAdminExps() {
-    localStorage.setItem(EXP_ADMIN_KEY, JSON.stringify(adminExps));
+  let persistedExperienceImage = '';
+  let expTotalPages = 1;
+  let expPagination = { page: 1, limit: 5, total_items: 0 };
+  let expCategories = [];
+  let expLocations = [];
+  let expPriceDraft = [];
+  let expSearchTimer;
+
+  function expEscape(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+  }
+  function handleExperienceApiError(error) {
+    if (error?.status === 401) {
+      localStorage.removeItem('netviet_token');
+      localStorage.removeItem('netviet_user');
+      alert('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
+      window.location.href = 'account.html?mode=admin';
+      return true;
+    }
+    return false;
+  }
+  function showExperienceNotice(message, isError = false) {
+    const notice = document.getElementById('exp-notice');
+    if (!notice) return;
+    notice.hidden = !message;
+    notice.textContent = message || '';
+    notice.style.color = isError ? '#a52d24' : 'var(--ad-green)';
   }
   function statusBadgeHtml(status) {
     if (status === 'active') return '<span class="ad-pill ok">Đang hiển thị</span>';
-    if (status === 'pending') return '<span class="ad-pill warn">Chờ duyệt</span>';
-    return '<span class="ad-pill" style="background:#eef1ee; color:#5e6c64;">Đã ẩn</span>';
+    if (status === 'draft') return '<span class="ad-pill warn">Bản nháp</span>';
+    return '<span class="ad-pill" style="background:#eef1ee;color:#5e6c64;">Đã ẩn</span>';
   }
-  function renderExperienceManager() {
-    const kw = (document.getElementById('exp-search')?.value || '').trim().toLowerCase();
-    const cat = document.getElementById('exp-cat-filter')?.value || 'all';
-    const reg = document.getElementById('exp-region-filter')?.value || 'all';
-    const st = document.getElementById('exp-status-filter')?.value || 'all';
-    // 4 KPI
-    const activeCnt = adminExps.filter(e => e.status === 'active').length;
-    const pendingCnt = adminExps.filter(e => e.status === 'pending').length;
-    const hiddenCnt = adminExps.filter(e => e.status === 'hidden').length;
-    const activePct = adminExps.length ? Math.round((activeCnt / adminExps.length) * 100) : 0;
-    document.getElementById('exp-kpi-grid').innerHTML = [
-      { label: 'Tổng trải nghiệm', val: String(adminExps.length).padStart(2, '0'), sub: 'Trên toàn hệ thống', cls: '' },
-      { label: 'Đang hiển thị', val: String(activeCnt).padStart(2, '0'), sub: `${activePct}% tổng trải nghiệm`, cls: 'up' },
-      { label: 'Chờ duyệt', val: String(pendingCnt).padStart(2, '0'), sub: 'Cần kiểm tra nội dung', cls: '' },
-      { label: 'Đã ẩn', val: String(hiddenCnt).padStart(2, '0'), sub: 'Chưa hiển thị công khai', cls: '' }
-    ].map(k => `
-     <article class="ad-card">
-       <div class="ad-kpi-label">${k.label}</div>
-       <div class="ad-kpi-value">${k.val}</div>
-       <div class="ad-kpi-sub ${k.cls}">${k.sub}</div>
-     </article>
-   `).join('');
-    const filtered = adminExps.filter(e => {
-      const matchKw = !kw || e.name.toLowerCase().includes(kw) || e.location.toLowerCase().includes(kw) || e.code.toLowerCase().includes(kw);
-      const matchCat = cat === 'all' || e.category === cat;
-      const matchReg = reg === 'all' || e.region === reg;
-      const matchSt = st === 'all' || e.status === st;
-      return matchKw && matchCat && matchReg && matchSt;
-    });
-    document.getElementById('exp-total-badge').textContent = `${filtered.length} trải nghiệm`;
-    const totalPages = Math.max(1, Math.ceil(filtered.length / EXP_PER_PAGE));
-    if (expPage > totalPages) expPage = totalPages;
-    const start = (expPage - 1) * EXP_PER_PAGE;
-    const rows = filtered.slice(start, start + EXP_PER_PAGE);
-    document.getElementById('exp-table-body').innerHTML = rows.length
-      ? rows.map(e => `
-       <tr class="${e.id === editingExpId ? 'is-highlighted' : ''}">
-         <td style="font-weight:700; color:var(--ad-muted);">${e.code}</td>
-         <td>
-           <div class="ad-top-exp">
-             <img src="${e.image || 'images/pottery-main.jpg'}" alt="${e.name}">
-             <div>
-               <strong style="display:block;">${e.name}</strong>
-               <small style="color:var(--ad-muted);">${e.category} · ${e.region}</small>
-             </div>
-           </div>
-         </td>
-         <td>${e.category}</td>
-         <td>${e.location}</td>
-         <td>${e.duration}</td>
-         <td style="font-weight:700;">${Number(e.price).toLocaleString('vi-VN')}đ</td>
-         <td><strong>${e.rating}/5</strong><br><small style="color:var(--ad-muted);">${e.reviews} đánh giá</small></td>
-         <td>${statusBadgeHtml(e.status)}</td>
-         <td><button type="button" class="ad-page-btn" data-open-exp="${e.id}">Chi tiết</button></td>
-       </tr>
-     `).join('')
-      : '<tr><td colspan="9" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy trải nghiệm nào phù hợp.</td></tr>';
-    document.getElementById('exp-page-info').textContent = filtered.length
-      ? `Hiển thị ${start + 1}–${Math.min(start + EXP_PER_PAGE, filtered.length)} trên tổng số ${filtered.length} trải nghiệm`
-      : 'Hiển thị 0 trải nghiệm';
-    let pgHtml = `<button type="button" class="ad-page-btn" ${expPage <= 1 ? 'disabled' : ''} data-exp-page="${expPage - 1}">Trước</button>`;
-    for (let p = 1; p <= totalPages; p++) {
-      pgHtml += `<button type="button" class="ad-page-btn ${p === expPage ? 'active' : ''}" data-exp-page="${p}">${p}</button>`;
+  function mapAdminExperience(row) {
+    return {
+      id: Number(row.experience_id), code: row.experience_code || '', name: row.experience_name || '',
+      category: row.category_name || '', categoryId: Number(row.category_id), region: row.region_name || '',
+      location: [row.location_name, row.province].filter(Boolean).join(', '), locationId: Number(row.location_id),
+      duration: row.duration_text || '', price: Number(row.price || 0), rating: Number(row.rating_avg || 0),
+      reviews: Number(row.review_count || 0), status: row.status || 'draft', image: row.main_image || 'images/pottery-main.jpg',
+      shortDesc: row.description || '', longDesc: row.detail || '', scheduleDays: row.operating_days || '',
+      maxCap: row.capacity_note || '', startTime: (row.start_time || '').slice(0, 5), endTime: (row.end_time || '').slice(0, 5),
+      audience: row.target_audience || '', createdAt: row.created_at || '', updatedAt: row.updated_at || '',
+      bookings: Number(row.performance?.total_bookings || 0), prices: Array.isArray(row.prices) ? row.prices : []
+    };
+  }
+  function renderOptions(select, items, valueKey, labelFn, placeholder) {
+    if (!select) return;
+    const current = select.value;
+    select.innerHTML = `<option value="all">${expEscape(placeholder)}</option>` + items.map(item =>
+      `<option value="${expEscape(item[valueKey])}">${expEscape(labelFn(item))}</option>`
+    ).join('');
+    if ([...select.options].some(option => option.value === current)) select.value = current;
+  }
+  async function loadExperienceOptions() {
+    const result = await apiRequest('/admin/experiences/meta/options');
+    expCategories = result.data?.categories || [];
+    expLocations = result.data?.locations || [];
+    renderOptions(document.getElementById('exp-cat-filter'), expCategories, 'category_name', item => item.category_name, 'Tất cả danh mục');
+    renderOptions(document.getElementById('exp-region-filter'), [...new Map(expLocations.map(item => [item.region_name, { region_name: item.region_name }])).values()], 'region_name', item => item.region_name, 'Tất cả vùng miền');
+    const category = document.getElementById('detail-category');
+    if (category) {
+      const selected = category.value;
+      category.innerHTML = expCategories.map(item => `<option value="${Number(item.category_id)}">${expEscape(item.category_name)}</option>`).join('');
+      if ([...category.options].some(option => option.value === selected)) category.value = selected;
     }
-    pgHtml += `<button type="button" class="ad-page-btn" ${expPage >= totalPages ? 'disabled' : ''} data-exp-page="${expPage + 1}">Sau</button>`;
-    document.getElementById('exp-pagination').innerHTML = pgHtml;
-    document.querySelectorAll('[data-open-exp]').forEach(btn => {
-      btn.addEventListener('click', () => openExperienceDetail(Number(btn.dataset.openExp)));
+    const region = document.getElementById('detail-region');
+    if (region) {
+      const regions = [...new Set(expLocations.map(item => item.region_name).filter(Boolean))];
+      region.innerHTML = regions.map(name => `<option value="${expEscape(name)}">${expEscape(name)}</option>`).join('');
+    }
+    populateExperienceLocations();
+  }
+  function populateExperienceLocations(selectedId) {
+    const locationSelect = document.getElementById('detail-location');
+    if (!locationSelect) return;
+    const region = document.getElementById('detail-region')?.value;
+    const options = expLocations.filter(location => !region || location.region_name === region);
+    locationSelect.innerHTML = options.map(location => `<option value="${Number(location.location_id)}">${expEscape([location.location_name, location.province].filter(Boolean).join(', '))}</option>`).join('');
+    if (selectedId && [...locationSelect.options].some(option => option.value === String(selectedId))) locationSelect.value = String(selectedId);
+  }
+  async function loadAdminExperiences() {
+    const params = new URLSearchParams({
+      search: document.getElementById('exp-search')?.value.trim() || '',
+      category: document.getElementById('exp-cat-filter')?.value || 'all',
+      region: document.getElementById('exp-region-filter')?.value || 'all',
+      status: document.getElementById('exp-status-filter')?.value || 'all',
+      page: String(expPage), limit: String(EXP_PER_PAGE)
     });
-    document.querySelectorAll('[data-exp-page]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        expPage = Number(btn.dataset.expPage);
-        renderExperienceManager();
-      });
+    const result = await apiRequest(`/admin/experiences?${params.toString()}`);
+    adminExps = (result.data || []).map(mapAdminExperience);
+    expPagination = result.pagination || { page: expPage, limit: EXP_PER_PAGE, total_items: adminExps.length };
+    expTotalPages = Math.max(1, Math.ceil(Number(expPagination.total_items || 0) / EXP_PER_PAGE));
+    renderAdminExperienceData(result.kpi || {});
+  }
+  function renderAdminExperienceData(kpi = {}) {
+    const activeCnt = Number(kpi.active ?? adminExps.filter(item => item.status === 'active').length);
+    const draftCnt = Number(kpi.draft ?? adminExps.filter(item => item.status === 'draft').length);
+    const hiddenCnt = Number(kpi.hidden ?? adminExps.filter(item => item.status === 'hidden').length);
+    const totalCnt = Number(kpi.total ?? expPagination.total_items ?? adminExps.length);
+    const activePct = totalCnt ? Math.round(activeCnt / totalCnt * 100) : 0;
+    document.getElementById('exp-kpi-grid').innerHTML = [
+      { label: 'Tổng trải nghiệm', val: totalCnt, sub: 'Trên toàn hệ thống', cls: '' },
+      { label: 'Đang hiển thị', val: activeCnt, sub: `${activePct}% tổng trải nghiệm`, cls: 'up' },
+      { label: 'Bản nháp', val: draftCnt, sub: 'Chưa công khai', cls: '' },
+      { label: 'Đã ẩn', val: hiddenCnt, sub: 'Chưa hiển thị công khai', cls: '' }
+    ].map(item => `<article class="ad-card"><div class="ad-kpi-label">${item.label}</div><div class="ad-kpi-value">${item.val}</div><div class="ad-kpi-sub ${item.cls}">${item.sub}</div></article>`).join('');
+    document.getElementById('exp-total-badge').textContent = `${Number(expPagination.total_items || 0)} trải nghiệm`;
+    document.getElementById('exp-table-body').innerHTML = adminExps.length ? adminExps.map(exp => `
+      <tr>
+        <td style="font-weight:700;color:var(--ad-muted);">${expEscape(exp.code)}</td>
+        <td><div class="ad-top-exp"><img src="${expEscape(exp.image)}" alt="${expEscape(exp.name)}"><div><strong style="display:block;">${expEscape(exp.name)}</strong><small style="color:var(--ad-muted);">${expEscape(exp.category)} · ${expEscape(exp.region)}</small></div></div></td>
+        <td>${expEscape(exp.category)}</td><td>${expEscape(exp.location)}</td><td>${expEscape(exp.duration)}</td>
+        <td style="font-weight:700;">${Number(exp.price).toLocaleString('vi-VN')}đ</td>
+        <td><strong>${exp.rating || 0}/5</strong><br><small style="color:var(--ad-muted);">${exp.reviews} đánh giá</small></td>
+        <td>${statusBadgeHtml(exp.status)}</td>
+        <td><button type="button" class="ad-page-btn" data-open-exp="${exp.id}">Chi tiết</button><button type="button" class="ad-page-btn" data-toggle-exp="${exp.id}" data-status="${exp.status}">${exp.status === 'active' ? 'Ẩn' : 'Hiện'}</button></td>
+      </tr>`).join('') : '<tr><td colspan="9" style="text-align:center;padding:24px;color:var(--ad-muted);">Không tìm thấy trải nghiệm nào phù hợp.</td></tr>';
+    const total = Number(expPagination.total_items || 0);
+    const start = total ? (Number(expPagination.page || expPage) - 1) * EXP_PER_PAGE + 1 : 0;
+    document.getElementById('exp-page-info').textContent = total ? `Hiển thị ${start}–${Math.min(start + adminExps.length - 1, total)} trên tổng số ${total} trải nghiệm` : 'Hiển thị 0 trải nghiệm';
+    let html = `<button type="button" class="ad-page-btn" ${expPage <= 1 ? 'disabled' : ''} data-exp-page="${expPage - 1}">Trước</button>`;
+    for (let page = 1; page <= expTotalPages; page++) html += `<button type="button" class="ad-page-btn ${page === expPage ? 'active' : ''}" data-exp-page="${page}">${page}</button>`;
+    html += `<button type="button" class="ad-page-btn" ${expPage >= expTotalPages ? 'disabled' : ''} data-exp-page="${expPage + 1}">Sau</button>`;
+    document.getElementById('exp-pagination').innerHTML = html;
+    document.querySelectorAll('[data-open-exp]').forEach(button => button.addEventListener('click', () => openExperienceDetail(Number(button.dataset.openExp))));
+    document.querySelectorAll('[data-exp-page]').forEach(button => button.addEventListener('click', async () => {
+      expPage = Number(button.dataset.expPage);
+      try { await loadAdminExperiences(); } catch (error) { if (!handleExperienceApiError(error)) showExperienceNotice(error.message || 'Không tải được danh sách trải nghiệm.', true); }
+    }));
+    document.querySelectorAll('[data-toggle-exp]').forEach(button => button.addEventListener('click', async () => {
+      const id = Number(button.dataset.toggleExp);
+      const status = button.dataset.status === 'active' ? 'hidden' : 'active';
+      try {
+        await apiRequest(`/admin/experiences/${id}/status`, { method: 'PATCH', body: JSON.stringify({ status }) });
+        showExperienceNotice(status === 'active' ? 'Đã hiện trải nghiệm.' : 'Đã ẩn trải nghiệm.');
+        await loadAdminExperiences();
+      } catch (error) { if (!handleExperienceApiError(error)) showExperienceNotice(error.message || 'Không đổi được trạng thái trải nghiệm.', true); }
+    }));
+  }
+  function renderPriceRows(prices) {
+    expPriceDraft = (prices?.length ? prices : [{ price_from: Number(document.getElementById('detail-price').value) || 0, price_to: Number(document.getElementById('detail-price').value) || 0, price_unit: 'người', price_label: '', age_group: 'all', is_default: true }]).map(price => ({ ...price }));
+    document.getElementById('detail-prices-list').innerHTML = expPriceDraft.map((price, index) => `
+      <div class="ad-card" data-price-row="${index}" style="margin:8px 0;padding:12px;">
+        <div class="ad-form-grid-2">
+          <div class="ad-field"><label>Giá từ (VNĐ)</label><input class="ad-input" type="number" min="0" data-price-field="price_from" value="${Number(price.price_from || 0)}" required></div>
+          <div class="ad-field"><label>Giá đến (VNĐ)</label><input class="ad-input" type="number" min="0" data-price-field="price_to" value="${Number(price.price_to ?? price.price_from ?? 0)}" required></div>
+          <div class="ad-field"><label>Nhãn mức giá</label><input class="ad-input" data-price-field="price_label" value="${expEscape(price.price_label || '')}" placeholder="Người lớn"></div>
+          <div class="ad-field"><label>Nhóm khách</label><select class="ad-input" data-price-field="age_group"><option value="all" ${price.age_group === 'all' ? 'selected' : ''}>Tất cả</option><option value="adult" ${price.age_group === 'adult' ? 'selected' : ''}>Người lớn</option><option value="child" ${price.age_group === 'child' ? 'selected' : ''}>Trẻ em</option></select></div>
+          <div class="ad-field"><label>Đơn vị</label><input class="ad-input" data-price-field="price_unit" value="${expEscape(price.price_unit || 'người')}"></div>
+          <div class="ad-field"><label>Ghi chú</label><input class="ad-input" data-price-field="price_note" value="${expEscape(price.price_note || '')}"></div>
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:7px;margin-top:8px;"><input type="radio" name="exp-default-price" data-price-default="${index}" ${price.is_default ? 'checked' : ''}> Giá mặc định</label>
+        <button type="button" class="ad-btn-danger-outline" data-remove-price="${index}" style="margin-left:12px;">Xóa mức giá</button>
+      </div>`).join('');
+    syncDefaultPriceInput();
+  }
+  function collectPriceRows() {
+    return [...document.querySelectorAll('[data-price-row]')].map((row, index) => {
+      const item = {};
+      row.querySelectorAll('[data-price-field]').forEach(input => { item[input.dataset.priceField] = input.value; });
+      const current = expPriceDraft[index] || {};
+      if (current.price_id) item.price_id = Number(current.price_id);
+      item.price_from = Number(item.price_from);
+      item.price_to = Number(item.price_to);
+      item.is_default = row.querySelector(`[data-price-default="${index}"]`)?.checked || false;
+      return item;
     });
   }
-  function openExperienceDetail(expId) {
-    editingExpId = expId;
+  function syncDefaultPriceInput() {
+    const rows = collectPriceRows();
+    const chosen = rows.find(price => price.is_default) || rows[0];
+    if (chosen && document.getElementById('detail-price')) document.getElementById('detail-price').value = chosen.price_from;
+  }
+  async function openExperienceDetail(expId) {
     const isNew = expId === null;
-    const exp = isNew
-      ? {
-        id: null,
-        code: `TN${String(adminExps.length + 1).padStart(3, '0')}`,
-        name: '',
-        category: 'Làng nghề',
-        region: 'Miền Bắc',
-        location: '',
-        duration: '2 giờ',
-        price: 250000,
-        rating: 5.0,
-        reviews: 0,
-        status: 'active',
-        image: 'images/pottery-main.jpg',
-        shortDesc: '',
-        longDesc: '',
-        scheduleDays: 'Hằng ngày',
-        maxCap: 15,
-        startTime: '08:00',
-        endTime: '17:00',
-        audience: 'Mọi lứa tuổi',
-        createdAt: new Date().toLocaleDateString('vi-VN'),
-        updatedAt: new Date().toLocaleDateString('vi-VN'),
-        bookings: 0
+    let exp = null;
+    try {
+      if (!expCategories.length || !expLocations.length) await loadExperienceOptions();
+      if (isNew) {
+        exp = { id: null, code: '', name: '', categoryId: expCategories[0]?.category_id, region: expLocations[0]?.region_name || '', locationId: expLocations[0]?.location_id, location: '', duration: '', price: 0, rating: 0, reviews: 0, status: 'active', image: 'images/pottery-main.jpg', shortDesc: '', longDesc: '', scheduleDays: '', maxCap: 0, startTime: '', endTime: '', audience: '', createdAt: '', updatedAt: '', bookings: 0, prices: [] };
+      } else {
+        const result = await apiRequest(`/admin/experiences/${expId}`);
+        exp = mapAdminExperience(result.data || {});
+        exp.categoryId = Number(result.data?.category_id);
+        exp.locationId = Number(result.data?.location_id);
+        exp.prices = result.data?.prices || [];
+        exp.scheduleDays = result.data?.schedules?.[0]?.operating_days || '';
+        exp.startTime = result.data?.schedules?.[0]?.start_time || '';
+        exp.endTime = result.data?.schedules?.[0]?.end_time || '';
+        exp.maxCap = result.data?.capacity_note || '';
       }
-      : adminExps.find(item => item.id === expId);
-    if (!exp) return;
+    } catch (error) {
+      if (!handleExperienceApiError(error)) alert(error.message || 'Không tải được chi tiết trải nghiệm.');
+      return;
+    }
+    editingExpId = expId;
     tempDetailImage = exp.image;
-    document.getElementById('exp-detail-banner').innerHTML = `
-     <div class="ad-exp-banner">
-       <img class="ad-exp-banner-img" src="${exp.image}" alt="${exp.name || 'Trải nghiệm mới'}">
-       <div style="flex:1; min-width:240px;">
-         <div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
-           ${statusBadgeHtml(exp.status)}
-           <small style="color:var(--ad-muted); font-weight:600;">Mã trải nghiệm: ${exp.code}</small>
-         </div>
-         <h2 style="margin:0 0 6px; font-family:'Playfair Display', serif; font-size:1.65rem;">
-           ${exp.name || 'Thêm trải nghiệm mới'}
-         </h2>
-         <p style="margin:0; font-size:0.86rem; color:var(--ad-muted);">${exp.shortDesc || 'Điền thông tin chi tiết ở các mục bên dưới.'}</p>
-         <div class="ad-exp-banner-meta">
-           <div><small>Danh mục</small><strong>${exp.category}</strong></div>
-           <div><small>Vùng miền</small><strong>${exp.region}</strong></div>
-           <div><small>Địa điểm</small><strong>${exp.location || 'Chưa cập nhật'}</strong></div>
-         </div>
-       </div>
-     </div>
-   `;
+    persistedExperienceImage = exp.image;
     document.getElementById('detail-name').value = exp.name;
     document.getElementById('detail-code').value = exp.code;
     document.getElementById('detail-code').readOnly = !isNew;
-    document.getElementById('detail-category').value = exp.category;
-    document.getElementById('detail-region').value = exp.region;
-    document.getElementById('detail-location').value = exp.location;
+    document.getElementById('detail-category').value = String(exp.categoryId || expCategories[0]?.category_id || '');
+    const selectedLocation = expLocations.find(item => Number(item.location_id) === Number(exp.locationId));
+    if (selectedLocation) document.getElementById('detail-region').value = selectedLocation.region_name;
+    populateExperienceLocations(exp.locationId);
+    document.getElementById('detail-location').value = String(exp.locationId || '');
     document.getElementById('detail-duration').value = exp.duration;
     document.getElementById('detail-price').value = exp.price;
     document.getElementById('detail-short-desc').value = exp.shortDesc;
@@ -846,92 +900,131 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     document.getElementById('detail-audience').value = exp.audience;
     document.getElementById('detail-visible-toggle').checked = exp.status === 'active';
     document.getElementById('detail-approval-select').value = exp.status;
-    document.getElementById('detail-overview-card').innerHTML = `
-     <h2 style="font-size:0.95rem; margin:0 0 10px;">Thông tin tổng quan</h2>
-     <div class="ad-kv-row"><span>Mã trải nghiệm</span><strong>${exp.code}</strong></div>
-     <div class="ad-kv-row"><span>Ngày tạo</span><strong>${exp.createdAt}</strong></div>
-     <div class="ad-kv-row"><span>Cập nhật gần nhất</span><strong>${exp.updatedAt}</strong></div>
-     <div class="ad-kv-row"><span>Người phụ trách</span><strong>Admin</strong></div>
-     <div class="ad-kv-row"><span>Đánh giá</span><strong>${exp.rating} / 5</strong></div>
-     <div class="ad-kv-row"><span>Lượt đánh giá</span><strong>${exp.reviews}</strong></div>
-   `;
-    const estRev = Number(exp.bookings || 0) * Number(exp.price || 0);
-    document.getElementById('detail-perf-card').innerHTML = `
-     <h2 style="font-size:0.95rem; margin:0 0 10px;">Hiệu quả hoạt động</h2>
-     <div class="ad-kv-row"><span>Lượt đặt trải nghiệm</span><strong>${exp.bookings}</strong></div>
-     <div class="ad-kv-row"><span>Doanh thu ước tính</span><strong>${estRev.toLocaleString('vi-VN')}đ</strong></div>
-     <div class="ad-kv-row"><span>Tỷ lệ lấp đầy</span><strong>82%</strong></div>
-   `;
+    renderPriceRows(exp.prices?.length ? exp.prices : [{ price_from: exp.price, price_to: exp.price, price_unit: 'người', price_label: '', age_group: 'all', is_default: true }]);
+    document.getElementById('exp-detail-banner').innerHTML = `<div class="ad-exp-banner"><img class="ad-exp-banner-img" src="${expEscape(exp.image)}" alt="${expEscape(exp.name || 'Trải nghiệm mới')}"><div style="flex:1;min-width:240px;"><div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">${statusBadgeHtml(exp.status)}<small style="color:var(--ad-muted);font-weight:600;">Mã trải nghiệm: ${expEscape(exp.code)}</small></div><h2 style="margin:0 0 6px;font-family:'Playfair Display',serif;font-size:1.65rem;">${expEscape(exp.name || 'Thêm trải nghiệm mới')}</h2><p style="margin:0;font-size:0.86rem;color:var(--ad-muted);">${expEscape(exp.shortDesc || 'Điền thông tin chi tiết ở các mục bên dưới.')}</p></div></div>`;
+    document.getElementById('detail-overview-card').innerHTML = `<h2 style="font-size:0.95rem;margin:0 0 10px;">Thông tin tổng quan</h2><div class="ad-kv-row"><span>Mã trải nghiệm</span><strong>${expEscape(exp.code)}</strong></div><div class="ad-kv-row"><span>Ngày tạo</span><strong>${expEscape(exp.createdAt || '—')}</strong></div><div class="ad-kv-row"><span>Cập nhật gần nhất</span><strong>${expEscape(exp.updatedAt || '—')}</strong></div><div class="ad-kv-row"><span>Đánh giá</span><strong>${exp.rating} / 5</strong></div><div class="ad-kv-row"><span>Lượt đánh giá</span><strong>${exp.reviews}</strong></div>`;
+    document.getElementById('detail-perf-card').innerHTML = `<h2 style="font-size:0.95rem;margin:0 0 10px;">Hiệu quả hoạt động</h2><div class="ad-kv-row"><span>Lượt đặt trải nghiệm</span><strong>${exp.bookings}</strong></div><div class="ad-kv-row"><span>Doanh thu ước tính</span><strong>${(exp.bookings * exp.price).toLocaleString('vi-VN')}đ</strong></div>`;
     document.getElementById('btn-delete-exp').style.display = isNew ? 'none' : 'block';
     openSection('experience-detail');
   }
+  function loadExperienceListSafely() {
+    if (!expCategories.length || !expLocations.length) {
+      Promise.all([loadExperienceOptions()]).then(loadAdminExperiences).catch(error => {
+        if (!handleExperienceApiError(error)) showExperienceNotice(error.message || 'Không tải được dữ liệu trải nghiệm.', true);
+      });
+      return;
+    }
+    loadAdminExperiences().catch(error => { if (!handleExperienceApiError(error)) showExperienceNotice(error.message || 'Không tải được danh sách trải nghiệm.', true); });
+  }
+  renderExperienceManager = function () { loadExperienceListSafely(); };
+  document.getElementById('exp-filter-btn')?.addEventListener('click', event => { event.preventDefault(); event.stopImmediatePropagation(); expPage = 1; loadExperienceListSafely(); }, true);
+  document.getElementById('exp-search')?.addEventListener('input', event => {
+    event.stopImmediatePropagation();
+    clearTimeout(expSearchTimer);
+    expSearchTimer = setTimeout(() => { expPage = 1; loadExperienceListSafely(); }, 350);
+  }, true);
+  ['exp-cat-filter', 'exp-region-filter', 'exp-status-filter'].forEach(id => document.getElementById(id)?.addEventListener('change', () => { expPage = 1; loadExperienceListSafely(); }));
+  document.getElementById('detail-region')?.addEventListener('change', () => populateExperienceLocations());
+  document.getElementById('detail-location')?.addEventListener('change', event => {
+    const location = expLocations.find(item => String(item.location_id) === event.target.value);
+    if (location) document.getElementById('detail-region').value = location.region_name;
+  });
+  document.getElementById('btn-add-price-level')?.addEventListener('click', () => {
+    const prices = collectPriceRows();
+    prices.push({ price_from: 0, price_to: 0, price_unit: 'người', price_label: '', age_group: 'all', is_default: !prices.length });
+    renderPriceRows(prices);
+  });
+  document.getElementById('detail-prices-list')?.addEventListener('input', event => {
+    const row = event.target.closest('[data-price-row]');
+    if (!row) return;
+    expPriceDraft = collectPriceRows();
+    syncDefaultPriceInput();
+  });
+  document.getElementById('detail-prices-list')?.addEventListener('change', event => {
+    if (event.target.matches('[data-price-default]')) {
+      document.querySelectorAll('[data-price-row]').forEach((row, index) => { const radio = row.querySelector(`[data-price-default="${index}"]`); if (radio) radio.checked = index === Number(event.target.dataset.priceDefault); });
+      expPriceDraft = collectPriceRows(); syncDefaultPriceInput();
+    }
+  });
+  document.getElementById('detail-prices-list')?.addEventListener('click', event => {
+    const button = event.target.closest('[data-remove-price]');
+    if (!button) return;
+    const prices = collectPriceRows();
+    prices.splice(Number(button.dataset.removePrice), 1);
+    if (prices.length && !prices.some(price => price.is_default)) prices[0].is_default = true;
+    renderPriceRows(prices);
+  });
+  document.getElementById('detail-price')?.addEventListener('input', event => {
+    const defaultRow = [...document.querySelectorAll('[data-price-row]')].find(row => row.querySelector('[data-price-default]')?.checked);
+    const priceInput = defaultRow?.querySelector('[data-price-field="price_from"]');
+    const toInput = defaultRow?.querySelector('[data-price-field="price_to"]');
+    if (priceInput) priceInput.value = event.target.value;
+    if (toInput) toInput.value = event.target.value;
+    expPriceDraft = collectPriceRows();
+  });
+  document.getElementById('detail-visible-toggle')?.addEventListener('change', event => { document.getElementById('detail-approval-select').value = event.target.checked ? 'active' : 'hidden'; });
+  document.getElementById('detail-approval-select')?.addEventListener('change', event => { document.getElementById('detail-visible-toggle').checked = event.target.value === 'active'; });
+  document.getElementById('btn-choose-img')?.addEventListener('click', () => document.getElementById('detail-img-input')?.click());
+  document.getElementById('detail-img-input')?.addEventListener('change', event => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = loadEvent => { tempDetailImage = String(loadEvent.target.result || ''); document.getElementById('detail-img-preview').src = tempDetailImage; };
+    reader.readAsDataURL(file);
+  });
+  document.getElementById('btn-preview-web')?.addEventListener('click', () => {
+    if (editingExpId !== null) window.open(`product-detail.html?id=${editingExpId}`, '_blank');
+    else alert('Hãy lưu trải nghiệm trước khi xem trên website.');
+  });
   document.getElementById('btn-add-experience')?.addEventListener('click', () => openExperienceDetail(null));
   document.getElementById('btn-back-exp-list')?.addEventListener('click', () => openSection('experiences'));
   document.getElementById('btn-cancel-detail')?.addEventListener('click', () => openSection('experiences'));
-  document.getElementById('exp-filter-btn')?.addEventListener('click', () => { expPage = 1; renderExperienceManager(); });
-  document.getElementById('exp-search')?.addEventListener('input', () => { expPage = 1; renderExperienceManager(); });
-  document.getElementById('btn-choose-img')?.addEventListener('click', () => document.getElementById('detail-img-input').click());
-  document.getElementById('detail-img-input')?.addEventListener('change', e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = ev => {
-      tempDetailImage = ev.target.result;
-      document.getElementById('detail-img-preview').src = tempDetailImage;
-    };
-    reader.readAsDataURL(file);
-  });
-  document.getElementById('detail-visible-toggle')?.addEventListener('change', e => {
-    document.getElementById('detail-approval-select').value = e.target.checked ? 'active' : 'hidden';
-  });
-  document.getElementById('detail-approval-select')?.addEventListener('change', e => {
-    document.getElementById('detail-visible-toggle').checked = e.target.value === 'active';
-  });
-  document.getElementById('exp-detail-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const payload = {
-      code: document.getElementById('detail-code').value.trim(),
-      name: document.getElementById('detail-name').value.trim(),
-      category: document.getElementById('detail-category').value,
-      region: document.getElementById('detail-region').value,
-      location: document.getElementById('detail-location').value.trim(),
-      duration: document.getElementById('detail-duration').value.trim(),
-      price: Number(document.getElementById('detail-price').value) || 0,
-      shortDesc: document.getElementById('detail-short-desc').value.trim(),
-      longDesc: document.getElementById('detail-long-desc').value.trim(),
-      image: tempDetailImage || 'images/pottery-main.jpg',
-      scheduleDays: document.getElementById('detail-schedule-days').value.trim(),
-      maxCap: Number(document.getElementById('detail-max-cap').value) || 15,
-      startTime: document.getElementById('detail-start-time').value,
-      endTime: document.getElementById('detail-end-time').value,
-      audience: document.getElementById('detail-audience').value.trim(),
-      status: document.getElementById('detail-approval-select').value,
-      updatedAt: new Date().toLocaleDateString('vi-VN')
-    };
-    if (editingExpId === null) {
-      const nextId = adminExps.length ? Math.max(...adminExps.map(x => x.id)) + 1 : 1;
-      adminExps.unshift({ id: nextId, rating: 5.0, reviews: 0, bookings: 0, createdAt: payload.updatedAt, ...payload });
-    } else {
-      const idx = adminExps.findIndex(x => x.id === editingExpId);
-      if (idx !== -1) adminExps[idx] = { ...adminExps[idx], ...payload };
+  document.getElementById('exp-detail-form')?.addEventListener('submit', async event => {
+    event.preventDefault(); event.stopImmediatePropagation();
+    const prices = collectPriceRows();
+    if (!prices.length || prices.some(price => !Number.isFinite(price.price_from) || !Number.isFinite(price.price_to) || price.price_from < 0 || price.price_to < price.price_from) || prices.filter(price => price.is_default).length !== 1) {
+      alert('Vui lòng nhập giá hợp lệ và chọn đúng một mức giá mặc định.'); return;
     }
-    saveAdminExps();
-    alert('Đã lưu thông tin trải nghiệm thành công!');
-    openSection('experiences');
-  });
-  document.getElementById('btn-preview-web')?.addEventListener('click', () => {
-    const id = editingExpId || 1;
-    window.open(`product-detail.html?id=${id}`, '_blank');
-  });
-  document.getElementById('btn-delete-exp')?.addEventListener('click', () => {
-    if (editingExpId === null) return;
-    if (confirm('Bạn có chắc muốn xóa trải nghiệm này khỏi danh sách quản trị?')) {
-      adminExps = adminExps.filter(x => x.id !== editingExpId);
-      saveAdminExps();
-      editingExpId = null;
+    const locationId = Number(document.getElementById('detail-location').value);
+    const categoryId = Number(document.getElementById('detail-category').value);
+    const body = {
+      experience_name: document.getElementById('detail-name').value.trim(),
+      category_id: categoryId, location_id: locationId,
+      description: document.getElementById('detail-short-desc').value.trim(),
+      detail: document.getElementById('detail-long-desc').value.trim(),
+      duration_text: document.getElementById('detail-duration').value.trim(),
+      target_audience: document.getElementById('detail-audience').value.trim(),
+      capacity_note: document.getElementById('detail-max-cap').value.trim() || null,
+      main_image: tempDetailImage.startsWith('data:') ? persistedExperienceImage : (tempDetailImage || ''), status: document.getElementById('detail-approval-select').value,
+      operating_days: document.getElementById('detail-schedule-days').value.trim(),
+      start_time: document.getElementById('detail-start-time').value || undefined,
+      end_time: document.getElementById('detail-end-time').value || undefined,
+      prices
+    };
+    if (editingExpId === null) body.experience_code = document.getElementById('detail-code').value.trim();
+    if (!body.experience_name || !categoryId || !locationId) { alert('Vui lòng nhập tên trải nghiệm và chọn danh mục, địa điểm.'); return; }
+    try {
+      const result = editingExpId === null
+        ? await apiRequest('/admin/experiences', { method: 'POST', body: JSON.stringify(body) })
+        : await apiRequest(`/admin/experiences/${editingExpId}`, { method: 'PUT', body: JSON.stringify(body) });
+      showExperienceNotice(tempDetailImage.startsWith('data:') ? 'Đã lưu thông tin. Ảnh vừa chọn chỉ là xem trước; backend hiện không có API tải ảnh lên.' : (result.message || 'Đã lưu trải nghiệm thành công.'));
+      editingExpId = result.data?.experience_id || editingExpId;
+      expPage = 1;
       openSection('experiences');
+    } catch (error) {
+      if (!handleExperienceApiError(error)) alert(error.message || 'Không lưu được trải nghiệm. Vui lòng kiểm tra dữ liệu.');
     }
-  });
+  }, true);
+  document.getElementById('btn-delete-exp')?.addEventListener('click', async event => {
+    event.preventDefault(); event.stopImmediatePropagation();
+    if (editingExpId === null || !confirm('Bạn có chắc muốn xóa trải nghiệm này?')) return;
+    try {
+      const result = await apiRequest(`/admin/experiences/${editingExpId}`, { method: 'DELETE' });
+      showExperienceNotice(result.message || 'Đã xóa trải nghiệm.');
+      editingExpId = null; expPage = 1;
+      openSection('experiences');
+    } catch (error) { if (!handleExperienceApiError(error)) alert(error.message || 'Không xóa được trải nghiệm.'); }
+  }, true);
   /* ===== QUẢN LÝ LỊCH & SỨC CHỨA ===== */
   let adminShifts = [];
   const showScheduleError = (elementId, message = '') => {
@@ -2123,7 +2216,8 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     success: { label: 'Thành công', cls: 'ok' },
     pending: { label: 'Chờ thanh toán', cls: 'warn' },
     failed: { label: 'Thất bại', cls: 'danger' },
-    cancelled: { label: 'Đã hủy', cls: '' }
+    cancelled: { label: 'Đã hủy', cls: '' },
+    refunded: { label: 'Đã hoàn tiền', cls: 'warn' }
   };
   const REF_STATUS_MAP = {
     pending: { label: 'Chờ duyệt', cls: 'warn' },
@@ -2134,9 +2228,107 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   const METHOD_DOT_COLOR = { MoMo: '#a50064', VNPay: '#1b6ec2', 'Chuyển khoản': '#d97706', 'Tại điểm': '#16a34a' };
   let payTab = 'all';
   let payPage = 1;
-  const PAY_PAGE_SIZE = 8;
+  const PAY_PAGE_SIZE = 50;
   let payMode = 'tx';
   let currentPayCode = null;
+  let currentPaymentDetail = null;
+  let currentPaymentDetailIsApi = false;
+  let adminPaymentRows = [];
+  let adminPaymentLoaded = false;
+  let adminPaymentLoading = false;
+  let adminPaymentError = '';
+  let adminPaymentTotal = 0;
+  let adminPaymentTotalPages = 1;
+  let adminPaymentRequestId = 0;
+  function mapApiPaymentRow(row) {
+    const rawTime = row.paid_at || row.transaction_time || row.booking_date;
+    const timeValue = rawTime ? String(rawTime).replace('T', ' ') : '';
+    const date = timeValue.slice(0, 10) || new Date().toISOString().slice(0, 10);
+    const time = timeValue.length >= 16 ? timeValue.slice(11, 16) : '--:--';
+    const status = row.payment_status === 'paid' ? 'success'
+      : row.payment_status === 'unpaid' ? 'pending'
+        : row.payment_status || 'pending';
+    const transactionCode = row.transaction_code || row.txn_ref || row.gateway_txn_no || '';
+    const bookingCode = row.booking_code || `NV${String(row.booking_id).padStart(5, '0')}`;
+    return {
+      code: transactionCode || `BOOKING-${row.booking_id}`,
+      paymentId: row.payment_id || null,
+      bookingId: Number(row.booking_id),
+      bookingCode,
+      customer: {
+        name: row.customer_name || `Khách hàng #${row.booking_id}`,
+        email: row.customer_email || 'Chưa cập nhật',
+        phone: row.customer_phone || 'Chưa cập nhật'
+      },
+      date,
+      time,
+      recordedTime: rawTime ? new Date(rawTime).toLocaleString('vi-VN') : 'Chưa ghi nhận',
+      method: row.payment_method || row.provider || 'Chưa ghi nhận',
+      gatewayRef: transactionCode || 'Chưa phát sinh',
+      attempt: row.payment_id ? 1 : 0,
+      amount: Number(row.amount) || 0,
+      refundedAmount: 0,
+      status,
+      paymentStatus: row.payment_status || 'unpaid',
+      transactionStatus: row.transaction_status || null,
+      txnRef: row.txn_ref || '',
+      internalNote: '',
+      apiTransaction: true,
+      logs: [{
+        title: `Trạng thái giao dịch: ${row.payment_status || row.transaction_status || 'unpaid'}`,
+        actor: row.provider || 'Nét Việt',
+        time: row.paid_at || row.transaction_time || row.booking_date
+          ? new Date(row.paid_at || row.transaction_time || row.booking_date).toLocaleString('vi-VN')
+          : 'Chưa ghi nhận'
+      }]
+    };
+  }
+  async function loadAdminPaymentTransactions() {
+    if (typeof apiRequest !== 'function') {
+      adminPaymentError = 'Thiếu helper API. Tải lại trang quản trị để thử lại.';
+      adminPaymentLoaded = true;
+      renderPaymentsManager();
+      return;
+    }
+    const requestId = ++adminPaymentRequestId;
+    const params = new URLSearchParams({ page: String(payPage), limit: String(PAY_PAGE_SIZE) });
+    const enteredSearch = document.getElementById('pay-search')?.value.trim() || '';
+    const selectedStatus = document.getElementById('pay-status-filter')?.value || 'all';
+    const status = selectedStatus !== 'all' ? selectedStatus : payTab === 'success' ? 'paid' : payTab;
+    if (status && status !== 'all') params.set('payment_status', status);
+    if (enteredSearch) params.set('search', enteredSearch);
+
+    adminPaymentLoading = true;
+    adminPaymentError = '';
+    const notice = document.getElementById('pay-api-message');
+    if (notice) notice.textContent = 'Đang tải giao dịch từ Backend…';
+    try {
+      const result = await apiRequest(`/payment/transactions?${params.toString()}`);
+      if (requestId !== adminPaymentRequestId) return;
+      adminPaymentRows = Array.isArray(result?.data) ? result.data.map(mapApiPaymentRow) : [];
+      adminPaymentTotal = Number(result?.pagination?.total) || 0;
+      adminPaymentTotalPages = Math.max(1, Number(result?.pagination?.total_pages) || 1);
+      adminPaymentLoaded = true;
+      adminPaymentLoading = false;
+      if (notice) notice.textContent = `Đã đồng bộ ${adminPaymentRows.length} giao dịch trong trang ${payPage}/${adminPaymentTotalPages} từ Backend.`;
+      renderPaymentsManager();
+    } catch (error) {
+      if (requestId !== adminPaymentRequestId) return;
+      adminPaymentRows = [];
+      adminPaymentTotal = 0;
+      adminPaymentTotalPages = 1;
+      adminPaymentLoaded = true;
+      adminPaymentLoading = false;
+      adminPaymentError = error.message || 'Không thể tải giao dịch.';
+      if (error.status === 401) {
+        window.alert('Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.');
+        window.location.href = 'account.html?mode=admin';
+        return;
+      }
+      if (notice) notice.textContent = adminPaymentError;
+      renderPaymentsManager();
+    }
+  }
   function pushPayLog(tx, title, actor = 'Admin Nét Việt') {
     const now = new Date();
     const stamp = `${now.toLocaleDateString('vi-VN')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
@@ -2144,15 +2336,21 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     adminPayStore.recentLogs.unshift({ title, actor, time: stamp });
     adminPayStore.recentLogs = adminPayStore.recentLogs.slice(0, 6);
   }
+  function escapePaymentHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    }[character]));
+  }
   function getFilteredPayments() {
     const kw = (document.getElementById('pay-search')?.value || '').trim().toLowerCase();
     const st = document.getElementById('pay-status-filter')?.value || 'all';
     const md = document.getElementById('pay-method-filter')?.value || 'all';
     const from = document.getElementById('pay-from')?.value || '';
     const to = document.getElementById('pay-to')?.value || '';
-    return adminPayStore.transactions.filter(t => {
+    const apiStatusFilter = st === 'paid' ? 'success' : st === 'unpaid' ? 'pending' : st;
+    return adminPaymentRows.filter(t => {
       if (kw && ![t.code, t.bookingCode, t.customer.name, t.gatewayRef].join(' ').toLowerCase().includes(kw)) return false;
-      if (st !== 'all' && t.status !== st) return false;
+      if (st !== 'all' && t.status !== apiStatusFilter) return false;
       if (md !== 'all' && t.method !== md) return false;
       if (from && t.date < from) return false;
       if (to && t.date > to) return false;
@@ -2162,16 +2360,16 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   }
   function renderPaymentsManager() {
     if (!paySection) return;
-    const txs = adminPayStore.transactions;
+    const txs = adminPaymentRows;
     const successTxs = txs.filter(t => t.status === 'success');
     const netRevenue = successTxs.reduce((s, t) => s + Math.max(0, t.amount - (t.refundedAmount || 0)), 0);
     const pendingCount = txs.filter(t => t.status === 'pending').length;
     const failedCount = txs.filter(t => t.status === 'failed').length;
     document.getElementById('pay-kpi-grid').innerHTML = `
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-credit-card"></i></span>Tiền đã thu (ròng)</div><div class="ad-kpi-value">${netRevenue.toLocaleString('vi-VN')}đ</div><div class="ad-kpi-sub">Đã trừ hoàn tiền hoàn tất</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-circle-check"></i></span>Giao dịch thành công</div><div class="ad-kpi-value">${successTxs.length}</div><div class="ad-kpi-sub">Không tính lần thử thất bại</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Chờ thanh toán</div><div class="ad-kpi-value">${pendingCount}</div><div class="ad-kpi-sub">Chờ khách hoặc xác minh</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon" style="background:#fdeeee;color:#c53b2f;"><i class="fa-solid fa-triangle-exclamation"></i></span>Giao dịch thất bại</div><div class="ad-kpi-value">${failedCount}</div><div class="ad-kpi-sub">Chỉ thống kê lần thử</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-credit-card"></i></span>Tiền đã thu</div><div class="ad-kpi-value">${netRevenue.toLocaleString('vi-VN')}đ</div><div class="ad-kpi-sub">Tính trên trang giao dịch đang tải</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-circle-check"></i></span>Giao dịch thành công</div><div class="ad-kpi-value">${successTxs.length}</div><div class="ad-kpi-sub">Trong tối đa 50 dòng hiện tại</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Chờ thanh toán</div><div class="ad-kpi-value">${pendingCount}</div><div class="ad-kpi-sub">Trong tối đa 50 dòng hiện tại</div></article>
+    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon" style="background:#fdeeee;color:#c53b2f;"><i class="fa-solid fa-triangle-exclamation"></i></span>Giao dịch thất bại</div><div class="ad-kpi-value">${failedCount}</div><div class="ad-kpi-sub">Trong tối đa 50 dòng hiện tại</div></article>
   `;
     const refundsList = adminPayStore.refunds || [];
     const reconcilesList = adminPayStore.reconciles || [];
@@ -2190,30 +2388,30 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       `<button type="button" class="ad-pill-tab ${payTab === k ? 'active' : ''}" data-pay-tab="${k}">${lbl}</button>`
     ).join('');
     const filtered = getFilteredPayments();
-    document.getElementById('pay-list-count').textContent = `${filtered.length} giao dịch trong kết quả`;
-    const totalPages = Math.max(1, Math.ceil(filtered.length / PAY_PAGE_SIZE));
+    document.getElementById('pay-list-count').textContent = `${adminPaymentTotal} giao dịch trong kết quả`;
+    const totalPages = adminPaymentTotalPages;
     payPage = Math.min(payPage, totalPages);
     const start = (payPage - 1) * PAY_PAGE_SIZE;
-    const paged = filtered.slice(start, start + PAY_PAGE_SIZE);
+    const paged = filtered;
     document.getElementById('pay-table-body').innerHTML = paged.length ? paged.map(t => {
       const sm = PAY_STATUS_MAP[t.status] || PAY_STATUS_MAP.pending;
       const [y, m, d] = t.date.split('-');
       const refundTxt = t.refundedAmount > 0 ? `<strong style="color:#c53b2f;">Đã hoàn ${t.refundedAmount.toLocaleString('vi-VN')}đ</strong>` : '<span style="color:var(--ad-muted);">Chưa hoàn</span>';
       return `
       <tr>
-        <td><strong style="color:var(--ad-green);">${t.code}</strong><small style="display:block;color:var(--ad-muted);">${t.bookingCode}</small></td>
-        <td><strong>${t.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${t.bookingCode}</small></td>
+        <td><strong style="color:var(--ad-green);">${escapePaymentHtml(t.code)}</strong><small style="display:block;color:var(--ad-muted);">${escapePaymentHtml(t.bookingCode)}</small></td>
+        <td><strong>${escapePaymentHtml(t.customer.name)}</strong><small style="display:block;color:var(--ad-muted);">${escapePaymentHtml(t.bookingCode)}</small></td>
         <td>${d}/${m}/${y} · ${t.time}</td>
-        <td><span class="ad-pay-dot" style="background:${METHOD_DOT_COLOR[t.method] || '#666'};"></span>${t.method}</td>
+        <td><span class="ad-pay-dot" style="background:${METHOD_DOT_COLOR[t.method] || '#666'};"></span>${escapePaymentHtml(t.method)}</td>
         <td><strong>${t.amount.toLocaleString('vi-VN')}đ</strong></td>
         <td><span class="ad-pill ${sm.cls}">${sm.label}</span></td>
         <td>${refundTxt}</td>
-        <td><button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-open-pay="${t.code}"><i class="fa-regular fa-eye"></i> Xem</button></td>
+        <td><button type="button" class="ad-btn-outline" style="padding:5px 10px;font-size:0.76rem;" data-open-pay="${escapePaymentHtml(t.code)}"><i class="fa-regular fa-eye"></i> Xem</button></td>
       </tr>`;
-    }).join('') : '<tr><td colspan="8" style="text-align:center;color:var(--ad-muted);padding:22px;">Không có giao dịch phù hợp.</td></tr>';
-    document.getElementById('pay-range-info').textContent = `Hiển thị ${filtered.length ? start + 1 : 0}–${start + paged.length} trên ${filtered.length} lần thanh toán`;
+    }).join('') : `<tr><td colspan="8" style="text-align:center;color:var(--ad-muted);padding:22px;">${adminPaymentLoading ? 'Đang tải giao dịch…' : adminPaymentError || 'Không có giao dịch phù hợp.'}</td></tr>`;
+    document.getElementById('pay-range-info').textContent = `Hiển thị ${filtered.length ? start + 1 : 0}–${start + paged.length} trên ${adminPaymentTotal} lần thanh toán`;
     const pagBtns = [];
-    if (filtered.length > PAY_PAGE_SIZE) {
+    if (totalPages > 1) {
       pagBtns.push(`<button type="button" class="ad-page-btn" data-pay-page="${payPage - 1}" ${payPage === 1 ? 'disabled' : ''}>‹</button>`);
       for (let p = 1; p <= totalPages; p++) pagBtns.push(`<button type="button" class="ad-page-btn ${p === payPage ? 'active' : ''}" data-pay-page="${p}">${p}</button>`);
       pagBtns.push(`<button type="button" class="ad-page-btn" data-pay-page="${payPage + 1}" ${payPage === totalPages ? 'disabled' : ''}>›</button>`);
@@ -2249,8 +2447,16 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     </tr>`).join('');
     // Phân bổ theo phương thức thanh toán
     const grossSuccess = successTxs.reduce((s, t) => s + t.amount, 0) || 1;
+    const channelForMethod = method => {
+      const value = String(method || '').toLowerCase();
+      if (value.includes('momo')) return 'MoMo';
+      if (value.includes('vnpay')) return 'VNPay';
+      if (value.includes('chuyển khoản')) return 'Chuyển khoản';
+      if (value.includes('địa điểm') || value.includes('tại quầy')) return 'Tại điểm';
+      return '';
+    };
     document.getElementById('pay-channels-box').innerHTML = ['MoMo', 'VNPay', 'Chuyển khoản', 'Tại điểm'].map(ch => {
-      const sum = successTxs.filter(t => t.method === ch).reduce((s, t) => s + t.amount, 0);
+      const sum = successTxs.filter(t => channelForMethod(t.method) === ch).reduce((s, t) => s + t.amount, 0);
       const pct = ((sum / grossSuccess) * 100).toFixed(1);
       return `
       <div class="ad-pay-channel-row">
@@ -2266,9 +2472,67 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       <span class="ad-bk-tl-time">${l.time}</span>
     </div>`).join('');
   }
-  function openPaymentDetail(code) {
+  async function openPaymentDetail(code) {
+    const apiRow = adminPaymentRows.find(t => t.code === code);
+    if (apiRow) {
+      try {
+        const result = await apiRequest(`/payment/transactions/${encodeURIComponent(apiRow.bookingId)}`);
+        const booking = result?.data?.booking || {};
+        const transactions = Array.isArray(result?.data?.transactions) ? result.data.transactions : [];
+        const selected = transactions.find(t => Number(t.payment_id || t.transaction_id) === Number(apiRow.paymentId)) || transactions[0] || {};
+        const rawDate = selected.paid_at || selected.created_at || apiRow.date;
+        const status = selected.payment_status === 'paid' || booking.payment_status === 'paid' ? 'success'
+          : selected.payment_status === 'unpaid' || booking.payment_status === 'unpaid' ? 'pending'
+            : selected.payment_status || selected.transaction_status || apiRow.status;
+        const tx = {
+          ...apiRow,
+          code: selected.transaction_code || selected.txn_ref || apiRow.code,
+          bookingCode: booking.booking_code || apiRow.bookingCode,
+          bookingId: Number(booking.booking_id || apiRow.bookingId),
+          amount: Number(selected.amount ?? booking.total_amount ?? apiRow.amount) || 0,
+          method: selected.payment_method || booking.payment_method || apiRow.method,
+          gatewayRef: selected.transaction_code || selected.txn_ref || selected.gateway_txn_no || apiRow.gatewayRef,
+          status,
+          paymentStatus: booking.payment_status || apiRow.paymentStatus,
+          date: rawDate ? String(rawDate).slice(0, 10) : apiRow.date,
+          time: rawDate && String(rawDate).length >= 16 ? String(rawDate).replace('T', ' ').slice(11, 16) : apiRow.time,
+          recordedTime: rawDate ? new Date(rawDate).toLocaleString('vi-VN') : apiRow.recordedTime,
+          customer: {
+            name: apiRow.customer.name,
+            email: apiRow.customer.email,
+            phone: apiRow.customer.phone
+          },
+          refundedAmount: 0,
+          attempt: transactions.length,
+          internalNote: '',
+          logs: transactions.map(t => ({
+            title: `Giao dịch ${t.txn_ref || t.payment_id || ''}: ${t.payment_status || t.transaction_status || 'pending'}`,
+            actor: t.provider || 'Nét Việt',
+            time: t.paid_at || t.created_at ? new Date(t.paid_at || t.created_at).toLocaleString('vi-VN') : 'Chưa ghi nhận'
+          }))
+        };
+        if (!tx.logs.length) tx.logs.push({ title: `Trạng thái booking: ${booking.payment_status || 'unpaid'}`, actor: 'Nét Việt', time: apiRow.recordedTime });
+        currentPaymentDetail = tx;
+        currentPaymentDetailIsApi = true;
+        renderPaymentDetail(tx, code);
+        return;
+      } catch (error) {
+        if (error.status === 401) {
+          window.alert('Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.');
+          window.location.href = 'account.html?mode=admin';
+          return;
+        }
+        window.alert(error.message || 'Không thể tải chi tiết giao dịch.');
+        return;
+      }
+    }
     const tx = adminPayStore.transactions.find(t => t.code === code);
     if (!tx) return;
+    currentPaymentDetail = tx;
+    currentPaymentDetailIsApi = false;
+    renderPaymentDetail(tx, code);
+  }
+  function renderPaymentDetail(tx, code) {
     currentPayCode = code;
     const sm = PAY_STATUS_MAP[tx.status] || PAY_STATUS_MAP.pending;
     const [y, m, d] = tx.date.split('-');
@@ -2278,8 +2542,8 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     <div class="ad-bk-hero">
       <div>
         <span style="font-size:0.7rem; font-weight:800; color:var(--ad-gold);">THÔNG TIN GIAO DỊCH</span>
-        <h2 style="font-family:'Playfair Display',serif; font-size:1.5rem; margin:4px 0;">${tx.code}</h2>
-        <small style="color:var(--ad-muted);">Booking: ${tx.bookingCode} · Khởi tạo: ${d}/${m}/${y} · ${tx.time} · ${tx.method}</small>
+        <h2 style="font-family:'Playfair Display',serif; font-size:1.5rem; margin:4px 0;">${escapePaymentHtml(tx.code)}</h2>
+        <small style="color:var(--ad-muted);">Booking: ${escapePaymentHtml(tx.bookingCode)} · Khởi tạo: ${escapePaymentHtml(`${d}/${m}/${y} · ${tx.time} · ${tx.method}`)}</small>
       </div>
       <div style="text-align:right;">
         <span class="ad-pill ${sm.cls}">${sm.label}</span>
@@ -2293,10 +2557,10 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Không lưu dữ liệu thẻ</span>
     </div>
     <div class="ad-form-grid-2" style="gap:14px 20px;">
-      <div><small style="color:var(--ad-muted);display:block;">Phương thức</small><strong>${tx.method}</strong></div>
-      <div><small style="color:var(--ad-muted);display:block;">Thời gian ghi nhận</small><strong>${tx.recordedTime}</strong></div>
-      <div><small style="color:var(--ad-muted);display:block;">Mã tham chiếu cổng</small><strong>${tx.gatewayRef}</strong></div>
-      <div><small style="color:var(--ad-muted);display:block;">Mã booking</small><strong>${tx.bookingCode}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Phương thức</small><strong>${escapePaymentHtml(tx.method)}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Thời gian ghi nhận</small><strong>${escapePaymentHtml(tx.recordedTime)}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Mã tham chiếu cổng</small><strong>${escapePaymentHtml(tx.gatewayRef)}</strong></div>
+      <div><small style="color:var(--ad-muted);display:block;">Mã booking</small><strong>${escapePaymentHtml(tx.bookingCode)}</strong></div>
       <div><small style="color:var(--ad-muted);display:block;">Trạng thái thanh toán</small><strong>${sm.label}</strong></div>
       <div><small style="color:var(--ad-muted);display:block;">Lần thử thanh toán</small><strong>Lần ${tx.attempt}</strong></div>
     </div>
@@ -2307,7 +2571,7 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       <div class="ad-pay-sum-box net"><small>Thực thu ròng</small><strong>${netAmt.toLocaleString('vi-VN')}đ</strong></div>
     </div>
     <div class="ad-notice-warn">Một booking có thể phát sinh nhiều lần thử thanh toán. Chỉ giao dịch thành công mới được ghi nhận vào số tiền đã thu; không tự chuyển giao dịch online thất bại sang thành công.</div>`;
-    const linkedBk = typeof adminBookings !== 'undefined' ? adminBookings.find(b => b.code === tx.bookingCode) : null;
+    const linkedBk = !currentPaymentDetailIsApi && typeof adminBookings !== 'undefined' ? adminBookings.find(b => b.code === tx.bookingCode) : null;
     document.getElementById('pay-det-booking').innerHTML = `
     <div class="ad-card-head">
       <div><h2>Booking và trải nghiệm liên quan</h2><p>Mỗi trải nghiệm có ngày, giờ và số khách riêng.</p></div>
@@ -2317,37 +2581,54 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef2ee;gap:12px;">
         <div class="ad-top-exp"><img src="${it.img}" alt=""><div><strong>${it.name}</strong><small style="display:block;color:var(--ad-muted);font-weight:400;">${it.place} · ${fmtDateVi(it.date)} · ${it.slot}</small></div></div>
         <strong>${(it.unitPrice * it.guests).toLocaleString('vi-VN')}đ</strong>
-      </div>`).join('') : `<p style="color:var(--ad-muted);font-size:0.84rem;">Mã đặt chỗ liên kết: <strong>${tx.bookingCode}</strong></p>`}
+      </div>`).join('') : `<p style="color:var(--ad-muted);font-size:0.84rem;">Mã đặt chỗ liên kết: <strong>${escapePaymentHtml(tx.bookingCode)}</strong></p>`}
     <div style="margin-top:12px;"><button type="button" class="ad-btn-outline" id="btn-pay-open-bk"><i class="fa-solid fa-up-right-from-square"></i> Xem thông tin booking</button></div>`;
-    const relRefunds = adminPayStore.refunds.filter(r => r.txCode === tx.code || r.bookingCode === tx.bookingCode);
-    document.getElementById('pay-det-refunds').innerHTML = `
+    const relRefunds = currentPaymentDetailIsApi ? [] : adminPayStore.refunds.filter(r => r.txCode === tx.code || r.bookingCode === tx.bookingCode);
+    document.getElementById('pay-det-refunds').innerHTML = currentPaymentDetailIsApi ? `
+    <div class="ad-card-head"><div><h2>Hoàn tiền và đối soát</h2><p>Dữ liệu giao dịch đang được tải trực tiếp từ Backend.</p></div></div>
+    <p class="ad-field-hint">API thanh toán hiện cung cấp chức năng xem giao dịch; các thao tác hoàn tiền/đối soát chưa được thực hiện từ màn hình này.</p>` : `
     <div class="ad-card-head"><div><h2>Hoàn tiền và đối soát</h2><p>Các yêu cầu hoàn được ghi riêng, không tự tạo giao dịch chuyển tiền thật.</p></div></div>
     ${relRefunds.length ? relRefunds.map(r => `
       <div class="ad-kv-row"><span><strong>${r.id}</strong> · ${r.type} (${(REF_STATUS_MAP[r.status] || REF_STATUS_MAP.pending).label})</span><strong>${r.amount.toLocaleString('vi-VN')}đ</strong></div>
     `).join('') : '<p style="font-size:0.82rem;color:var(--ad-muted);">Chưa có yêu cầu hoàn tiền nào cho giao dịch này.</p>'}
     <button type="button" class="ad-btn-outline" id="btn-pay-open-refund-tab" style="margin-top:10px;">→ Mở khu vực hoàn tiền và đối soát</button>`;
     document.getElementById('pay-det-timeline').innerHTML = tx.logs.map(l => `
-    <div class="ad-bk-tl-item"><div><strong>${l.title}</strong><small>${l.actor}</small></div><span class="ad-bk-tl-time">${l.time}</span></div>`
+    <div class="ad-bk-tl-item"><div><strong>${escapePaymentHtml(l.title)}</strong><small>${escapePaymentHtml(l.actor)}</small></div><span class="ad-bk-tl-time">${escapePaymentHtml(l.time)}</span></div>`
     ).join('');
     document.getElementById('pay-det-customer').innerHTML = `
     <h2 style="font-size:0.95rem; margin:0 0 12px;"><i class="fa-regular fa-user" style="color:var(--ad-green);"></i> Người thanh toán</h2>
-    <div class="ad-bk-cust-box"><span class="ad-bk-avatar" style="width:36px;height:36px;">${initials(tx.customer.name)}</span><div><strong>${tx.customer.name}</strong><small style="display:block;color:var(--ad-muted);">${tx.bookingCode}</small></div></div>
-    <div class="ad-kv-row"><span>Email liên hệ</span><strong>${tx.customer.email}</strong></div>
-    <div class="ad-kv-row"><span>Số điện thoại</span><strong>${tx.customer.phone}</strong></div>`;
+    <div class="ad-bk-cust-box"><span class="ad-bk-avatar" style="width:36px;height:36px;">${escapePaymentHtml(initials(tx.customer.name))}</span><div><strong>${escapePaymentHtml(tx.customer.name)}</strong><small style="display:block;color:var(--ad-muted);">${escapePaymentHtml(tx.bookingCode)}</small></div></div>
+    <div class="ad-kv-row"><span>Email liên hệ</span><strong>${escapePaymentHtml(tx.customer.email)}</strong></div>
+    <div class="ad-kv-row"><span>Số điện thoại</span><strong>${escapePaymentHtml(tx.customer.phone)}</strong></div>`;
     document.getElementById('pay-det-note').value = tx.internalNote || '';
     const markBtn = document.getElementById('btn-pay-mark-onsite');
     if (markBtn) markBtn.disabled = !(tx.status === 'pending' && (tx.method === 'Tại điểm' || tx.method === 'Chuyển khoản'));
+    document.getElementById('pay-live-actions').hidden = currentPaymentDetailIsApi;
+    document.getElementById('pay-live-notes').hidden = currentPaymentDetailIsApi;
+    const openBookingButton = document.getElementById('btn-pay-open-bk');
+    if (openBookingButton) openBookingButton.hidden = currentPaymentDetailIsApi;
     openSection('payment-detail');
   }
   // Sự kiện Quản lý thanh toán, Hoàn tiền/Đối soát & Chi tiết thanh toán
   ['pay-search', 'pay-status-filter', 'pay-method-filter', 'pay-from', 'pay-to'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', () => { payPage = 1; renderPaymentsManager(); });
-    document.getElementById(id)?.addEventListener('change', () => { payPage = 1; renderPaymentsManager(); });
+    document.getElementById(id)?.addEventListener('input', () => {
+      payPage = 1;
+      if (id === 'pay-search') loadAdminPaymentTransactions();
+      else renderPaymentsManager();
+    });
+    document.getElementById(id)?.addEventListener('change', () => {
+      payPage = 1;
+      if (id === 'pay-status-filter') {
+        payTab = 'all';
+        loadAdminPaymentTransactions();
+      }
+      else renderPaymentsManager();
+    });
   });
   document.getElementById('pay-clear-filter')?.addEventListener('click', () => {
     ['pay-search', 'pay-from', 'pay-to'].forEach(id => { document.getElementById(id).value = ''; });
     ['pay-status-filter', 'pay-method-filter'].forEach(id => { document.getElementById(id).value = 'all'; });
-    payTab = 'all'; payPage = 1; renderPaymentsManager();
+    payTab = 'all'; payPage = 1; loadAdminPaymentTransactions();
   });
   document.getElementById('btn-mode-tx')?.addEventListener('click', () => { payMode = 'tx'; renderPaymentsManager(); });
   document.getElementById('btn-mode-refund')?.addEventListener('click', () => { payMode = 'refund'; renderPaymentsManager(); });
@@ -2356,17 +2637,19 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   document.getElementById('pay-tabs')?.addEventListener('click', e => {
     const b = e.target.closest('[data-pay-tab]');
     if (!b) return;
-    payTab = b.dataset.payTab; payPage = 1; renderPaymentsManager();
+    payTab = b.dataset.payTab;
+    document.getElementById('pay-status-filter').value = 'all';
+    payPage = 1;
+    loadAdminPaymentTransactions();
   });
   document.getElementById('pay-pagination')?.addEventListener('click', e => {
     const b = e.target.closest('[data-pay-page]');
     if (!b || b.disabled) return;
-    payPage = Number(b.dataset.payPage); renderPaymentsManager();
+    payPage = Number(b.dataset.payPage); loadAdminPaymentTransactions();
   });
   document.getElementById('btn-pay-reset')?.addEventListener('click', () => {
-    if (!confirm('Đặt lại dữ liệu thanh toán demo về mặc định?')) return;
-    adminPayStore = JSON.parse(JSON.stringify(DEFAULT_ADMIN_PAYMENTS));
-    saveAdminPayments(); payTab = 'all'; payPage = 1; payMode = 'tx'; renderPaymentsManager();
+    payPage = 1;
+    loadAdminPaymentTransactions();
   });
   document.getElementById('btn-pay-export')?.addEventListener('click', () => {
     const rows = getFilteredPayments();
@@ -2456,7 +2739,7 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   document.getElementById('btn-pay-back')?.addEventListener('click', () => openSection('payments'));
   document.getElementById('btn-pay-print')?.addEventListener('click', () => window.print());
   document.getElementById('btn-pay-export-one')?.addEventListener('click', () => {
-    const tx = adminPayStore.transactions.find(t => t.code === currentPayCode);
+    const tx = currentPaymentDetail || adminPayStore.transactions.find(t => t.code === currentPayCode);
     if (!tx) return;
     const csv = `Ma giao dich,Booking,Khach hang,Phuong thuc,So tien,Trang thai\n${tx.code},${tx.bookingCode},"${tx.customer.name}","${tx.method}",${tx.amount},"${(PAY_STATUS_MAP[tx.status] || PAY_STATUS_MAP.pending).label}"`;
     const a = document.createElement('a');
@@ -3129,13 +3412,31 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     }
   ];
 
-  let adminQuizzes = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(QUIZ_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_QUIZZES));
-  })();
+let adminQuizzes = [];
+let quizKpi = null;
+let pendingQuizJourney = null;
+
+async function loadQuizzesFromApi() {
+  document.getElementById('btn-quiz-reset')?.setAttribute('hidden', '');
+
+  try {
+    const result = await apiRequest('/admin/puzzles');
+
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error('Dữ liệu danh sách hành trình không hợp lệ.');
+    }
+
+    quizKpi = result.kpi;
+    adminQuizzes = result.data.map(item => ({
+      ...item,
+      status: item.status === 'active' ? 'published' : item.status
+    }));
+
+    renderQuizzesManager();
+  } catch (error) {
+    alert(`Không tải được danh sách hành trình: ${error.message}`);
+  }
+}
 
   let quizLogs = [
     { title: 'Cập nhật thử thách "Đi tìm bí mật của đất sét"', time: '04/12/2026 · 09:10 · Admin' },
@@ -3151,7 +3452,8 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
 
   let quizActiveTab = 'all';
   let currentQuizId = null;
-  let editingChallengeId = null;
+  let currentJourneyKey = null;
+  let currentExperiencePuzzles = [];
   let formOptions = [];
   let formCorrectIdx = 0;
 
@@ -3167,8 +3469,11 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   }
 
   function renderQuizzesManager() {
-    if (!quizSection) return;
-    const totalChallenges = adminQuizzes.reduce((s, q) => s + q.challenges.length, 0);
+    if (!quizzesSection) return;
+    const totalChallenges = adminQuizzes.reduce(
+      (sum, q) => sum + Number(q.total_puzzles || 0),
+      0
+    );
     const pubCnt = adminQuizzes.filter(q => q.status === 'published').length;
     const draftCnt = adminQuizzes.length - pubCnt;
 
@@ -3197,43 +3502,47 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     ).join('');
 
     const kw = (document.getElementById('quiz-search')?.value || '').trim().toLowerCase();
-    const reg = document.getElementById('quiz-region-filter')?.value || 'all';
-    const type = document.getElementById('quiz-type-filter')?.value || 'all';
     const st = document.getElementById('quiz-status-filter')?.value || 'all';
 
-    const list = adminQuizzes.filter(q =>
-      (quizActiveTab === 'all' || q.status === quizActiveTab) &&
-      (reg === 'all' || q.region === reg) &&
-      (type === 'all' || q.category === type) &&
-      (st === 'all' || q.status === st) &&
-      (!kw || q.title.toLowerCase().includes(kw) || q.experience.toLowerCase().includes(kw) || q.code.toLowerCase().includes(kw))
-    );
+    const toUiStatus = status => status === 'active' ? 'published' : status;
+
+    const list = adminQuizzes.filter(q => {
+      const status = toUiStatus(q.status);
+      const matchesTab = quizActiveTab === 'all' || status === quizActiveTab;
+      const matchesStatus = st === 'all' || status === toUiStatus(st);
+      const searchText = `${q.experience_name || ''} ${q.journey_key || ''}`.toLowerCase();
+
+      return matchesTab && matchesStatus && (!kw || searchText.includes(kw));
+    });
 
     document.getElementById('quiz-table-body').innerHTML = list.length ? list.map(q => {
-      const meta = QUIZ_STATUS_META[q.status] || QUIZ_STATUS_META.draft;
+      const uiStatus = q.status === 'active' ? 'published' : q.status;
+      const meta = QUIZ_STATUS_META[uiStatus] || QUIZ_STATUS_META.draft;
       return `
         <tr>
           <td>
-            <div class="ad-top-exp">
-              <img src="${q.img}" alt="${q.title}">
-              <div>
-                <strong style="display:block;">${q.title}</strong>
-                <small style="color:var(--ad-muted);">${q.code} · ${q.category}</small>
-              </div>
-            </div>
+            <strong>${escapeQuizHtml(q.journey_key)}</strong>
+            <small style="display:block; color:var(--ad-muted);">${escapeQuizHtml(q.experience_name)}</small>
           </td>
-          <td><strong>${q.experience}</strong><small style="display:block; color:var(--ad-muted);">${q.region}</small></td>
-          <td><strong>${String(q.challenges.length).padStart(2, '0')}</strong><small style="display:block; color:var(--ad-muted);">thử thách</small></td>
-          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
-          <td><strong>${q.plays}</strong><small style="display:block; color:var(--ad-muted);">lượt tham gia</small></td>
-          <td>${q.plays ? `<strong>${q.completionRate}%</strong>` : '—'}</td>
-          <td style="color:var(--ad-muted);">${q.updatedAt}</td>
+          <td><strong>${escapeQuizHtml(q.experience_name)}</strong></td>
           <td>
-            <div class="ad-qz-actions">
-              <button type="button" class="ad-icon-btn" title="Chi tiết &amp; câu đố" data-qz-open="${q.id}"><i class="fa-regular fa-eye"></i></button>
-              <button type="button" class="ad-icon-btn" title="Nhân bản" data-qz-dup="${q.id}"><i class="fa-regular fa-copy"></i></button>
-              <button type="button" class="ad-icon-btn danger" title="Xóa" data-qz-del="${q.id}"><i class="fa-regular fa-trash-can"></i></button>
-            </div>
+            <strong>${escapeQuizHtml(String(q.total_puzzles || 0).padStart(2, '0'))}</strong>
+            <small style="display:block; color:var(--ad-muted);">thử thách</small>
+          </td>
+          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+          <td>
+            <strong>${escapeQuizHtml(q.participants_count || 0)}</strong>
+            <small style="display:block; color:var(--ad-muted);">người tham gia</small>
+          </td>
+          <td>—</td>
+          <td style="color:var(--ad-muted);">
+            ${escapeQuizHtml(q.updated_at ? new Date(q.updated_at).toLocaleDateString('vi-VN') : '—')}
+          </td>
+          <td>
+            <button type="button" class="ad-icon-btn" title="Xem chi tiết hành trình"
+              data-qz-open="${escapeQuizHtml(q.experience_id)}" data-qz-journey="${escapeQuizHtml(q.journey_key)}">
+              <i class="fa-regular fa-eye"></i>
+            </button>
           </td>
         </tr>
       `;
@@ -3241,20 +3550,24 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
 
     document.getElementById('quiz-range-info').textContent = `Hiển thị ${list.length} / ${adminQuizzes.length} hành trình`;
 
-    const totalPlays = adminQuizzes.reduce((s, q) => s + q.plays, 0);
+    const totalParticipants = Number(quizKpi?.total_participants || 0);
+
     document.getElementById('quiz-eff-stats').innerHTML = `
-      <div class="ad-quiz-stat"><strong>${totalPlays}</strong><small>Lượt tham gia giải mã</small></div>
-      <div class="ad-quiz-stat"><strong>74%</strong><small>Tỷ lệ hoàn thành TB</small></div>
-      <div class="ad-quiz-stat"><strong>${pubCnt}</strong><small>Hành trình đang mở</small></div>
-    `;
-    document.getElementById('quiz-eff-bars').innerHTML = adminQuizzes.filter(q => q.plays > 0).slice(0, 3).map(q => `
-      <div>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
-          <span>${q.experience}</span><strong>${q.completionRate}%</strong>
-        </div>
-        <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${q.completionRate}%;"></div></div>
+      <div class="ad-quiz-stat">
+        <strong>${totalParticipants}</strong>
+        <small>Tổng người tham gia</small>
       </div>
-    `).join('');
+      <div class="ad-quiz-stat">
+        <strong>${quizKpi?.total_puzzles || 0}</strong>
+        <small>Tổng thử thách</small>
+      </div>
+      <div class="ad-quiz-stat">
+        <strong>${quizKpi?.active_journeys || 0}</strong>
+        <small>Hành trình đang hoạt động</small>
+      </div>
+    `;
+
+    document.getElementById('quiz-eff-bars').innerHTML = '';
 
     document.getElementById('quiz-activity-logs').innerHTML = quizLogs.map(l => `
       <div class="ad-bk-tl-item">
@@ -3349,29 +3662,343 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     openSection('quiz-detail');
   }
 
+  function escapeQuizHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  function puzzleAnswerSummary(puzzle) {
+    const answer = puzzle.answer_config || {};
+    const options = Array.isArray(puzzle.options) ? puzzle.options : [];
+
+    if (puzzle.puzzle_type === 'mcq') {
+      const correctKey = String(answer.correctOption || '');
+      const correctOption = options.find(option =>
+        String(option.key || '').toUpperCase() === correctKey.toUpperCase()
+      );
+      return correctOption
+        ? `${correctKey}: ${correctOption.label}`
+        : correctKey || 'Chưa thiết lập';
+    }
+
+    if (puzzle.puzzle_type === 'keyword_text') {
+      return Array.isArray(answer.keywords) && answer.keywords.length
+        ? `Từ khóa: ${answer.keywords.join(', ')}`
+        : 'Chưa thiết lập từ khóa';
+    }
+
+    if (puzzle.puzzle_type === 'order') {
+      const titlesById = new Map(options.map(option => [
+        String(option.stepId),
+        String(option.title || option.stepId)
+      ]));
+      const order = Array.isArray(answer.correctOrder) ? answer.correctOrder : [];
+      return order.length
+        ? `Thứ tự đúng: ${order.map(stepId => titlesById.get(String(stepId)) || String(stepId)).join(' → ')}`
+        : 'Chưa thiết lập thứ tự';
+    }
+
+    return 'Chưa thiết lập';
+  }
+
+  function renderApiQuizDetail(journey, experience, puzzles) {
+    currentQuizId = Number(journey.experience_id);
+    currentJourneyKey = journey.journey_key;
+    const status = journey.status === 'active' ? 'published' : journey.status;
+    const statusMeta = QUIZ_STATUS_META[status] || QUIZ_STATUS_META.draft;
+    const escape = escapeQuizHtml;
+    const updatedAt = journey.updated_at
+      ? new Date(journey.updated_at).toLocaleDateString('vi-VN')
+      : '—';
+
+    document.getElementById('qz-det-hero').innerHTML = `
+      <div class="ad-qz-hero">
+        <div style="flex:1; min-width:240px;">
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
+            <span class="ad-pill" style="background:#eef5f0; color:var(--ad-green);">
+              ${escape(journey.journey_key)}
+            </span>
+            <span class="ad-pill ${statusMeta.cls}">${statusMeta.label}</span>
+          </div>
+          <h2 style="margin:0 0 6px; font-family:'Playfair Display', serif; font-size:1.55rem;">
+            ${escape(experience.experience_name)}
+          </h2>
+          <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ad-muted);">
+            Hành trình ${escape(journey.journey_key)}
+          </p>
+          <small style="color:var(--ad-muted);">
+            ${escape(experience.experience_id)} · Cập nhật ${escape(updatedAt)}
+          </small>
+        </div>
+      </div>
+    `;
+
+    const shardCount = puzzles.filter(puzzle => puzzle.shard?.mark).length;
+    const solvedCount = puzzles.reduce(
+      (sum, puzzle) => sum + Number(puzzle.solved_users_count || 0),
+      0
+    );
+    document.getElementById('qz-det-kpis').innerHTML = [
+      { label: 'Tổng thử thách', val: puzzles.length, sub: 'Câu đố trong hành trình' },
+      { label: 'Manh mối', val: shardCount, sub: 'Mảnh ghép đã cấu hình' },
+      { label: 'Người tham gia', val: Number(journey.participants_count || 0), sub: 'Theo dữ liệu Backend' },
+      { label: 'Lượt giải đúng', val: solvedCount, sub: 'Tổng trên các câu đố' }
+    ].map(kpi => `
+      <article class="ad-card">
+        <div class="ad-kpi-label">${kpi.label}</div>
+        <div class="ad-kpi-value">${kpi.val}</div>
+        <div class="ad-kpi-sub">${kpi.sub}</div>
+      </article>
+    `).join('');
+
+    document.getElementById('qz-challenges-list').innerHTML = puzzles.length
+      ? puzzles.map(puzzle => {
+        const typeLabels = {
+          mcq: 'Trắc nghiệm',
+          keyword_text: 'Nhập từ khóa',
+          order: 'Sắp xếp'
+        };
+        const options = Array.isArray(puzzle.options) ? puzzle.options : [];
+        const optionsHtml = options.length
+          ? `<ul style="margin:8px 0 0; padding-left:22px;">${options.map(option => `
+              <li>${escape(option.label ? `${option.key ? `${option.key}. ` : ''}${option.label}` : option.title || option.stepId || '')}${option.desc ? ` — ${escape(option.desc)}` : ''}</li>
+            `).join('')}</ul>`
+          : '';
+        const shard = puzzle.shard || {};
+
+        return `
+          <div class="ad-qz-challenge-card">
+            <div class="ad-qz-challenge-head">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <span class="ad-qz-num">${String(puzzle.puzzle_order).padStart(2, '0')}</span>
+                <div>
+                  <strong style="font-size:0.95rem;">${escape(puzzle.title)}</strong>
+                  <small style="display:block; color:var(--ad-muted);">
+                    ${escape(typeLabels[puzzle.puzzle_type] || puzzle.puzzle_type)}
+                    · ${escape(shard.code || 'Chưa có mã manh mối')}
+                  </small>
+                </div>
+              </div>
+              <div class="ad-qz-actions" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <select class="ad-input" style="width:auto; min-width:132px; padding:6px 8px; font-size:0.75rem;"
+                  data-puzzle-status="${escape(puzzle.puzzle_id)}"
+                  data-current-status="${escape(puzzle.status)}" aria-label="Trạng thái câu đố ${escape(puzzle.puzzle_order)}">
+                  <option value="active" ${puzzle.status === 'active' ? 'selected' : ''}>Đang hoạt động</option>
+                  <option value="draft" ${puzzle.status === 'draft' ? 'selected' : ''}>Bản nháp</option>
+                  <option value="hidden" ${puzzle.status === 'hidden' ? 'selected' : ''}>Tạm ẩn</option>
+                </select>
+                <button type="button" class="ad-icon-btn danger" title="Xóa câu đố"
+                  data-puzzle-delete="${escape(puzzle.puzzle_id)}"
+                  aria-label="Xóa câu đố ${escape(puzzle.title)}">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+            <p style="margin:0; font-size:0.85rem; color:var(--ad-ink);">${escape(puzzle.question)}</p>
+            ${optionsHtml}
+            <div class="ad-qz-answer-preview">
+              <strong>Đáp án cấu hình:</strong> ${escape(puzzleAnswerSummary(puzzle))}
+              ${puzzle.hint ? `<div style="margin-top:4px; color:var(--ad-muted);"><strong>Gợi ý:</strong> ${escape(puzzle.hint)}</div>` : ''}
+              <div style="margin-top:4px; color:var(--ad-muted);">
+                <strong>Manh mối:</strong> ${escape(shard.mark || '—')} · ${escape(shard.label || '—')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<p style="text-align:center; color:var(--ad-muted); padding:20px;">Hành trình này hiện chưa có câu đố.</p>';
+
+    document.getElementById('qz-clues-list').innerHTML = puzzles.length
+      ? puzzles.map(puzzle => {
+        const shard = puzzle.shard || {};
+        return `
+          <div class="ad-qz-clue-row">
+            <div>
+              <strong style="display:block; font-size:0.86rem;">
+                ${escape(shard.code || `Manh mối ${puzzle.puzzle_order}`)}
+              </strong>
+              <small style="color:var(--ad-muted);">
+                ${escape(shard.mark || '—')} · ${escape(shard.label || 'Chưa có mô tả')}
+              </small>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<p style="font-size:0.82rem; color:var(--ad-muted); margin:0;">Chưa có manh mối nào.</p>';
+
+    document.getElementById('qz-end-message').value = '';
+    document.getElementById('qz-end-message').disabled = true;
+    document.getElementById('qz-cfg-ordered').checked = false;
+    document.getElementById('qz-cfg-ordered').disabled = true;
+    document.getElementById('qz-cfg-attempts').value = '';
+    document.getElementById('qz-cfg-attempts').disabled = true;
+    const canBulkUpdateStatus = canUpdateCurrentJourneyStatus();
+    const publishButton = document.getElementById('btn-qz-publish');
+    const draftButton = document.getElementById('btn-qz-draft');
+    publishButton.disabled = !canBulkUpdateStatus;
+    publishButton.textContent = status === 'published' ? 'Đang xuất bản' : 'Xuất bản toàn bộ';
+    draftButton.disabled = !canBulkUpdateStatus;
+    draftButton.textContent = status === 'published'
+      ? 'Tạm ẩn toàn bộ câu đố'
+      : 'Lưu toàn bộ làm bản nháp';
+    document.getElementById('qz-pub-note').textContent =
+      canBulkUpdateStatus
+        ? `Đang xem dữ liệu Backend (${statusMeta.label}). Có thể đổi trạng thái riêng từng câu hoặc áp dụng cho cả hành trình.`
+        : `Đang xem dữ liệu Backend (${statusMeta.label}). Có thể đổi trạng thái riêng từng câu; trạng thái toàn hành trình bị khóa vì API ảnh hưởng các journey_key khác cùng trải nghiệm.`;
+
+    ['btn-qz-add-challenge', 'btn-qz-add-challenge-2'].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = false;
+    });
+
+    [
+      'btn-qz-add-clue',
+      'btn-qz-save-msg',
+      'btn-qz-save-cfg',
+      'btn-qz-delete-journey'
+    ].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = true;
+    });
+
+    openSection('quiz-detail');
+  }
+
+  async function loadQuizDetailFromApi(experienceId, journeyKey) {
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình trong danh sách hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
+
+    try {
+      const result = await apiRequest(`/admin/puzzles/experience/${experienceId}`);
+      if (!result.success || !result.experience || !Array.isArray(result.data)) {
+        throw new Error('Dữ liệu chi tiết hành trình không hợp lệ.');
+      }
+
+      const puzzles = result.data
+        .filter(puzzle => puzzle.journey_key === journeyKey)
+        .sort((a, b) => Number(a.puzzle_order) - Number(b.puzzle_order));
+      currentExperiencePuzzles = result.data;
+      renderApiQuizDetail(journey, result.experience, puzzles);
+    } catch (error) {
+      alert(`Không tải được chi tiết hành trình: ${error.message}`);
+    }
+  }
+
+  async function refreshCurrentQuizDetail() {
+    const experienceId = currentQuizId;
+    const journeyKey = currentJourneyKey;
+    await loadQuizzesFromApi();
+    const journeyStillExists = adminQuizzes.some(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    );
+    if (!journeyStillExists) {
+      pendingQuizJourney = null;
+      openSection('quizzes');
+      return;
+    }
+    pendingQuizJourney = null;
+    await loadQuizDetailFromApi(experienceId, journeyKey);
+  }
+
+  function returnFromPuzzleForm() {
+    const journeyExists = adminQuizzes.some(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    );
+    if (!journeyExists) {
+      pendingQuizJourney = null;
+      openSection('quizzes');
+      return;
+    }
+    void loadQuizDetailFromApi(currentQuizId, currentJourneyKey);
+  }
+
+  function canUpdateCurrentJourneyStatus() {
+    const journeyKeys = new Set(currentExperiencePuzzles.map(puzzle => puzzle.journey_key));
+    return journeyKeys.size === 1 && journeyKeys.has(currentJourneyKey);
+  }
+
+  async function updateCurrentJourneyStatus(status) {
+    if (!canUpdateCurrentJourneyStatus()) {
+      alert('Không thể đổi trạng thái toàn hành trình: API hiện cập nhật mọi câu đố cùng trải nghiệm, có thể gồm nhiều journey_key.');
+      return;
+    }
+
+    const statusLabels = { active: 'Đang hoạt động', hidden: 'Tạm ẩn', draft: 'Bản nháp' };
+    const confirmMessage = `Chuyển toàn bộ ${currentExperiencePuzzles.length} câu đố của hành trình sang "${statusLabels[status]}"?`;
+    if (!confirm(confirmMessage)) return;
+
+    const buttons = [
+      document.getElementById('btn-qz-publish'),
+      document.getElementById('btn-qz-draft')
+    ].filter(Boolean);
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const result = await apiRequest(
+        `/admin/puzzles/experience/${currentQuizId}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        }
+      );
+      if (!result.success) throw new Error('Backend không xác nhận đã cập nhật trạng thái hành trình.');
+      alert(result.message || 'Đã cập nhật trạng thái hành trình.');
+      await refreshCurrentQuizDetail();
+    } catch (error) {
+      alert(`Không thể cập nhật trạng thái hành trình: ${error.message}`);
+      if (canUpdateCurrentJourneyStatus()) {
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+  }
+
   function updateChallengePreview() {
     const type = document.getElementById('qzf-type').value;
     const title = document.getElementById('qzf-title').value.trim() || 'Tên thử thách';
     const question = document.getElementById('qzf-question').value.trim() || 'Nội dung câu hỏi sẽ hiển thị ở đây...';
     const hint = document.getElementById('qzf-hint').value.trim();
-    const explain = document.getElementById('qzf-explain').value.trim();
+    const typeLabels = {
+      mcq: 'TRẮC NGHIỆM',
+      keyword_text: 'NHẬP TỪ KHÓA',
+      order: 'SẮP XẾP'
+    };
+    const cleanOptions = formOptions.map(option => option.trim());
+    const keywords = document.getElementById('qzf-keywords').value
+      .split(',')
+      .map(keyword => keyword.trim())
+      .filter(Boolean);
 
-    document.getElementById('qzf-prev-badge').textContent = `THỬ THÁCH · ${type.toUpperCase()}`;
+    document.getElementById('qzf-prev-badge').textContent = `THỬ THÁCH · ${typeLabels[type]}`;
     document.getElementById('qzf-prev-title').textContent = title;
     document.getElementById('qzf-prev-question').textContent = question;
-    document.getElementById('qzf-prev-options').innerHTML = formOptions.map((opt, idx) => `
-      <div class="ad-qz-preview-opt ${idx === formCorrectIdx ? 'is-correct' : ''}">
-        <strong>${String.fromCharCode(65 + idx)}</strong>
-        <span>${opt || `(Phương án ${idx + 1})`}</span>
-      </div>
-    `).join('');
+    document.getElementById('qzf-prev-options').innerHTML = type === 'keyword_text'
+      ? `<span>${keywords.length ? `Từ khóa: ${escapeQuizHtml(keywords.join(', '))}` : 'Chưa nhập từ khóa'}</span>`
+      : type === 'order'
+        ? `<ol style="margin:0; padding-left:22px;">${cleanOptions.map(option => `<li>${escapeQuizHtml(option || 'Bước chưa nhập')}</li>`).join('')}</ol>`
+        : cleanOptions.map((option, idx) => `
+            <div class="ad-qz-preview-opt ${idx === formCorrectIdx ? 'is-correct' : ''}">
+              <strong>${String.fromCharCode(65 + idx)}</strong>
+              <span>${escapeQuizHtml(option || `(Phương án ${idx + 1})`)}</span>
+            </div>
+          `).join('');
     document.getElementById('qzf-prev-hint').textContent = hint ? `Gợi ý: ${hint}` : 'Chưa nhập gợi ý cho người chơi';
 
     const validItems = [
-      [Boolean(document.getElementById('qzf-question').value.trim()), 'Câu hỏi và tên thử thách không để trống'],
-      [formOptions.filter(o => o.trim()).length >= 2, 'Có ít nhất 2 phương án trả lời'],
-      [Boolean(formOptions[formCorrectIdx]?.trim()), 'Đã chọn đáp án đúng hợp lệ'],
-      [Boolean(explain), 'Có nội dung giải thích văn hóa']
+      [Boolean(document.getElementById('qzf-title').value.trim()), 'Đã nhập tên thử thách'],
+      [Boolean(document.getElementById('qzf-question').value.trim()), 'Đã nhập nội dung câu hỏi'],
+      [type === 'keyword_text' ? keywords.length > 0 : cleanOptions.length >= 2 && cleanOptions.every(Boolean), type === 'keyword_text' ? 'Đã nhập ít nhất một từ khóa' : 'Đã nhập đủ ít nhất 2 lựa chọn / bước'],
+      [type !== 'mcq' || Boolean(cleanOptions[formCorrectIdx]), 'Đã chọn đáp án trắc nghiệm đúng'],
+      [Boolean(document.getElementById('qzf-shard-mark').value.trim()), 'Đã nhập từ khóa manh mối'],
+      [Boolean(document.getElementById('qzf-shard-label').value.trim()), 'Đã nhập mô tả manh mối']
     ];
     document.getElementById('qzf-validation-box').innerHTML = validItems.map(([ok, text]) =>
       `<div style="color:${ok ? 'var(--ad-green)' : '#c53b2f'};">${ok ? '✓' : '•'} ${text}</div>`
@@ -3379,37 +4006,62 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   }
 
   function renderChallengeOptions() {
-    document.getElementById('qzf-options-list').innerHTML = formOptions.map((opt, i) => `
-      <div class="ad-qz-opt-row ${i === formCorrectIdx ? 'is-correct' : ''}">
-        <input type="radio" name="qzf-correct-radio" value="${i}" ${i === formCorrectIdx ? 'checked' : ''} aria-label="Đáp án đúng">
-        <input type="text" class="ad-input qzf-opt-input" data-opt-idx="${i}" value="${opt.replace(/"/g, '&quot;')}" placeholder="Nhập phương án ${String.fromCharCode(65 + i)}..." required>
-        ${formOptions.length > 2 ? `<button type="button" class="ad-icon-btn danger" data-opt-del="${i}" title="Xóa phương án">✕</button>` : '<span></span>'}
+    const type = document.getElementById('qzf-type').value;
+    const isMcq = type === 'mcq';
+    const optionsCard = document.getElementById('qzf-options-card');
+    const keywordsCard = document.getElementById('qzf-keywords-card');
+    const addOptionButton = document.getElementById('btn-qzf-add-opt');
+    optionsCard.hidden = type === 'keyword_text';
+    keywordsCard.hidden = type !== 'keyword_text';
+    addOptionButton.hidden = type === 'keyword_text';
+    document.getElementById('qzf-options-help').textContent = isMcq
+      ? 'Chọn nút tròn để đánh dấu đáp án đúng.'
+      : 'Các bước được lưu theo thứ tự đang hiển thị.';
+
+    document.getElementById('qzf-options-list').innerHTML = formOptions.map((option, index) => `
+      <div class="ad-qz-opt-row ${isMcq && index === formCorrectIdx ? 'is-correct' : ''}">
+        ${isMcq
+          ? `<input type="radio" name="qzf-correct-radio" value="${index}" ${index === formCorrectIdx ? 'checked' : ''} aria-label="Đáp án đúng">`
+          : `<span class="ad-qz-num">${String(index + 1).padStart(2, '0')}</span>`}
+        <input type="text" class="ad-input qzf-opt-input" data-opt-idx="${index}"
+          value="${escapeQuizHtml(option)}"
+          placeholder="${isMcq ? 'Nhập phương án' : 'Nhập tên bước'} ${String.fromCharCode(65 + index)}..."
+          ${type !== 'keyword_text' ? 'required' : ''}>
+        ${formOptions.length > 2 ? `<button type="button" class="ad-icon-btn danger" data-opt-del="${index}" title="Xóa dòng">✕</button>` : '<span></span>'}
       </div>
     `).join('');
     updateChallengePreview();
   }
 
-  function openChallengeForm(challengeId) {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    editingChallengeId = challengeId;
-    const ch = challengeId ? q.challenges.find(c => c.id === challengeId) : null;
+  function openChallengeForm() {
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    ) || (
+      pendingQuizJourney?.experience_id === currentQuizId &&
+      pendingQuizJourney?.journey_key === currentJourneyKey
+        ? pendingQuizJourney
+        : null
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
 
-    document.getElementById('qzf-page-title').textContent = ch ? 'Chỉnh sửa thử thách hành trình' : 'Tạo thử thách hành trình';
-    document.getElementById('qzf-id').value = ch ? ch.id : '';
-    document.getElementById('qzf-journey-name').value = q.title;
-    document.getElementById('qzf-type').value = ch ? ch.type : 'Trắc nghiệm';
-    document.getElementById('qzf-title').value = ch ? ch.title : '';
-    document.getElementById('qzf-question').value = ch ? ch.question : '';
-    document.getElementById('qzf-hint').value = ch ? ch.hint : '';
-    document.getElementById('qzf-level').value = ch ? ch.level : 'Dễ';
-    document.getElementById('qzf-clue').value = ch ? ch.clue : `Manh mối ${String(q.challenges.length + 1).padStart(2, '0')}`;
-    document.getElementById('qzf-fb-correct').value = ch ? ch.fbCorrect : '';
-    document.getElementById('qzf-fb-wrong').value = ch ? ch.fbWrong : '';
-    document.getElementById('qzf-explain').value = ch ? ch.explain : '';
-
-    formOptions = ch ? [...ch.options] : ['', '', '', ''];
-    formCorrectIdx = ch ? ch.correctIndex : 0;
+    const nextOrder = Math.max(
+      0,
+      ...currentExperiencePuzzles.map(puzzle => Number(puzzle.puzzle_order) || 0)
+    ) + 1;
+    document.getElementById('qz-challenge-form').reset();
+    document.getElementById('qzf-page-title').textContent = 'Thêm thử thách hành trình';
+    document.getElementById('qzf-id').value = '';
+    document.getElementById('qzf-journey-name').value =
+      `${journey.journey_key} · ${journey.experience_name}`;
+    document.getElementById('qzf-type').value = 'mcq';
+    document.getElementById('qzf-status').value = 'draft';
+    document.getElementById('qzf-clue').value = `MANH MỐI ${String(nextOrder).padStart(2, '0')}`;
+    document.getElementById('qzf-min-length').value = '3';
+    formOptions = ['', ''];
+    formCorrectIdx = 0;
     renderChallengeOptions();
     openSection('quiz-challenge-form');
   }
@@ -3439,101 +4091,144 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
   });
   document.getElementById('quiz-table-body')?.addEventListener('click', e => {
     const openBtn = e.target.closest('[data-qz-open]');
-    const dupBtn = e.target.closest('[data-qz-dup]');
-    const delBtn = e.target.closest('[data-qz-del]');
-    if (openBtn) return renderQuizDetail(Number(openBtn.dataset.qzOpen));
-    if (dupBtn) {
-      const orig = adminQuizzes.find(x => x.id === Number(dupBtn.dataset.qzDup));
-      if (!orig) return;
-      const copy = JSON.parse(JSON.stringify(orig));
-      copy.id = Date.now();
-      copy.code = `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`;
-      copy.title = `${orig.title} (Bản sao)`;
-      copy.status = 'draft';
-      copy.plays = 0;
-      adminQuizzes.unshift(copy);
-      pushQuizLog(`Nhân bản hành trình "${orig.title}"`);
-      saveQuizzes();
-      renderQuizzesManager();
-    }
-    if (delBtn) {
-      const id = Number(delBtn.dataset.qzDel);
-      if (!confirm('Xóa hành trình giải mã này?')) return;
-      adminQuizzes = adminQuizzes.filter(x => x.id !== id);
-      saveQuizzes();
-      renderQuizzesManager();
-    }
+    if (!openBtn) return;
+    void loadQuizDetailFromApi(
+      Number(openBtn.dataset.qzOpen),
+      openBtn.dataset.qzJourney
+    );
   });
 
-  // Modal tạo hành trình mới
-  document.getElementById('btn-quiz-create')?.addEventListener('click', () => {
-    document.getElementById('quiz-create-form').reset();
-    document.getElementById('quiz-create-modal').hidden = false;
+  // Khởi tạo hành trình bằng cách thêm câu đố đầu tiên qua API.
+  document.getElementById('btn-quiz-create')?.addEventListener('click', async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      const result = await apiRequest('/experiences');
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error('Dữ liệu danh sách trải nghiệm không hợp lệ.');
+      }
+
+      const experienceSelect = document.getElementById('qz-new-exp-id');
+      experienceSelect.innerHTML = [
+        '<option value="">Chọn trải nghiệm</option>',
+        ...result.data.map(experience =>
+          `<option value="${escapeQuizHtml(experience.experience_id)}">${escapeQuizHtml(experience.experience_name)}</option>`
+        )
+      ].join('');
+      document.getElementById('quiz-create-form').reset();
+      experienceSelect.value = '';
+      document.getElementById('quiz-create-modal').hidden = false;
+    } catch (error) {
+      alert(`Không thể tải danh sách trải nghiệm: ${error.message}`);
+    } finally {
+      button.disabled = false;
+    }
   });
   ['btn-close-quiz-modal', 'btn-cancel-quiz-modal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => {
       document.getElementById('quiz-create-modal').hidden = true;
     });
   });
-  document.getElementById('quiz-create-form')?.addEventListener('submit', e => {
+  document.getElementById('quiz-create-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const newQ = {
-      id: Date.now(),
-      code: `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`,
-      title: document.getElementById('qz-new-title').value.trim(),
-      desc: document.getElementById('qz-new-desc').value.trim() || 'Hành trình khám phá văn hóa Nét Việt.',
-      category: document.getElementById('qz-new-type').value,
-      experience: document.getElementById('qz-new-exp').value.trim(),
-      region: document.getElementById('qz-new-region').value,
-      status: document.getElementById('qz-new-status').value,
-      plays: 0,
-      completionRate: 0,
-      updatedAt: new Date().toLocaleDateString('vi-VN'),
-      img: 'images/pottery-main.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Mỗi trải nghiệm, một mảnh ghép.',
-      clues: [],
-      challenges: []
-    };
-    adminQuizzes.unshift(newQ);
-    pushQuizLog(`Tạo hành trình mới "${newQ.title}"`);
-    saveQuizzes();
-    document.getElementById('quiz-create-modal').hidden = true;
-    renderQuizDetail(newQ.id);
+    const experienceSelect = document.getElementById('qz-new-exp-id');
+    const experienceId = Number(experienceSelect.value);
+    const experienceName = experienceSelect.selectedOptions[0]?.textContent.trim();
+    const journeyKey = document.getElementById('qz-new-journey-key').value.trim().toLowerCase();
+    if (!experienceId || !/^[a-z0-9-]+$/.test(journeyKey)) {
+      alert('Hãy chọn trải nghiệm và nhập mã hành trình hợp lệ.');
+      return;
+    }
+    if (adminQuizzes.some(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    )) {
+      alert('Mã hành trình này đã tồn tại cho trải nghiệm đã chọn. Hãy mở hành trình đó và thêm thử thách.');
+      return;
+    }
+
+    const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const result = await apiRequest(`/admin/puzzles/experience/${experienceId}`);
+      if (!result.success || !result.experience || !Array.isArray(result.data)) {
+        throw new Error('Không lấy được dữ liệu câu đố hiện có của trải nghiệm.');
+      }
+
+      currentQuizId = experienceId;
+      currentJourneyKey = journeyKey;
+      currentExperiencePuzzles = result.data;
+      pendingQuizJourney = {
+        experience_id: experienceId,
+        journey_key: journeyKey,
+        experience_name: experienceName,
+        status: 'draft',
+        participants_count: 0,
+        total_puzzles: 0,
+        updated_at: null
+      };
+      document.getElementById('quiz-create-modal').hidden = true;
+      openChallengeForm();
+    } catch (error) {
+      alert(`Không thể khởi tạo hành trình: ${error.message}`);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   // Sự kiện trang Chi tiết hành trình (câu đố & gợi ý/manh mối)
   document.getElementById('btn-qz-back')?.addEventListener('click', () => openSection('quizzes'));
   ['btn-qz-add-challenge', 'btn-qz-add-challenge-2'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => openChallengeForm(null));
+    document.getElementById(id)?.addEventListener('click', openChallengeForm);
   });
   document.getElementById('qz-challenges-list')?.addEventListener('click', e => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const editBtn = e.target.closest('[data-ch-edit]');
-    const upBtn = e.target.closest('[data-ch-up]');
-    const downBtn = e.target.closest('[data-ch-down]');
-    const delBtn = e.target.closest('[data-ch-del]');
-    if (editBtn) return openChallengeForm(Number(editBtn.dataset.chEdit));
-    if (upBtn) {
-      const i = Number(upBtn.dataset.chUp);
-      if (i > 0) [q.challenges[i - 1], q.challenges[i]] = [q.challenges[i], q.challenges[i - 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
+    const deleteButton = e.target.closest('[data-puzzle-delete]');
+    if (!deleteButton) return;
+    const puzzleId = Number(deleteButton.dataset.puzzleDelete);
+    if (!confirm('Xóa câu đố này? Nếu câu đố đã có tiến độ người dùng, Backend sẽ từ chối xóa và bạn có thể chuyển trạng thái sang Tạm ẩn.')) return;
+
+    deleteButton.disabled = true;
+    void (async () => {
+      try {
+        const result = await apiRequest(`/admin/puzzles/${puzzleId}`, { method: 'DELETE' });
+        if (!result.success) throw new Error('Backend không xác nhận đã xóa câu đố.');
+        alert(result.message || 'Đã xóa câu đố.');
+        await refreshCurrentQuizDetail();
+      } catch (error) {
+        alert(`Không thể xóa câu đố: ${error.message}`);
+      } finally {
+        deleteButton.disabled = false;
+      }
+    })();
+  });
+  document.getElementById('qz-challenges-list')?.addEventListener('change', e => {
+    const statusSelect = e.target.closest('[data-puzzle-status]');
+    if (!statusSelect) return;
+
+    const puzzleId = Number(statusSelect.dataset.puzzleStatus);
+    const previousStatus = statusSelect.dataset.currentStatus;
+    const status = statusSelect.value;
+    if (status === previousStatus) return;
+    if (status === 'active' && !confirm('Bật hiển thị câu đố này cho người dùng?')) {
+      statusSelect.value = previousStatus;
+      return;
     }
-    if (downBtn) {
-      const i = Number(downBtn.dataset.chDown);
-      if (i < q.challenges.length - 1) [q.challenges[i + 1], q.challenges[i]] = [q.challenges[i], q.challenges[i + 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-    if (delBtn) {
-      if (!confirm('Xóa thử thách này?')) return;
-      q.challenges = q.challenges.filter(c => c.id !== Number(delBtn.dataset.chDel));
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
+
+    statusSelect.disabled = true;
+    void (async () => {
+      try {
+        const result = await apiRequest(`/admin/puzzles/${puzzleId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+        if (!result.success) throw new Error('Backend không xác nhận đã cập nhật trạng thái.');
+        await refreshCurrentQuizDetail();
+      } catch (error) {
+        alert(`Không thể cập nhật trạng thái câu đố: ${error.message}`);
+        statusSelect.value = previousStatus;
+      } finally {
+        statusSelect.disabled = false;
+      }
+    })();
   });
 
   document.getElementById('btn-qz-add-clue')?.addEventListener('click', () => {
@@ -3584,21 +4279,14 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     alert('Đã lưu cấu hình giải mã!');
   });
   document.getElementById('btn-qz-publish')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    if (!q.challenges.length) return alert('Hành trình cần ít nhất 1 thử thách để xuất bản!');
-    q.status = 'published';
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    pushQuizLog(`Xuất bản hành trình "${q.title}"`);
-    saveQuizzes();
-    renderQuizDetail(q.id);
+    void updateCurrentJourneyStatus('active');
   });
   document.getElementById('btn-qz-draft')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    q.status = 'draft';
-    saveQuizzes();
-    renderQuizDetail(q.id);
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    );
+    const targetStatus = journey?.status === 'published' ? 'hidden' : 'draft';
+    void updateCurrentJourneyStatus(targetStatus);
   });
   document.getElementById('btn-qz-delete-journey')?.addEventListener('click', () => {
     if (!confirm('Xóa hoàn toàn hành trình giải mã này?')) return;
@@ -3609,7 +4297,9 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
 
   // Sự kiện Form Tạo / Sửa thử thách
   ['btn-qzf-back', 'btn-qzf-cancel'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => renderQuizDetail(currentQuizId));
+    document.getElementById(id)?.addEventListener('click', () => {
+      returnFromPuzzleForm();
+    });
   });
   document.getElementById('btn-qzf-add-opt')?.addEventListener('click', () => {
     formOptions.push('');
@@ -3635,42 +4325,109 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     if (formCorrectIdx >= formOptions.length) formCorrectIdx = 0;
     renderChallengeOptions();
   });
-  ['qzf-type', 'qzf-title', 'qzf-question', 'qzf-hint', 'qzf-explain'].forEach(id => {
+  ['qzf-title', 'qzf-question', 'qzf-hint', 'qzf-explain', 'qzf-shard-mark', 'qzf-shard-label', 'qzf-keywords', 'qzf-min-length'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', updateChallengePreview);
     document.getElementById(id)?.addEventListener('change', updateChallengePreview);
   });
-  document.getElementById('qz-challenge-form')?.addEventListener('submit', e => {
+  document.getElementById('qzf-type')?.addEventListener('change', renderChallengeOptions);
+  document.getElementById('qz-challenge-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const cleanOpts = formOptions.map(o => o.trim()).filter(Boolean);
-    if (cleanOpts.length < 2) return alert('Cần ít nhất 2 phương án trả lời hợp lệ!');
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    ) || (
+      pendingQuizJourney?.experience_id === currentQuizId &&
+      pendingQuizJourney?.journey_key === currentJourneyKey
+        ? pendingQuizJourney
+        : null
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
+
+    const type = document.getElementById('qzf-type').value;
+    const title = document.getElementById('qzf-title').value.trim();
+    const cleanOptions = formOptions.map(option => option.trim());
+    const keywords = document.getElementById('qzf-keywords').value
+      .split(',')
+      .map(keyword => keyword.trim())
+      .filter(Boolean);
+    if (type === 'keyword_text' && !keywords.length) {
+      alert('Nhập ít nhất một từ khóa đáp án.');
+      return;
+    }
+    if (type !== 'keyword_text' && (cleanOptions.length < 2 || cleanOptions.some(option => !option))) {
+      alert('Nhập đầy đủ ít nhất hai lựa chọn hoặc bước.');
+      return;
+    }
+    if (type === 'mcq' && !cleanOptions[formCorrectIdx]) {
+      alert('Chọn một đáp án đúng hợp lệ.');
+      return;
+    }
+
+    const puzzleOrder = Math.max(
+      0,
+      ...currentExperiencePuzzles.map(puzzle => Number(puzzle.puzzle_order) || 0)
+    ) + 1;
+    const answerConfig = {
+      successMessage: document.getElementById('qzf-fb-correct').value.trim() || 'Chính xác!',
+      wrongHint: document.getElementById('qzf-fb-wrong').value.trim() ||
+        document.getElementById('qzf-hint').value.trim() ||
+        'Đáp án chưa chính xác.'
+    };
+    let options = null;
+    if (type === 'mcq') {
+      options = cleanOptions.map((label, index) => ({
+        key: String.fromCharCode(65 + index),
+        label
+      }));
+      answerConfig.correctOption = String.fromCharCode(65 + formCorrectIdx);
+    } else if (type === 'keyword_text') {
+      answerConfig.keywords = keywords;
+      answerConfig.minLength = Math.max(1, Number(document.getElementById('qzf-min-length').value) || 3);
+    } else {
+      options = cleanOptions.map((stepTitle, index) => ({
+        stepId: `step-${index + 1}`,
+        title: stepTitle
+      }));
+      answerConfig.correctOrder = options.map(option => option.stepId);
+    }
+
+    const status = document.getElementById('qzf-status').value;
+    if (status === 'active' && !confirm('Câu đố sẽ được bật hiển thị ngay cho người dùng. Tiếp tục?')) return;
 
     const payload = {
-      type: document.getElementById('qzf-type').value,
-      title: document.getElementById('qzf-title').value.trim(),
-      level: document.getElementById('qzf-level').value,
+      experience_id: currentQuizId,
+      journey_key: currentJourneyKey,
+      puzzle_order: puzzleOrder,
+      kicker: 'THỬ THÁCH GIẢI MÃ',
+      title,
+      subtitle: document.getElementById('qzf-explain').value.trim() || null,
       question: document.getElementById('qzf-question').value.trim(),
-      hint: document.getElementById('qzf-hint').value.trim(),
-      clue: document.getElementById('qzf-clue').value.trim(),
-      options: formOptions.map(o => o.trim()),
-      correctIndex: formCorrectIdx,
-      fbCorrect: document.getElementById('qzf-fb-correct').value.trim(),
-      fbWrong: document.getElementById('qzf-fb-wrong').value.trim(),
-      explain: document.getElementById('qzf-explain').value.trim()
+      hint: document.getElementById('qzf-hint').value.trim() || null,
+      puzzle_type: type,
+      options,
+      answer_config: answerConfig,
+      shard_code: document.getElementById('qzf-clue').value.trim(),
+      shard_mark: document.getElementById('qzf-shard-mark').value.trim(),
+      shard_label: document.getElementById('qzf-shard-label').value.trim(),
+      status
     };
-
-    if (editingChallengeId) {
-      const idx = q.challenges.findIndex(c => c.id === editingChallengeId);
-      if (idx !== -1) q.challenges[idx] = { ...q.challenges[idx], ...payload };
-      pushQuizLog(`Cập nhật thử thách "${payload.title}"`);
-    } else {
-      q.challenges.push({ id: Date.now(), ...payload });
-      pushQuizLog(`Thêm thử thách "${payload.title}"`);
+    const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const result = await apiRequest('/admin/puzzles', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (!result.success) throw new Error('Backend không xác nhận đã thêm câu đố.');
+      alert(result.message || 'Đã thêm câu đố.');
+      await refreshCurrentQuizDetail();
+    } catch (error) {
+      alert(`Không thể thêm câu đố: ${error.message}`);
+    } finally {
+      submitButton.disabled = false;
     }
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    saveQuizzes();
-    renderQuizDetail(q.id);
   });
   /* ===== QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER) ===== */
   const voucherNavigation = createVoucherManager();

@@ -366,7 +366,8 @@
                     quantity: Number(it.quantity) || 1
                 })),
                 coupon_code: couponCode,
-                customer_note: customerNote
+                customer_note: customerNote,
+                payment_method: method
             };
 
             if (method === "vnpay") {
@@ -385,7 +386,7 @@
             // Các phương thức trả sau / chuyển khoản / MoMo demo lưu booking vào MySQL
             const json = await apiRequest("/payment/offline-booking", {
                 method: "POST",
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ ...payload, payment_method: method })
             });
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
@@ -402,18 +403,27 @@
                 `
             });
         } catch (err) {
-            const isOfflineSlotError = method !== "vnpay" && err.status === 409 &&
-                ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
-            if (isOfflineSlotError && paymentError && paymentErrorMessage) {
-                paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
-                paymentError.hidden = false;
-                if (source === "booking" && returnBookingLink) {
-                    returnBookingLink.hidden = false;
-                }
-                paymentError.focus?.();
-            } else {
-                alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
-            }
+if (err.status === 401) {
+  alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+  window.location.href = "account.html";
+  return;
+}
+
+const isOfflineSlotError =
+  method !== "vnpay" &&
+  err.status === 409 &&
+  ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
+
+if (isOfflineSlotError && paymentError && paymentErrorMessage) {
+  paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
+  paymentError.hidden = false;
+  if (source === "booking" && returnBookingLink) {
+    returnBookingLink.hidden = false;
+  }
+  paymentError.focus?.();
+} else {
+  alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+}
         } finally {
             if (submitBtn) {
                 submitBtn.disabled = false;
@@ -472,6 +482,29 @@
                         <div><span>Mã phản hồi</span><strong>${escapeHtml(code || "ERR")}</strong></div>
                         <div><span>Trạng thái</span><strong>Chưa thanh toán</strong></div>
                     `
+                });
+            }
+
+            if (bId && typeof apiRequest === "function" && localStorage.getItem("netviet_token")) {
+                apiRequest(`/payment/transactions/${encodeURIComponent(bId)}`).then((result) => {
+                    const booking = result?.data?.booking;
+                    if (!booking) return;
+                    const paid = booking.payment_status === "paid";
+                    showPaymentResultModal({
+                        title: paid ? "Thanh toán VNPay thành công!" : "Trạng thái thanh toán đã cập nhật",
+                        desc: paid
+                            ? "Trạng thái đơn đã được xác nhận từ hệ thống."
+                            : "Đơn chưa được xác nhận đã thanh toán; bạn có thể xem lại trong trang tài khoản.",
+                        isError: !paid,
+                        rowsHtml: `
+                            <div><span>Mã đơn</span><strong>${escapeHtml(booking.booking_code || `NV${String(booking.booking_id).padStart(5, "0")}`)}</strong></div>
+                            <div><span>Trạng thái đơn</span><strong>${escapeHtml(booking.booking_status || "-")}</strong></div>
+                            <div><span>Thanh toán</span><strong>${escapeHtml(booking.payment_status || "-")}</strong></div>
+                            <div><span>Mã giao dịch VNPay</span><strong>${escapeHtml(txnRef || "-")}</strong></div>
+                        `
+                    });
+                }).catch((error) => {
+                    if (error.status === 401) window.location.href = "account.html";
                 });
             }
 
