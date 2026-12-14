@@ -587,3 +587,4 @@ if (!paymentBookingId) {
   loadExperiencePricing();
   loadSelectedAvailability(scheduleIdParam);
 }
+});

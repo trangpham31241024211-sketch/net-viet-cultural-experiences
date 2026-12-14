@@ -75,6 +75,7 @@ test("offline booking tính riêng từng price_id và lưu từng dòng giá", 
    async rollback() {},
    release() {},
    async query(sql, params = []) {
+     if (sql.includes("FROM schedule_shifts")) return [[{ shift_id: 12, max_capacity: 5, is_closed: 0 }]];
      if (sql.includes("FROM experience_pricing")) {
        const prices = {
          101: { price_id: 101, price_from: "100000.00", price_to: "100000.00" },
@@ -84,6 +85,7 @@ test("offline booking tính riêng từng price_id và lưu từng dòng giá", 
        return [row && row.experience_id !== 999 ? [row] : []];
      }
      if (sql.includes("FROM booking_details bd")) return [[{ booked: 0 }]];
+     if (sql.includes("INSERT INTO booking_admin_meta")) return [{ affectedRows: 1 }];
      if (sql.includes("INSERT INTO bookings")) return [{ insertId: 77 }];
      if (sql.includes("INSERT INTO booking_details")) {
        details.push(params);
@@ -100,8 +102,8 @@ test("offline booking tính riêng từng price_id và lưu từng dòng giá", 
    user: { user_id: 5 },
    body: {
      items: [
-       { experience_id: 34, price_id: 101, experience_date: "2026-12-20", quantity: 1 },
-       { experience_id: 34, price_id: 102, experience_date: "2026-12-20", quantity: 1 }
+       { experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 },
+       { experience_id: 34, price_id: 102, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
      ]
    }
  }, res);
@@ -123,6 +125,7 @@ test("offline booking rejects a price_id that belongs to another experience", as
    async rollback() {},
    release() {},
    async query(sql) {
+     if (sql.includes("FROM schedule_shifts")) return [[{ shift_id: 12, max_capacity: 5, is_closed: 0 }]];
      if (sql.includes("FROM experience_pricing")) return [[]];
      throw new Error(`Unexpected SQL query: ${sql}`);
    }
@@ -137,7 +140,7 @@ test("offline booking rejects a price_id that belongs to another experience", as
    user: { user_id: 5 },
    body: {
      items: [
-       { experience_id: 34, price_id: 999, experience_date: "2026-12-20", quantity: 1 }
+       { experience_id: 34, price_id: 999, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
      ]
    }
  }, res);
@@ -154,6 +157,7 @@ test("offline booking rejects a selected price range instead of guessing its amo
    async rollback() {},
    release() {},
    async query(sql) {
+     if (sql.includes("FROM schedule_shifts")) return [[{ shift_id: 12, max_capacity: 5, is_closed: 0 }]];
      if (sql.includes("FROM experience_pricing")) {
        return [[{ price_id: 103, price_from: "50000.00", price_to: "100000.00" }]];
      }
@@ -170,7 +174,7 @@ test("offline booking rejects a selected price range instead of guessing its amo
    user: { user_id: 5 },
    body: {
      items: [
-       { experience_id: 34, price_id: 103, experience_date: "2026-12-20", quantity: 1 }
+       { experience_id: 34, price_id: 103, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
      ]
    }
  }, res);
@@ -186,8 +190,8 @@ test("offline booking checks capacity against all selected price lines", async (
    async rollback() {},
    release() {},
    async query(sql, params = []) {
-     if (sql.includes("FROM experience_schedules")) {
-       return [[{ schedule_id: params[0], max_capacity: 1 }]];
+     if (sql.includes("FROM schedule_shifts")) {
+       return [[{ shift_id: 12, is_closed: 0, max_capacity: 1 }]];
      }
      if (sql.includes("FROM experience_pricing")) {
        const prices = {

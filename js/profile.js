@@ -476,7 +476,7 @@
     ------------------------------------------------------------ */
     const journeyListView = $("#journey-list-view");
     const journeyDetailView = $("#journey-detail-view");
-    const journeyListEl = $("#journey-list");
+    const journeyList = $("#journey-list");
     const journeyFilters = $$("[data-journey-filter]");
     const journeySearchInput = $("#journey-search");
     const journeySortSelect = $("#journey-sort");
@@ -792,6 +792,7 @@
 
             loadJourneys();
         });
+    });
 
     journeyPagination?.addEventListener("click", (event) => {
         const button = event.target.closest("button[data-journey-page]");
@@ -799,7 +800,7 @@
 
         journeyPage = Number(button.dataset.journeyPage) || 1;
         loadJourneys();
-        journeyListEl?.scrollIntoView({ behavior: "smooth", block: "start" });
+        journeyList?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     loadJourneys();

@@ -1719,6 +1719,17 @@ body.admin-body {
   margin-bottom: 16px;
 }
 
+#cnt-notice:not(:empty) { color: var(--ad-muted); padding: 12px 0; }
+.ad-cnt-dropzone img { max-width: 100%; object-fit: contain; }
+.ad-cnt-dropzone img[hidden], .ad-cnt-banner-thumb[src=""], .ad-cnt-art-thumb[src=""] { display: none !important; }
+#section-contents, #section-content-banner-form, #section-content-article-form { overflow-wrap: anywhere; }
+@media (min-width: 981px) {
+  #cnt-pane-articles .ad-cnt-filter-bar { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.4fr); }
+}
+@media (max-width: 600px) {
+  #section-contents .ad-cnt-banner-left { flex-direction: column; min-width: 0; align-items: flex-start; }
+  #section-contents .ad-cnt-banner-thumb { max-width: 100%; }
+}
 .ad-cnt-banner-row {
   display: flex;
   justify-content: space-between;

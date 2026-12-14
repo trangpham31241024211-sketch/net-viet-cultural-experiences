@@ -641,7 +641,7 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
       renderPaymentsManager();
       if (!adminPaymentLoading) loadAdminPaymentTransactions();
     }
-    if (sectionKey === 'contents') renderContentsManager();
+    if (sectionKey === 'contents') contents.loadAdminContents();
     voucherNavigation(sectionKey);
     if (sectionKey === 'reviews') renderReviewsManager();
 if (sectionKey === 'quizzes') void loadQuizzesFromApi();
@@ -2799,249 +2799,482 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     openPaymentDetail(tx.code);
   });
   /* ===== QUẢN LÝ NỘI DUNG WEBSITE (BANNER & BÀI VIẾT CẨM NANG) ===== */
-  const CNT_ADMIN_KEY = 'netviet_admin_contents_v1';
-  const DEFAULT_ADMIN_CONTENTS = {
-    banners: [
-      { id: 1, name: 'Banner Trang chủ', page: 'Trang chủ', status: 'active', img: 'images/lanha-1.jpg', alt: 'Chạm vào nét Việt', eyebrow: 'TRANG CHỦ', title: 'Chạm vào nét Việt. Sống trọn bản sắc.', desc: 'Khám phá những giá trị văn hóa và trải nghiệm bản địa Việt Nam.', btnText: 'Khám phá ngay', btnUrl: 'products.html', startDate: '2026-11-01', endDate: '2026-12-31', order: 1, updatedAt: '01/12/2026' },
-      { id: 2, name: 'Banner Khám phá trải nghiệm', page: 'Khám phá trải nghiệm', status: 'active', img: 'images/bachma-1.jpg', alt: 'Khám phá trải nghiệm', eyebrow: 'KHÁM PHÁ TRẢI NGHIỆM', title: 'Khám phá trải nghiệm. Chạm đến bản sắc Việt.', desc: 'Từ làng nghề truyền thống đến ẩm thực địa phương, cùng Nét Việt tạo những hành trình ý nghĩa.', btnText: 'Xem tất cả', btnUrl: 'products.html', startDate: '', endDate: '', order: 1, updatedAt: '01/12/2026' },
-      { id: 3, name: 'Banner Hành trình', page: 'Hành trình', status: 'active', img: 'images/hobabe-1.jpg', alt: 'Thiết kế hành trình', eyebrow: 'THIẾT KẾ HÀNH TRÌNH CỦA BẠN', title: 'Một miền đất gọi. Một hành trình mở ra.', desc: 'Tự thiết kế hành trình khám phá văn hóa theo sở thích và mong muốn của bạn.', btnText: 'Tạo hành trình', btnUrl: 'journey.html', startDate: '', endDate: '', order: 1, updatedAt: '01/12/2026' },
-      { id: 4, name: 'Banner Cẩm nang', page: 'Cẩm nang', status: 'active', img: 'images/thanhhahoian-1.jpg', alt: 'Đọc câu chuyện đất Việt', eyebrow: 'GÓC KỂ CHUYỆN VĂN HÓA', title: 'Đọc câu chuyện đất Việt. Chạm vào hồn quê.', desc: 'Những câu chuyện về văn hóa, con người và điểm đến trên khắp Việt Nam.', btnText: 'Đọc ngay', btnUrl: 'guide.html', startDate: '', endDate: '', order: 1, updatedAt: '01/12/2026' },
-      { id: 5, name: 'Banner Về chúng tôi', page: 'Về chúng tôi', status: 'active', img: 'images/duonglam-1.jpg', alt: 'Về Nét Việt', eyebrow: 'VỀ CHÚNG TÔI', title: 'Kết nối con người với văn hóa bản địa.', desc: 'Hành trình lan tỏa giá trị truyền thống qua từng chuyến đi thực tế.', btnText: 'Tìm hiểu thêm', btnUrl: 'about.html', startDate: '', endDate: '', order: 1, updatedAt: '01/12/2026' }
-    ],
-    articles: [
-      { id: 101, title: 'Nghề làm gốm thanh thoát bên dòng Thu Bồn', subtitle: 'CÂU CHUYỆN LÀNG NGHỀ', topic: 'Làng nghề', region: 'Miền Trung', readTime: 4, status: 'active', featured: true, excerpt: 'Hơn 500 năm giữ lửa bên sông Thu Bồn, làng gốm Thanh Hà vẫn miệt mài xoay bàn xoay bằng đôi chân trần.', body: 'Nằm bên dòng sông Thu Bồn, làng gốm Thanh Hà lưu giữ kỹ thuật nặn đất sét thủ công không dùng men hóa học...', img: 'images/thanhhahoian-1.jpg', imgAlt: 'Làm gốm Thanh Hà', linkUrl: 'product-detail.html?id=9', keywords: 'gốm Thanh Hà, Hội An, làng nghề', seoDesc: 'Tìm hiểu lịch sử và trải nghiệm làm gốm Thanh Hà tại Hội An.', author: 'Admin', updatedAt: '01/12/2026' },
-      { id: 102, title: 'Hương vị cố đô trong từng mâm cơm Huế', subtitle: 'ẨM THỰC CỐ ĐÔ', topic: 'Ẩm thực', region: 'Miền Trung', readTime: 5, status: 'active', featured: false, excerpt: 'Từ chợ sớm Đông Ba đến gian bếp gia truyền, ẩm thực Huế là sự cân bằng tinh tế của ngũ vị.', body: 'Mỗi món ăn xứ Huế đều gói ghém sự tỉ mỉ trong cách chọn nguyên liệu, gia vị và bày biện...', img: 'images/nauanhue-4.jpg', imgAlt: 'Ẩm thực Huế', linkUrl: 'product-detail.html?id=5', keywords: 'ẩm thực Huế, nấu ăn Huế', seoDesc: 'Khám phá văn hóa ẩm thực truyền thống Huế cùng người bản địa.', author: 'Admin', updatedAt: '01/12/2026' },
-      { id: 103, title: 'Làng hương Thủy Xuân rực rỡ sắc màu xứ Huế', subtitle: 'VĂN HÓA CỐ ĐÔ', topic: 'Văn hóa', region: 'Miền Trung', readTime: 6, status: 'active', featured: false, excerpt: 'Những bó hương xòe như đóa hoa ngũ sắc đã gắn bó hàng trăm năm với đời sống tâm linh người Huế.', body: 'Nghề se hương trầm tại Thủy Xuân sử dụng hoàn toàn nguyên liệu thảo mộc tự nhiên từ quế, hồi, đàn hương...', img: 'images/thuyxuanhue-1.jpg', imgAlt: 'Làng hương Thủy Xuân', linkUrl: 'product-detail.html?id=10', keywords: 'Thủy Xuân, làng hương Huế', seoDesc: 'Câu chuyện làng hương Thủy Xuân 700 năm tuổi tại Huế.', author: 'Admin', updatedAt: '30/11/2026' },
-      { id: 104, title: 'Vịnh Hạ Long - Kỳ quan đá vôi giữa lòng di sản', subtitle: 'THIÊN NHIÊN KỲ VĨ', topic: 'Thiên nhiên', region: 'Miền Bắc', readTime: 4, status: 'active', featured: false, excerpt: 'Đón ánh bình minh trên mặt biển ngọc bích, lắng nghe nhịp chèo làng chài và cảm nhận vẻ đẹp nguyên sơ.', body: 'Vào sáng sớm trên vịnh Hạ Long, làn sương mỏng phủ qua hàng nghìn đảo đá vôi tạo nên bức tranh thủy mặc...', img: 'images/lanha-1.jpg', imgAlt: 'Vịnh Hạ Long', linkUrl: 'product-detail.html?id=4', keywords: 'Vịnh Hạ Long, thiên nhiên miền Bắc', seoDesc: 'Ngắm bình minh trên vịnh Hạ Long và khám phá đời sống làng chài.', author: 'Admin', updatedAt: '29/11/2026' }
-    ],
-    logs: [
-      { item: 'Banner Trang chủ', action: 'Chỉnh sửa', actor: 'Admin', time: '01/12/2026 · 09:30' },
-      { item: 'Bài viết: Vịnh Hạ Long - Kỳ quan đá vôi', action: 'Cập nhật', actor: 'Admin', time: '30/11/2026 · 14:20' },
-      { item: 'Banner Cẩm nang', action: 'Chỉnh sửa', actor: 'Admin', time: '29/11/2026 · 10:15' }
-    ]
-  };
-  let adminCntStore = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(CNT_ADMIN_KEY) || 'null');
-      if (saved && Array.isArray(saved.banners) && Array.isArray(saved.articles)) return saved;
-    } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_ADMIN_CONTENTS));
-  })();
-  function saveAdminContents() {
-    try { localStorage.setItem(CNT_ADMIN_KEY, JSON.stringify(adminCntStore)); } catch (e) { }
-  }
-  const CNT_STATUS_MAP = {
-    active: { label: 'Đang hiển thị', cls: 'ok' },
-    draft: { label: 'Bản nháp', cls: 'warn' },
-    hidden: { label: 'Đã ẩn', cls: '' }
-  };
-  let cntSubTab = 'banners';
-  let cntShowAllLogs = false;
-  let tempBannerImg = '';
-  let tempArticleImg = '';
-  function pushContentLog(item, action) {
-    const now = new Date();
-    const stamp = `${now.toLocaleDateString('vi-VN')} · ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-    adminCntStore.logs.unshift({ item, action, actor: 'Admin', time: stamp });
-  }
-  function renderContentsManager() {
-    if (!cntSection) return;
-    const banners = adminCntStore.banners;
-    const articles = adminCntStore.articles;
-    const activeBanners = banners.filter(b => b.status === 'active').length;
-    document.getElementById('cnt-kpi-grid').innerHTML = `
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-image"></i></span>Tổng số banner</div><div class="ad-kpi-value">${String(banners.length).padStart(2, '0')}</div><div class="ad-kpi-sub">Trên 05 trang chính</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-circle-check"></i></span>Banner đang hiển thị</div><div class="ad-kpi-value">${String(activeBanners).padStart(2, '0')}</div><div class="ad-kpi-sub up">Đang hoạt động</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-newspaper"></i></span>Bài viết Cẩm nang</div><div class="ad-kpi-value">${String(articles.length).padStart(2, '0')}</div><div class="ad-kpi-sub">Câu chuyện trên trang Cẩm nang</div></article>
-    <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Cập nhật gần nhất</div><div class="ad-kpi-value" style="font-size:1.35rem;">${banners[0]?.updatedAt || '01/12/2026'}</div><div class="ad-kpi-sub">Bởi Admin</div></article>
-  `;
-    document.getElementById('cnt-tab-banners').classList.toggle('active', cntSubTab === 'banners');
-    document.getElementById('cnt-tab-articles').classList.toggle('active', cntSubTab === 'articles');
-    document.getElementById('cnt-pane-banners').hidden = cntSubTab !== 'banners';
-    document.getElementById('cnt-pane-articles').hidden = cntSubTab !== 'articles';
-    // Render Banner list
-    const bPage = document.getElementById('cnt-banner-page').value;
-    const bStatus = document.getElementById('cnt-banner-status').value;
-    const bKw = document.getElementById('cnt-banner-search').value.trim().toLowerCase();
-    const filteredBanners = banners.filter(b =>
-      (bPage === 'all' || b.page === bPage) &&
-      (bStatus === 'all' || b.status === bStatus) &&
-      (!bKw || b.name.toLowerCase().includes(bKw) || b.title.toLowerCase().includes(bKw))
-    );
-    document.getElementById('cnt-banners-list').innerHTML = filteredBanners.length ? filteredBanners.map(b => {
-      const sm = CNT_STATUS_MAP[b.status] || CNT_STATUS_MAP.active;
-      return `
-      <div class="ad-cnt-banner-row">
-        <div class="ad-cnt-banner-left">
-          <img class="ad-cnt-banner-thumb" src="${b.img || 'images/lanha-1.jpg'}" alt="${b.alt || b.name}">
+  const contents = (() => {
+    const el = id => document.getElementById('cnt-' + id);
+    const button = id => document.getElementById('btn-cnt-' + id);
+    const endpoint = API_BASE_URL + '/admin/contents';
+    const limits = {
+      title: 245, // Tạm chừa chỗ cho tiền tố của nhật ký bài viết.
+      int: 2147483647, text: 65535, medium: 16777215,
+      target: 90 * 1024, hard: 100 * 1024, image: 50 * 1024
+    };
+    const bytes = value => new TextEncoder().encode(value).length;
+    const statuses = {
+      active: { label: 'Đang hiển thị', cls: 'ok' },
+      draft: { label: 'Bản nháp', cls: 'warn' },
+      hidden: { label: 'Đã ẩn', cls: '' }
+    };
+    const errors = {
+      400: 'Dữ liệu không hợp lệ. Vui lòng kiểm tra các trường đã nhập.',
+      401: 'Vui lòng đăng nhập lại bằng tài khoản quản trị.',
+      403: 'Bạn không có quyền quản lý nội dung.',
+      404: 'Nội dung không còn tồn tại. Vui lòng kiểm tra lại danh sách.',
+      413: 'Dung lượng ảnh và nội dung vượt giới hạn cho phép. Vui lòng giảm dung lượng ảnh hoặc chọn ảnh khác.',
+      500: 'Máy chủ gặp lỗi xử lý.',
+      503: 'Dịch vụ dữ liệu tạm thời không khả dụng.'
+    };
+    async function contentRequest(path, method = 'GET', body) {
+      const token = getAuthToken();
+      if (!token) throw { status: 401 };
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 20000);
+      try {
+        const response = await fetch(endpoint + path, {
+          method, body, signal: controller.signal,
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' }
+        });
+        if (!response.ok) throw { status: response.status };
+        if (!response.headers.get('content-type')?.includes('application/json')) throw new Error();
+        const result = await response.json();
+        if (result.success !== true) throw new Error();
+        return result.data;
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Chỉ nhận liên kết HTTPS hoặc đường dẫn tương đối trong website.
+    function safePath(value, image = false) {
+      if (typeof value !== 'string' || !value || value !== value.trim() || /[\x00-\x1f\x7f\\]/.test(value)) return false;
+      try {
+        const path = decodeURIComponent(value.split(/[?#]/)[0]);
+        if (/(^|\/)\.\.(\/|$)|\\|%[0-9a-f]{2}/i.test(path)) return false;
+        if (image && /\.svgz?$/i.test(path)) return false;
+        if (/^https:\/\/[^/]/i.test(value)) {
+          const url = new URL(value);
+          return !!url.hostname && !url.username && !url.password;
+        }
+        if (path.startsWith('/') && !location.pathname.startsWith('/admin.html')) return false;
+        return !/^\/\/|:/.test(path) && (!image || /\.(png|jpe?g|webp|gif|avif)$/i.test(path));
+      } catch {
+        return false;
+      }
+    }
+    function safeImage(value) {
+      if (!value) return '';
+      if (!/^data:/i.test(value)) return safePath(value, true) ? value : '';
+      const match = /^data:image\/(jpeg|png|webp);base64,([a-z0-9+/]+=*)$/i.exec(value);
+      if (!match) return '';
+      const signature = { jpeg: '/9j/', png: 'iVBORw0KGgo', webp: 'UklGR' };
+      return match[2].startsWith(signature[match[1].toLowerCase()]) ? value : '';
+    }
+
+    // Escape dữ liệu cho văn bản và thuộc tính HTML đặt trong dấu nháy.
+    function html(parts, ...values) {
+      const entities = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+      return parts.reduce((s, part, i) => s + String(values[i - 1] ?? '')
+        .replace(/[&<>"']/g, c => entities[c]) + part);
+    }
+    const mapBanner = b => ({
+      id: b.banner_id, name: b.banner_name, page: b.target_page, status: b.status,
+      title: b.title, desc: b.description, img: safeImage(b.image_url), alt: b.alt_text,
+      updatedAt: b.updated_label, raw: b
+    });
+    const mapArticle = a => ({
+      id: a.article_id, topic: a.topic, region: a.region, title: a.title, status: a.status,
+      featured: a.is_featured === true, readTime: a.read_time_minutes, excerpt: a.excerpt,
+      img: safeImage(a.cover_image), updatedAt: a.updated_label, raw: a
+    });
+    const mapLog = l => ({
+      id: l.log_id, type: l.content_type, target: l.target_id, item: l.item_title,
+      action: l.action_name, actor: l.actor_name, time: l.created_at
+    });
+    let data, expanded = false, version = 0, debounce, writing = false;
+    function selectTab(tab) {
+      for (const key of ['banners', 'articles']) {
+        el('tab-' + key).classList.toggle('active', tab === key);
+        el('pane-' + key).hidden = tab !== key;
+      }
+    }
+    function renderContentsManager() {
+      const { banners, articles, kpis } = data;
+      document.getElementById('cnt-kpi-grid').innerHTML = html`
+      <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-image"></i></span>Tổng số banner</div><div class="ad-kpi-value">${String(kpis.total_banners).padStart(2, '0')}</div><div class="ad-kpi-sub">Trên 05 trang chính</div></article>
+      <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon green"><i class="fa-regular fa-circle-check"></i></span>Banner đang hiển thị</div><div class="ad-kpi-value">${String(kpis.active_banners).padStart(2, '0')}</div><div class="ad-kpi-sub up">Đang hoạt động</div></article>
+      <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-newspaper"></i></span>Bài viết Cẩm nang</div><div class="ad-kpi-value">${String(kpis.total_articles).padStart(2, '0')}</div><div class="ad-kpi-sub">Câu chuyện trên trang Cẩm nang</div></article>
+      <article class="ad-card"><div class="ad-kpi-label"><span class="ad-kpi-icon gold"><i class="fa-regular fa-clock"></i></span>Cập nhật gần nhất</div><div class="ad-kpi-value" style="font-size:1.35rem;">${kpis.latest_update}</div><div class="ad-kpi-sub">Theo dữ liệu hệ thống</div></article>
+    `;
+      document.getElementById('cnt-banners-list').innerHTML = banners.length ? banners.map(b => {
+        const sm = statuses[b.status] || {cls:'', label:'—'};
+        return html`
+        <div class="ad-cnt-banner-row">
+          <div class="ad-cnt-banner-left">
+            <img class="ad-cnt-banner-thumb" referrerpolicy="no-referrer" src="${b.img}" alt="${b.alt || b.name}">
+            <div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <strong style="font-size:0.96rem;">${b.name}</strong>
+                <span class="ad-pill ${sm.cls}">${sm.label}</span>
+              </div>
+              <small style="display:block;color:var(--ad-muted);margin:2px 0 6px;">${b.page}</small>
+              <div style="font-size:0.82rem;"><strong>Tiêu đề:</strong> ${b.title}</div>
+              <div style="font-size:0.8rem;color:var(--ad-muted);"><strong>Mô tả:</strong> ${b.desc}</div>
+              <small style="display:block;color:#8b9890;margin-top:6px;">Cập nhật: ${b.updatedAt}</small>
+            </div>
+          </div>
+          <div class="ad-cnt-banner-actions">
+            <button type="button" class="ad-btn-outline" style="background:#f2faf4; color:var(--ad-green); border-color:#c6decb;" data-edit-banner="${b.id}">Chỉnh sửa</button>
+            <button type="button" class="ad-btn-danger-outline" data-del-banner="${b.id}">Xóa</button>
+          </div>
+        </div>`;
+      }).join('') : '<p style="text-align:center;color:var(--ad-muted);padding:18px;">Không tìm thấy banner phù hợp.</p>';
+      document.getElementById('cnt-articles-grid').innerHTML = articles.length ? articles.map(a => {
+        const sm = statuses[a.status] || {cls:'', label:'—'};
+        return html`
+        <article class="ad-cnt-art-card">
           <div>
-            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-              <strong style="font-size:0.96rem;">${b.name}</strong>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
+              <span style="font-size:0.7rem;font-weight:800;color:var(--ad-gold);text-transform:uppercase;">${a.topic} · ${a.region} ${a.featured ? '· ★ NỔI BẬT' : ''}</span>
               <span class="ad-pill ${sm.cls}">${sm.label}</span>
             </div>
-            <small style="display:block;color:var(--ad-muted);margin:2px 0 6px;">${b.page}</small>
-            <div style="font-size:0.82rem;"><strong>Tiêu đề:</strong> ${b.title}</div>
-            <div style="font-size:0.8rem;color:var(--ad-muted);"><strong>Mô tả:</strong> ${b.desc}</div>
-            <small style="display:block;color:#8b9890;margin-top:6px;">Cập nhật: ${b.updatedAt}</small>
-          </div>
-        </div>
-        <div class="ad-cnt-banner-actions">
-          <button type="button" class="ad-btn-outline" style="background:#f2faf4; color:var(--ad-green); border-color:#c6decb;" data-edit-banner="${b.id}">Chỉnh sửa</button>
-          <button type="button" class="ad-btn-danger-outline" data-del-banner="${b.id}">Xóa</button>
-        </div>
-      </div>`;
-    }).join('') : '<p style="text-align:center;color:var(--ad-muted);padding:18px;">Không tìm thấy banner phù hợp.</p>';
-    // Render Bài viết Cẩm nang (2x2 grid)
-    const aTopic = document.getElementById('cnt-art-topic').value;
-    const aRegion = document.getElementById('cnt-art-region').value;
-    const aKw = document.getElementById('cnt-art-search').value.trim().toLowerCase();
-    const filteredArts = articles.filter(a =>
-      (aTopic === 'all' || a.topic === aTopic) &&
-      (aRegion === 'all' || a.region === aRegion) &&
-      (!aKw || a.title.toLowerCase().includes(aKw) || a.excerpt.toLowerCase().includes(aKw))
-    );
-    document.getElementById('cnt-articles-grid').innerHTML = filteredArts.length ? filteredArts.map(a => {
-      const sm = CNT_STATUS_MAP[a.status] || CNT_STATUS_MAP.active;
-      return `
-      <article class="ad-cnt-art-card">
-        <div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px;">
-            <span style="font-size:0.7rem;font-weight:800;color:var(--ad-gold);text-transform:uppercase;">${a.topic} · ${a.region} ${a.featured ? '· ★ NỔI BẬT' : ''}</span>
-            <span class="ad-pill ${sm.cls}">${sm.label}</span>
-          </div>
-          <div class="ad-cnt-art-top">
-            <img class="ad-cnt-art-thumb" src="${a.img || 'images/thanhhahoian-1.jpg'}" alt="${a.title}">
-            <div>
-              <h3 style="font-family:'Playfair Display',serif; font-size:1.05rem; margin:0 0 6px;">${a.title}</h3>
-              <p style="font-size:0.8rem; color:var(--ad-muted); margin:0;">${a.excerpt}</p>
+            <div class="ad-cnt-art-top">
+              <img class="ad-cnt-art-thumb" referrerpolicy="no-referrer" src="${a.img}" alt="${a.title}">
+              <div>
+                <h3 style="font-family:'Playfair Display',serif; font-size:1.05rem; margin:0 0 6px;">${a.title}</h3>
+                <p style="font-size:0.8rem; color:var(--ad-muted); margin:0;">${a.excerpt}</p>
+              </div>
             </div>
           </div>
-        </div>
-        <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #eef2ee;gap:8px;flex-wrap:wrap;">
-          <small style="color:var(--ad-muted);">${a.readTime} phút đọc · Cập nhật: ${a.updatedAt}</small>
-          <div style="display:flex;gap:8px;">
-            <button type="button" class="ad-btn-outline" style="background:#f2faf4;color:var(--ad-green);border-color:#c6decb;" data-edit-article="${a.id}">Chỉnh sửa bài viết</button>
-            <button type="button" class="ad-btn-outline" style="color:#c53b2f;border-color:#efc6c1;" data-del-article="${a.id}">Xóa</button>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #eef2ee;gap:8px;flex-wrap:wrap;">
+            <small style="color:var(--ad-muted);">${a.readTime} phút đọc · Cập nhật: ${a.updatedAt}</small>
+            <div style="display:flex;gap:8px;">
+              <button type="button" class="ad-btn-outline" style="background:#f2faf4;color:var(--ad-green);border-color:#c6decb;" data-edit-article="${a.id}">Chỉnh sửa bài viết</button>
+              <button type="button" class="ad-btn-outline" style="color:#c53b2f;border-color:#efc6c1;" data-del-article="${a.id}">Xóa</button>
+            </div>
           </div>
-        </div>
-      </article>`;
-    }).join('') : '<p style="text-align:center;color:var(--ad-muted);padding:18px;grid-column:1/-1;">Chưa có bài viết Cẩm nang phù hợp.</p>';
-    // Render Lịch sử cập nhật
-    const logsToShow = cntShowAllLogs ? adminCntStore.logs : adminCntStore.logs.slice(0, 4);
-    document.getElementById('cnt-logs-body').innerHTML = logsToShow.map(l => `
-    <tr>
-      <td><strong>${l.item}</strong></td>
-      <td style="color:var(--ad-green); font-weight:700;">${l.action}</td>
-      <td>${l.actor}</td>
-      <td style="color:var(--ad-muted);">${l.time}</td>
-    </tr>`).join('');
-  }
-  function openBannerForm(bannerId = null) {
-    const b = bannerId ? adminCntStore.banners.find(x => x.id === bannerId) : null;
-    document.getElementById('cnt-banner-form-title').textContent = b ? `Chỉnh sửa: ${b.name}` : 'Thêm banner mới';
-    document.getElementById('btn-cnt-bf-submit').textContent = b ? 'Cập nhật banner' : 'Thêm banner';
-    document.getElementById('cnt-bf-id').value = b ? b.id : '';
-    document.getElementById('cnt-bf-name').value = b?.name || '';
-    document.getElementById('cnt-bf-page').value = b?.page || '';
-    document.getElementById('cnt-bf-status').value = b?.status || 'active';
-    document.getElementById('cnt-bf-alt').value = b?.alt || '';
-    document.getElementById('cnt-bf-eyebrow').value = b?.eyebrow || '';
-    document.getElementById('cnt-bf-title').value = b?.title || '';
-    document.getElementById('cnt-bf-desc').value = b?.desc || '';
-    document.getElementById('cnt-bf-btn-text').value = b?.btnText || '';
-    document.getElementById('cnt-bf-btn-url').value = b?.btnUrl || '';
-    document.getElementById('cnt-bf-start').value = b?.startDate || '';
-    document.getElementById('cnt-bf-end').value = b?.endDate || '';
-    document.getElementById('cnt-bf-order').value = b?.order || 1;
-    tempBannerImg = b?.img || '';
-    const prev = document.getElementById('cnt-bf-preview');
-    prev.src = tempBannerImg;
-    prev.hidden = !tempBannerImg;
-    const stMeta = CNT_STATUS_MAP[document.getElementById('cnt-bf-status').value] || CNT_STATUS_MAP.active;
-    const badge = document.getElementById('cnt-bf-pub-badge');
-    badge.className = `ad-pill ${stMeta.cls}`;
-    badge.textContent = stMeta.label;
-    openSection('content-banner-form');
-  }
-  function openArticleForm(articleId = null) {
-    const a = articleId ? adminCntStore.articles.find(x => x.id === articleId) : null;
-    document.getElementById('cnt-art-form-title').textContent = a ? `Chỉnh sửa bài viết: ${a.title}` : 'Thêm bài viết mới';
-    document.getElementById('btn-cnt-af-submit').textContent = a ? 'Cập nhật bài viết' : 'Lưu bài viết';
-    document.getElementById('cnt-af-id').value = a ? a.id : '';
-    document.getElementById('cnt-af-title').value = a?.title || '';
-    document.getElementById('cnt-af-topic').value = a?.topic || '';
-    document.getElementById('cnt-af-region').value = a?.region || '';
-    document.getElementById('cnt-af-readtime').value = a?.readTime || 5;
-    document.getElementById('cnt-af-status').value = a?.status || 'active';
-    document.getElementById('cnt-af-featured').checked = Boolean(a?.featured);
-    document.getElementById('cnt-af-subtitle').value = a?.subtitle || '';
-    document.getElementById('cnt-af-excerpt').value = a?.excerpt || '';
-    document.getElementById('cnt-af-body').value = a?.body || '';
-    document.getElementById('cnt-af-img-alt').value = a?.imgAlt || '';
-    document.getElementById('cnt-af-link').value = a?.linkUrl || 'product-detail.html?id=2';
-    document.getElementById('cnt-af-keywords').value = a?.keywords || '';
-    document.getElementById('cnt-af-seo').value = a?.seoDesc || '';
-    document.getElementById('cnt-af-author').value = a?.author || 'Admin';
-    document.getElementById('cnt-af-updated').value = a?.updatedAt || new Date().toLocaleDateString('vi-VN');
-    tempArticleImg = a?.img || '';
-    const prev = document.getElementById('cnt-af-preview');
-    prev.src = tempArticleImg;
-    prev.hidden = !tempArticleImg;
-    const stMeta = CNT_STATUS_MAP[document.getElementById('cnt-af-status').value] || CNT_STATUS_MAP.active;
-    const badge = document.getElementById('cnt-af-pub-badge');
-    badge.className = `ad-pill ${stMeta.cls}`;
-    badge.textContent = stMeta.label;
-    openSection('content-article-form');
-  }
-  // Sự kiện Quản lý nội dung website
-  document.getElementById('cnt-tab-banners')?.addEventListener('click', () => { cntSubTab = 'banners'; renderContentsManager(); });
-  document.getElementById('cnt-tab-articles')?.addEventListener('click', () => { cntSubTab = 'articles'; renderContentsManager(); });
-  ['cnt-banner-page', 'cnt-banner-status', 'cnt-banner-search', 'cnt-art-topic', 'cnt-art-region', 'cnt-art-search'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', renderContentsManager);
-    document.getElementById(id)?.addEventListener('change', renderContentsManager);
-  });
-  document.getElementById('btn-cnt-save-all')?.addEventListener('click', () => {
-    saveAdminContents();
-    alert('Đã lưu toàn bộ cấu hình Banner và Bài viết Cẩm nang!');
-  });
-  document.getElementById('btn-cnt-toggle-logs')?.addEventListener('click', () => {
-    cntShowAllLogs = !cntShowAllLogs;
-    renderContentsManager();
-  });
-  document.getElementById('btn-cnt-add-banner')?.addEventListener('click', () => openBannerForm(null));
-  document.getElementById('btn-cnt-add-article')?.addEventListener('click', () => openArticleForm(null));
-  document.getElementById('btn-cnt-back-banner')?.addEventListener('click', () => openSection('contents'));
-  document.getElementById('btn-cnt-bf-cancel')?.addEventListener('click', () => openSection('contents'));
-  document.getElementById('btn-cnt-back-article')?.addEventListener('click', () => openSection('contents'));
-  document.getElementById('btn-cnt-af-cancel')?.addEventListener('click', () => openSection('contents'));
-  // Upload ảnh preview cho Banner & Bài viết
-  document.getElementById('btn-cnt-bf-choose')?.addEventListener('click', () => document.getElementById('cnt-bf-file').click());
-  document.getElementById('cnt-bf-file')?.addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = ev => { tempBannerImg = ev.target.result; const p = document.getElementById('cnt-bf-preview'); p.src = tempBannerImg; p.hidden = false; };
-    r.readAsDataURL(f);
-  });
-  document.getElementById('btn-cnt-af-choose')?.addEventListener('click', () => document.getElementById('cnt-af-file').click());
-  document.getElementById('cnt-af-file')?.addEventListener('change', e => {
-    const f = e.target.files?.[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = ev => { tempArticleImg = ev.target.result; const p = document.getElementById('cnt-af-preview'); p.src = tempArticleImg; p.hidden = false; };
-    r.readAsDataURL(f);
-  });
-  // Cập nhật badge Trạng thái xuất bản khi đổi select
-  document.getElementById('cnt-bf-status')?.addEventListener('change', e => {
-    const m = CNT_STATUS_MAP[e.target.value] || CNT_STATUS_MAP.active;
-    const b = document.getElementById('cnt-bf-pub-badge');
-    b.className = `ad-pill ${m.cls}`; b.textContent = m.label;
-  });
-  document.getElementById('cnt-af-status')?.addEventListener('change', e => {
-    const m = CNT_STATUS_MAP[e.target.value] || CNT_STATUS_MAP.active;
-    const b = document.getElementById('cnt-af-pub-badge');
-    b.className = `ad-pill ${m.cls}`; b.textContent = m.label;
-  });
+        </article>`;
+      }).join('') : '<p style="text-align:center;color:var(--ad-muted);padding:18px;grid-column:1/-1;">Chưa có bài viết Cẩm nang phù hợp.</p>';
+      // Render Lịch sử cập nhật
+      const logsToShow = expanded ? data.logs : data.logs.slice(0, 4);
+      document.getElementById('cnt-logs-body').innerHTML = logsToShow.map(l => html`
+      <tr>
+        <td><strong>${l.item}</strong></td>
+        <td style="color:var(--ad-green); font-weight:700;">${l.action}</td>
+        <td>${l.actor}</td>
+        <td style="color:var(--ad-muted);">${l.time}</td>
+      </tr>`).join('');
+      button('toggle-logs').hidden = data.logs.length <= 4;
+      button('toggle-logs').textContent = expanded ? 'Thu gọn' : 'Xem tất cả';
+      if (!logsToShow.length) el('logs-body').innerHTML = '<tr><td colspan="4">Chưa có lịch sử cập nhật.</td></tr>';
+    }
+
+    const filters = {
+      banner_page: 'banner-page', banner_status: 'banner-status', banner_search: 'banner-search',
+      article_topic: 'art-topic', article_region: 'art-region', article_status: 'art-status',
+      article_search: 'art-search'
+    };
+    async function loadAdminContents() {
+      clearTimeout(debounce);
+      const request = ++version;
+      const query = new URLSearchParams();
+      for (const [key, id] of Object.entries(filters)) {
+        const value = el(id).value.trim();
+        if (value && (key.endsWith('_search') || value !== 'all')) query.set(key, value);
+      }
+      data = null;
+      for (const id of ['kpi-grid', 'banners-list', 'articles-grid', 'logs-body']) el(id).replaceChildren();
+      button('toggle-logs').hidden = true;
+      button('save-all').disabled = true;
+      el('notice').textContent = 'Đang tải nội dung…';
+      try {
+        const result = await contentRequest(query.size ? '?' + query : '');
+        if (request !== version) return;
+        data = {
+          kpis: result.kpis, banners: result.banners.map(mapBanner),
+          articles: result.articles.map(mapArticle), logs: result.logs.map(mapLog)
+        };
+        renderContentsManager();
+        el('notice').textContent = '';
+      } catch (error) {
+        if (request !== version) return;
+        el('notice').textContent = (errors[error.status] || 'Không tải được nội dung. Kiểm tra kết nối.') + ' Chọn Tải lại dữ liệu để thử lại.';
+      } finally {
+        if (request === version) button('save-all').disabled = false;
+      }
+    }
+    for (const id of Object.values(filters)) {
+      if (id.endsWith('search')) {
+        el(id).oninput = () => {
+          version++;
+          clearTimeout(debounce);
+          debounce = setTimeout(loadAdminContents, 350);
+        };
+      } else el(id).onchange = loadAdminContents;
+    }
+    button('save-all').onclick = loadAdminContents;
+    button('toggle-logs').onclick = () => {
+      expanded = !expanded;
+      if (data) renderContentsManager();
+    };
+
+    async function write(method, path, body, form) {
+      if (writing) return;
+      writing = true;
+      if (form) form.inert = true;
+      else cntSection.inert = true;
+      try {
+        await contentRequest(path, method, body);
+        if (form && !form.closest('section').hidden) openSection('contents');
+        else loadAdminContents();
+      } catch (error) {
+        const uncertain = !error.status || error.status >= 500;
+        const message = errors[error.status] || 'Không nhận được phản hồi hợp lệ từ máy chủ.';
+        alert(message + (uncertain ? ' Chưa xác nhận được kết quả. Hãy kiểm tra danh sách trước khi thử lại.' : ''));
+        if (uncertain || error.status === 404) loadAdminContents();
+      } finally {
+        writing = false;
+        if (form) form.inert = false;
+        else cntSection.inert = false;
+      }
+    }
+
+    // Khai báo tên trường API, hậu tố ID và giới hạn ký tự tại một nơi.
+    const configs = [
+      {
+        kind: 'banner', prefix: 'bf', image: 'image_url', label: 'banner',
+        fields: {
+          banner_name: ['name', 150], target_page: ['page', 100], status: ['status'],
+          alt_text: ['alt', 255], eyebrow: ['eyebrow', 150], title: ['title', 255],
+          description: ['desc'], btn_text: ['btn-text', 100], btn_url: ['btn-url', 255],
+          start_date: ['start'], end_date: ['end'], display_order: ['order']
+        }
+      },
+      {
+        kind: 'article', prefix: 'af', image: 'cover_image', label: 'bài viết',
+        fields: {
+          title: ['title', limits.title], subtitle: ['subtitle', 150], topic: ['topic', 80],
+          region: ['region', 50], read_time_minutes: ['readtime'], status: ['status'],
+          is_featured: ['featured'], excerpt: ['excerpt'], content_body: ['body'],
+          image_alt: ['img-alt', 255], link_url: ['link', 255], keywords: ['keywords', 255],
+          seo_description: ['seo', 500]
+        }
+      }
+    ];
+    const defaults = { status: 'active', display_order: 1, read_time_minutes: 5, link_url: 'products.html' };
+    function validateField(input, name, value, max) {
+      if (input.required && !value) return 'Vui lòng nhập đầy đủ thông tin.';
+      if (max && [...value].length > max) return 'Tối đa ' + max + ' ký tự.';
+      if (['description', 'excerpt'].includes(name) && bytes(value) > limits.text) return 'Tối đa 65.535 byte.';
+      if (name === 'content_body' && bytes(value) > limits.medium) return 'Nội dung quá dài.';
+      if (input.type === 'number' && (!Number.isInteger(+value) || +value < 1 || +value > limits.int))
+        return 'Nhập số nguyên từ 1 đến 2.147.483.647.';
+      if (input.type === 'date' && value && (!/^[1-9]\d{3}-\d{2}-\d{2}$/.test(value) || !input.valueAsDate))
+        return 'Vui lòng chọn ngày hợp lệ.';
+      if (name === 'status' && !Object.hasOwn(statuses, value)) return 'Chọn trạng thái hợp lệ.';
+      if (['btn_url', 'link_url'].includes(name) && value && !safePath(value)) return 'Dùng đường dẫn nội bộ hoặc URL HTTPS.';
+      return '';
+    }
+
+    async function processContentImage(file, budget) {
+      const type = file.type;
+      if (!['image/jpeg', 'image/png', 'image/webp'].includes(type)) throw new Error();
+      const head = new Uint8Array(await file.slice(0, 12).arrayBuffer());
+      const magic = String.fromCharCode(...head);
+      if (type === 'image/jpeg' && !magic.startsWith('\xff\xd8\xff') ||
+          type === 'image/png' && !magic.startsWith('\x89PNG\r\n\x1a\n') ||
+          type === 'image/webp' && !(magic.startsWith('RIFF') && magic.endsWith('WEBP'))) throw new Error();
+      const bitmap = await createImageBitmap(file);
+      try {
+        const canvas = document.createElement('canvas');
+        const context = canvas.getContext('2d');
+        const side = Math.max(bitmap.width, bitmap.height);
+        for (let size = Math.min(1600, side); ; size = Math.floor(size * 0.8)) {
+          canvas.width = Math.max(1, Math.round(bitmap.width * size / side));
+          canvas.height = Math.max(1, Math.round(bitmap.height * size / side));
+          context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+          for (const quality of [0.9, 0.8, 0.7]) {
+            const blob = await new Promise(resolve => canvas.toBlob(resolve, 'image/webp', quality));
+            if (!blob || blob.type !== 'image/webp' || 23 + 4 * Math.ceil(blob.size / 3) > budget) continue;
+            return await new Promise((resolve, reject) => {
+              const reader = new FileReader();
+              reader.onload = () => resolve(reader.result);
+              reader.onerror = () => reject(reader.error);
+              reader.readAsDataURL(blob);
+            });
+          }
+          if (size * 0.8 < 480) break;
+        }
+        throw new Error();
+      } finally {
+        bitmap.close();
+      }
+    }
+
+    function setupEditor({ kind, prefix, image, label, fields }) {
+      const group = kind + 's';
+      const path = '/' + group;
+      const form = el(kind + '-form');
+      const field = name => el(prefix + '-' + name);
+      const action = name => button(prefix + '-' + name);
+      const source = field('source');
+      const article = kind === 'article';
+      let current, selected, compressed, generation = 0, processing = false;
+
+      function preview(url) {
+        const img = field('preview');
+        img.hidden = !url;
+        if (url) img.src = url;
+        else img.removeAttribute('src');
+      }
+      function updateBadge() {
+        const status = statuses[field('status').value];
+        field('pub-badge').className = 'ad-pill ' + (status?.cls || '');
+        field('pub-badge').textContent = status?.label || 'Chọn trạng thái';
+      }
+      function open(item) {
+        if (writing || form.inert) return;
+        current = item;
+        generation++;
+        processing = false;
+        selected = compressed = null;
+        form.reset();
+        for (const [name, [suffix]] of Object.entries(fields)) {
+          const input = field(suffix);
+          const value = item ? item.raw[name] : defaults[name];
+          if (input.options) {
+            input.querySelector('[data-legacy]')?.remove();
+            if (name !== 'status' && value && !Array.from(input.options).some(o => o.value === value)) {
+              const option = new Option(value, value);
+              option.dataset.legacy = 'true';
+              input.add(option);
+            }
+          }
+          if (input.type === 'checkbox') input.checked = value === true;
+          else input.value = value ?? '';
+          input.setCustomValidity('');
+        }
+        field('id').value = item?.id ?? '';
+        source.value = item?.img && !item.img.startsWith('data:') ? item.img : '';
+        source.setCustomValidity('');
+        preview(item?.img);
+        updateBadge();
+        const heading = el(article ? 'art-form-title' : 'banner-form-title');
+        heading.textContent = item ? 'Chỉnh sửa: ' + (item.name ?? item.title) : 'Thêm ' + label + ' mới';
+        action('submit').textContent = item ? 'Cập nhật ' + label : article ? 'Lưu bài viết' : 'Thêm banner';
+        if (article) {
+          field('author').value = item?.raw.author_name ?? '';
+          field('updated').value = item?.updatedAt ?? '';
+        }
+        openSection('content-' + kind + '-form');
+        if (article && [...field('title').value].length > limits.title)
+          alert('Tiêu đề cũ dài hơn ' + limits.title + ' ký tự. Vui lòng chỉnh lại trước khi lưu.');
+      }
+
+      const imageBudget = Math.floor(limits.image / 3) * 4 + 24;
+      async function choose(file) {
+        if (!file || writing || form.inert) return;
+        const ticket = ++generation;
+        processing = true;
+        try {
+          const url = await processContentImage(file, imageBudget);
+          if (ticket !== generation) return;
+          selected = file;
+          compressed = url;
+          source.value = '';
+          preview(url);
+        } catch {
+          if (ticket === generation) alert('Không đọc hoặc nén được ảnh. Hãy chọn JPEG, PNG, WebP khác hoặc dùng URL HTTPS.');
+        } finally {
+          if (ticket === generation) processing = false;
+        }
+      }
+      action('choose').onclick = () => field('file').click();
+      field('file').onchange = e => {
+        choose(e.target.files[0]);
+        e.target.value = '';
+      };
+      field('dropzone').ondragover = e => e.preventDefault();
+      field('dropzone').ondrop = e => {
+        e.preventDefault();
+        choose(e.dataTransfer.files[0]);
+      };
+      source.oninput = () => {
+        generation++;
+        processing = false;
+        selected = compressed = null;
+      };
+      source.onchange = () => {
+        const url = source.value.trim();
+        preview(url ? (safePath(url, true) ? url : '') : current?.img);
+      };
+      field('status').onchange = updateBadge;
+      form.oninput = e => e.target.setCustomValidity?.('');
+
+      function buildPayload(draft) {
+        const payload = {};
+        for (const [name, [suffix, max]] of Object.entries(fields)) {
+          const input = field(suffix);
+          const value = input.type === 'checkbox' ? input.checked : input.value.trim();
+          input.setCustomValidity(validateField(input, name, value, max));
+          payload[name] = input.type === 'number' ? Number(value) : value;
+        }
+        if (draft) payload.status = 'draft';
+        if (payload.start_date && payload.end_date && payload.end_date < payload.start_date)
+          field('end').setCustomValidity('Ngày kết thúc không được trước ngày bắt đầu.');
+        const url = source.value.trim();
+        source.setCustomValidity(url && !safePath(url, true) ? 'Dùng đường dẫn ảnh nội bộ hoặc URL HTTPS hợp lệ.' : '');
+        if (!form.reportValidity()) return null;
+        if (url && url !== current?.img) payload[image] = url;
+        return payload;
+      }
+
+      async function submit(draft) {
+        if (writing || processing) {
+          if (processing) alert('Vui lòng đợi xử lý ảnh.');
+          return;
+        }
+        const payload = buildPayload(draft);
+        if (!payload) return;
+        if (selected) {
+          const room = limits.target - bytes(JSON.stringify({ ...payload, [image]: '' }));
+          const ticket = generation;
+          processing = true;
+          form.inert = true;
+          try {
+            payload[image] = compressed.length <= room ? compressed : await processContentImage(selected, room);
+          } catch {
+            alert(errors[413]);
+            return;
+          } finally {
+            processing = false;
+            form.inert = false;
+          }
+          if (ticket !== generation || form.closest('section').hidden) return;
+        }
+        const body = JSON.stringify(payload);
+        if (bytes(body) > limits.hard) return alert(errors[413]);
+        await write(current ? 'PUT' : 'POST', current ? path + '/' + current.id : path, body, form);
+      }
+      form.noValidate = true;
+      form.onsubmit = e => { e.preventDefault(); submit(false); };
+      action('draft').onclick = () => submit(true);
+      action('cancel').onclick = button('back-' + kind).onclick = () => openSection('contents');
+      button('add-' + kind).onclick = () => open(null);
+      el('tab-' + group).onclick = () => selectTab(group);
+      el('pane-' + group).onclick = e => {
+        const edit = e.target.closest('[data-edit-' + kind + ']');
+        const remove = e.target.closest('[data-del-' + kind + ']');
+        if (writing || (!edit && !remove)) return;
+        const id = Number((edit || remove).getAttribute('data-' + (edit ? 'edit-' : 'del-') + kind));
+        const item = data?.[group].find(row => row.id === id);
+        if (!item || !Number.isSafeInteger(id) || id <= 0) return;
+        if (edit) open(item);
+        else if (confirm('Xóa vĩnh viễn ' + label + ' “' + (item.name ?? item.title) + '”? Không thể hoàn tác.'))
+          write('DELETE', path + '/' + id);
+      };
+    }
+    configs.forEach(setupEditor);
+    return { loadAdminContents };
+  })();
   // Thanh công cụ định dạng nội dung bài viết
   document.getElementById('cnt-af-toolbar')?.addEventListener('click', e => {
     const btn = e.target.closest('[data-fmt]');
@@ -3053,98 +3286,9 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     ta.value = ta.value.slice(0, pos) + add + ta.value.slice(pos);
     ta.focus();
   });
-  function submitBannerForm(forcedStatus) {
-    const idVal = document.getElementById('cnt-bf-id').value;
-    const today = new Date().toLocaleDateString('vi-VN');
-    const payload = {
-      name: document.getElementById('cnt-bf-name').value.trim() || 'Banner mới',
-      page: document.getElementById('cnt-bf-page').value || 'Trang chủ',
-      status: forcedStatus || document.getElementById('cnt-bf-status').value,
-      img: tempBannerImg || 'images/lanha-1.jpg',
-      alt: document.getElementById('cnt-bf-alt').value.trim(),
-      eyebrow: document.getElementById('cnt-bf-eyebrow').value.trim(),
-      title: document.getElementById('cnt-bf-title').value.trim() || 'Tiêu đề banner',
-      desc: document.getElementById('cnt-bf-desc').value.trim(),
-      btnText: document.getElementById('cnt-bf-btn-text').value.trim(),
-      btnUrl: document.getElementById('cnt-bf-btn-url').value.trim(),
-      startDate: document.getElementById('cnt-bf-start').value,
-      endDate: document.getElementById('cnt-bf-end').value,
-      order: Number(document.getElementById('cnt-bf-order').value) || 1,
-      updatedAt: today
-    };
-    if (idVal) {
-      const idx = adminCntStore.banners.findIndex(x => x.id === Number(idVal));
-      if (idx !== -1) adminCntStore.banners[idx] = { ...adminCntStore.banners[idx], ...payload };
-      pushContentLog(payload.name, forcedStatus === 'draft' ? 'Lưu bản nháp' : 'Chỉnh sửa');
-    } else {
-      adminCntStore.banners.unshift({ id: Date.now(), ...payload });
-      pushContentLog(payload.name, forcedStatus === 'draft' ? 'Lưu bản nháp' : 'Thêm mới');
-    }
-    saveAdminContents();
-    cntSubTab = 'banners';
-    openSection('contents');
-  }
-  function submitArticleForm(forcedStatus) {
-    const idVal = document.getElementById('cnt-af-id').value;
-    const today = new Date().toLocaleDateString('vi-VN');
-    const payload = {
-      title: document.getElementById('cnt-af-title').value.trim() || 'Bài viết Cẩm nang mới',
-      topic: document.getElementById('cnt-af-topic').value || 'Văn hóa',
-      region: document.getElementById('cnt-af-region').value || 'Miền Bắc',
-      readTime: Number(document.getElementById('cnt-af-readtime').value) || 5,
-      status: forcedStatus || document.getElementById('cnt-af-status').value,
-      featured: document.getElementById('cnt-af-featured').checked,
-      subtitle: document.getElementById('cnt-af-subtitle').value.trim(),
-      excerpt: document.getElementById('cnt-af-excerpt').value.trim(),
-      body: document.getElementById('cnt-af-body').value.trim(),
-      img: tempArticleImg || 'images/thanhhahoian-1.jpg',
-      imgAlt: document.getElementById('cnt-af-img-alt').value.trim(),
-      linkUrl: document.getElementById('cnt-af-link').value.trim() || 'products.html',
-      keywords: document.getElementById('cnt-af-keywords').value.trim(),
-      seoDesc: document.getElementById('cnt-af-seo').value.trim(),
-      author: 'Admin',
-      updatedAt: today
-    };
-    if (idVal) {
-      const idx = adminCntStore.articles.findIndex(x => x.id === Number(idVal));
-      if (idx !== -1) adminCntStore.articles[idx] = { ...adminCntStore.articles[idx], ...payload };
-      pushContentLog(`Bài viết: ${payload.title}`, forcedStatus === 'draft' ? 'Lưu bản nháp' : 'Cập nhật');
-    } else {
-      adminCntStore.articles.unshift({ id: Date.now(), ...payload });
-      pushContentLog(`Bài viết: ${payload.title}`, forcedStatus === 'draft' ? 'Lưu bản nháp' : 'Thêm mới');
-    }
-    saveAdminContents();
-    cntSubTab = 'articles';
-    openSection('contents');
-  }
-  document.getElementById('cnt-banner-form')?.addEventListener('submit', e => { e.preventDefault(); submitBannerForm(); });
-  document.getElementById('btn-cnt-bf-draft')?.addEventListener('click', () => submitBannerForm('draft'));
-  document.getElementById('cnt-article-form')?.addEventListener('submit', e => { e.preventDefault(); submitArticleForm(); });
-  document.getElementById('btn-cnt-af-draft')?.addEventListener('click', () => submitArticleForm('draft'));
-  document.body.addEventListener('click', e => {
-    const editB = e.target.closest('[data-edit-banner]');
-    if (editB) return openBannerForm(Number(editB.dataset.editBanner));
-    const delB = e.target.closest('[data-del-banner]');
-    if (delB) {
-      const target = adminCntStore.banners.find(x => x.id === Number(delB.dataset.delBanner));
-      if (target && confirm(`Xóa "${target.name}"?`)) {
-        adminCntStore.banners = adminCntStore.banners.filter(x => x.id !== target.id);
-        pushContentLog(target.name, 'Xóa');
-        saveAdminContents(); renderContentsManager();
-      }
-    }
-    const editA = e.target.closest('[data-edit-article]');
-    if (editA) return openArticleForm(Number(editA.dataset.editArticle));
-    const delA = e.target.closest('[data-del-article]');
-    if (delA) {
-      const target = adminCntStore.articles.find(x => x.id === Number(delA.dataset.delArticle));
-      if (target && confirm(`Xóa bài viết "${target.title}"?`)) {
-        adminCntStore.articles = adminCntStore.articles.filter(x => x.id !== target.id);
-        pushContentLog(`Bài viết: ${target.title}`, 'Xóa');
-        saveAdminContents(); renderContentsManager();
-      }
-    }
-  });
+/* =====================================================
+   PHÂN HỆ KIỂM DUYỆT ĐÁNH GIÁ
+===================================================== */
 
   function renderReviewsManager() {
     window.dispatchEvent(new Event('admin-reviews-open'));

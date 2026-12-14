@@ -3584,8 +3584,6 @@
     <span>Trải nghiệm yêu thích</span>
     <span class="tab-badge" id="favorites-tab-count">3</span>
 </button>
-                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false" aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
-                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>
                     <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false"
                         aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -3722,8 +3720,8 @@
                         <button class="filter-chip" type="button" data-journey-filter="completed">Đã hoàn thành</button>
                     </div>
 
-                    <div class="journey-list" id="journey-list">
-                        <div class="journey-list" id="journey-list">
+                    <template>
+                        <div class="journey-list">
                             <p>Đang tải hành trình…</p>
                         </div>
 
@@ -3834,6 +3832,9 @@
                                     <a class="quiet-button" href="product-detail.html?id=5">Xem trải nghiệm →</a>
                                 </div>
                             </div>
+                        </article>
+                    </template>
+                        <div>
                             <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
                                 <option value="newest">Mới nhất</option>
                                 <option value="oldest">Cũ nhất</option>
@@ -3898,8 +3899,6 @@
     </div>
 </section>
                 <!-- TAB 5: VOUCHERS -->
-                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0" data-panel="vouchers" hidden>
-                <!-- TAB 4: VOUCHERS -->
                 <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0"
                     data-panel="vouchers" hidden>
                     <div class="panel-heading">

@@ -657,15 +657,6 @@
         button.disabled = false;
       }
     });
-    byId('confirmMessage').textContent =
-      `Đã lưu hành trình #${response.data.journey_id}.`;
-  } catch (error) {
-    byId('confirmMessage').textContent =
-      error.message || 'Không thể lưu hành trình.';
-    button.disabled = false;
-  }
-});
-
     updateJourney();
   }
 
