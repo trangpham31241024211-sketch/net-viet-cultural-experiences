@@ -379,7 +379,7 @@
             // Các phương thức trả sau / chuyển khoản / MoMo demo lưu booking vào MySQL
             const json = await apiRequest("/payment/offline-booking", {
                 method: "POST",
-                body: JSON.stringify(payload)
+                body: JSON.stringify({ ...payload, payment_method: method })
             });
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
