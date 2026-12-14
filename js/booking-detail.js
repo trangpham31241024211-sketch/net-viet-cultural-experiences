@@ -2,15 +2,15 @@ document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id') || '2';
   const scheduleIdParam = params.get('schedule_id');
-const dateParam = params.get('date') || '';
-const timeParam = params.get('time') || '';
+  const dateParam = params.get('date') || '';
+  const timeParam = params.get('time') || '';
 
   const selectedExp =
     (typeof getProductById === 'function' && getProductById(idParam)) ||
     (typeof products !== 'undefined'
       ? products.find(function (item) { return String(item.id) === String(idParam); }) ||
-        products.find(function (item) { return item.id === 2; }) ||
-        products[0]
+      products.find(function (item) { return item.id === 2; }) ||
+      products[0]
       : null);
 
   let adultPrice = 0;
@@ -22,8 +22,8 @@ const timeParam = params.get('time') || '';
   let pricingRowsCache = [];
   let pricingLoaded = false;
   let maxGuestsPerSlot = 15;
-let baseAvailableSeats = 0;
-let availabilityLoaded = false;
+  let baseAvailableSeats = 0;
+  let availabilityLoaded = false;
 
   let adultQty = Math.max(1, Number(params.get('guests')) || 1);
   let childQty = 0;
@@ -32,20 +32,20 @@ let availabilityLoaded = false;
   const timeSelect = document.getElementById('bookingTimeSlot');
   const adultPriceSelect = document.getElementById('adultPriceSelect');
   const childPriceSelect = document.getElementById('childPriceSelect');
-if (dateInput && dateParam) {
-  dateInput.value = dateParam;
-}
-
-if (timeSelect && timeParam) {
-  let option = [...timeSelect.options].find((item) => item.value === timeParam);
-
-  if (!option) {
-    option = new Option(timeParam, timeParam);
-    timeSelect.add(option);
+  if (dateInput && dateParam) {
+    dateInput.value = dateParam;
   }
 
-  timeSelect.value = timeParam;
-}
+  if (timeSelect && timeParam) {
+    let option = [...timeSelect.options].find((item) => item.value === timeParam);
+
+    if (!option) {
+      option = new Option(timeParam, timeParam);
+      timeSelect.add(option);
+    }
+
+    timeSelect.value = timeParam;
+  }
   if (dateInput && !dateInput.value) {
     const today = new Date();
     today.setDate(today.getDate() + 3);
@@ -258,7 +258,7 @@ if (timeSelect && timeParam) {
       (childQty > 0 && (!selectedChildPricing || Number(selectedChildPricing.price_from) !== Number(selectedChildPricing.price_to)));
     setText('summaryGrandTotal', hasUnpricedSelection ? 'Cần chọn giá cụ thể' : formatVnd(grandTotal));
 
-const remainingSeats = baseAvailableSeats;
+    const remainingSeats = baseAvailableSeats;
     setHtml(
       'slotAvailabilityBanner',
       `<i class="fa-solid fa-circle-check"></i><span>Còn ${remainingSeats} chỗ cho khung giờ đã chọn.</span>`
@@ -274,7 +274,7 @@ const remainingSeats = baseAvailableSeats;
     if (minusChildBtn) minusChildBtn.disabled = childQty <= 0;
     if (plusChildBtn) plusChildBtn.disabled = totalGuests >= maxGuestsPerSlot || !selectedChildPricing;
   }
-    async function loadSelectedAvailability() {
+  async function loadSelectedAvailability() {
     if (!dateInput?.value || !scheduleIdParam) return;
 
     try {
@@ -414,12 +414,12 @@ const remainingSeats = baseAvailableSeats;
     });
   }
 
-if (dateInput) {
-  dateInput.addEventListener('change', function () {
-    updateSummary();
-    loadSelectedAvailability();
-  });
-}
+  if (dateInput) {
+    dateInput.addEventListener('change', function () {
+      updateSummary();
+      loadSelectedAvailability();
+    });
+  }
 
   if (timeSelect) {
     timeSelect.addEventListener('change', updateSummary);
@@ -444,34 +444,9 @@ if (dateInput) {
   if (bookNowBtn) {
     bookNowBtn.addEventListener('click', function () {
       if (!validateBeforeAction()) return;
-      const draft = saveBookingDraft();
-      const qtyToAdd = Math.max(1, draft.totalGuests);
-      const bookingMeta = {
-        date: draft.date,
-        timeSlot: draft.timeSlot,
-        scheduleId: draft.scheduleId,
-        adultQty: draft.adultQty,
-        childQty: draft.childQty,
-        adultPriceId: draft.adultPriceId,
-        childPriceId: draft.childPriceId,
-        adultPrice: draft.adultPrice,
-        childPrice: draft.childPrice,
-        adultPriceLabel: draft.adultPriceLabel,
-        childPriceLabel: draft.childPriceLabel
-      };
 
-      if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
-      } else {
-        syncCartBadgeFallback(qtyToAdd);
-      }
-
-      alert(
-        `Đã ghi nhận thông tin đặt chỗ cho "${draft.name}"\n` +
-        `Ngày: ${formatDisplayDate(draft.date)} | Khung giờ: ${draft.timeSlot}\n` +
-        `Tạm tính: ${formatVnd(draft.totalPrice)}`
-      );
-      window.location.href = 'cart.html';
+      saveBookingDraft();
+      window.location.href = 'payment.html?source=booking';
     });
   }
 
@@ -507,7 +482,7 @@ if (dateInput) {
   populateExperienceDetails();
   updateSummary();
   populateExperienceDetails();
-updateSummary();
-loadExperiencePricing();
-loadSelectedAvailability();
+  updateSummary();
+  loadExperiencePricing();
+  loadSelectedAvailability();
 });
