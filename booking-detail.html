@@ -109,14 +109,12 @@
               <div class="schedule-inputs-grid">
                 <div class="booking-field">
                   <label for="bookingDate">Ngày tham gia *</label>
-                  <input type="date" id="bookingDate" value="2026-12-15">
+                  <input type="date" id="bookingDate">
                 </div>
                 <div class="booking-field">
                   <label for="bookingTimeSlot">Khung giờ *</label>
                   <select id="bookingTimeSlot">
-                    <option value="09:00 - 11:00" selected>09:00 - 11:00</option>
-                    <option value="14:00 - 16:00">14:00 - 16:00</option>
-                    <option value="16:30 - 18:30">16:30 - 18:30</option>
+                    <option value="">Chọn ngày trước để xem khung giờ</option>
                   </select>
                 </div>
               </div>
@@ -279,7 +277,7 @@
               <span id="summaryGrandTotal" class="summary-total-price">700.000đ</span>
             </div>
 
-            <button type="button" id="bookNowBtn" class="btn-book-now">Đặt ngay</button>
+            <button type="button" id="bookNowBtn" class="btn-book-now" disabled>Đặt ngay</button>
             <button type="button" id="addToCartBookingBtn" class="btn-add-cart-outline">
               <i class="fa-solid fa-cart-plus"></i>
               <span>Thêm vào giỏ hàng</span>

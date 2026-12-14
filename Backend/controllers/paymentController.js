@@ -90,43 +90,44 @@ function createPaymentController(dependencies = {}) {
        err.status = 400;
        throw err;
      }
-     if (scheduleId !== null) {
-       if (!Number.isSafeInteger(scheduleId) || scheduleId <= 0) {
-         const err = new Error("Mã khung giờ không hợp lệ.");
-         err.status = 400;
-         throw err;
-       }
-       const [schedRows] = await connection.query(
-         "SELECT schedule_id, max_capacity FROM experience_schedules WHERE schedule_id = ? AND experience_id = ? LIMIT 1 FOR UPDATE",
-         [scheduleId, expId]
+     if (scheduleId !== null && (!Number.isSafeInteger(scheduleId) || scheduleId <= 0)) {
+       const err = new Error("Mã khung giờ không hợp lệ.");
+       err.status = 400;
+       throw err;
+     }
+     const slotKey = `${expId}:${expDate}:${scheduleId}`;
+     let slot = requestedSlots.get(slotKey);
+     if (!slot) {
+       const [shiftRows] = await connection.query(
+         `SELECT shift_id, max_capacity, is_closed
+          FROM schedule_shifts
+          WHERE experience_id = ? AND schedule_id = ? AND shift_date = ?
+          FOR UPDATE`,
+         [expId, scheduleId, expDate]
        );
-       if (!schedRows.length) {
-         const err = new Error("Khung giờ không thuộc trải nghiệm đã chọn.");
-         err.status = 400;
+       if (!shiftRows.length) {
+         const err = new Error("Khung giờ này không được mở vào ngày đã chọn.");
+         err.status = 409;
+         err.code = "SLOT_NOT_AVAILABLE";
          throw err;
        }
-       const slotKey = `${expId}:${expDate}:${scheduleId}`;
-       const slot = requestedSlots.get(slotKey) || {
+       if (Number(shiftRows[0].is_closed) === 1) {
+         const err = new Error("Khung giờ này đã đóng và không nhận đặt chỗ.");
+         err.status = 409;
+         err.code = "SLOT_CLOSED";
+         throw err;
+       }
+       slot = {
          experience_id: expId,
          experience_date: expDate,
          schedule_id: scheduleId,
-         max_capacity: Number(schedRows[0].max_capacity) || 15,
+         shift_id: shiftRows[0].shift_id,
+         max_capacity: Number(shiftRows[0].max_capacity),
          requested_quantity: 0
        };
-       slot.requested_quantity += qty;
-       requestedSlots.set(slotKey, slot);
-     } else {
-       const slotKey = `${expId}:${expDate}:null`;
-       const slot = requestedSlots.get(slotKey) || {
-         experience_id: expId,
-         experience_date: expDate,
-         schedule_id: null,
-         max_capacity: 15,
-         requested_quantity: 0
-       };
-       slot.requested_quantity += qty;
        requestedSlots.set(slotKey, slot);
      }
+     slot.requested_quantity += qty;
      const priceQuery = requestedPriceId === null
        ? `SELECT price_id, price_from, price_to
           FROM experience_pricing
@@ -189,26 +190,25 @@ function createPaymentController(dependencies = {}) {
         FROM booking_details bd
         JOIN bookings b ON b.booking_id = bd.booking_id
         WHERE bd.experience_id = ?
-          AND (? IS NULL OR bd.schedule_id = ?)
+          AND bd.schedule_id = ?
           AND bd.experience_date = ?
           AND b.booking_status <> 'cancelled'`,
        [
          slot.experience_id,
-         slot.schedule_id,
-         slot.schedule_id,
+       slot.schedule_id,
          slot.experience_date
        ]
      );
      const booked = Number(bookedRows[0]?.booked) || 0;
-     const remaining = Math.max(0, slot.max_capacity - booked);
-     if (slot.requested_quantity > remaining) {
+    if (booked + slot.requested_quantity > slot.max_capacity) {
+      const remaining = Math.max(0, slot.max_capacity - booked);
        const err = new Error(
          remaining === 0
            ? "Khung giờ và ngày đã chọn hiện đã hết chỗ."
            : `Khung giờ này chỉ còn ${remaining} chỗ trống, không đủ cho ${slot.requested_quantity} người.`
        );
        err.status = 409;
-       err.code = "SLOT_CAPACITY_EXCEEDED";
+      err.code = "SLOT_CAPACITY_EXCEEDED";
        throw err;
      }
    }
