@@ -1015,7 +1015,6 @@
             <option value="paid">Đã thanh toán</option>
             <option value="unpaid">Chưa thanh toán</option>
             <option value="refunded">Đã hoàn tiền</option>
-            <option value="failed">Thanh toán lỗi</option>
           </select>
           <button type="button" class="ad-btn-outline" id="bk-clear-filter">Xóa lọc</button>
         </div>
@@ -1104,7 +1103,7 @@
           <h2 style="font-size:0.96rem; margin:0 0 6px;"><i class="fa-regular fa-circle-dot" style="color:var(--ad-green);"></i> Kết nối module</h2>
           <p style="font-size:0.8rem; color:var(--ad-muted); margin:0 0 12px;">Truy cập Chi tiết booking để xem từng trải nghiệm, trạng thái thanh toán, ghi chú, yêu cầu thay đổi và lịch sử xử lý.</p>
           <button type="button" class="ad-card-link" id="btn-bk-sample-multi" style="border:none; background:none; padding:0; cursor:pointer;">
-            Xem booking mẫu có 2 trải nghiệm →
+            Xem booking có nhiều dòng trong kết quả lọc →
           </button>
         </article>
       </div>
@@ -1112,7 +1111,7 @@
     <!-- PHÂN HỆ 4B: CHI TIẾT BOOKING -->
     <section id="section-booking-detail" hidden>
       <div style="font-size:0.78rem; color:var(--ad-muted); margin-bottom:6px;">
-        Quản trị &rsaquo; Quản lý booking &rsaquo; <strong style="color:var(--ad-ink);" id="bk-det-breadcrumb">#NV00128</strong>
+        Quản trị &rsaquo; Quản lý booking &rsaquo; <strong style="color:var(--ad-ink);" id="bk-det-breadcrumb">—</strong>
       </div>
       <div class="ad-page-head">
         <div>
@@ -1194,7 +1193,7 @@
           <article class="ad-card">
             <h2 style="font-size:0.95rem; margin:0 0 4px;"><i class="fa-regular fa-note-sticky" style="color:var(--ad-green);"></i> Ghi chú nội bộ</h2>
             <small style="display:block; color:var(--ad-muted); margin-bottom:10px;">Chỉ Admin thấy; ghi chú không gửi cho khách.</small>
-            <textarea class="ad-textarea" id="bk-det-note" rows="3" placeholder="Nhập ghi chú xử lý nội bộ..."></textarea>
+            <textarea class="ad-textarea" id="bk-det-note" maxlength="2000" rows="3" placeholder="Nhập ghi chú xử lý nội bộ..."></textarea>
             <button type="button" class="ad-btn-primary" id="btn-bk-save-note" style="width:100%; justify-content:center; margin-top:10px;">✓ Lưu ghi chú</button>
           </article>
           <article class="ad-card">
@@ -1211,7 +1210,7 @@
     </section>
     <!-- Modal: Tạo booking thủ công -->
     <div class="ad-modal-backdrop" id="bk-create-modal" hidden>
-      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-create-title">
+      <div class="ad-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="bk-create-title" style="max-height:95vh;overflow:auto">
         <div class="ad-card-head" style="margin-bottom:12px;">
           <h2 id="bk-create-title">Tạo booking thủ công</h2>
           <button type="button" class="ad-top-icon" id="btn-close-bk-create"><i class="fa-solid fa-xmark"></i></button>
@@ -1223,17 +1222,19 @@
           </div>
           <div class="ad-field"><label for="bk-new-email">Email</label><input type="email" class="ad-input" id="bk-new-email" placeholder="khachhang@example.com"></div>
           <div class="ad-field"><label for="bk-new-exp">Trải nghiệm *</label><select class="ad-input" id="bk-new-exp" required></select></div>
+          <div class="ad-field" id="bk-prices" aria-live="polite"></div>
           <div class="ad-form-grid-2">
             <div class="ad-field"><label for="bk-new-date">Ngày tham gia *</label><input type="date" class="ad-input" id="bk-new-date" required></div>
-            <div class="ad-field"><label for="bk-new-slot">Khung giờ *</label><input type="text" class="ad-input" id="bk-new-slot" value="09:00 - 11:00" required></div>
+            <div class="ad-field"><label for="bk-new-slot">Khung giờ</label><select class="ad-input" id="bk-new-slots" aria-label="Chọn lịch tổ chức"></select><input type="text" class="ad-input" id="bk-new-slot" maxlength="50"></div>
           </div>
           <div class="ad-form-grid-2">
-            <div class="ad-field"><label for="bk-new-guests">Số khách *</label><input type="number" class="ad-input" id="bk-new-guests" min="1" value="2" required></div>
+            <div class="ad-field"><label for="bk-new-guests">Số khách *</label><input type="number" class="ad-input" id="bk-new-guests" min="1" required></div>
             <div class="ad-field">
               <label for="bk-new-pay">Thanh toán</label>
               <select class="ad-input" id="bk-new-pay">
                 <option value="unpaid">Chưa thanh toán</option>
                 <option value="paid">Đã thanh toán</option>
+                <option value="refunded">Đã hoàn tiền</option>
               </select>
             </div>
           </div>
@@ -1258,7 +1259,7 @@
           <div class="ad-field"><label>Trải nghiệm</label><input type="text" class="ad-input" id="bk-resched-exp" readonly></div>
           <div class="ad-form-grid-2">
             <div class="ad-field"><label for="bk-resched-date">Ngày mới *</label><input type="date" class="ad-input" id="bk-resched-date" required></div>
-            <div class="ad-field"><label for="bk-resched-slot">Khung giờ mới *</label><input type="text" class="ad-input" id="bk-resched-slot" required></div>
+            <div class="ad-field"><label for="bk-resched-slot">Khung giờ mới *</label><select class="ad-input" id="bk-resched-slots" aria-label="Gợi ý khung giờ"></select><input type="text" class="ad-input" id="bk-resched-slot" maxlength="50" required></div>
           </div>
           <div class="ad-bottom-actions" style="margin-top:8px;">
             <button type="button" class="ad-btn-outline" id="btn-cancel-bk-resched">Hủy</button>
@@ -2847,6 +2848,7 @@
      </footer>
    </main>
  </div>
+ <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
 </body>
 </html>
