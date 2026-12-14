@@ -40,6 +40,78 @@
         }
     ];
 
+    const decodeJwtPayload = (token) => {
+        try {
+            const parts = String(token || "").split(".");
+            if (parts.length !== 3) return null;
+            const base64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+            const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+            const json = decodeURIComponent(
+                atob(padded)
+                    .split("")
+                    .map((c) => `%${c.charCodeAt(0).toString(16).padStart(2, "0")}`)
+                    .join("")
+            );
+            return JSON.parse(json);
+        } catch {
+            return null;
+        }
+    };
+
+    const getAuthSession = () => {
+        let token = "";
+        try {
+            token = localStorage.getItem("netviet_token") || "";
+        } catch {
+            return null;
+        }
+        if (!token) return null;
+
+        const payload = decodeJwtPayload(token);
+        if (payload && typeof payload.exp === "number" && payload.exp * 1000 <= Date.now()) {
+            try {
+                localStorage.removeItem("netviet_token");
+                localStorage.removeItem("netviet_user");
+            } catch {
+                /* ignore storage restrictions */
+            }
+            return null;
+        }
+
+        let user = null;
+        try {
+            const raw = localStorage.getItem("netviet_user");
+            user = raw ? JSON.parse(raw) : null;
+        } catch {
+            user = null;
+        }
+        return { token, user };
+    };
+
+    window.getNetVietAuthSession = getAuthSession;
+
+    const getAccountLinkConfig = () => {
+        const session = getAuthSession();
+        if (!session) {
+            return { href: "account.html", label: "Tài khoản của tôi" };
+        }
+        const role = session.user?.role;
+        const name = session.user?.full_name ? ` (${session.user.full_name})` : "";
+        if (role === "admin") {
+            return { href: "admin.html", label: `Trang quản trị${name}` };
+        }
+        return { href: "profile.html", label: `Hồ sơ của tôi${name}` };
+    };
+
+    const syncAccountLink = () => {
+        const link = document.querySelector(".nv-global-account-link");
+        if (!link) return;
+        const cfg = getAccountLinkConfig();
+        link.setAttribute("href", cfg.href);
+        link.setAttribute("aria-label", cfg.label);
+        link.setAttribute("title", cfg.label);
+    };
+
     const navHtml = NAV_ITEMS.map((item) => {
         const isActive = item.matches.includes(fileName);
         return `<li><a class="nv-global-link${isActive ? " is-active" : ""}" href="${item.href}"${isActive ? ' aria-current="page"' : ""}>${item.label}</a></li>`;
@@ -73,7 +145,7 @@
                     <a class="nv-global-icon" href="products.html#tim-kiem" aria-label="Tìm kiếm trải nghiệm">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
                     </a>
-                    <a class="nv-global-icon" href="account.html" aria-label="Tài khoản của tôi">
+                    <a class="nv-global-icon nv-global-account-link" href="account.html" aria-label="Tài khoản của tôi">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5"></path></svg>
                     </a>
                     <a class="nv-global-icon nv-global-cart" href="cart.html" aria-label="Giỏ trải nghiệm">
@@ -215,13 +287,17 @@
             document.body.appendChild(nextFooter);
         }
 
-        // 6. Cart badge sync
+        // 6. Cart badge & account link sync
         syncCartBadge();
+        syncAccountLink();
     };
 
     window.addEventListener("storage", (event) => {
         if (event.key === "netviet_cart") {
             syncCartBadge();
+        }
+        if (event.key === "netviet_token" || event.key === "netviet_user") {
+            syncAccountLink();
         }
     });
 

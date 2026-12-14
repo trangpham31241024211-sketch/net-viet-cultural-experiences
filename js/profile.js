@@ -422,6 +422,16 @@
                 profileMessage.textContent = "Hồ sơ đã kết nối với tài khoản. Tỉnh / Thành phố chỉ lưu trên thiết bị này.";
             }
         } catch (error) {
+            if (error && error.status === 401) {
+                try {
+                    localStorage.removeItem("netviet_token");
+                    localStorage.removeItem("netviet_user");
+                } catch {
+                    /* ignore */
+                }
+                window.location.replace("account.html");
+                return;
+            }
             const message = error instanceof Error ? error.message : "Không thể tải hồ sơ.";
             if (profileMessage) profileMessage.textContent = message;
             showToast(message);
