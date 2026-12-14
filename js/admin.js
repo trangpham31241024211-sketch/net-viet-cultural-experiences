@@ -640,7 +640,7 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
     if (sectionKey === 'contents') renderContentsManager();
     if (sectionKey === 'vouchers') renderVouchersManager();
     if (sectionKey === 'reviews') renderReviewsManager();
-if (sectionKey === 'quizzes') renderQuizzesManager();
+if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     document.getElementById('ad-sidebar').classList.remove('open');
   }
   navItems.forEach(btn => {
@@ -3792,13 +3792,31 @@ document.getElementById('btn-review-reset')
     }
   ];
 
-  let adminQuizzes = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(QUIZ_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_QUIZZES));
-  })();
+let adminQuizzes = [];
+let quizKpi = null;
+let pendingQuizJourney = null;
+
+async function loadQuizzesFromApi() {
+  document.getElementById('btn-quiz-reset')?.setAttribute('hidden', '');
+
+  try {
+    const result = await apiRequest('/admin/puzzles');
+
+    if (!result.success || !Array.isArray(result.data)) {
+      throw new Error('Dữ liệu danh sách hành trình không hợp lệ.');
+    }
+
+    quizKpi = result.kpi;
+    adminQuizzes = result.data.map(item => ({
+      ...item,
+      status: item.status === 'active' ? 'published' : item.status
+    }));
+
+    renderQuizzesManager();
+  } catch (error) {
+    alert(`Không tải được danh sách hành trình: ${error.message}`);
+  }
+}
 
   let quizLogs = [
     { title: 'Cập nhật thử thách "Đi tìm bí mật của đất sét"', time: '04/12/2026 · 09:10 · Admin' },
@@ -3814,7 +3832,8 @@ document.getElementById('btn-review-reset')
 
   let quizActiveTab = 'all';
   let currentQuizId = null;
-  let editingChallengeId = null;
+  let currentJourneyKey = null;
+  let currentExperiencePuzzles = [];
   let formOptions = [];
   let formCorrectIdx = 0;
 
@@ -3830,8 +3849,11 @@ document.getElementById('btn-review-reset')
   }
 
   function renderQuizzesManager() {
-    if (!quizSection) return;
-    const totalChallenges = adminQuizzes.reduce((s, q) => s + q.challenges.length, 0);
+    if (!quizzesSection) return;
+    const totalChallenges = adminQuizzes.reduce(
+      (sum, q) => sum + Number(q.total_puzzles || 0),
+      0
+    );
     const pubCnt = adminQuizzes.filter(q => q.status === 'published').length;
     const draftCnt = adminQuizzes.length - pubCnt;
 
@@ -3860,43 +3882,47 @@ document.getElementById('btn-review-reset')
     ).join('');
 
     const kw = (document.getElementById('quiz-search')?.value || '').trim().toLowerCase();
-    const reg = document.getElementById('quiz-region-filter')?.value || 'all';
-    const type = document.getElementById('quiz-type-filter')?.value || 'all';
     const st = document.getElementById('quiz-status-filter')?.value || 'all';
 
-    const list = adminQuizzes.filter(q =>
-      (quizActiveTab === 'all' || q.status === quizActiveTab) &&
-      (reg === 'all' || q.region === reg) &&
-      (type === 'all' || q.category === type) &&
-      (st === 'all' || q.status === st) &&
-      (!kw || q.title.toLowerCase().includes(kw) || q.experience.toLowerCase().includes(kw) || q.code.toLowerCase().includes(kw))
-    );
+    const toUiStatus = status => status === 'active' ? 'published' : status;
+
+    const list = adminQuizzes.filter(q => {
+      const status = toUiStatus(q.status);
+      const matchesTab = quizActiveTab === 'all' || status === quizActiveTab;
+      const matchesStatus = st === 'all' || status === toUiStatus(st);
+      const searchText = `${q.experience_name || ''} ${q.journey_key || ''}`.toLowerCase();
+
+      return matchesTab && matchesStatus && (!kw || searchText.includes(kw));
+    });
 
     document.getElementById('quiz-table-body').innerHTML = list.length ? list.map(q => {
-      const meta = QUIZ_STATUS_META[q.status] || QUIZ_STATUS_META.draft;
+      const uiStatus = q.status === 'active' ? 'published' : q.status;
+      const meta = QUIZ_STATUS_META[uiStatus] || QUIZ_STATUS_META.draft;
       return `
         <tr>
           <td>
-            <div class="ad-top-exp">
-              <img src="${q.img}" alt="${q.title}">
-              <div>
-                <strong style="display:block;">${q.title}</strong>
-                <small style="color:var(--ad-muted);">${q.code} · ${q.category}</small>
-              </div>
-            </div>
+            <strong>${escapeQuizHtml(q.journey_key)}</strong>
+            <small style="display:block; color:var(--ad-muted);">${escapeQuizHtml(q.experience_name)}</small>
           </td>
-          <td><strong>${q.experience}</strong><small style="display:block; color:var(--ad-muted);">${q.region}</small></td>
-          <td><strong>${String(q.challenges.length).padStart(2, '0')}</strong><small style="display:block; color:var(--ad-muted);">thử thách</small></td>
-          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
-          <td><strong>${q.plays}</strong><small style="display:block; color:var(--ad-muted);">lượt tham gia</small></td>
-          <td>${q.plays ? `<strong>${q.completionRate}%</strong>` : '—'}</td>
-          <td style="color:var(--ad-muted);">${q.updatedAt}</td>
+          <td><strong>${escapeQuizHtml(q.experience_name)}</strong></td>
           <td>
-            <div class="ad-qz-actions">
-              <button type="button" class="ad-icon-btn" title="Chi tiết &amp; câu đố" data-qz-open="${q.id}"><i class="fa-regular fa-eye"></i></button>
-              <button type="button" class="ad-icon-btn" title="Nhân bản" data-qz-dup="${q.id}"><i class="fa-regular fa-copy"></i></button>
-              <button type="button" class="ad-icon-btn danger" title="Xóa" data-qz-del="${q.id}"><i class="fa-regular fa-trash-can"></i></button>
-            </div>
+            <strong>${escapeQuizHtml(String(q.total_puzzles || 0).padStart(2, '0'))}</strong>
+            <small style="display:block; color:var(--ad-muted);">thử thách</small>
+          </td>
+          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+          <td>
+            <strong>${escapeQuizHtml(q.participants_count || 0)}</strong>
+            <small style="display:block; color:var(--ad-muted);">người tham gia</small>
+          </td>
+          <td>—</td>
+          <td style="color:var(--ad-muted);">
+            ${escapeQuizHtml(q.updated_at ? new Date(q.updated_at).toLocaleDateString('vi-VN') : '—')}
+          </td>
+          <td>
+            <button type="button" class="ad-icon-btn" title="Xem chi tiết hành trình"
+              data-qz-open="${escapeQuizHtml(q.experience_id)}" data-qz-journey="${escapeQuizHtml(q.journey_key)}">
+              <i class="fa-regular fa-eye"></i>
+            </button>
           </td>
         </tr>
       `;
@@ -3904,20 +3930,24 @@ document.getElementById('btn-review-reset')
 
     document.getElementById('quiz-range-info').textContent = `Hiển thị ${list.length} / ${adminQuizzes.length} hành trình`;
 
-    const totalPlays = adminQuizzes.reduce((s, q) => s + q.plays, 0);
+    const totalParticipants = Number(quizKpi?.total_participants || 0);
+
     document.getElementById('quiz-eff-stats').innerHTML = `
-      <div class="ad-quiz-stat"><strong>${totalPlays}</strong><small>Lượt tham gia giải mã</small></div>
-      <div class="ad-quiz-stat"><strong>74%</strong><small>Tỷ lệ hoàn thành TB</small></div>
-      <div class="ad-quiz-stat"><strong>${pubCnt}</strong><small>Hành trình đang mở</small></div>
-    `;
-    document.getElementById('quiz-eff-bars').innerHTML = adminQuizzes.filter(q => q.plays > 0).slice(0, 3).map(q => `
-      <div>
-        <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
-          <span>${q.experience}</span><strong>${q.completionRate}%</strong>
-        </div>
-        <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${q.completionRate}%;"></div></div>
+      <div class="ad-quiz-stat">
+        <strong>${totalParticipants}</strong>
+        <small>Tổng người tham gia</small>
       </div>
-    `).join('');
+      <div class="ad-quiz-stat">
+        <strong>${quizKpi?.total_puzzles || 0}</strong>
+        <small>Tổng thử thách</small>
+      </div>
+      <div class="ad-quiz-stat">
+        <strong>${quizKpi?.active_journeys || 0}</strong>
+        <small>Hành trình đang hoạt động</small>
+      </div>
+    `;
+
+    document.getElementById('quiz-eff-bars').innerHTML = '';
 
     document.getElementById('quiz-activity-logs').innerHTML = quizLogs.map(l => `
       <div class="ad-bk-tl-item">
@@ -4012,29 +4042,343 @@ document.getElementById('btn-review-reset')
     openSection('quiz-detail');
   }
 
+  function escapeQuizHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, char => ({
+      '&': '&amp;',
+      '<': '&lt;',
+      '>': '&gt;',
+      '"': '&quot;',
+      "'": '&#39;'
+    })[char]);
+  }
+
+  function puzzleAnswerSummary(puzzle) {
+    const answer = puzzle.answer_config || {};
+    const options = Array.isArray(puzzle.options) ? puzzle.options : [];
+
+    if (puzzle.puzzle_type === 'mcq') {
+      const correctKey = String(answer.correctOption || '');
+      const correctOption = options.find(option =>
+        String(option.key || '').toUpperCase() === correctKey.toUpperCase()
+      );
+      return correctOption
+        ? `${correctKey}: ${correctOption.label}`
+        : correctKey || 'Chưa thiết lập';
+    }
+
+    if (puzzle.puzzle_type === 'keyword_text') {
+      return Array.isArray(answer.keywords) && answer.keywords.length
+        ? `Từ khóa: ${answer.keywords.join(', ')}`
+        : 'Chưa thiết lập từ khóa';
+    }
+
+    if (puzzle.puzzle_type === 'order') {
+      const titlesById = new Map(options.map(option => [
+        String(option.stepId),
+        String(option.title || option.stepId)
+      ]));
+      const order = Array.isArray(answer.correctOrder) ? answer.correctOrder : [];
+      return order.length
+        ? `Thứ tự đúng: ${order.map(stepId => titlesById.get(String(stepId)) || String(stepId)).join(' → ')}`
+        : 'Chưa thiết lập thứ tự';
+    }
+
+    return 'Chưa thiết lập';
+  }
+
+  function renderApiQuizDetail(journey, experience, puzzles) {
+    currentQuizId = Number(journey.experience_id);
+    currentJourneyKey = journey.journey_key;
+    const status = journey.status === 'active' ? 'published' : journey.status;
+    const statusMeta = QUIZ_STATUS_META[status] || QUIZ_STATUS_META.draft;
+    const escape = escapeQuizHtml;
+    const updatedAt = journey.updated_at
+      ? new Date(journey.updated_at).toLocaleDateString('vi-VN')
+      : '—';
+
+    document.getElementById('qz-det-hero').innerHTML = `
+      <div class="ad-qz-hero">
+        <div style="flex:1; min-width:240px;">
+          <div style="display:flex; gap:8px; align-items:center; margin-bottom:6px; flex-wrap:wrap;">
+            <span class="ad-pill" style="background:#eef5f0; color:var(--ad-green);">
+              ${escape(journey.journey_key)}
+            </span>
+            <span class="ad-pill ${statusMeta.cls}">${statusMeta.label}</span>
+          </div>
+          <h2 style="margin:0 0 6px; font-family:'Playfair Display', serif; font-size:1.55rem;">
+            ${escape(experience.experience_name)}
+          </h2>
+          <p style="margin:0 0 10px; font-size:0.86rem; color:var(--ad-muted);">
+            Hành trình ${escape(journey.journey_key)}
+          </p>
+          <small style="color:var(--ad-muted);">
+            ${escape(experience.experience_id)} · Cập nhật ${escape(updatedAt)}
+          </small>
+        </div>
+      </div>
+    `;
+
+    const shardCount = puzzles.filter(puzzle => puzzle.shard?.mark).length;
+    const solvedCount = puzzles.reduce(
+      (sum, puzzle) => sum + Number(puzzle.solved_users_count || 0),
+      0
+    );
+    document.getElementById('qz-det-kpis').innerHTML = [
+      { label: 'Tổng thử thách', val: puzzles.length, sub: 'Câu đố trong hành trình' },
+      { label: 'Manh mối', val: shardCount, sub: 'Mảnh ghép đã cấu hình' },
+      { label: 'Người tham gia', val: Number(journey.participants_count || 0), sub: 'Theo dữ liệu Backend' },
+      { label: 'Lượt giải đúng', val: solvedCount, sub: 'Tổng trên các câu đố' }
+    ].map(kpi => `
+      <article class="ad-card">
+        <div class="ad-kpi-label">${kpi.label}</div>
+        <div class="ad-kpi-value">${kpi.val}</div>
+        <div class="ad-kpi-sub">${kpi.sub}</div>
+      </article>
+    `).join('');
+
+    document.getElementById('qz-challenges-list').innerHTML = puzzles.length
+      ? puzzles.map(puzzle => {
+        const typeLabels = {
+          mcq: 'Trắc nghiệm',
+          keyword_text: 'Nhập từ khóa',
+          order: 'Sắp xếp'
+        };
+        const options = Array.isArray(puzzle.options) ? puzzle.options : [];
+        const optionsHtml = options.length
+          ? `<ul style="margin:8px 0 0; padding-left:22px;">${options.map(option => `
+              <li>${escape(option.label ? `${option.key ? `${option.key}. ` : ''}${option.label}` : option.title || option.stepId || '')}${option.desc ? ` — ${escape(option.desc)}` : ''}</li>
+            `).join('')}</ul>`
+          : '';
+        const shard = puzzle.shard || {};
+
+        return `
+          <div class="ad-qz-challenge-card">
+            <div class="ad-qz-challenge-head">
+              <div style="display:flex; gap:12px; align-items:flex-start;">
+                <span class="ad-qz-num">${String(puzzle.puzzle_order).padStart(2, '0')}</span>
+                <div>
+                  <strong style="font-size:0.95rem;">${escape(puzzle.title)}</strong>
+                  <small style="display:block; color:var(--ad-muted);">
+                    ${escape(typeLabels[puzzle.puzzle_type] || puzzle.puzzle_type)}
+                    · ${escape(shard.code || 'Chưa có mã manh mối')}
+                  </small>
+                </div>
+              </div>
+              <div class="ad-qz-actions" style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <select class="ad-input" style="width:auto; min-width:132px; padding:6px 8px; font-size:0.75rem;"
+                  data-puzzle-status="${escape(puzzle.puzzle_id)}"
+                  data-current-status="${escape(puzzle.status)}" aria-label="Trạng thái câu đố ${escape(puzzle.puzzle_order)}">
+                  <option value="active" ${puzzle.status === 'active' ? 'selected' : ''}>Đang hoạt động</option>
+                  <option value="draft" ${puzzle.status === 'draft' ? 'selected' : ''}>Bản nháp</option>
+                  <option value="hidden" ${puzzle.status === 'hidden' ? 'selected' : ''}>Tạm ẩn</option>
+                </select>
+                <button type="button" class="ad-icon-btn danger" title="Xóa câu đố"
+                  data-puzzle-delete="${escape(puzzle.puzzle_id)}"
+                  aria-label="Xóa câu đố ${escape(puzzle.title)}">
+                  <i class="fa-regular fa-trash-can"></i>
+                </button>
+              </div>
+            </div>
+            <p style="margin:0; font-size:0.85rem; color:var(--ad-ink);">${escape(puzzle.question)}</p>
+            ${optionsHtml}
+            <div class="ad-qz-answer-preview">
+              <strong>Đáp án cấu hình:</strong> ${escape(puzzleAnswerSummary(puzzle))}
+              ${puzzle.hint ? `<div style="margin-top:4px; color:var(--ad-muted);"><strong>Gợi ý:</strong> ${escape(puzzle.hint)}</div>` : ''}
+              <div style="margin-top:4px; color:var(--ad-muted);">
+                <strong>Manh mối:</strong> ${escape(shard.mark || '—')} · ${escape(shard.label || '—')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<p style="text-align:center; color:var(--ad-muted); padding:20px;">Hành trình này hiện chưa có câu đố.</p>';
+
+    document.getElementById('qz-clues-list').innerHTML = puzzles.length
+      ? puzzles.map(puzzle => {
+        const shard = puzzle.shard || {};
+        return `
+          <div class="ad-qz-clue-row">
+            <div>
+              <strong style="display:block; font-size:0.86rem;">
+                ${escape(shard.code || `Manh mối ${puzzle.puzzle_order}`)}
+              </strong>
+              <small style="color:var(--ad-muted);">
+                ${escape(shard.mark || '—')} · ${escape(shard.label || 'Chưa có mô tả')}
+              </small>
+            </div>
+          </div>
+        `;
+      }).join('')
+      : '<p style="font-size:0.82rem; color:var(--ad-muted); margin:0;">Chưa có manh mối nào.</p>';
+
+    document.getElementById('qz-end-message').value = '';
+    document.getElementById('qz-end-message').disabled = true;
+    document.getElementById('qz-cfg-ordered').checked = false;
+    document.getElementById('qz-cfg-ordered').disabled = true;
+    document.getElementById('qz-cfg-attempts').value = '';
+    document.getElementById('qz-cfg-attempts').disabled = true;
+    const canBulkUpdateStatus = canUpdateCurrentJourneyStatus();
+    const publishButton = document.getElementById('btn-qz-publish');
+    const draftButton = document.getElementById('btn-qz-draft');
+    publishButton.disabled = !canBulkUpdateStatus;
+    publishButton.textContent = status === 'published' ? 'Đang xuất bản' : 'Xuất bản toàn bộ';
+    draftButton.disabled = !canBulkUpdateStatus;
+    draftButton.textContent = status === 'published'
+      ? 'Tạm ẩn toàn bộ câu đố'
+      : 'Lưu toàn bộ làm bản nháp';
+    document.getElementById('qz-pub-note').textContent =
+      canBulkUpdateStatus
+        ? `Đang xem dữ liệu Backend (${statusMeta.label}). Có thể đổi trạng thái riêng từng câu hoặc áp dụng cho cả hành trình.`
+        : `Đang xem dữ liệu Backend (${statusMeta.label}). Có thể đổi trạng thái riêng từng câu; trạng thái toàn hành trình bị khóa vì API ảnh hưởng các journey_key khác cùng trải nghiệm.`;
+
+    ['btn-qz-add-challenge', 'btn-qz-add-challenge-2'].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = false;
+    });
+
+    [
+      'btn-qz-add-clue',
+      'btn-qz-save-msg',
+      'btn-qz-save-cfg',
+      'btn-qz-delete-journey'
+    ].forEach(id => {
+      const button = document.getElementById(id);
+      if (button) button.disabled = true;
+    });
+
+    openSection('quiz-detail');
+  }
+
+  async function loadQuizDetailFromApi(experienceId, journeyKey) {
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình trong danh sách hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
+
+    try {
+      const result = await apiRequest(`/admin/puzzles/experience/${experienceId}`);
+      if (!result.success || !result.experience || !Array.isArray(result.data)) {
+        throw new Error('Dữ liệu chi tiết hành trình không hợp lệ.');
+      }
+
+      const puzzles = result.data
+        .filter(puzzle => puzzle.journey_key === journeyKey)
+        .sort((a, b) => Number(a.puzzle_order) - Number(b.puzzle_order));
+      currentExperiencePuzzles = result.data;
+      renderApiQuizDetail(journey, result.experience, puzzles);
+    } catch (error) {
+      alert(`Không tải được chi tiết hành trình: ${error.message}`);
+    }
+  }
+
+  async function refreshCurrentQuizDetail() {
+    const experienceId = currentQuizId;
+    const journeyKey = currentJourneyKey;
+    await loadQuizzesFromApi();
+    const journeyStillExists = adminQuizzes.some(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    );
+    if (!journeyStillExists) {
+      pendingQuizJourney = null;
+      openSection('quizzes');
+      return;
+    }
+    pendingQuizJourney = null;
+    await loadQuizDetailFromApi(experienceId, journeyKey);
+  }
+
+  function returnFromPuzzleForm() {
+    const journeyExists = adminQuizzes.some(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    );
+    if (!journeyExists) {
+      pendingQuizJourney = null;
+      openSection('quizzes');
+      return;
+    }
+    void loadQuizDetailFromApi(currentQuizId, currentJourneyKey);
+  }
+
+  function canUpdateCurrentJourneyStatus() {
+    const journeyKeys = new Set(currentExperiencePuzzles.map(puzzle => puzzle.journey_key));
+    return journeyKeys.size === 1 && journeyKeys.has(currentJourneyKey);
+  }
+
+  async function updateCurrentJourneyStatus(status) {
+    if (!canUpdateCurrentJourneyStatus()) {
+      alert('Không thể đổi trạng thái toàn hành trình: API hiện cập nhật mọi câu đố cùng trải nghiệm, có thể gồm nhiều journey_key.');
+      return;
+    }
+
+    const statusLabels = { active: 'Đang hoạt động', hidden: 'Tạm ẩn', draft: 'Bản nháp' };
+    const confirmMessage = `Chuyển toàn bộ ${currentExperiencePuzzles.length} câu đố của hành trình sang "${statusLabels[status]}"?`;
+    if (!confirm(confirmMessage)) return;
+
+    const buttons = [
+      document.getElementById('btn-qz-publish'),
+      document.getElementById('btn-qz-draft')
+    ].filter(Boolean);
+    buttons.forEach(button => { button.disabled = true; });
+    try {
+      const result = await apiRequest(
+        `/admin/puzzles/experience/${currentQuizId}/status`,
+        {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        }
+      );
+      if (!result.success) throw new Error('Backend không xác nhận đã cập nhật trạng thái hành trình.');
+      alert(result.message || 'Đã cập nhật trạng thái hành trình.');
+      await refreshCurrentQuizDetail();
+    } catch (error) {
+      alert(`Không thể cập nhật trạng thái hành trình: ${error.message}`);
+      if (canUpdateCurrentJourneyStatus()) {
+        buttons.forEach(button => { button.disabled = false; });
+      }
+    }
+  }
+
   function updateChallengePreview() {
     const type = document.getElementById('qzf-type').value;
     const title = document.getElementById('qzf-title').value.trim() || 'Tên thử thách';
     const question = document.getElementById('qzf-question').value.trim() || 'Nội dung câu hỏi sẽ hiển thị ở đây...';
     const hint = document.getElementById('qzf-hint').value.trim();
-    const explain = document.getElementById('qzf-explain').value.trim();
+    const typeLabels = {
+      mcq: 'TRẮC NGHIỆM',
+      keyword_text: 'NHẬP TỪ KHÓA',
+      order: 'SẮP XẾP'
+    };
+    const cleanOptions = formOptions.map(option => option.trim());
+    const keywords = document.getElementById('qzf-keywords').value
+      .split(',')
+      .map(keyword => keyword.trim())
+      .filter(Boolean);
 
-    document.getElementById('qzf-prev-badge').textContent = `THỬ THÁCH · ${type.toUpperCase()}`;
+    document.getElementById('qzf-prev-badge').textContent = `THỬ THÁCH · ${typeLabels[type]}`;
     document.getElementById('qzf-prev-title').textContent = title;
     document.getElementById('qzf-prev-question').textContent = question;
-    document.getElementById('qzf-prev-options').innerHTML = formOptions.map((opt, idx) => `
-      <div class="ad-qz-preview-opt ${idx === formCorrectIdx ? 'is-correct' : ''}">
-        <strong>${String.fromCharCode(65 + idx)}</strong>
-        <span>${opt || `(Phương án ${idx + 1})`}</span>
-      </div>
-    `).join('');
+    document.getElementById('qzf-prev-options').innerHTML = type === 'keyword_text'
+      ? `<span>${keywords.length ? `Từ khóa: ${escapeQuizHtml(keywords.join(', '))}` : 'Chưa nhập từ khóa'}</span>`
+      : type === 'order'
+        ? `<ol style="margin:0; padding-left:22px;">${cleanOptions.map(option => `<li>${escapeQuizHtml(option || 'Bước chưa nhập')}</li>`).join('')}</ol>`
+        : cleanOptions.map((option, idx) => `
+            <div class="ad-qz-preview-opt ${idx === formCorrectIdx ? 'is-correct' : ''}">
+              <strong>${String.fromCharCode(65 + idx)}</strong>
+              <span>${escapeQuizHtml(option || `(Phương án ${idx + 1})`)}</span>
+            </div>
+          `).join('');
     document.getElementById('qzf-prev-hint').textContent = hint ? `Gợi ý: ${hint}` : 'Chưa nhập gợi ý cho người chơi';
 
     const validItems = [
-      [Boolean(document.getElementById('qzf-question').value.trim()), 'Câu hỏi và tên thử thách không để trống'],
-      [formOptions.filter(o => o.trim()).length >= 2, 'Có ít nhất 2 phương án trả lời'],
-      [Boolean(formOptions[formCorrectIdx]?.trim()), 'Đã chọn đáp án đúng hợp lệ'],
-      [Boolean(explain), 'Có nội dung giải thích văn hóa']
+      [Boolean(document.getElementById('qzf-title').value.trim()), 'Đã nhập tên thử thách'],
+      [Boolean(document.getElementById('qzf-question').value.trim()), 'Đã nhập nội dung câu hỏi'],
+      [type === 'keyword_text' ? keywords.length > 0 : cleanOptions.length >= 2 && cleanOptions.every(Boolean), type === 'keyword_text' ? 'Đã nhập ít nhất một từ khóa' : 'Đã nhập đủ ít nhất 2 lựa chọn / bước'],
+      [type !== 'mcq' || Boolean(cleanOptions[formCorrectIdx]), 'Đã chọn đáp án trắc nghiệm đúng'],
+      [Boolean(document.getElementById('qzf-shard-mark').value.trim()), 'Đã nhập từ khóa manh mối'],
+      [Boolean(document.getElementById('qzf-shard-label').value.trim()), 'Đã nhập mô tả manh mối']
     ];
     document.getElementById('qzf-validation-box').innerHTML = validItems.map(([ok, text]) =>
       `<div style="color:${ok ? 'var(--ad-green)' : '#c53b2f'};">${ok ? '✓' : '•'} ${text}</div>`
@@ -4042,37 +4386,62 @@ document.getElementById('btn-review-reset')
   }
 
   function renderChallengeOptions() {
-    document.getElementById('qzf-options-list').innerHTML = formOptions.map((opt, i) => `
-      <div class="ad-qz-opt-row ${i === formCorrectIdx ? 'is-correct' : ''}">
-        <input type="radio" name="qzf-correct-radio" value="${i}" ${i === formCorrectIdx ? 'checked' : ''} aria-label="Đáp án đúng">
-        <input type="text" class="ad-input qzf-opt-input" data-opt-idx="${i}" value="${opt.replace(/"/g, '&quot;')}" placeholder="Nhập phương án ${String.fromCharCode(65 + i)}..." required>
-        ${formOptions.length > 2 ? `<button type="button" class="ad-icon-btn danger" data-opt-del="${i}" title="Xóa phương án">✕</button>` : '<span></span>'}
+    const type = document.getElementById('qzf-type').value;
+    const isMcq = type === 'mcq';
+    const optionsCard = document.getElementById('qzf-options-card');
+    const keywordsCard = document.getElementById('qzf-keywords-card');
+    const addOptionButton = document.getElementById('btn-qzf-add-opt');
+    optionsCard.hidden = type === 'keyword_text';
+    keywordsCard.hidden = type !== 'keyword_text';
+    addOptionButton.hidden = type === 'keyword_text';
+    document.getElementById('qzf-options-help').textContent = isMcq
+      ? 'Chọn nút tròn để đánh dấu đáp án đúng.'
+      : 'Các bước được lưu theo thứ tự đang hiển thị.';
+
+    document.getElementById('qzf-options-list').innerHTML = formOptions.map((option, index) => `
+      <div class="ad-qz-opt-row ${isMcq && index === formCorrectIdx ? 'is-correct' : ''}">
+        ${isMcq
+          ? `<input type="radio" name="qzf-correct-radio" value="${index}" ${index === formCorrectIdx ? 'checked' : ''} aria-label="Đáp án đúng">`
+          : `<span class="ad-qz-num">${String(index + 1).padStart(2, '0')}</span>`}
+        <input type="text" class="ad-input qzf-opt-input" data-opt-idx="${index}"
+          value="${escapeQuizHtml(option)}"
+          placeholder="${isMcq ? 'Nhập phương án' : 'Nhập tên bước'} ${String.fromCharCode(65 + index)}..."
+          ${type !== 'keyword_text' ? 'required' : ''}>
+        ${formOptions.length > 2 ? `<button type="button" class="ad-icon-btn danger" data-opt-del="${index}" title="Xóa dòng">✕</button>` : '<span></span>'}
       </div>
     `).join('');
     updateChallengePreview();
   }
 
-  function openChallengeForm(challengeId) {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    editingChallengeId = challengeId;
-    const ch = challengeId ? q.challenges.find(c => c.id === challengeId) : null;
+  function openChallengeForm() {
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    ) || (
+      pendingQuizJourney?.experience_id === currentQuizId &&
+      pendingQuizJourney?.journey_key === currentJourneyKey
+        ? pendingQuizJourney
+        : null
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
 
-    document.getElementById('qzf-page-title').textContent = ch ? 'Chỉnh sửa thử thách hành trình' : 'Tạo thử thách hành trình';
-    document.getElementById('qzf-id').value = ch ? ch.id : '';
-    document.getElementById('qzf-journey-name').value = q.title;
-    document.getElementById('qzf-type').value = ch ? ch.type : 'Trắc nghiệm';
-    document.getElementById('qzf-title').value = ch ? ch.title : '';
-    document.getElementById('qzf-question').value = ch ? ch.question : '';
-    document.getElementById('qzf-hint').value = ch ? ch.hint : '';
-    document.getElementById('qzf-level').value = ch ? ch.level : 'Dễ';
-    document.getElementById('qzf-clue').value = ch ? ch.clue : `Manh mối ${String(q.challenges.length + 1).padStart(2, '0')}`;
-    document.getElementById('qzf-fb-correct').value = ch ? ch.fbCorrect : '';
-    document.getElementById('qzf-fb-wrong').value = ch ? ch.fbWrong : '';
-    document.getElementById('qzf-explain').value = ch ? ch.explain : '';
-
-    formOptions = ch ? [...ch.options] : ['', '', '', ''];
-    formCorrectIdx = ch ? ch.correctIndex : 0;
+    const nextOrder = Math.max(
+      0,
+      ...currentExperiencePuzzles.map(puzzle => Number(puzzle.puzzle_order) || 0)
+    ) + 1;
+    document.getElementById('qz-challenge-form').reset();
+    document.getElementById('qzf-page-title').textContent = 'Thêm thử thách hành trình';
+    document.getElementById('qzf-id').value = '';
+    document.getElementById('qzf-journey-name').value =
+      `${journey.journey_key} · ${journey.experience_name}`;
+    document.getElementById('qzf-type').value = 'mcq';
+    document.getElementById('qzf-status').value = 'draft';
+    document.getElementById('qzf-clue').value = `MANH MỐI ${String(nextOrder).padStart(2, '0')}`;
+    document.getElementById('qzf-min-length').value = '3';
+    formOptions = ['', ''];
+    formCorrectIdx = 0;
     renderChallengeOptions();
     openSection('quiz-challenge-form');
   }
@@ -4102,101 +4471,144 @@ document.getElementById('btn-review-reset')
   });
   document.getElementById('quiz-table-body')?.addEventListener('click', e => {
     const openBtn = e.target.closest('[data-qz-open]');
-    const dupBtn = e.target.closest('[data-qz-dup]');
-    const delBtn = e.target.closest('[data-qz-del]');
-    if (openBtn) return renderQuizDetail(Number(openBtn.dataset.qzOpen));
-    if (dupBtn) {
-      const orig = adminQuizzes.find(x => x.id === Number(dupBtn.dataset.qzDup));
-      if (!orig) return;
-      const copy = JSON.parse(JSON.stringify(orig));
-      copy.id = Date.now();
-      copy.code = `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`;
-      copy.title = `${orig.title} (Bản sao)`;
-      copy.status = 'draft';
-      copy.plays = 0;
-      adminQuizzes.unshift(copy);
-      pushQuizLog(`Nhân bản hành trình "${orig.title}"`);
-      saveQuizzes();
-      renderQuizzesManager();
-    }
-    if (delBtn) {
-      const id = Number(delBtn.dataset.qzDel);
-      if (!confirm('Xóa hành trình giải mã này?')) return;
-      adminQuizzes = adminQuizzes.filter(x => x.id !== id);
-      saveQuizzes();
-      renderQuizzesManager();
-    }
+    if (!openBtn) return;
+    void loadQuizDetailFromApi(
+      Number(openBtn.dataset.qzOpen),
+      openBtn.dataset.qzJourney
+    );
   });
 
-  // Modal tạo hành trình mới
-  document.getElementById('btn-quiz-create')?.addEventListener('click', () => {
-    document.getElementById('quiz-create-form').reset();
-    document.getElementById('quiz-create-modal').hidden = false;
+  // Khởi tạo hành trình bằng cách thêm câu đố đầu tiên qua API.
+  document.getElementById('btn-quiz-create')?.addEventListener('click', async e => {
+    const button = e.currentTarget;
+    button.disabled = true;
+    try {
+      const result = await apiRequest('/experiences');
+      if (!result.success || !Array.isArray(result.data)) {
+        throw new Error('Dữ liệu danh sách trải nghiệm không hợp lệ.');
+      }
+
+      const experienceSelect = document.getElementById('qz-new-exp-id');
+      experienceSelect.innerHTML = [
+        '<option value="">Chọn trải nghiệm</option>',
+        ...result.data.map(experience =>
+          `<option value="${escapeQuizHtml(experience.experience_id)}">${escapeQuizHtml(experience.experience_name)}</option>`
+        )
+      ].join('');
+      document.getElementById('quiz-create-form').reset();
+      experienceSelect.value = '';
+      document.getElementById('quiz-create-modal').hidden = false;
+    } catch (error) {
+      alert(`Không thể tải danh sách trải nghiệm: ${error.message}`);
+    } finally {
+      button.disabled = false;
+    }
   });
   ['btn-close-quiz-modal', 'btn-cancel-quiz-modal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => {
       document.getElementById('quiz-create-modal').hidden = true;
     });
   });
-  document.getElementById('quiz-create-form')?.addEventListener('submit', e => {
+  document.getElementById('quiz-create-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const newQ = {
-      id: Date.now(),
-      code: `GM${String(adminQuizzes.length + 1).padStart(3, '0')}`,
-      title: document.getElementById('qz-new-title').value.trim(),
-      desc: document.getElementById('qz-new-desc').value.trim() || 'Hành trình khám phá văn hóa Nét Việt.',
-      category: document.getElementById('qz-new-type').value,
-      experience: document.getElementById('qz-new-exp').value.trim(),
-      region: document.getElementById('qz-new-region').value,
-      status: document.getElementById('qz-new-status').value,
-      plays: 0,
-      completionRate: 0,
-      updatedAt: new Date().toLocaleDateString('vi-VN'),
-      img: 'images/pottery-main.jpg',
-      ordered: true,
-      attemptsPerQuestion: 3,
-      endMessage: 'Mỗi trải nghiệm, một mảnh ghép.',
-      clues: [],
-      challenges: []
-    };
-    adminQuizzes.unshift(newQ);
-    pushQuizLog(`Tạo hành trình mới "${newQ.title}"`);
-    saveQuizzes();
-    document.getElementById('quiz-create-modal').hidden = true;
-    renderQuizDetail(newQ.id);
+    const experienceSelect = document.getElementById('qz-new-exp-id');
+    const experienceId = Number(experienceSelect.value);
+    const experienceName = experienceSelect.selectedOptions[0]?.textContent.trim();
+    const journeyKey = document.getElementById('qz-new-journey-key').value.trim().toLowerCase();
+    if (!experienceId || !/^[a-z0-9-]+$/.test(journeyKey)) {
+      alert('Hãy chọn trải nghiệm và nhập mã hành trình hợp lệ.');
+      return;
+    }
+    if (adminQuizzes.some(item =>
+      Number(item.experience_id) === experienceId && item.journey_key === journeyKey
+    )) {
+      alert('Mã hành trình này đã tồn tại cho trải nghiệm đã chọn. Hãy mở hành trình đó và thêm thử thách.');
+      return;
+    }
+
+    const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const result = await apiRequest(`/admin/puzzles/experience/${experienceId}`);
+      if (!result.success || !result.experience || !Array.isArray(result.data)) {
+        throw new Error('Không lấy được dữ liệu câu đố hiện có của trải nghiệm.');
+      }
+
+      currentQuizId = experienceId;
+      currentJourneyKey = journeyKey;
+      currentExperiencePuzzles = result.data;
+      pendingQuizJourney = {
+        experience_id: experienceId,
+        journey_key: journeyKey,
+        experience_name: experienceName,
+        status: 'draft',
+        participants_count: 0,
+        total_puzzles: 0,
+        updated_at: null
+      };
+      document.getElementById('quiz-create-modal').hidden = true;
+      openChallengeForm();
+    } catch (error) {
+      alert(`Không thể khởi tạo hành trình: ${error.message}`);
+    } finally {
+      submitButton.disabled = false;
+    }
   });
 
   // Sự kiện trang Chi tiết hành trình (câu đố & gợi ý/manh mối)
   document.getElementById('btn-qz-back')?.addEventListener('click', () => openSection('quizzes'));
   ['btn-qz-add-challenge', 'btn-qz-add-challenge-2'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => openChallengeForm(null));
+    document.getElementById(id)?.addEventListener('click', openChallengeForm);
   });
   document.getElementById('qz-challenges-list')?.addEventListener('click', e => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const editBtn = e.target.closest('[data-ch-edit]');
-    const upBtn = e.target.closest('[data-ch-up]');
-    const downBtn = e.target.closest('[data-ch-down]');
-    const delBtn = e.target.closest('[data-ch-del]');
-    if (editBtn) return openChallengeForm(Number(editBtn.dataset.chEdit));
-    if (upBtn) {
-      const i = Number(upBtn.dataset.chUp);
-      if (i > 0) [q.challenges[i - 1], q.challenges[i]] = [q.challenges[i], q.challenges[i - 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
+    const deleteButton = e.target.closest('[data-puzzle-delete]');
+    if (!deleteButton) return;
+    const puzzleId = Number(deleteButton.dataset.puzzleDelete);
+    if (!confirm('Xóa câu đố này? Nếu câu đố đã có tiến độ người dùng, Backend sẽ từ chối xóa và bạn có thể chuyển trạng thái sang Tạm ẩn.')) return;
+
+    deleteButton.disabled = true;
+    void (async () => {
+      try {
+        const result = await apiRequest(`/admin/puzzles/${puzzleId}`, { method: 'DELETE' });
+        if (!result.success) throw new Error('Backend không xác nhận đã xóa câu đố.');
+        alert(result.message || 'Đã xóa câu đố.');
+        await refreshCurrentQuizDetail();
+      } catch (error) {
+        alert(`Không thể xóa câu đố: ${error.message}`);
+      } finally {
+        deleteButton.disabled = false;
+      }
+    })();
+  });
+  document.getElementById('qz-challenges-list')?.addEventListener('change', e => {
+    const statusSelect = e.target.closest('[data-puzzle-status]');
+    if (!statusSelect) return;
+
+    const puzzleId = Number(statusSelect.dataset.puzzleStatus);
+    const previousStatus = statusSelect.dataset.currentStatus;
+    const status = statusSelect.value;
+    if (status === previousStatus) return;
+    if (status === 'active' && !confirm('Bật hiển thị câu đố này cho người dùng?')) {
+      statusSelect.value = previousStatus;
+      return;
     }
-    if (downBtn) {
-      const i = Number(downBtn.dataset.chDown);
-      if (i < q.challenges.length - 1) [q.challenges[i + 1], q.challenges[i]] = [q.challenges[i], q.challenges[i + 1]];
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
-    if (delBtn) {
-      if (!confirm('Xóa thử thách này?')) return;
-      q.challenges = q.challenges.filter(c => c.id !== Number(delBtn.dataset.chDel));
-      saveQuizzes();
-      renderQuizDetail(q.id);
-    }
+
+    statusSelect.disabled = true;
+    void (async () => {
+      try {
+        const result = await apiRequest(`/admin/puzzles/${puzzleId}/status`, {
+          method: 'PATCH',
+          body: JSON.stringify({ status })
+        });
+        if (!result.success) throw new Error('Backend không xác nhận đã cập nhật trạng thái.');
+        await refreshCurrentQuizDetail();
+      } catch (error) {
+        alert(`Không thể cập nhật trạng thái câu đố: ${error.message}`);
+        statusSelect.value = previousStatus;
+      } finally {
+        statusSelect.disabled = false;
+      }
+    })();
   });
 
   document.getElementById('btn-qz-add-clue')?.addEventListener('click', () => {
@@ -4247,21 +4659,14 @@ document.getElementById('btn-review-reset')
     alert('Đã lưu cấu hình giải mã!');
   });
   document.getElementById('btn-qz-publish')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    if (!q.challenges.length) return alert('Hành trình cần ít nhất 1 thử thách để xuất bản!');
-    q.status = 'published';
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    pushQuizLog(`Xuất bản hành trình "${q.title}"`);
-    saveQuizzes();
-    renderQuizDetail(q.id);
+    void updateCurrentJourneyStatus('active');
   });
   document.getElementById('btn-qz-draft')?.addEventListener('click', () => {
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    q.status = 'draft';
-    saveQuizzes();
-    renderQuizDetail(q.id);
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    );
+    const targetStatus = journey?.status === 'published' ? 'hidden' : 'draft';
+    void updateCurrentJourneyStatus(targetStatus);
   });
   document.getElementById('btn-qz-delete-journey')?.addEventListener('click', () => {
     if (!confirm('Xóa hoàn toàn hành trình giải mã này?')) return;
@@ -4272,7 +4677,9 @@ document.getElementById('btn-review-reset')
 
   // Sự kiện Form Tạo / Sửa thử thách
   ['btn-qzf-back', 'btn-qzf-cancel'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => renderQuizDetail(currentQuizId));
+    document.getElementById(id)?.addEventListener('click', () => {
+      returnFromPuzzleForm();
+    });
   });
   document.getElementById('btn-qzf-add-opt')?.addEventListener('click', () => {
     formOptions.push('');
@@ -4298,42 +4705,109 @@ document.getElementById('btn-review-reset')
     if (formCorrectIdx >= formOptions.length) formCorrectIdx = 0;
     renderChallengeOptions();
   });
-  ['qzf-type', 'qzf-title', 'qzf-question', 'qzf-hint', 'qzf-explain'].forEach(id => {
+  ['qzf-title', 'qzf-question', 'qzf-hint', 'qzf-explain', 'qzf-shard-mark', 'qzf-shard-label', 'qzf-keywords', 'qzf-min-length'].forEach(id => {
     document.getElementById(id)?.addEventListener('input', updateChallengePreview);
     document.getElementById(id)?.addEventListener('change', updateChallengePreview);
   });
-  document.getElementById('qz-challenge-form')?.addEventListener('submit', e => {
+  document.getElementById('qzf-type')?.addEventListener('change', renderChallengeOptions);
+  document.getElementById('qz-challenge-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const q = adminQuizzes.find(x => x.id === currentQuizId);
-    if (!q) return;
-    const cleanOpts = formOptions.map(o => o.trim()).filter(Boolean);
-    if (cleanOpts.length < 2) return alert('Cần ít nhất 2 phương án trả lời hợp lệ!');
+    const journey = adminQuizzes.find(item =>
+      Number(item.experience_id) === currentQuizId && item.journey_key === currentJourneyKey
+    ) || (
+      pendingQuizJourney?.experience_id === currentQuizId &&
+      pendingQuizJourney?.journey_key === currentJourneyKey
+        ? pendingQuizJourney
+        : null
+    );
+    if (!journey) {
+      alert('Không tìm thấy hành trình hiện tại. Hãy tải lại danh sách.');
+      return;
+    }
+
+    const type = document.getElementById('qzf-type').value;
+    const title = document.getElementById('qzf-title').value.trim();
+    const cleanOptions = formOptions.map(option => option.trim());
+    const keywords = document.getElementById('qzf-keywords').value
+      .split(',')
+      .map(keyword => keyword.trim())
+      .filter(Boolean);
+    if (type === 'keyword_text' && !keywords.length) {
+      alert('Nhập ít nhất một từ khóa đáp án.');
+      return;
+    }
+    if (type !== 'keyword_text' && (cleanOptions.length < 2 || cleanOptions.some(option => !option))) {
+      alert('Nhập đầy đủ ít nhất hai lựa chọn hoặc bước.');
+      return;
+    }
+    if (type === 'mcq' && !cleanOptions[formCorrectIdx]) {
+      alert('Chọn một đáp án đúng hợp lệ.');
+      return;
+    }
+
+    const puzzleOrder = Math.max(
+      0,
+      ...currentExperiencePuzzles.map(puzzle => Number(puzzle.puzzle_order) || 0)
+    ) + 1;
+    const answerConfig = {
+      successMessage: document.getElementById('qzf-fb-correct').value.trim() || 'Chính xác!',
+      wrongHint: document.getElementById('qzf-fb-wrong').value.trim() ||
+        document.getElementById('qzf-hint').value.trim() ||
+        'Đáp án chưa chính xác.'
+    };
+    let options = null;
+    if (type === 'mcq') {
+      options = cleanOptions.map((label, index) => ({
+        key: String.fromCharCode(65 + index),
+        label
+      }));
+      answerConfig.correctOption = String.fromCharCode(65 + formCorrectIdx);
+    } else if (type === 'keyword_text') {
+      answerConfig.keywords = keywords;
+      answerConfig.minLength = Math.max(1, Number(document.getElementById('qzf-min-length').value) || 3);
+    } else {
+      options = cleanOptions.map((stepTitle, index) => ({
+        stepId: `step-${index + 1}`,
+        title: stepTitle
+      }));
+      answerConfig.correctOrder = options.map(option => option.stepId);
+    }
+
+    const status = document.getElementById('qzf-status').value;
+    if (status === 'active' && !confirm('Câu đố sẽ được bật hiển thị ngay cho người dùng. Tiếp tục?')) return;
 
     const payload = {
-      type: document.getElementById('qzf-type').value,
-      title: document.getElementById('qzf-title').value.trim(),
-      level: document.getElementById('qzf-level').value,
+      experience_id: currentQuizId,
+      journey_key: currentJourneyKey,
+      puzzle_order: puzzleOrder,
+      kicker: 'THỬ THÁCH GIẢI MÃ',
+      title,
+      subtitle: document.getElementById('qzf-explain').value.trim() || null,
       question: document.getElementById('qzf-question').value.trim(),
-      hint: document.getElementById('qzf-hint').value.trim(),
-      clue: document.getElementById('qzf-clue').value.trim(),
-      options: formOptions.map(o => o.trim()),
-      correctIndex: formCorrectIdx,
-      fbCorrect: document.getElementById('qzf-fb-correct').value.trim(),
-      fbWrong: document.getElementById('qzf-fb-wrong').value.trim(),
-      explain: document.getElementById('qzf-explain').value.trim()
+      hint: document.getElementById('qzf-hint').value.trim() || null,
+      puzzle_type: type,
+      options,
+      answer_config: answerConfig,
+      shard_code: document.getElementById('qzf-clue').value.trim(),
+      shard_mark: document.getElementById('qzf-shard-mark').value.trim(),
+      shard_label: document.getElementById('qzf-shard-label').value.trim(),
+      status
     };
-
-    if (editingChallengeId) {
-      const idx = q.challenges.findIndex(c => c.id === editingChallengeId);
-      if (idx !== -1) q.challenges[idx] = { ...q.challenges[idx], ...payload };
-      pushQuizLog(`Cập nhật thử thách "${payload.title}"`);
-    } else {
-      q.challenges.push({ id: Date.now(), ...payload });
-      pushQuizLog(`Thêm thử thách "${payload.title}"`);
+    const submitButton = e.currentTarget.querySelector('button[type="submit"]');
+    submitButton.disabled = true;
+    try {
+      const result = await apiRequest('/admin/puzzles', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      if (!result.success) throw new Error('Backend không xác nhận đã thêm câu đố.');
+      alert(result.message || 'Đã thêm câu đố.');
+      await refreshCurrentQuizDetail();
+    } catch (error) {
+      alert(`Không thể thêm câu đố: ${error.message}`);
+    } finally {
+      submitButton.disabled = false;
     }
-    q.updatedAt = new Date().toLocaleDateString('vi-VN');
-    saveQuizzes();
-    renderQuizDetail(q.id);
   });
   /* ===== QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER) ===== */
   const VC_ADMIN_KEY = 'netviet_admin_vouchers_v1';
