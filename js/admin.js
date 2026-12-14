@@ -634,7 +634,7 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
       document.getElementById('placeholder-title').textContent = labelText || 'Phân hệ quản trị';
     }
     if (sectionKey === 'experiences') renderExperienceManager();
-    if (sectionKey === 'schedules') renderSchedulesManager();
+    if (sectionKey === 'schedules') loadAdminSchedules();
     if (sectionKey === 'bookings') renderBookingsManager();
     if (sectionKey === 'payments') renderPaymentsManager();
     if (sectionKey === 'contents') renderContentsManager();
@@ -933,29 +933,39 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     }
   });
   /* ===== QUẢN LÝ LỊCH & SỨC CHỨA ===== */
-  const SCHED_ADMIN_KEY = 'netviet_admin_schedules_v1';
-  const DEFAULT_SCHED_SHIFTS = [
-    { id: 1, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-01', start: '08:30', end: '12:00', capacity: 15, booked: 8, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 2, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-01', start: '14:00', end: '15:30', capacity: 15, booked: 13, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
-    { id: 3, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-02', start: '08:00', end: '10:00', capacity: 15, booked: 6, status: 'open', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 4, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-02', start: '15:00', end: '17:30', capacity: 15, booked: 15, status: 'full', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 5, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-03', start: '08:00', end: '10:30', capacity: 15, booked: 9, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 6, expId: 5, name: 'Vào bếp cùng người Huế', category: 'Ẩm thực', location: 'Huế', date: '2026-12-03', start: '14:00', end: '17:00', capacity: 15, booked: 13, status: 'almost_full', durationText: '3 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 7, expId: 3, name: 'Ghé thăm làng hương Thủy Xuân', category: 'Làng nghề', location: 'Huế', date: '2026-12-04', start: '08:30', end: '10:30', capacity: 15, booked: 14, status: 'almost_full', durationText: '1,5 giờ', note: 'Theo khung giờ đăng ký' },
-    { id: 8, expId: 4, name: 'Ngắm bình minh trên vịnh Hạ Long', category: 'Thiên nhiên', location: 'Quảng Ninh', date: '2026-12-05', start: '06:00', end: '09:00', capacity: 15, booked: 10, status: 'open', durationText: '4 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 9, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-05', start: '08:00', end: '10:00', capacity: 15, booked: 15, status: 'full', durationText: '2 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 10, expId: 2, name: 'Trải nghiệm làm gốm Bát Tràng', category: 'Làng nghề', location: 'Gia Lâm, Hà Nội', date: '2026-12-06', start: '08:00', end: '10:30', capacity: 15, booked: 5, status: 'open', durationText: '2,5 giờ', note: 'Tổ chức hằng ngày' },
-    { id: 11, expId: 1, name: 'Làm tranh dân gian Đông Hồ', category: 'Làng nghề', location: 'Bắc Ninh', date: '2026-12-07', start: '14:00', end: '16:00', capacity: 15, booked: 0, status: 'closed', durationText: '2 giờ', note: 'Tổ chức hằng ngày' }
-  ];
-  let adminShifts = (() => {
+  let adminShifts = [];
+  const showScheduleError = (elementId, message = '') => {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    element.textContent = message;
+    element.hidden = !message;
+  };
+  async function loadAdminSchedules() {
+    showScheduleError('sched-api-error');
     try {
-      const saved = JSON.parse(localStorage.getItem(SCHED_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return DEFAULT_SCHED_SHIFTS.map(s => ({ ...s }));
-  })();
-  function saveAdminShifts() {
-    try { localStorage.setItem(SCHED_ADMIN_KEY, JSON.stringify(adminShifts)); } catch (e) { }
+      const result = await apiRequest('/admin/schedules?month=all&status=all&tab=all&limit=50');
+      const rows = Array.isArray(result?.data?.calendar_shifts) ? result.data.calendar_shifts : [];
+      adminShifts = rows.map(row => ({
+        id: Number(row.shift_id),
+        expId: Number(row.experience_id),
+        name: row.experience_name || 'Trải nghiệm',
+        category: row.category_name || '',
+        location: row.location || '',
+        date: String(row.shift_date || '').slice(0, 10),
+        start: String(row.start_time || '').slice(0, 5),
+        end: String(row.end_time || '').slice(0, 5),
+        capacity: Number(row.max_capacity) || 0,
+        booked: Number(row.booked_guests) || 0,
+        status: row.status || 'open',
+        durationText: row.duration_text || '',
+        note: row.note || ''
+      }));
+      renderSchedulesManager();
+    } catch (error) {
+      adminShifts = [];
+      renderSchedulesManager();
+      showScheduleError('sched-api-error', error.message || 'Không thể tải lịch tổ chức từ máy chủ.');
+    }
   }
   const SCHED_STATUS_META = {
     open: { label: 'Đang mở', cls: 'ok' },
@@ -1135,25 +1145,39 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
     document.getElementById('sched-edit-end').value = s.end;
     document.getElementById('sched-edit-cap').value = s.capacity;
     document.getElementById('sched-edit-booked').value = s.booked;
-    document.getElementById('sched-edit-status').value = s.status;
+    document.getElementById('sched-edit-status').value = s.status === 'closed' ? 'closed' : 'open';
+    showScheduleError('sched-edit-error');
     document.getElementById('sched-edit-modal').hidden = false;
   });
   ['btn-close-sched-modal', 'btn-cancel-sched-modal'].forEach(id => {
     document.getElementById(id)?.addEventListener('click', () => { document.getElementById('sched-edit-modal').hidden = true; });
   });
-  document.getElementById('sched-edit-form')?.addEventListener('submit', e => {
+  document.getElementById('sched-edit-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const s = adminShifts.find(x => x.id === Number(document.getElementById('sched-edit-id').value));
-    if (!s) return;
-    s.date = document.getElementById('sched-edit-date').value;
-    s.start = document.getElementById('sched-edit-start').value;
-    s.end = document.getElementById('sched-edit-end').value;
-    s.capacity = Math.max(1, Number(document.getElementById('sched-edit-cap').value));
-    s.booked = Math.min(s.capacity, Math.max(0, Number(document.getElementById('sched-edit-booked').value)));
-    s.status = document.getElementById('sched-edit-status').value;
-    saveAdminShifts();
-    document.getElementById('sched-edit-modal').hidden = true;
-    renderSchedulesManager();
+    const shiftId = Number(document.getElementById('sched-edit-id').value);
+    const form = e.currentTarget;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const payload = {
+      shift_date: document.getElementById('sched-edit-date').value,
+      start_time: document.getElementById('sched-edit-start').value,
+      end_time: document.getElementById('sched-edit-end').value,
+      max_capacity: Number(document.getElementById('sched-edit-cap').value),
+      status: document.getElementById('sched-edit-status').value
+    };
+    showScheduleError('sched-edit-error');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      await apiRequest(`/admin/schedules/shifts/${encodeURIComponent(shiftId)}`, {
+        method: 'PUT',
+        body: JSON.stringify(payload)
+      });
+      document.getElementById('sched-edit-modal').hidden = true;
+      await loadAdminSchedules();
+    } catch (error) {
+      showScheduleError('sched-edit-error', error.message || 'Không thể cập nhật ca trải nghiệm.');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
   // Màn Thêm lịch mới + Live Preview (đọc danh sách trải nghiệm từ adminExps có sẵn)
   let createSchedSlots = [{ start: '08:00', end: '10:00' }, { start: '14:00', end: '16:00' }];
@@ -1241,41 +1265,43 @@ if (sectionKey === 'quizzes') renderQuizzesManager();
       r.closest('.ad-radio-card').classList.add('selected');
     });
   });
-  document.getElementById('sched-create-form')?.addEventListener('submit', e => {
+  document.getElementById('sched-create-form')?.addEventListener('submit', async e => {
     e.preventDefault();
-    const daysSet = new Set(Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active')).map(b => Number(b.dataset.day)));
-    if (!daysSet.size) return alert('Vui lòng chọn ít nhất 1 ngày hoạt động trong tuần!');
-    const opt = document.getElementById('sched-form-exp').selectedOptions[0];
-    const maxCap = Math.max(1, Number(document.getElementById('sched-form-max').value) || 15);
-    const startD = new Date(document.getElementById('sched-form-start').value + 'T00:00:00');
-    const endD = new Date(document.getElementById('sched-form-end').value + 'T00:00:00');
-    const st = document.querySelector('input[name="sched-form-status"]:checked').value;
-    let added = 0;
-    for (let d = new Date(startD); d <= endD && added < 14; d.setDate(d.getDate() + 1)) {
-      if (!daysSet.has(d.getDay())) continue;
-      const iso = toIsoDate(d);
-      createSchedSlots.forEach(sl => {
-        adminShifts.push({
-          id: Date.now() + added + Math.floor(Math.random() * 1000),
-          expId: Number(opt.value),
-          name: opt.textContent,
-          category: opt.dataset.cat || 'Làng nghề',
-          location: opt.dataset.location || '',
-          date: iso,
-          start: sl.start,
-          end: sl.end,
-          capacity: maxCap,
-          booked: 0,
-          status: st === 'draft' ? 'closed' : 'open',
-          durationText: opt.dataset.duration || '2,5 giờ',
-          note: document.getElementById('sched-form-name').value.trim() || 'Theo lịch định kỳ'
-        });
-        added += 1;
-      });
+    const form = e.currentTarget;
+    const submitButton = form.querySelector('button[type="submit"]');
+    const weekdays = Array.from(document.querySelectorAll('#sched-weekdays .ad-weekday-btn.active'))
+      .map(button => Number(button.dataset.day));
+    if (!weekdays.length) {
+      showScheduleError('sched-create-error', 'Vui lòng chọn ít nhất 1 ngày hoạt động trong tuần.');
+      return;
     }
-    saveAdminShifts();
-    alert(`Đã lưu lịch mới và tạo ${added} ca trải nghiệm!`);
-    openSection('schedules');
+    const payload = {
+      schedule_name: document.getElementById('sched-form-name').value.trim(),
+      experience_id: Number(document.getElementById('sched-form-exp').value),
+      description: document.getElementById('sched-form-desc').value.trim(),
+      start_date: document.getElementById('sched-form-start').value,
+      end_date: document.getElementById('sched-form-end').value,
+      weekdays,
+      excluded_dates: document.getElementById('sched-form-exclude').value.trim(),
+      min_guests: Number(document.getElementById('sched-form-min').value),
+      max_capacity: Number(document.getElementById('sched-form-max').value),
+      break_minutes: Number(document.getElementById('sched-form-break').value),
+      status: document.querySelector('input[name="sched-form-status"]:checked')?.value || 'active',
+      slots: createSchedSlots.map(slot => ({ start_time: slot.start, end_time: slot.end }))
+    };
+    showScheduleError('sched-create-error');
+    if (submitButton) submitButton.disabled = true;
+    try {
+      await apiRequest('/admin/schedules', {
+        method: 'POST',
+        body: JSON.stringify(payload)
+      });
+      openSection('schedules');
+    } catch (error) {
+      showScheduleError('sched-create-error', error.message || 'Không thể lưu lịch mới.');
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
   });
   /* ===== QUẢN LÝ BOOKING & CHI TIẾT BOOKING ===== */
   const BOOKING_ADMIN_KEY = 'netviet_admin_bookings_v1';

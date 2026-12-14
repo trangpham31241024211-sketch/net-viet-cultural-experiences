@@ -629,6 +629,7 @@
      <!-- Khung hiển thị cho các mục Sidebar khác (để thành viên khác gắn vào) -->
         <!-- PHÂN HỆ 3A: QUẢN LÝ LỊCH VÀ SỨC CHỨA (DANH SÁCH & LỊCH TUẦN) -->
     <section id="section-schedules" hidden>
+      <p id="sched-api-error" role="alert" style="color:#b42318;" hidden></p>
       <div class="ad-page-head">
         <div>
           <h1>Quản lý lịch và sức chứa</h1>
@@ -862,6 +863,7 @@
                 </label>
               </div>
             </article>
+            <p id="sched-create-error" role="alert" style="color:#b42318;" hidden></p>
             <div class="ad-bottom-actions">
               <button type="button" class="ad-btn-outline" id="btn-cancel-create-sched">Hủy bỏ</button>
               <button type="submit" class="ad-btn-primary">Lưu lịch mới</button>
@@ -907,8 +909,6 @@
               <label for="sched-edit-status">Trạng thái ca</label>
               <select class="ad-input" id="sched-edit-status">
                 <option value="open">Đang mở</option>
-                <option value="almost_full">Sắp đầy</option>
-                <option value="full">Đã đầy</option>
                 <option value="closed">Đã đóng</option>
               </select>
             </div>
@@ -919,8 +919,9 @@
           </div>
           <div class="ad-form-grid-2">
             <div class="ad-field"><label for="sched-edit-cap">Sức chứa tối đa</label><input type="number" class="ad-input" id="sched-edit-cap" min="1" required></div>
-            <div class="ad-field"><label for="sched-edit-booked">Đã đặt</label><input type="number" class="ad-input" id="sched-edit-booked" min="0" required></div>
+            <div class="ad-field"><label for="sched-edit-booked">Đã đặt</label><input type="number" class="ad-input" id="sched-edit-booked" min="0" readonly></div>
           </div>
+          <p id="sched-edit-error" role="alert" style="color:#b42318;" hidden></p>
           <div class="ad-bottom-actions" style="margin-top:8px;">
             <button type="button" class="ad-btn-outline" id="btn-cancel-sched-modal">Hủy</button>
             <button type="submit" class="ad-btn-primary">Lưu thay đổi</button>
@@ -2847,6 +2848,7 @@
      </footer>
    </main>
  </div>
+ <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
 </body>
 </html>
