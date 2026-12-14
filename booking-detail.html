@@ -60,7 +60,7 @@
         <div class="booking-top-header">
           <div>
             <span class="booking-eyebrow">HOÀN TẤT ĐẶT TRẢI NGHIỆM</span>
-            <h1 class="booking-page-title">Đặt trải nghiệm</h1>
+            <h1 class="booking-page-title" id="booking-page-title">Đặt trải nghiệm</h1>
             <p class="booking-page-subtitle">Chọn lịch tham gia và các thông tin cần thiết cho trải nghiệm của bạn.</p>
           </div>
 
@@ -284,6 +284,13 @@
             </button>
           </aside>
         </div>
+
+        <article class="booking-card" id="booking-payment-detail" hidden aria-live="polite">
+          <h2 class="booking-step-heading">Chi tiết thanh toán</h2>
+          <p id="booking-payment-message" role="status">Đang tải đơn đặt chỗ…</p>
+          <div id="booking-payment-summary"></div>
+          <div id="booking-payment-transactions"></div>
+        </article>
 
         <p class="booking-note-footer">Cảm ơn bạn đã lựa chọn Nét Việt – Cùng gìn giữ và lan tỏa những giá trị văn hóa Việt Nam.</p>
       </div>

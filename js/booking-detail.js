@@ -1,14 +1,27 @@
 document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id') || '2';
-  let savedDraft = null;
-  try { savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null'); } catch (error) { }
-  const draftMatchesExperience = params.get('resume') === '1' && savedDraft &&
-    String(savedDraft.experienceId || savedDraft.productId) === String(idParam);
-  const scheduleIdParam = params.get('schedule_id') || (draftMatchesExperience ? String(savedDraft.scheduleId || '') : '');
-  const dateParam = params.get('date') || (draftMatchesExperience ? String(savedDraft.date || '') : '');
-  const timeParam = params.get('time') || (draftMatchesExperience ? String(savedDraft.timeSlot || '') : '');
+const params = new URLSearchParams(window.location.search);
+const idParam = params.get('id') || '2';
+let savedDraft = null;
+try {
+  savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
+} catch (_) {}
 
+const draftMatchesExperience =
+  savedDraft &&
+  String(savedDraft.experienceId || savedDraft.productId) === String(idParam);
+
+const scheduleIdParam =
+  params.get('schedule_id') ||
+  (draftMatchesExperience ? String(savedDraft.scheduleId || '') : '');
+const dateParam =
+  params.get('date') ||
+  (draftMatchesExperience ? String(savedDraft.date || '') : '');
+const timeParam =
+  params.get('time') ||
+  (draftMatchesExperience ? String(savedDraft.timeSlot || '') : '');
+const paymentBookingId = params.get('booking_id');
   const selectedExp =
     (typeof getProductById === 'function' && getProductById(idParam)) ||
     (typeof products !== 'undefined'
@@ -16,7 +29,6 @@ document.addEventListener('DOMContentLoaded', function () {
       products.find(function (item) { return item.id === 2; }) ||
       products[0]
       : null);
-
   let adultPrice = 0;
   let childPrice = 0;
   let adultPriceId = null;
@@ -571,10 +583,9 @@ let availabilityRequestId = 0;
       alert(`Đã thêm "${draft.name}" (${draft.totalGuests} khách) vào giỏ hàng.`);
     });
   }
-
+if (!paymentBookingId) {
   populateExperienceDetails();
   updateSummary();
-  populateExperienceDetails();
   loadExperiencePricing();
   loadSelectedAvailability(scheduleIdParam);
-});
+}
