@@ -74,7 +74,6 @@ app.use('/api/payment', paymentRoutes);
 app.use('/api/bookings', bookingRoutes);
 app.use('/api/vouchers', voucherRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
-app.use('/api/payment', paymentRoutes);
 app.use('/api/admin/bookings', adminBookingRoutes);
 app.use('/api/admin', adminDashboardRoutes);
 app.use('/api/my-journeys', myJourneyRoutes);

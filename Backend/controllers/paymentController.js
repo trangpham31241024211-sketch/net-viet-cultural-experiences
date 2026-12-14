@@ -51,6 +51,13 @@ function safeEqualHex(a, b) {
  if (bufA.length !== bufB.length) return false;
  return crypto.timingSafeEqual(bufA, bufB);
 }
+const PAYMENT_HISTORY_STATUSES = new Set([
+ "all", "unpaid", "pending", "paid", "failed", "cancelled", "refunded"
+]);
+function parsePositiveInteger(value) {
+ const parsed = Number(value);
+ return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+}
 function createPaymentController(dependencies = {}) {
  const pool = dependencies.pool;
  const env = dependencies.env || process.env;
@@ -407,6 +414,19 @@ function createPaymentController(dependencies = {}) {
  // 4. POST /api/payment/offline-booking
  async function createOfflineBooking(req, res) {
    const { items, coupon_code = "", customer_note = "" } = req.body || {};
+   const paymentMethods = {
+     momo: "Ví điện tử MoMo",
+     bank: "Chuyển khoản ngân hàng",
+     onsite: "Thanh toán tại địa điểm"
+   };
+   const paymentMethodKey = req.body?.payment_method || "bank";
+   if (!Object.prototype.hasOwnProperty.call(paymentMethods, paymentMethodKey)) {
+     return res.status(400).json({
+       success: false,
+       code: "INVALID_PAYMENT_METHOD",
+       message: "payment_method phải là momo, bank hoặc onsite."
+     });
+   }
    const db = getDatabase(pool);
    const connection = await db.getConnection();
    try {
@@ -418,11 +438,21 @@ function createPaymentController(dependencies = {}) {
        coupon_code,
        customer_note
      );
+     await connection.query(
+       `INSERT INTO booking_admin_meta (booking_id, source, payment_method)
+        VALUES (?, 'Website Nét Việt', ?)`,
+       [bookingId, paymentMethods[paymentMethodKey]]
+     );
      await connection.commit();
      return res.status(201).json({
        success: true,
        message: "Ghi nhận đặt chỗ thành công.",
-       data: { booking_id: bookingId, total_amount: totalAmount, payment_status: "unpaid" }
+      data: {
+        booking_id: bookingId,
+        total_amount: totalAmount,
+        payment_status: "unpaid",
+        payment_method: paymentMethods[paymentMethodKey]
+      }
      });
    } catch (error) {
      await connection.rollback();
@@ -456,8 +486,24 @@ function createPaymentController(dependencies = {}) {
        return res.status(403).json({ success: false, message: "Bạn không có quyền xem giao dịch này." });
      }
      const [txRows] = await db.query(
-       `SELECT transaction_id, provider, txn_ref, amount, gateway_txn_no, bank_code, response_code, transaction_status, created_at
-        FROM payment_transactions WHERE booking_id = ? ORDER BY transaction_id DESC`,
+       `SELECT
+          pt.transaction_id,
+          pt.transaction_id AS payment_id,
+          pt.provider,
+          CASE WHEN pt.provider = 'vnpay' THEN 'VNPay QR' WHEN bm.payment_method IS NOT NULL THEN bm.payment_method WHEN pt.provider = 'simulation' THEN 'Mô phỏng' ELSE NULL END AS payment_method,
+          pt.txn_ref,
+          COALESCE(pt.txn_ref, pt.gateway_txn_no, bm.transaction_code) AS transaction_code,
+          pt.amount,
+          pt.gateway_txn_no,
+          pt.bank_code,
+          pt.response_code,
+          pt.transaction_status,
+          pt.created_at,
+          pt.updated_at
+        FROM payment_transactions pt
+        LEFT JOIN booking_admin_meta bm ON bm.booking_id = pt.booking_id
+        WHERE pt.booking_id = ?
+        ORDER BY pt.transaction_id DESC`,
        [bookingId]
      );
      return res.status(200).json({ success: true, data: { booking, transactions: txRows } });
@@ -466,12 +512,264 @@ function createPaymentController(dependencies = {}) {
      return res.status(500).json({ success: false, message: "Không thể tải lịch sử giao dịch." });
    }
  }
+
+ // GET /api/payment/transactions — lịch sử của booking và giao dịch thuộc user hiện tại
+ async function getPaymentHistory(req, res) {
+   const bookingIdRaw = req.query?.booking_id;
+   const bookingId = bookingIdRaw === undefined || bookingIdRaw === ""
+     ? null
+     : parsePositiveInteger(bookingIdRaw);
+   if (bookingIdRaw !== undefined && bookingIdRaw !== "" && !bookingId) {
+     return res.status(400).json({ success: false, code: "INVALID_BOOKING_ID", message: "Mã booking không hợp lệ." });
+   }
+
+   const bookingCode = typeof req.query?.booking_code === "string"
+     ? req.query.booking_code.trim().toUpperCase()
+     : "";
+   const transactionCode = typeof req.query?.transaction_code === "string"
+     ? req.query.transaction_code.trim()
+     : "";
+   const status = typeof req.query?.payment_status === "string"
+     ? req.query.payment_status.trim().toLowerCase()
+     : "all";
+   if (!PAYMENT_HISTORY_STATUSES.has(status)) {
+     return res.status(400).json({
+       success: false,
+       code: "INVALID_PAYMENT_STATUS",
+       message: "payment_status phải là all, unpaid, pending, paid, failed, cancelled hoặc refunded."
+     });
+   }
+
+   const pageRaw = req.query?.page === undefined ? 1 : Number(req.query.page);
+   const limitRaw = req.query?.limit === undefined ? 10 : Number(req.query.limit);
+   if (!Number.isSafeInteger(pageRaw) || pageRaw < 1 || !Number.isSafeInteger(limitRaw) || limitRaw < 1) {
+     return res.status(400).json({ success: false, code: "INVALID_PAGINATION", message: "page và limit phải là số nguyên dương." });
+   }
+   const page = pageRaw;
+   const limit = Math.min(limitRaw, 50);
+   const offset = (page - 1) * limit;
+
+   let whereSql = " WHERE b.user_id = ?";
+   const params = [req.user.user_id];
+   if (bookingId) {
+     whereSql += " AND b.booking_id = ?";
+     params.push(bookingId);
+   }
+   if (bookingCode) {
+     whereSql += " AND CONCAT('NV', LPAD(b.booking_id, 5, '0')) = ?";
+     params.push(bookingCode);
+   }
+   if (transactionCode) {
+     whereSql += " AND (pt.txn_ref LIKE ? OR pt.gateway_txn_no LIKE ? OR bm.transaction_code LIKE ?)";
+     const searchTerm = `%${transactionCode}%`;
+     params.push(searchTerm, searchTerm, searchTerm);
+   }
+
+   const historySql = `
+     SELECT
+       pt.transaction_id AS payment_id,
+       b.booking_id,
+       CONCAT('NV', LPAD(b.booking_id, 5, '0')) AS booking_code,
+       b.booking_date,
+       b.booking_status,
+       b.payment_status AS booking_payment_status,
+       CASE WHEN pt.provider = 'vnpay' THEN 'VNPay QR' WHEN bm.payment_method IS NOT NULL THEN bm.payment_method WHEN pt.provider = 'simulation' THEN 'Mô phỏng' ELSE NULL END AS payment_method,
+       pt.provider,
+       COALESCE(pt.amount, b.total_amount) AS amount,
+       pt.txn_ref,
+       pt.gateway_txn_no,
+       COALESCE(pt.txn_ref, pt.gateway_txn_no, bm.transaction_code) AS transaction_code,
+       pt.bank_code,
+       pt.response_code,
+       pt.transaction_status,
+       pt.created_at AS transaction_time,
+       CASE
+         WHEN pt.transaction_status = 'success' OR b.payment_status = 'paid' THEN pt.updated_at
+         ELSE NULL
+       END AS paid_at,
+       CASE
+         WHEN b.payment_status = 'refunded' THEN 'refunded'
+         WHEN b.payment_status = 'paid' OR pt.transaction_status = 'success' THEN 'paid'
+         WHEN pt.transaction_status = 'failed' THEN 'failed'
+         WHEN pt.transaction_status = 'cancelled' THEN 'cancelled'
+         WHEN pt.transaction_status = 'pending' THEN 'pending'
+         ELSE b.payment_status
+       END AS payment_status
+     FROM bookings b
+     LEFT JOIN payment_transactions pt ON pt.booking_id = b.booking_id
+     LEFT JOIN booking_admin_meta bm ON bm.booking_id = b.booking_id
+     ${whereSql}`;
+   const statusSql = status === "all" ? "" : " WHERE payment_status = ?";
+   const statusParams = status === "all" ? [] : [status];
+
+   try {
+     const db = getDatabase(pool);
+     const [countRows] = await db.query(
+       `SELECT COUNT(*) AS total FROM (${historySql}) payment_history${statusSql}`,
+       [...params, ...statusParams]
+     );
+     const [rows] = await db.query(
+       `SELECT * FROM (${historySql}) payment_history${statusSql}
+        ORDER BY COALESCE(paid_at, transaction_time, booking_date) DESC, booking_id DESC, payment_id DESC
+        LIMIT ${limit} OFFSET ${offset}`,
+       [...params, ...statusParams]
+     );
+     const total = Number(countRows[0]?.total || 0);
+     return res.status(200).json({
+       success: true,
+       data: rows,
+       pagination: {
+         page,
+         limit,
+         total,
+         total_pages: Math.ceil(total / limit) || 1
+       }
+     });
+   } catch (error) {
+     console.error("GET_PAYMENT_HISTORY_ERROR", error.code || error.message);
+     return res.status(500).json({ success: false, code: "PAYMENT_HISTORY_FAILED", message: "Không thể tải lịch sử thanh toán." });
+   }
+ }
+
+ // GET /api/payment/transactions/payment/:paymentId — chi tiết một payment_transactions row
+ async function getPaymentTransaction(req, res) {
+   const paymentId = parsePositiveInteger(req.params.paymentId);
+   if (!paymentId) {
+     return res.status(400).json({ success: false, code: "INVALID_PAYMENT_ID", message: "Mã giao dịch thanh toán không hợp lệ." });
+   }
+   try {
+     const db = getDatabase(pool);
+     const [rows] = await db.query(
+       `SELECT
+          pt.transaction_id AS payment_id,
+          pt.booking_id,
+          CONCAT('NV', LPAD(b.booking_id, 5, '0')) AS booking_code,
+          b.user_id,
+          b.total_amount,
+          b.booking_status,
+          b.payment_status AS booking_payment_status,
+          CASE WHEN pt.provider = 'vnpay' THEN 'VNPay QR' WHEN bm.payment_method IS NOT NULL THEN bm.payment_method WHEN pt.provider = 'simulation' THEN 'Mô phỏng' ELSE NULL END AS payment_method,
+          pt.provider,
+          pt.txn_ref,
+          COALESCE(pt.txn_ref, pt.gateway_txn_no, bm.transaction_code) AS transaction_code,
+          pt.amount,
+          pt.gateway_txn_no,
+          pt.bank_code,
+          pt.response_code,
+          pt.transaction_status,
+          pt.created_at AS transaction_time,
+          pt.updated_at AS updated_at,
+          CASE
+            WHEN b.payment_status = 'refunded' THEN 'refunded'
+            WHEN b.payment_status = 'paid' OR pt.transaction_status = 'success' THEN 'paid'
+            WHEN pt.transaction_status = 'failed' THEN 'failed'
+            WHEN pt.transaction_status = 'cancelled' THEN 'cancelled'
+            ELSE pt.transaction_status
+          END AS payment_status
+        FROM payment_transactions pt
+        INNER JOIN bookings b ON b.booking_id = pt.booking_id
+        LEFT JOIN booking_admin_meta bm ON bm.booking_id = b.booking_id
+        WHERE pt.transaction_id = ?
+        LIMIT 1`,
+       [paymentId]
+     );
+     if (!rows.length) {
+       return res.status(404).json({ success: false, code: "PAYMENT_NOT_FOUND", message: "Không tìm thấy giao dịch thanh toán." });
+     }
+     const payment = rows[0];
+     if (Number(payment.user_id) !== Number(req.user.user_id) && req.user.role !== "admin") {
+       return res.status(403).json({ success: false, code: "FORBIDDEN", message: "Bạn không có quyền xem giao dịch này." });
+     }
+     delete payment.user_id;
+     return res.status(200).json({ success: true, data: payment });
+   } catch (error) {
+     console.error("GET_PAYMENT_DETAIL_ERROR", error.code || error.message);
+     return res.status(500).json({ success: false, code: "PAYMENT_DETAIL_FAILED", message: "Không thể tải chi tiết giao dịch." });
+   }
+ }
+
+ // POST /api/payment/simulate — mô phỏng kết quả cho booking, chỉ bật ngoài production
+ async function simulatePayment(req, res) {
+   if (env.NODE_ENV === "production") {
+     return res.status(403).json({ success: false, code: "SIMULATION_DISABLED", message: "Mô phỏng thanh toán đã bị tắt trên production." });
+   }
+   const bookingId = parsePositiveInteger(req.body?.booking_id);
+   const outcome = typeof req.body?.outcome === "string" ? req.body.outcome.trim().toLowerCase() : "";
+   if (!bookingId || !["success", "failed", "cancelled"].includes(outcome)) {
+     return res.status(400).json({ success: false, code: "INVALID_SIMULATION_REQUEST", message: "Cần booking_id hợp lệ và outcome là success, failed hoặc cancelled." });
+   }
+
+   let connection;
+   try {
+     const db = getDatabase(pool);
+     connection = await db.getConnection();
+     await connection.beginTransaction();
+     const [bookingRows] = await connection.query(
+       "SELECT booking_id, user_id, total_amount, booking_status, payment_status FROM bookings WHERE booking_id = ? LIMIT 1 FOR UPDATE",
+       [bookingId]
+     );
+     if (!bookingRows.length) {
+       await connection.rollback();
+       return res.status(404).json({ success: false, code: "BOOKING_NOT_FOUND", message: "Không tìm thấy booking." });
+     }
+     const booking = bookingRows[0];
+     if (Number(booking.user_id) !== Number(req.user.user_id) && req.user.role !== "admin") {
+       await connection.rollback();
+       return res.status(403).json({ success: false, code: "FORBIDDEN", message: "Bạn không có quyền thanh toán booking này." });
+     }
+     if (booking.payment_status === "paid") {
+       await connection.rollback();
+       return res.status(409).json({ success: false, code: "BOOKING_ALREADY_PAID", message: "Booking này đã được thanh toán." });
+     }
+     if (booking.payment_status === "refunded" || booking.booking_status === "cancelled") {
+       await connection.rollback();
+       return res.status(409).json({ success: false, code: "BOOKING_NOT_PAYABLE", message: "Booking đã hủy hoặc hoàn tiền nên không thể mô phỏng thanh toán." });
+     }
+     const txnRef = `SIM${bookingId}_${Date.now()}`;
+     const [transactionResult] = await connection.query(
+       `INSERT INTO payment_transactions (booking_id, provider, txn_ref, amount, transaction_status)
+        VALUES (?, 'simulation', ?, ?, ?)`,
+       [bookingId, txnRef, booking.total_amount, outcome]
+     );
+     if (outcome === "success") {
+       await connection.query(
+         "UPDATE bookings SET payment_status = 'paid', booking_status = CASE WHEN booking_status = 'pending' THEN 'confirmed' ELSE booking_status END WHERE booking_id = ?",
+         [bookingId]
+       );
+     }
+     await connection.commit();
+     return res.status(201).json({
+       success: true,
+       message: "Đã ghi nhận kết quả mô phỏng thanh toán.",
+       data: {
+         payment_id: transactionResult.insertId,
+         booking_id: bookingId,
+         booking_code: `NV${String(bookingId).padStart(5, "0")}`,
+         payment_status: outcome === "success" ? "paid" : outcome,
+         transaction_status: outcome,
+         transaction_code: txnRef,
+         amount: Number(booking.total_amount)
+       }
+     });
+   } catch (error) {
+     if (connection) {
+       try { await connection.rollback(); } catch (_) {}
+     }
+     console.error("SIMULATE_PAYMENT_ERROR", error.code || error.message);
+     return res.status(500).json({ success: false, code: "PAYMENT_SIMULATION_FAILED", message: "Không thể mô phỏng thanh toán." });
+   } finally {
+     if (connection) connection.release();
+   }
+ }
  return {
    createVnpayPaymentUrl,
    vnpayReturn,
    vnpayIpn,
    createOfflineBooking,
    getBookingTransactions,
+   getPaymentHistory,
+   getPaymentTransaction,
+   simulatePayment,
    verifyAndProcessVnpayCallback
  };
 }
