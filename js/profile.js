@@ -833,6 +833,125 @@
     
     (async () => {
         if (!experienceList) return;
+
+        experienceList.textContent = "Đang tải trải nghiệm...";
+
+        try {
+            const result = await apiRequest("/my-experiences?status=all");
+            const bookings = Array.isArray(result.data) ? result.data : [];
+
+            const items = bookings.flatMap((booking) =>
+                (booking.items || []).map((item) => ({
+                    ...item,
+                    booking_id: booking.booking_id
+                }))
+            );
+
+            const fragment = document.createDocumentFragment();
+
+            const formatDate = (value) => {
+                if (!value) return "Chưa xác định";
+                const datePart = String(value).split("T")[0];
+                const parts = datePart.split("-");
+                if (parts.length !== 3) return datePart;
+                return `${parts[2]}/${parts[1]}/${parts[0]}`;
+            };
+
+            items.forEach((record) => {
+                const product = catalog.find(
+                    (p) => Number(p.id) === Number(record.experience_id)
+                );
+
+                const name = record.experience_name || product?.name || "Trải nghiệm";
+                const status = record.status || "upcoming";
+                const imagePath = record.main_image || product?.image || "";
+                const location = [
+                    record.location_name || product?.location,
+                    record.category_name || product?.categoryName,
+                    record.duration_text || product?.duration
+                ].filter(Boolean).join(" · ");
+
+                const card = createEl("article", "experience-card");
+                card.dataset.experienceStatus = status;
+
+                const photo = createEl("div", "experience-photo");
+                const img = createEl("img");
+                if (imagePath) img.src = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
+                img.alt = name;
+                img.loading = "lazy";
+                photo.append(img);
+
+                const info = createEl("div", "experience-info");
+                const topGroup = createEl("div");
+
+                const topline = createEl("div", "experience-topline");
+                topline.append(
+                    createEl("h3", "", name),
+                    createEl(
+                        "span",
+                        `status-badge ${status}`,
+                        STATUS_LABELS[status] || "Chưa xác định"
+                    )
+                );
+
+                const meta = createEl("div", "experience-meta");
+
+                const dateFact = createEl("span", "fact-item");
+                dateFact.textContent = `Ngày trải nghiệm: ${formatDate(record.experience_date)}`;
+
+                const guestFact = createEl("span", "fact-item");
+                guestFact.textContent = `${record.quantity || 1} khách`;
+
+                const priceFact = createEl("span", "fact-item");
+                priceFact.textContent = `${Number(record.subtotal ?? record.unit_price ?? 0).toLocaleString("vi-VN")}đ`;
+
+                meta.append(dateFact, guestFact, priceFact);
+
+                const loc = createEl("div", "experience-location", location);
+                topGroup.append(topline, meta, loc);
+
+                const actions = createEl("div", "experience-actions");
+
+                const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
+                detailLink.href = `product-detail.html?id=${encodeURIComponent(record.experience_id)}`;
+                actions.append(detailLink);
+
+                if (status === "completed") {
+                    const reviewLink = createEl("a", "secondary-button", "Đánh giá");
+                    reviewLink.href =
+                        `review.html?id=${encodeURIComponent(record.experience_id)}` +
+                        `&booking_detail_id=${encodeURIComponent(record.booking_detail_id)}`;
+                    actions.append(reviewLink);
+                } else {
+                    const actionBtn = createEl(
+                        "button",
+                        "quiet-button",
+                        status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
+                    );
+                    actionBtn.type = "button";
+                    actionBtn.dataset.experienceAction = status;
+                    actionBtn.dataset.experienceName = name;
+                    actions.append(actionBtn);
+                }
+
+                info.append(topGroup, actions);
+                card.append(photo, info);
+                fragment.append(card);
+            });
+
+            experienceList.replaceChildren(fragment);
+
+            const experienceCards = $$(".experience-card[data-experience-status]");
+
+            experienceFilters.forEach((btn) => {
+                const filter = btn.dataset.experienceFilter;
+                const count = filter === "all"
+                    ? experienceCards.length
+                    : experienceCards.filter(
+                        (card) => card.dataset.experienceStatus === filter
+                    ).length;
+
+                btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
     const bookings = [
         { productId: 2, status: "upcoming", date: "30/11/2026", guests: 2 },
         { productId: 20, status: "completed", date: "20/10/2026", guests: 2 },
@@ -1059,54 +1178,45 @@
         expired: "Hết hạn"
     };
 
-    const vouchers = [
-        {
-            code: "NETVIET20",
-            value: "20%",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI TRẢI NGHIỆM",
-            title: "Giảm 20% cho hành trình khám phá",
-            description: "Áp dụng cho các hành trình và trải nghiệm văn hóa được chọn trên Nét Việt.",
-            minOrder: 500000,
-            dateText: "Hạn sử dụng: 31/12/2026",
-            status: "available"
-        },
-        {
-            code: "CHAOMUNG100",
-            value: "100K",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI ĐẶC BIỆT",
-            title: "Ưu đãi 100.000đ cho đơn hàng",
-            description: "Dành cho thành viên khi đặt trải nghiệm hoặc hành trình trên nền tảng.",
-            minOrder: 800000,
-            dateText: "Hạn sử dụng: 15/01/2027",
-            status: "available"
-        },
-        {
-            code: "FFGIFT15",
-            value: "15%",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI THÀNH VIÊN",
-            title: "Giảm 15% cho trải nghiệm đầu tiên",
-            description: "Ưu đãi dành cho lần đặt trải nghiệm đầu tiên của bạn tại Nét Việt.",
-            minOrder: 300000,
-            dateText: "Đã sử dụng: 20/10/2026",
-            status: "used"
-        },
-        {
-            code: "UUD15050",
-            value: "50K",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "QUÀ TẶNG THÀNH VIÊN",
-            title: "Giảm 50.000đ cho đơn hàng bất kỳ",
-            description: "Voucher ưu đãi tích lũy dành cho khách hàng thân thiết.",
-            minOrder: 250000,
-            dateText: "Hết hạn: 30/09/2026",
-            status: "expired"
-        }
-    ];
+    let vouchers = [];
 
     let activeVoucherFilter = "all";
+const loadVouchers = async () => {
+    if (voucherList) {
+        voucherList.innerHTML = '<p class="loading-text">Đang tải voucher...</p>';
+    }
+
+    try {
+        const response = await apiRequest("/vouchers");
+        vouchers = (response.data || []).map((v) => ({
+            ...v,
+            stubLabel: v.discount_type === "percent" ? "GIẢM GIÁ" : "ƯU ĐÃI",
+            minOrder: Number(v.min_order_amount || 0),
+            dateText: v.expires_at
+                ? `Hết hạn: ${new Date(v.expires_at).toLocaleDateString("vi-VN")}`
+                : "Không có ngày hết hạn"
+        }));
+
+        updateVoucherCounts();
+        renderVouchers();
+    } catch (error) {
+        console.error("Không thể tải voucher:", error);
+
+        if (voucherList) {
+            voucherList.innerHTML = "";
+        }
+
+        if (voucherEmpty) {
+            voucherEmpty.hidden = false;
+            voucherEmpty.textContent = "Không thể tải voucher. Vui lòng đăng nhập lại hoặc thử lại sau.";
+        }
+
+        if (voucherAvailableCount) {
+            voucherAvailableCount.textContent = "00";
+        }
+    }
+};
+  
 
     const updateVoucherCounts = () => {
         const counts = {
@@ -1206,6 +1316,7 @@
         showToast(`Đã sao chép mã ưu đãi "${code}".`);
     });
 
+    loadVouchers();
     updateVoucherCounts();
     renderVouchers();
     /* ------------------------------------------------------------
