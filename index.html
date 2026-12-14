@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Nét Việt - Khám phá và đặt những trải nghiệm văn hóa bản địa Việt Nam.">
+    <title>Nét Việt | Chạm vào nét Việt, sống trọn bản sắc</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="home-page">
+
+    <!-- THANH THÔNG BÁO -->
+    <div class="announcement-bar">
+        <p>VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN <span>– HÃY TRỰC TIẾP TRẢI NGHIỆM.</span></p>
+    </div>
+
+    <!-- HEADER -->
+    <header class="site-header" id="top">
+        <div class="container header-inner">
+            <a class="brand" href="index.html" aria-label="Nét Việt - Trang chủ">
+                <img src="images/logo-icon.jpg" alt="">
+                <span>Nét Việt</span>
+            </a>
+
+            <nav class="main-nav" aria-label="Điều hướng chính">
+                <ul>
+                    <li><a class="nav-link active" href="index.html" aria-current="page">Trang chủ</a></li>
+                    <li><a class="nav-link" href="products.html">Khám phá trải nghiệm</a></li>
+                    <li><a class="nav-link" href="journey.html">Hành trình</a></li>
+                    <li><a href="guide.html" class="nav-link">Cẩm nang</a></li>
+                    <li><a href="policies.html" class="nav-link">Chính sách</a></li>
+                    <li><a class="nav-link" href="about.html">Về chúng tôi</a></li>
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <a class="icon-button" href="products.html#tim-kiem" aria-label="Tìm kiếm trải nghiệm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8"></circle><path d="m16 16 4.5 4.5"></path></svg>
+                </a>
+                <a class="icon-button" href="account.html" aria-label="Tài khoản của tôi">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20c.7-3.2 3.2-5 7-5s6.3 1.8 7 5"></path></svg>
+                </a>
+                <a class="icon-button" href="cart.html" aria-label="Giỏ trải nghiệm">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- HERO -->
+        <section class="hero">
+            <img class="hero-image" src="images/about-landscape.jpg"
+                 alt="Toàn cảnh núi đá vôi và mặt nước vịnh Hạ Long">
+            <div class="hero-shade"></div>
+
+            <div class="container hero-inner">
+                <div class="hero-copy">
+                    <p class="eyebrow light-eyebrow">HÀNH TRÌNH CHẠM ĐẾN BẢN SẮC</p>
+                    <h1>Chạm vào nét Việt.<br><em>Sống trọn bản sắc.</em></h1>
+                    <p class="hero-description">
+                        Không chỉ đi qua một vùng đất. Hãy gặp gỡ con người,
+                        tự tay trải nghiệm làng nghề và khám phá những câu chuyện
+                        làm nên văn hóa Việt Nam.
+                    </p>
+                    <div class="hero-buttons">
+                        <a class="button button-gold" href="products.html">Khám phá trải nghiệm <span>→</span></a>
+                        <a class="button button-outline" href="guide.html">Tìm cảm hứng cho chuyến đi</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SEARCH PANEL -->
+            <div class="container search-container">
+                <form class="search-panel" action="products.html" method="get">
+                    <div class="search-title">BẠN MUỐN KHÁM PHÁ ĐIỀU GÌ?</div>
+                    <div class="search-grid">
+                        <div class="field keyword-field">
+                            <label for="keyword">TỪ KHÓA</label>
+                            <input id="keyword" name="keyword" type="text"
+                                   placeholder="Ví dụ: làm gốm, ẩm thực, làng nghề...">
+                        </div>
+                        <div class="field">
+                            <label for="location">ĐỊA ĐIỂM</label>
+                            <select id="location" name="region">
+                                <option value="">Tất cả địa điểm</option>
+                                <option value="north">Miền Bắc</option>
+                                <option value="central">Miền Trung</option>
+                                <option value="south">Miền Nam</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="type">LOẠI TRẢI NGHIỆM</label>
+                            <select id="type" name="category">
+                                <option value="">Tất cả loại hình</option>
+                                <option value="craft">Làng nghề thủ công</option>
+                                <option value="food">Ẩm thực địa phương</option>
+                                <option value="culture">Văn hóa và di sản</option>
+                                <option value="nature">Thiên nhiên và khám phá</option>
+                            </select>
+                        </div>
+                        <button class="button search-submit" type="submit">Tìm trải nghiệm <span>→</span></button>
+                    </div>
+                </form>
+            </div>
+        </section>
+
+        <!-- HÀNH TRÌNH -->
+        <section class="section container journey-section" id="hanh-trinh">
+            <div class="section-heading">
+                <p class="eyebrow">TỪ ĐÂU BẮT ĐẦU?</p>
+                <h2>Hành trình trọn vẹn cho <em>chuyến đi di sản</em></h2>
+                <p>Chọn cách khám phá phù hợp với bạn và bắt đầu hành trình tìm về những giá trị văn hóa Việt.</p>
+            </div>
+
+            <div class="journey-grid">
+                <a class="journey-card journey-planner" href="journey.html">
+                    <span class="card-index">01 · LÊN KẾ HOẠCH</span>
+                    <span class="round-arrow">↗</span>
+                    <div><h3>Nét Việt Tour Planner</h3><p>Tìm kiếm và lựa chọn trải nghiệm phù hợp với thời gian, sở thích và ngân sách.</p><span class="text-link">KHÁM PHÁ NGAY →</span></div>
+                </a>
+                <a class="journey-card journey-route" href="journey.html">
+                    <span class="card-index">02 · HÀNH TRÌNH</span>
+                    <span class="round-arrow">↗</span>
+                    <div><h3>Nhật Kí Hành Trình</h3><p>Lưu giữ những điểm dừng chân và khoảnh khắc đáng nhớ trên mỗi chuyến đi.</p><span class="text-link">TÌM CẢM HỨNG →</span></div>
+                </a>
+                <a class="journey-card journey-memory" href="journey.html">
+                    <span class="card-index">03 · LƯU DẤU ẤN</span>
+                    <span class="round-arrow">↗</span>
+                    <div><h3>Hành Trình Giải Mã</h3><p>Chọn trải nghiệm đã đặt để mở thử thách, thu thập manh mối và lưu tiến độ.</p><span class="text-link">MỞ HÀNH TRÌNH →</span></div>
+                </a>
+            </div>
+        </section>
+
+        <!-- HƯỚNG DẪN ĐẶT TRẢI NGHIỆM -->
+        <section class="section container guide-section">
+            <div class="section-heading">
+                <p class="eyebrow">ĐƠN GIẢN TỪNG BƯỚC</p>
+                <h2>Từ ý tưởng nhỏ đến <em>ký ức đáng nhớ.</em></h2>
+                <p>Chọn trải nghiệm phù hợp, chủ động sắp xếp lịch trình và sẵn sàng cho chuyến đi của riêng bạn.</p>
+            </div>
+
+            <div class="guide-panel">
+                <div class="guide-intro">
+                    <p class="eyebrow">NÉT VIỆT ĐỒNG HÀNH CÙNG BẠN</p>
+                    <h3>Mọi thứ bạn cần để bắt đầu <em>trải nghiệm</em></h3>
+                    <p>Thông tin rõ ràng, lựa chọn linh hoạt và quy trình đặt chỗ thuận tiện.</p>
+                </div>
+
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number">01</span>
+                        <div class="step-icon">⌕</div>
+                        <h4>Tìm và đặt hành trình phù hợp</h4>
+                        <p>Khám phá trải nghiệm theo vùng miền, loại hình và mức giá. Xem thông tin trước khi lựa chọn.</p>
+                        <div class="mini-ui">
+                            <span>Trải nghiệm thủ công <b>250.000đ</b></span>
+                            <span>Ẩm thực địa phương <b>180.000đ</b></span>
+                            <span>Văn hóa bản địa <b>320.000đ</b></span>
+                        </div>
+                        <div class="tags"><span>Dễ tìm kiếm</span><span>Thông tin rõ ràng</span></div>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">02</span>
+                        <div class="step-icon">▦</div>
+                        <h4>Lựa chọn lịch, đặt chỗ linh hoạt</h4>
+                        <p>Chọn ngày tổ chức, khung giờ và số lượng người tham gia theo sức chứa còn trống.</p>
+                        <div class="calendar-ui">
+                            <div>T2 <b>12</b></div><div>T3 <b>13</b></div><div>T4 <b>14</b></div><div>T5 <b>15</b></div><div>T6 <b>16</b></div><div>T7 <b>17</b></div><div>CN <b>18</b></div>
+                        </div>
+                        <div class="mini-note">✓ Lịch trình được xác nhận rõ ràng</div>
+                        <div class="tags"><span>Chủ động thời gian</span><span>Kiểm tra chỗ trống</span></div>
+                    </article>
+
+                    <article class="step-card">
+                        <span class="step-number">03</span>
+                        <div class="step-icon">✓</div>
+                        <h4>Sẵn sàng trải nghiệm, lưu lại dấu ấn</h4>
+                        <p>Theo dõi thông tin đặt chỗ, chuẩn bị cho chuyến đi và chia sẻ cảm nhận sau trải nghiệm.</p>
+                        <div class="booking-ui">
+                            <small>THÔNG TIN ĐẶT CHỖ</small>
+                            <strong>Trải nghiệm làng nghề</strong>
+                            <span>Trạng thái <b>Đã xác nhận</b></span>
+                        </div>
+                        <div class="tags"><span>Theo dõi lịch đặt</span><span>Chia sẻ đánh giá</span></div>
+                    </article>
+                </div>
+
+                <div class="benefits">
+                    <div class="benefit-heading">
+                        <p class="eyebrow">THUẬN TIỆN TỪ TRƯỚC ĐẾN SAU</p>
+                        <h3>Các tiện ích luôn sẵn sàng</h3>
+                        <p>Để bạn an tâm lựa chọn và tận hưởng từng khoảnh khắc.</p>
+                    </div>
+                    <div class="benefit-grid">
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.4"></circle><path d="m16 16 4 4"></path></svg></span>
+                            <div><b>Tìm kiếm &amp; bộ lọc</b><small>Lọc theo khu vực, giá, chủ đề, thời lượng và đối tượng tham gia.</small></div>
+                        </div>
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"></rect><path d="M8 3v4M16 3v4M4 10h16M8 13h2M14 13h2M8 16h2"></path></svg></span>
+                            <div><b>Lịch trống &amp; số chỗ</b><small>Kiểm tra ngày, khung giờ và số chỗ còn lại trước khi đặt.</small></div>
+                        </div>
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"></circle><path d="M3.5 19v-1.5A5.5 5.5 0 0 1 9 12h1M16 11a3 3 0 1 0-2.2-5M14 14h2a5 5 0 0 1 5 5v1h-7"></path></svg></span>
+                            <div><b>Đặt chỗ nhóm</b><small>Lựa chọn số lượng và gói phù hợp cho gia đình, lớp học hoặc công ty.</small></div>
+                        </div>
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="7.5" cy="7.5" r="3"></circle><circle cx="16.5" cy="16.5" r="3"></circle><path d="m18.5 5.5-13 13"></path></svg></span>
+                            <div><b>Voucher &amp; thanh toán</b><small>Áp mã ưu đãi, xem tổng tiền và chính sách hủy trước khi xác nhận.</small></div>
+                        </div>
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 8.5 16.5 5l3.5 12.5L7.5 21 4 8.5Z"></path><path d="m4 8.5 12.5-3.5M9 10l5.5-1.5M10 14l5.5-1.5"></path></svg></span>
+                            <div><b>Theo dõi đặt chỗ</b><small>Xem trạng thái xác nhận và lịch trải nghiệm trong tài khoản.</small></div>
+                        </div>
+                        <div class="benefit-item">
+                            <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9L12 3Z"></path></svg></span>
+                            <div><b>Đánh giá cộng đồng</b><small>Tham khảo chia sẻ của khách trước và để lại nhận xét sau chuyến đi.</small></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- DANH MỤC TRẢI NGHIỆM -->
+        <section class="section container category-section" id="cam-nang">
+            <div class="section-heading">
+                <p class="eyebrow">BẮT ĐẦU TỪ SỞ THÍCH</p>
+                <h2>Mỗi miền đất, một <em>câu chuyện.</em></h2>
+                <p>Chọn điều bạn yêu thích và tìm thấy một góc Việt Nam theo cách riêng.</p>
+            </div>
+            <div class="category-grid">
+                <a href="products.html?category=craft#danh-sach" class="category-item">
+                    <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m14.5 4.5 5 5M4 20l5.5-1.5L20 8a3.5 3.5 0 0 0-5-5L4.5 14.5 4 20Z"></path><path d="m7 13 4 4"></path></svg></span>
+                    <span><b>Làng nghề</b><small>Chạm vào nghề xưa</small></span><span class="category-arrow">↗</span>
+                </a>
+                <a href="products.html?category=food#danh-sach" class="category-item">
+                    <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 13h16l-1.5 5.5a2 2 0 0 1-2 1.5h-9a2 2 0 0 1-2-1.5L4 13Z"></path><path d="M6 10c1.2-2 3.1-3 6-3s4.8 1 6 3M8 5c1-.9 2.3-1.4 4-1.4S15 4.1 16 5"></path></svg></span>
+                    <span><b>Ẩm thực</b><small>Nếm vị quê hương</small></span><span class="category-arrow">↗</span>
+                </a>
+                <a href="products.html?category=culture#danh-sach" class="category-item">
+                    <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 20h18M5 20V9l7-5 7 5v11M8 20v-7h8v7"></path><path d="M8 9h.01M12 9h.01M16 9h.01"></path></svg></span>
+                    <span><b>Văn hóa</b><small>Nghe chuyện đất và người</small></span><span class="category-arrow">↗</span>
+                </a>
+                <a href="products.html?category=nature#danh-sach" class="category-item">
+                    <span class="category-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4c-7 0-12 2.5-14.5 7.5C3.5 15.5 6 20 9 20c6.5 0 11-7 11-16Z"></path><path d="M4 21c2-5 6-8 12-11"></path></svg></span>
+                    <span><b>Thiên nhiên</b><small>Khám phá thiên nhiên</small></span><span class="category-arrow">↗</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- TRẢI NGHIỆM NỔI BẬT -->
+        <section class="featured-section">
+            <div class="container section">
+                <div class="section-heading">
+                    <p class="eyebrow">ĐƯỢC GỢI Ý CHO BẠN</p>
+                    <h2>Trải nghiệm <em>nổi bật.</em></h2>
+                    <p>Những hoạt động để bạn không chỉ ghé thăm, mà thực sự hòa mình vào nhịp sống địa phương.</p>
+                </div>
+
+                <div class="filter-pills" role="group" aria-label="Lọc trải nghiệm nổi bật">
+                    <button class="filter-pill selected" type="button" data-home-filter="all" aria-pressed="true">Tất cả</button>
+                    <button class="filter-pill" type="button" data-home-filter="craft" aria-pressed="false">Làng nghề</button>
+                    <button class="filter-pill" type="button" data-home-filter="nature" aria-pressed="false">Thiên nhiên</button>
+                    <button class="filter-pill" type="button" data-home-filter="food" aria-pressed="false">Ẩm thực</button>
+                    <button class="filter-pill" type="button" data-home-filter="culture" aria-pressed="false">Văn hóa</button>
+                </div>
+
+                <div class="product-grid" id="home-featured-grid"></div>
+
+                <div class="center-action"><a class="button button-gold" href="products.html">Khám phá thêm trải nghiệm <span>→</span></a></div>
+            </div>
+        </section>
+
+        <!-- CÂU CHUYỆN VĂN HÓA -->
+        <section class="section container story-section" id="cau-chuyen">
+            <div class="story-visual">
+                <div class="story-art">
+                    <span class="story-stamp">DẤU ẤN<br>VIỆT NAM</span>
+                </div>
+            </div>
+            <div class="story-copy">
+                <p class="eyebrow">CÂU CHUYỆN NÉT VIỆT</p>
+                <h2>Đi để hiểu.<br><em>Trải nghiệm để nhớ.</em></h2>
+                <p>Nét Việt tin rằng văn hóa không chỉ nằm trong những trang sách hay hiện vật trưng bày. Văn hóa sống trong đôi bàn tay người thợ, trong hương vị món ăn và trong câu chuyện được trao truyền qua nhiều thế hệ.</p>
+                <p>Mỗi hành trình là một cơ hội để gặp gỡ, lắng nghe và cảm nhận những giá trị bản địa theo cách chân thực nhất.</p>
+                <a class="button button-gold" href="about.html">Tìm hiểu về chúng tôi <span>→</span></a>
+                <div class="story-stats">
+                    <div><b>01</b><small>Gặp gỡ<br>con người</small></div>
+                    <div><b>02</b><small>Khám phá<br>văn hóa</small></div>
+                    <div><b>03</b><small>Lưu giữ<br>kỷ niệm</small></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA -->
+        <section class="closing-banner">
+            <div class="closing-overlay"></div>
+            <div class="container closing-content">
+                <p class="eyebrow light-eyebrow">MỖI HÀNH TRÌNH, MỘT CÂU CHUYỆN</p>
+                <h2>Một chuyến đi. Nhiều điều<br><em>để khám phá.</em></h2>
+                <p>Bắt đầu hành trình chạm đến những giá trị văn hóa Việt Nam.</p>
+                <a class="button button-gold" href="products.html">Tìm trải nghiệm của bạn <span>→</span></a>
+            </div>
+        </section>
+    </main>
+
+    <!-- FOOTER (chuẩn hóa 5 liên kết Khám phá + Chính sách) -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand footer-logo" href="index.html"><span>Nét Việt</span></a>
+                <p>Kết nối bạn với những trải nghiệm văn hóa bản địa, nơi mỗi vùng đất đều có câu chuyện đáng để khám phá.</p>
+            </div>
+            <div class="footer-column">
+                <h3>NÉT VIỆT</h3>
+                <a href="about.html">Về chúng tôi</a>
+                <a href="journey.html">Hành trình</a>
+                <a href="guide.html">Cẩm nang</a>
+            </div>
+            <div class="footer-column">
+                <h3>KHÁM PHÁ</h3>
+                <a href="products.html">Tất cả trải nghiệm</a>
+                <a href="products.html?category=craft#danh-sach">Làng nghề</a>
+                <a href="products.html?category=culture#danh-sach">Văn hóa</a>
+                <a href="products.html?category=nature#danh-sach">Thiên nhiên</a>
+                <a href="products.html?category=food#danh-sach">Ẩm thực</a>
+            </div>
+            <div class="footer-column">
+                <h3>HỖ TRỢ</h3>
+                <a href="mailto:hello@netviet.vn">hello@netviet.vn</a>
+                <a href="about.html#contact">Liên hệ</a>
+                <a href="policies.html">Chính sách</a>
+            </div>
+        </div>
+        <div class="container footer-bottom">
+            <p>© 2026 Nét Việt. Lan tỏa giá trị văn hóa Việt Nam.</p>
+            <p>Được xây dựng với tình yêu dành cho bản sắc Việt.</p>
+        </div>
+    </footer>
+
+    <div class="home-toast" id="home-toast" role="status" aria-live="polite"></div>
+
+    <script src="js/products.js"></script>
+    <script src="js/api.js"></script>
+    <script>
+        (() => {
+            "use strict";
+
+            const FAVORITES_KEY = "netviet_favorites_v1";
+            const grid = document.getElementById("home-featured-grid");
+            const filterButtons = [...document.querySelectorAll("[data-home-filter]")];
+            const toast = document.getElementById("home-toast");
+            let toastTimer;
+
+           if (!grid) return;
+
+            // Chọn 4 trải nghiệm đại diện cho 4 danh mục (khớp ảnh, ID và nội dung)
+
+            const readFavorites = () => {
+                try {
+                    const data = JSON.parse(localStorage.getItem(FAVORITES_KEY) || "[]");
+                    return Array.isArray(data) ? data : [];
+                } catch {
+                    return [];
+                }
+            };
+
+            const writeFavorites = (ids) => {
+                try {
+                    localStorage.setItem(FAVORITES_KEY, JSON.stringify(ids));
+                } catch {
+                    /* ignore */
+                }
+            };
+
+            const showToast = (msg) => {
+                if (!toast) return;
+                clearTimeout(toastTimer);
+                toast.textContent = msg;
+                toast.classList.add("is-visible");
+                toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600);
+            };
+const categoryNames = {
+    craft: "Làng nghề",
+    nature: "Thiên nhiên",
+    food: "Ẩm thực",
+    culture: "Văn hóa"
+};
+
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+})[char]);
+
+const resolveImageUrl = (value) => {
+    const path = typeof value === "string" ? value.trim() : "";
+    if (!path) return "";
+
+    try {
+        const urlPath = path.startsWith("/uploads/") ? apiAssetUrl(path) : path;
+        const url = new URL(urlPath, window.location.href);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch {
+        return "";
+    }
+};
+
+const renderFeatured = (items) => {
+    const favs = readFavorites();
+
+    if (items.length === 0) {
+        grid.textContent = "Chưa có trải nghiệm nổi bật phù hợp.";
+        return;
+    }
+
+    grid.innerHTML = items.map((item) => {
+        const id = Number(item.experience_id);
+        const name = escapeHtml(item.experience_name || "Trải nghiệm");
+        const category = escapeHtml(item.category_name || "Trải nghiệm");
+        const location = escapeHtml(
+            [item.location_name, item.province].filter(Boolean).join(", ")
+        );
+        const image = resolveImageUrl(item.main_image);
+        const imageStyle = image
+            ? `style="background-image: url(&quot;${escapeHtml(image)}&quot;)"`
+            : "";
+        const priceValue = Number(item.price_from);
+        const hasPrice = item.price_from !== null
+            && item.price_from !== ""
+            && Number.isFinite(priceValue);
+        const price = hasPrice
+            ? `${priceValue.toLocaleString("vi-VN")}đ <small>/ người</small>`
+            : "Đang cập nhật";
+        const isFav = favs.includes(id);
+
+        return `
+            <article class="product-card" data-category="${category}">
+                <div class="product-visual" ${imageStyle}>
+                    <a href="product-detail.html?id=${id}"
+                       class="product-visual-link"
+                       aria-label="Xem chi tiết ${name}"></a>
+                    <span class="product-badge">${category.toUpperCase()}</span>
+                    <button class="heart ${isFav ? "is-favorited" : ""}"
+                            type="button"
+                            data-fav-id="${id}"
+                            aria-pressed="${isFav}"
+                            aria-label="${isFav ? "Bỏ yêu thích" : "Thêm vào yêu thích"}: ${name}">
+                        ${isFav ? "♥" : "♡"}
+                    </button>
+                </div>
+                <div class="product-info">
+                    <small>⌖ ${location}</small>
+                    <h3><a href="product-detail.html?id=${id}">${name}</a></h3>
+                    <div class="product-bottom">
+                        <span class="product-price">
+                            <small>Giá tham khảo từ</small>
+                            <strong>${price}</strong>
+                        </span>
+                        <a href="product-detail.html?id=${id}">
+                            Xem chi tiết <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("");
+};
+
+const loadFeatured = async (category = "all") => {
+    grid.textContent = "Đang tải trải nghiệm...";
+
+    const params = new URLSearchParams({ limit: "4" });
+    if (categoryNames[category]) {
+        params.set("category", categoryNames[category]);
+    }
+
+    try {
+        const result = await apiRequest(
+            `/experiences/featured?${params.toString()}`
+        );
+
+        if (!Array.isArray(result.data)) {
+            throw new Error("Dữ liệu API không đúng định dạng.");
+        }
+
+        renderFeatured(result.data);
+    } catch (error) {
+        console.error("Không tải được trải nghiệm nổi bật:", error);
+        grid.textContent = "Không tải được trải nghiệm. Vui lòng thử lại.";
+    }
+};
+
+            filterButtons.forEach((btn) => {
+                btn.addEventListener("click", () => {
+                    const filter = btn.dataset.homeFilter;
+                    filterButtons.forEach((b) => {
+                        const active = b === btn;
+                        b.classList.toggle("selected", active);
+                        b.setAttribute("aria-pressed", String(active));
+                    });
+                    loadFeatured(filter);
+                });
+            });
+
+            grid.addEventListener("click", (e) => {
+                const favBtn = e.target.closest("[data-fav-id]");
+                if (!favBtn) return;
+
+                const id = Number(favBtn.dataset.favId);
+                const favs = readFavorites();
+                const exists = favs.includes(id);
+                const next = exists ? favs.filter((x) => x !== id) : [...favs, id];
+
+                writeFavorites(next);
+                favBtn.classList.toggle("is-favorited", !exists);
+                favBtn.setAttribute("aria-pressed", String(!exists));
+                favBtn.textContent = !exists ? "♥" : "♡";
+                showToast(!exists ? "Đã thêm vào danh sách yêu thích." : "Đã bỏ khỏi danh sách yêu thích.");
+            });
+
+            loadFeatured("all");
+        })();
+    </script>
+
+  <script src="js/layout.js"></script>
+</body>
+</html>

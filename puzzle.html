@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi" data-auth-required>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Giải mã văn hóa bản địa cùng Nét Việt qua các thử thách gắn với trải nghiệm đã đặt.">
+  <title>Giải mã trải nghiệm - Nét Việt</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <script src="js/auth-routing.js"></script>
+</head>
+<body class="puzzle-page">
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link active" aria-current="page">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-btn" href="account.html" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Banner -->
+    <section class="puzzle-hero">
+      <div class="container puzzle-hero-inner">
+        <div class="puzzle-hero-copy">
+          <h1 class="puzzle-hero-title">Khám phá văn hóa,<br><em>giải mã câu chuyện.</em></h1>
+          <p class="puzzle-hero-desc">
+            Hoàn thành các thử thách gắn với trải nghiệm bạn đã đặt để mở khóa manh mối và lưu lại tiến độ giải mã.
+          </p>
+          <div class="puzzle-hero-meta">
+            <span id="puzzleHeroLocation"><i class="fa-solid fa-location-dot"></i> Chọn một hành trình giải mã</span>
+            <span id="puzzleHeroDate"><i class="fa-regular fa-calendar"></i> Tiến độ được lưu theo tài khoản</span>
+            <span id="puzzleHeroCount"><i class="fa-solid fa-puzzle-piece"></i> Thử thách</span>
+          </div>
+          <div class="puzzle-hero-actions">
+            <span id="puzzleBookedStatus" class="hero-status-pill is-booked" hidden>
+              <i class="fa-solid fa-circle-check"></i> Đủ điều kiện tham gia
+            </span>
+            <a id="puzzleUnlockStatus" href="#thu-thach" class="hero-status-pill is-unlocking" hidden>
+              <i class="fa-solid fa-lock-open"></i> Đang mở khóa manh mối
+            </a>
+          </div>
+        </div>
+
+       <aside class="puzzle-note-card" aria-label="Ghi chú hành trình">
+  <span class="puzzle-note-eyebrow">YOUR CULTURAL QUEST</span>
+  <p class="puzzle-note-quote">Đi tìm câu chuyện<br>ẩn sau trải nghiệm</p>
+  <span class="puzzle-note-sub">HÀNH TRÌNH GIẢI MÃ</span>
+</aside>
+      </div>
+    </section>
+
+    <!-- Nội dung chính: Thử tài khám phá làng nghề -->
+    <section id="thu-thach" class="puzzle-workspace-section">
+      <div class="container">
+        <div class="puzzle-section-head">
+          <span class="puzzle-eyebrow"><i class="fa-solid fa-minus"></i> HÀNH TRÌNH KHÁM PHÁ VĂN HÓA</span>
+          <h2 class="puzzle-section-title">Thử tài khám phá <em>văn hóa!</em></h2>
+          <p class="puzzle-section-desc">
+            Chọn hành trình, trả lời thử thách và thu thập manh mối. Tiến độ được tải và lưu từ tài khoản của bạn.
+          </p>
+        </div>
+
+        <div id="puzzleJourneySelector" class="puzzle-tip-box puzzle-experience-picker" hidden>
+          <span class="puzzle-tip-icon"><i class="fa-solid fa-map-location-dot"></i></span>
+          <div class="puzzle-experience-picker-content">
+            <strong>Chọn hành trình giải mã</strong>
+            <p>Chỉ người đã đặt và thanh toán trải nghiệm mới được mở thử thách.</p>
+            <label for="puzzleJourneySelect">Hành trình</label>
+            <select id="puzzleJourneySelect">
+              <option value="">Đang tải danh sách…</option>
+            </select>
+            <button type="button" id="loadPuzzleJourneyBtn" class="btn-puzzle-green" disabled>
+              Mở hành trình &rarr;
+            </button>
+          </div>
+        </div>
+        <p id="puzzleStatus" class="puzzle-feedback" role="status" aria-live="polite" hidden></p>
+
+        <div id="puzzleExperienceContent" hidden>
+        <!-- Khung hành trình & tiến độ -->
+        <div class="puzzle-journey-card">
+          <div class="puzzle-journey-top">
+            <div>
+              <span class="puzzle-mini-label">TIẾN ĐỘ GIẢI MÃ CỦA BẠN</span>
+              <h3 id="puzzleJourneyTitle" class="puzzle-journey-name">Hành trình tìm kiếm manh mối</h3>
+            </div>
+            <div class="puzzle-progress-stat">
+              <div class="puzzle-progress-num"><strong id="puzzleSolvedNum">0</strong><span>/<span id="puzzleTotalNum">0</span></span></div>
+              <span class="puzzle-progress-sub">Manh mối đã mở</span>
+            </div>
+          </div>
+
+          <div class="puzzle-progress-track">
+            <div id="puzzleProgressBar" class="puzzle-progress-fill"></div>
+          </div>
+
+          <div class="puzzle-journey-steps" id="puzzleJourneySteps"></div>
+        </div>
+
+       <!-- Thẻ trải nghiệm đã đặt -->
+        <div class="puzzle-exp-bar">
+          <div class="puzzle-exp-left">
+            <img id="puzzleExpThumb" src="images/pottery-main.jpg" alt="" class="puzzle-exp-thumb" hidden>
+            <div class="puzzle-exp-info">
+              <span class="puzzle-exp-kicker">TRẢI NGHIỆM BẠN ĐÃ ĐẶT</span>
+              <h3 id="puzzleExpName" class="puzzle-exp-name">Trải nghiệm đã đặt</h3>
+              <p class="puzzle-exp-meta">
+                <span id="puzzleExpLocation"><i class="fa-solid fa-location-dot"></i> Địa điểm sẽ hiển thị sau khi tải</span>
+                <span id="puzzleExpDate"><i class="fa-regular fa-calendar"></i> Ngày trải nghiệm sẽ hiển thị sau khi tải</span>
+              </p>
+              <span class="puzzle-exp-confirmed">Đã xác minh điều kiện tham gia</span>
+            </div>
+          </div>
+          <a href="products.html" id="puzzleExpBtn" class="puzzle-exp-cta">Xem trải nghiệm &rarr;</a>
+        </div>
+
+        <!-- Khung nhắc nhở trước khi bắt đầu -->
+        <div class="puzzle-tip-box">
+          <span class="puzzle-tip-icon"><i class="fa-regular fa-lightbulb"></i></span>
+          <div>
+            <strong>Trước khi bắt đầu, hãy nhớ!</strong>
+            <p>Những câu trả lời không chỉ nằm trên màn hình. Hãy quan sát sản phẩm, trò chuyện cùng nghệ nhân và khám phá ngay tại không gian làng nghề. Mỗi đáp án đúng sẽ giúp bạn mở khóa một manh mối.</p>
+          </div>
+        </div>
+
+        <div id="puzzleChallenges" hidden></div>
+
+        <!-- Chiếc hộp manh mối -->
+        <section class="puzzle-shards-panel" aria-label="Chiếc hộp manh mối">
+          <div class="shards-head">
+            <div>
+              <span class="puzzle-eyebrow"><i class="fa-solid fa-minus"></i> BÍ MẬT ĐANG CHỜ BẠN</span>
+              <h3 class="shards-title">Chiếc hộp <em>manh mối</em></h3>
+              <p class="shards-sub">Mỗi thử thách hoàn thành sẽ hé lộ một phần của bí mật.</p>
+            </div>
+            <div class="shards-circle-badge">
+              <strong id="shardsCounter">0/3</strong>
+              <small>Manh mối</small>
+            </div>
+          </div>
+
+          <div class="shards-grid" id="puzzleShardsGrid"></div>
+
+          <p class="shards-footer-note" id="shardsFooterNote">
+            <i class="fa-regular fa-lightbulb"></i> Thu thập đủ 3 manh mối để mở khóa mảnh ghép!
+          </p>
+        </section>
+
+        <!-- Banner phần thưởng đang chờ bạn -->
+        <section class="puzzle-mid-banner">
+          <div class="puzzle-mid-copy">
+            <span class="puzzle-mid-eyebrow"><i class="fa-solid fa-star-of-life"></i> PHẦN THƯỞNG ĐANG CHỜ BẠN</span>
+            <h3>Mỗi trải nghiệm, <em>một mảnh ghép.</em><br>Mỗi hành trình, <em>một câu chuyện trọn vẹn!</em></h3>
+            <p class="puzzle-mid-desc">
+              Hoàn thành thử thách tại mỗi điểm đến để nhận về một mảnh ghép văn hóa.<br>
+              Thu thập đầy đủ các mảnh ghép trong hành trình để mở khóa món quà đặc biệt dành riêng cho bạn!
+            </p>
+
+            <div class="puzzle-mid-status">
+              <span class="mid-lock-badge"><i class="fa-solid fa-lock"></i></span>
+              <div>
+                <strong id="puzzleMidTitle">Hành trình đang chờ bạn</strong>
+                <small id="puzzleMidSummary">Hoàn thành các thử thách để mở khóa manh mối.</small>
+              </div>
+            </div>
+
+            <a href="journey.html" id="puzzleMidActionBtn" class="btn-puzzle-mid is-locked">
+              <i class="fa-solid fa-lock"></i> Đang tải tiến độ
+            </a>
+          </div>
+
+          <div class="puzzle-mid-visual">
+            <img src="images/pottery-main.jpg" alt="Đôi tay nặn gốm" class="puzzle-mid-img">
+            <svg class="mid-star mid-star--top" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 1.5C12.7 7.8 16.2 11.3 22.5 12C16.2 12.7 12.7 16.2 12 22.5C11.3 16.2 7.8 12.7 1.5 12C7.8 11.3 11.3 7.8 12 1.5Z" />
+            </svg>
+            <svg class="mid-star mid-star--bottom" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 2C12.6 8.1 15.9 11.4 22 12C15.9 12.6 12.6 15.9 12 22C11.4 15.9 8.1 12.6 2 12C8.1 11.4 11.4 8.1 12 2Z" fill="none" stroke="currentColor" stroke-width="1.6" />
+            </svg>
+          </div>
+        </section>
+
+        <!-- Thẻ phần thưởng dành cho bạn -->
+        <div class="puzzle-result-bar">
+          <div class="puzzle-result-left">
+            <span class="result-star-badge"><i class="fa-solid fa-gift"></i></span>
+            <div>
+              <span class="result-kicker">PHẦN THƯỞNG DÀNH CHO BẠN</span>
+              <strong id="puzzleResultTitle">Phần thưởng hành trình</strong>
+              <p id="puzzleResultDesc">Hoàn thành các thử thách để kiểm tra phần thưởng theo cấu hình.</p>
+            </div>
+          </div>
+          <div class="result-score-box">
+            <span>ƯU ĐÃI</span>
+            <strong id="puzzleTotalScore">—</strong>
+            <small id="puzzleRewardStatus">Chưa hoàn thành</small>
+          </div>
+        </div>
+
+        <!-- Nút điều hướng cuối trang -->
+        <div class="puzzle-bottom-nav">
+          <a href="journey.html" class="btn-puzzle-reset">&larr; Quay lại hành trình</a>
+          <a href="products.html" id="nextExperienceLink" class="btn-puzzle-next">Xem trải nghiệm khác &rarr;</a>
+        </div>
+        </div>
+        </div>
+    </section>
+    <!-- CTA Banner -->
+   <!-- CTA Banner -->
+    <section class="cta-banner" style="background-image: url('images/footer-banner.jpg');">
+      <div class="container">
+        <div class="cta-content">
+          <span class="section-label">— HÀNH TRÌNH TIẾP THEO ĐANG CHỜ</span>
+          <h2 class="section-heading">Một chuyến đi. Nhiều điều<br>để khám phá.</h2>
+          <p>Bắt đầu tìm trải nghiệm mang dấu ấn riêng của bạn.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h5>Nét Việt</h5>
+          <p>Nền tảng kết nối du khách với văn hóa bản địa Việt Nam qua các trải nghiệm làng nghề, thủ công và đặc sản.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Khám phá</h5>
+          <ul>
+            <li><a href="products.html">Tất cả trải nghiệm</a></li>
+            <li><a href="products.html?category=craft#danh-sach">Làng nghề truyền thống</a></li>
+            <li><a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Về Nét Việt</h5>
+          <ul>
+            <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+            <li><a href="journey.html">Hành trình của bạn</a></li>
+            <li><a href="journey.html#nhat-ky">Nhật Kí Hành Trình</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Kết nối</h5>
+          <ul>
+            <li><a href="mailto:hello@netviet.example">Email: hello@netviet.example</a></li>
+            <li><span>Việt Nam</span></li>
+            <li><a href="#">Trở về đầu trang &uarr;</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; 2026 Nét Việt – Sản phẩm học tập môn Phát triển ứng dụng thương mại điện tử. Nội dung và giá trên trang là dữ liệu minh họa.</div>
+    </div>
+  </footer>
+
+  <script src="js/api.js" defer></script>
+  <script src="js/products.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/puzzle.js" defer></script>
+
+  <script src="js/layout.js"></script>
+</body>
+</html>
