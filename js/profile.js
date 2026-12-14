@@ -425,6 +425,11 @@
     ------------------------------------------------------------ */
     const settingsForm = $("#settings-form");
     const settingsMessage = $("#settings-message");
+
+    settingsForm?.querySelector('[name="language"]')?.closest(".settings-row")?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="privacy-title"]')?.remove();
+    settingsForm?.querySelector('section[aria-labelledby="danger-title"]')?.remove();
+
     const settingsControls = settingsForm ? $$("[name]", settingsForm) : [];
     const savedSettings = storage.get(KEYS.settings);
 
@@ -1012,19 +1017,34 @@
             topGroup.append(topline, meta, loc);
 
             const actions = createEl("div", "experience-actions");
-            const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
-            detailLink.href = `product-detail.html?id=${encodeURIComponent(product.id)}`;
-
-            const actionBtn = createEl(
-                "button",
-                "quiet-button",
-                record.status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
+            const linkedJourney = journeysData.find(
+                (journey) => journey.productId === record.productId
             );
-            actionBtn.type = "button";
-            actionBtn.dataset.experienceAction = record.status;
-            actionBtn.dataset.experienceName = product.name;
 
-            actions.append(detailLink, actionBtn);
+            const detailLink = createEl("button", "secondary-button", "Xem chi tiết");
+            detailLink.type = "button";
+
+            detailLink.addEventListener("click", () => {
+                if (!linkedJourney) return;
+                activateTab("journeys");
+                openJourneyDetail(linkedJourney.id);
+            });
+            let actionBtn = null;
+
+            if (record.status === "upcoming") {
+                actionBtn = createEl("button", "quiet-button", "Hủy đặt chỗ");
+                actionBtn.type = "button";
+                actionBtn.dataset.experienceAction = "upcoming";
+                actionBtn.dataset.experienceName = product.name;
+            } else if (record.status === "completed" && linkedJourney) {
+                actionBtn = createEl("a", "quiet-button", "Đánh giá");
+                actionBtn.href =
+                    `review.html?id=${encodeURIComponent(product.id)}`
+                    + `&booking=${encodeURIComponent(linkedJourney.bookingCode)}`;
+            }
+
+            actions.append(detailLink);
+            if (actionBtn) actions.append(actionBtn);
             info.append(topGroup, actions);
             card.append(photo, info);
             fragment.append(card);
@@ -1200,7 +1220,7 @@
             footer.append(createEl("span", "", v.dateText));
 
             if (v.status === "available") {
-                const useLink = createEl("a", "secondary-button", "Sử dụng ngay →");
+                const useLink = createEl("a", "primary-button", "Sử dụng ngay →");
                 useLink.href = `products.html?voucher=${encodeURIComponent(v.code)}`;
                 footer.append(useLink);
             } else {
@@ -1241,28 +1261,6 @@
     ------------------------------------------------------------ */
     $("[data-password]")?.addEventListener("click", () => {
         showToast("Tính năng đổi mật khẩu sẽ mở khi kết nối hệ thống xác thực.");
-    });
-
-    $("[data-view-privacy]")?.addEventListener("click", () => {
-        const current = storage.get(KEYS.settings);
-        const summary = current
-            ? `Hồ sơ công khai: ${current.publicProfile ? "Bật" : "Tắt"} · Chia sẻ hành trình: ${current.shareJourneys ? "Bật" : "Tắt"}`
-            : "Đang sử dụng thiết lập quyền riêng tư mặc định.";
-        showToast(summary);
-    });
-
-    $("[data-delete-account]")?.addEventListener("click", () => {
-        openModal({
-            title: "Yêu cầu xóa tài khoản",
-            description: "Thao tác này sẽ xóa thông tin hồ sơ và cài đặt đã lưu trên thiết bị hiện tại. Bạn có chắc chắn muốn tiếp tục?",
-            confirmLabel: "Xóa dữ liệu",
-            onConfirm: () => {
-                storage.remove(KEYS.profile);
-                storage.remove(KEYS.settings);
-                storage.remove(KEYS.avatar);
-                showToast("Đã xóa dữ liệu tài khoản cục bộ trên thiết bị này.");
-            }
-        });
     });
 
     $("[data-signout]")?.addEventListener("click", () => {
