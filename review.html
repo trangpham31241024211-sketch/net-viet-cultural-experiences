@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Đánh giá trải nghiệm văn hóa bản địa tại Nét Việt – Chia sẻ cảm nhận, khoảnh khắc và hình ảnh thực tế.">
+  <title>Đánh giá trải nghiệm - Nét Việt</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/review.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="review-page">
+  <div class="announcement-bar">
+    VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
+  </div>
+
+  <header class="site-header">
+    <div class="header-container">
+      <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
+        <img src="images/logo-icon.jpg" alt="Nét Việt Logo" class="logo-img">
+        <span class="logo-text">Nét Việt</span>
+      </a>
+      <nav class="nav-menu" aria-label="Điều hướng chính">
+        <a href="index.html" class="nav-link">Trang chủ</a>
+        <a href="products.html" class="nav-link active" aria-current="page">Khám phá trải nghiệm</a>
+        <a href="journey.html" class="nav-link">Hành trình</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
+        <a href="about.html" class="nav-link">Về chúng tôi</a>
+      </nav>
+      <div class="header-actions">
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass"></i></a>
+        <a class="icon-btn" href="about.html#contact" aria-label="Tài khoản"><i class="fa-regular fa-user"></i></a>
+        <a class="cart-link" href="cart.html" aria-label="Giỏ hàng">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="review-main-wrap">
+      <div class="container">
+        <!-- Header tiêu đề + ảnh banner bo góc phải -->
+        <div class="review-hero-top">
+          <div class="review-hero-copy">
+            <span class="review-eyebrow">CHIA SẺ TRẢI NGHIỆM</span>
+            <h1 class="review-page-title">Đánh giá trải nghiệm</h1>
+            <p class="review-page-subtitle">Chia sẻ cảm nhận để lan tỏa những trải nghiệm văn hóa đáng nhớ cùng Nét Việt.</p>
+          </div>
+          <figure class="review-hero-visual">
+  <img src="images/BannerCS.webp" alt="Giữ gìn giá trị bản địa" class="review-hero-img">
+  <figcaption class="review-hero-caption">
+    <span class="review-hero-kicker">NÉT VIỆT</span>
+    <strong class="review-hero-heading">Giữ gìn giá trị bản địa</strong>
+  </figcaption>
+</figure>
+        </div>
+
+        <div class="review-grid">
+          <!-- Cột trái: Thẻ trải nghiệm đã tham gia -->
+          <aside class="review-sidebar-card" aria-label="Thông tin trải nghiệm đã tham gia">
+            <div class="review-exp-thumb-wrap">
+              <img id="reviewExpImg" src="images/pottery-main.jpg" alt="Trải nghiệm làm gốm Bát Tràng" class="review-exp-thumb">
+              <span class="review-status-pill"><i class="fa-regular fa-circle-check"></i> Đã hoàn thành</span>
+            </div>
+
+            <h2 id="reviewExpTitle" class="review-exp-title">Trải nghiệm làm gốm Bát Tràng</h2>
+
+            <ul class="review-exp-meta">
+              <li><i class="fa-solid fa-location-dot"></i> <span id="reviewExpLoc">Bát Tràng, Gia Lâm, Hà Nội</span></li>
+              <li><i class="fa-regular fa-clock"></i> <span id="reviewExpDuration">Thời lượng: 2 giờ</span></li>
+              <li><i class="fa-regular fa-calendar"></i> <span id="reviewExpDate">Ngày tham gia: 15/12/2026</span></li>
+              <li><i class="fa-solid fa-users"></i> <span id="reviewExpGuests">Số lượng: 2 người lớn</span></li>
+            </ul>
+
+            <p class="review-sidebar-note">
+              Bạn đang đánh giá trải nghiệm đã tham gia. Đánh giá sẽ được hiển thị trên trang chi tiết trải nghiệm.
+            </p>
+          </aside>
+
+          <!-- Cột phải: Biểu mẫu 5 mục đánh giá -->
+          <form id="reviewForm" class="review-form-card" novalidate>
+            <!-- 1. Đánh giá tổng thể -->
+            <section class="review-section">
+              <div class="review-overall-header">
+                <div>
+                  <h2 class="review-section-title">1. Đánh giá tổng thể <span class="required-mark">*</span></h2>
+                  <p class="review-section-desc">Bạn hài lòng với trải nghiệm này ở mức độ nào?</p>
+                </div>
+                <div class="review-overall-rating-group">
+                  <div class="star-rating" id="overallStarRating" role="radiogroup" aria-label="Đánh giá tổng thể từ 1 đến 5 sao">
+                    <button type="button" class="star-btn is-active" data-value="1" aria-label="1 sao">&#9733;</button>
+                    <button type="button" class="star-btn is-active" data-value="2" aria-label="2 sao">&#9733;</button>
+                    <button type="button" class="star-btn is-active" data-value="3" aria-label="3 sao">&#9733;</button>
+                    <button type="button" class="star-btn is-active" data-value="4" aria-label="4 sao">&#9733;</button>
+                    <button type="button" class="star-btn is-active" data-value="5" aria-label="5 sao">&#9733;</button>
+                  </div>
+                  <span class="rating-label-badge" id="overallRatingText">Rất hài lòng</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- 2. Đánh giá chi tiết -->
+            <section class="review-section">
+              <h2 class="review-section-title">2. Đánh giá chi tiết</h2>
+              <p class="review-section-desc">Chia sẻ cảm nhận của bạn về từng khía cạnh (không bắt buộc).</p>
+
+              <div class="detail-criteria-grid">
+                <div class="criteria-box">
+                  <div class="criteria-label">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                    <span>Chất lượng hướng dẫn</span>
+                  </div>
+                  <div class="mini-stars" data-criteria="guide" role="radiogroup" aria-label="Chất lượng hướng dẫn">
+                    <button type="button" class="mini-star is-active" data-value="1" aria-label="1 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="2" aria-label="2 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="3" aria-label="3 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="4" aria-label="4 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="5" aria-label="5 sao">&#9733;</button>
+                  </div>
+                </div>
+
+                <div class="criteria-box">
+                  <div class="criteria-label">
+                    <i class="fa-regular fa-circle-check"></i>
+                    <span>Giá trị văn hóa</span>
+                  </div>
+                  <div class="mini-stars" data-criteria="culture" role="radiogroup" aria-label="Giá trị văn hóa">
+                    <button type="button" class="mini-star is-active" data-value="1" aria-label="1 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="2" aria-label="2 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="3" aria-label="3 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="4" aria-label="4 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="5" aria-label="5 sao">&#9733;</button>
+                  </div>
+                </div>
+
+                <div class="criteria-box">
+                  <div class="criteria-label">
+                    <i class="fa-solid fa-people-group"></i>
+                    <span>Tổ chức trải nghiệm</span>
+                  </div>
+                  <div class="mini-stars" data-criteria="organization" role="radiogroup" aria-label="Tổ chức trải nghiệm">
+                    <button type="button" class="mini-star is-active" data-value="1" aria-label="1 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="2" aria-label="2 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="3" aria-label="3 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="4" aria-label="4 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="5" aria-label="5 sao">&#9733;</button>
+                  </div>
+                </div>
+
+                <div class="criteria-box">
+                  <div class="criteria-label">
+                    <i class="fa-solid fa-scale-balanced"></i>
+                    <span>Mức độ tương xứng với chi phí</span>
+                  </div>
+                  <div class="mini-stars" data-criteria="value" role="radiogroup" aria-label="Mức độ tương xứng với chi phí">
+                    <button type="button" class="mini-star is-active" data-value="1" aria-label="1 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="2" aria-label="2 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="3" aria-label="3 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="4" aria-label="4 sao">&#9733;</button>
+                    <button type="button" class="mini-star is-active" data-value="5" aria-label="5 sao">&#9733;</button>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- 3. Chia sẻ cảm nhận -->
+            <section class="review-section">
+              <label for="reviewComment" class="review-section-title review-label-block">
+                3. Chia sẻ cảm nhận <span class="required-mark">*</span>
+              </label>
+              <textarea
+                id="reviewComment"
+                class="review-textarea"
+                rows="4"
+                maxlength="1000"
+                placeholder="Bạn ấn tượng điều gì sau trải nghiệm này? Bạn có góp ý gì để trải nghiệm tốt hơn không?"
+                required
+              ></textarea>
+              <div class="char-counter"><span id="commentCount">0</span>/1.000</div>
+            </section>
+
+            <!-- 4. Khoảnh khắc văn hóa đáng nhớ -->
+            <section class="review-section">
+              <label for="reviewMoment" class="review-section-title review-label-block">
+                4. Khoảnh khắc văn hóa đáng nhớ <span class="optional-text">(tùy chọn)</span>
+              </label>
+              <textarea
+                id="reviewMoment"
+                class="review-textarea"
+                rows="4"
+                maxlength="1000"
+                placeholder="Bạn khám phá được điều gì đặc biệt sau trải nghiệm này?"
+              ></textarea>
+              <div class="char-counter"><span id="momentCount">0</span>/1.000</div>
+            </section>
+
+            <!-- 5. Thêm hình ảnh trải nghiệm -->
+            <section class="review-section">
+              <h2 class="review-section-title">5. Thêm hình ảnh trải nghiệm <span class="optional-text">(tùy chọn)</span></h2>
+
+              <div class="upload-gallery-row">
+                <label for="reviewPhotoInput" class="upload-dropzone" id="uploadDropzone">
+                  <i class="fa-regular fa-image upload-icon"></i>
+                  <span class="upload-main-text">Kéo thả ảnh vào đây hoặc chọn từ thiết bị</span>
+                  <span class="upload-sub-text">Tối đa 5 ảnh • JPG, PNG, WebP • Dung lượng &lt; 5MB/ảnh</span>
+                  <input type="file" id="reviewPhotoInput" accept="image/jpeg,image/png,image/webp" multiple hidden>
+                </label>
+
+                <div class="photo-preview-list" id="photoPreviewList" aria-label="Danh sách ảnh đã chọn">
+                  <div class="photo-thumb-card is-sample">
+                    <img src="images/pottery-main.jpg" alt="Ảnh minh họa 01">
+                    <span class="photo-thumb-caption">ảnh_01</span>
+                  </div>
+                  <div class="photo-thumb-card is-sample">
+                    <img src="images/pottery-story.jpg" alt="Ảnh minh họa 02">
+                    <span class="photo-thumb-caption">ảnh_02</span>
+                  </div>
+                  <div class="photo-thumb-card is-sample">
+                    <img src="images/gate.jpg" alt="Ảnh minh họa 03">
+                    <span class="photo-thumb-caption">ảnh_03</span>
+                  </div>
+                </div>
+              </div>
+
+              <label class="public-checkbox-row" for="publicNameCheck">
+                <input type="checkbox" id="publicNameCheck" checked>
+                <span>Hiển thị đánh giá công khai với tên của tôi</span>
+              </label>
+
+              <div class="review-feedback" id="reviewFeedback" role="status" aria-live="polite"></div>
+
+              <div class="review-actions-row">
+                <button type="button" class="btn-cancel-review" id="cancelReviewBtn">Hủy</button>
+                <button type="submit" class="btn-submit-review" id="submitReviewBtn">Gửi đánh giá</button>
+              </div>
+            </section>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner" style="background-image: url('images/footer-banner.jpg');">
+      <div class="container">
+        <div class="cta-content">
+          <span class="section-label">— HÀNH TRÌNH TIẾP THEO ĐANG CHỜ</span>
+          <h2 class="section-heading">Một chuyến đi. Nhiều điều<br>để khám phá.</h2>
+          <p>Bắt đầu tìm trải nghiệm mang dấu ấn riêng của bạn.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <h5>Nét Việt</h5>
+          <p>Nền tảng kết nối du khách với văn hóa bản địa Việt Nam qua các trải nghiệm làng nghề, thủ công và đặc sản.</p>
+        </div>
+        <div class="footer-col">
+          <h5>Khám phá</h5>
+          <ul>
+            <li><a href="products.html">Tất cả trải nghiệm</a></li>
+            <li><a href="products.html?category=craft#danh-sach">Làng nghề truyền thống</a></li>
+            <li><a href="products.html?category=food#danh-sach">Ẩm thực địa phương</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Về Nét Việt</h5>
+          <ul>
+            <li><a href="about.html">Câu chuyện của chúng tôi</a></li>
+            <li><a href="journey.html">Hành trình của bạn</a></li>
+            <li><a href="journey.html#nhat-ky">Nhật Kí Hành Trình</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h5>Kết nối</h5>
+          <ul>
+            <li><a href="mailto:hello@netviet.example">Email: hello@netviet.example</a></li>
+            <li><span>Việt Nam</span></li>
+            <li><a href="#">Trở về đầu trang &uarr;</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">&copy; 2026 Nét Việt – Sản phẩm học tập môn Phát triển ứng dụng thương mại điện tử. Nội dung và giá trên trang là dữ liệu minh họa.</div>
+    </div>
+  </footer>
+
+  <script src="js/products.js" defer></script>
+  <script src="js/app.js" defer></script>
+  <script src="js/cart.js" defer></script>
+  <script src="js/review.js" defer></script>
+
+  <script src="js/layout.js"></script>
+</body>
+</html>

@@ -24,9 +24,9 @@
       <nav class="nav-menu">
         <a href="index.html" class="nav-link">Trang chủ</a>
         <a href="products.html" class="nav-link active" aria-current="page">Khám phá trải nghiệm</a>
-        <a href="guide.html" class="nav-link active" aria-current="page">Cẩm nang</a>
         <a href="journey.html" class="nav-link">Hành trình</a>
-        <a href="policies.html" class="nav-link active" aria-current="page">Chính sách</a>
+        <a href="guide.html" class="nav-link">Cẩm nang</a>
+        <a href="policies.html" class="nav-link">Chính sách</a>
         <a href="about.html" class="nav-link">Về chúng tôi</a>
       </nav>
       <div class="header-actions">
@@ -56,12 +56,9 @@
       </div>
 
       <div>
-        <span class="product-meta-tag">Làng nghề</span>
-        <h1 class="product-title">Làm gốm Bát Tràng</h1>
-        <p class="product-location"><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> <span id="detail-location">Gia Lâm, Hà Nội</span></p>
         <span id="detail-category" class="product-meta-tag">Làng nghề</span>
         <h1 id="detail-title" class="product-title">Làm gốm Bát Tràng</h1>
-        <p id="detail-location" class="product-location"><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> Gia Lâm, Hà Nội</p>
+        <p class="product-location"><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> <span id="detail-location">Gia Lâm, Hà Nội</span></p>
         
         <!-- Đánh giá và số lượt trải nghiệm theo Figma mới -->
         <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
@@ -71,7 +68,6 @@
         <div class="product-stats-grid">
           <div class="stat-box">
             <i class="fa-regular fa-clock"></i>
-            <span class="stat-value" id="detail-duration">2 - 3 tiếng</span>
             <span id="detail-duration" class="stat-value">2 - 3 tiếng</span>
             <span class="stat-label">Thời lượng</span>
           </div>
@@ -99,13 +95,18 @@
         <div class="booking-card">
           <div class="booking-header">
             <span style="font-weight: 600; font-size: 0.95rem;">Đặt trải nghiệm ngay</span>
-            <span class="price-text"><span id="detail-price">250.000đ</span> <small style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">/ người</small></span>
             <span class="price-text"><strong id="detail-price">250.000đ</strong> <small style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">/ người</small></span>
           </div>
           <div class="form-group" style="margin-bottom: 12px;">
             <label class="sr-only" for="visitDate">Ngày tham gia</label>
             <input type="date" id="visitDate" name="visitDate" required style="background:#fff; width: 100%; padding: 10px; border: 1px solid var(--border-light); border-radius: 4px;">
           </div>
+          <div class="form-group" style="margin-bottom: 12px;">
+  <label for="visitSchedule">Khung giờ</label>
+  <select id="visitSchedule" style="width: 100%; padding: 10px;">
+    <option value="">Chọn ngày trước</option>
+  </select>
+</div>
           <div class="booking-row">
             <span style="font-size: 0.88rem; color: var(--text-muted);">Số lượng khách</span>
             <div class="quantity-counter">
@@ -235,6 +236,7 @@
   <script src="js/products.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cart.js"></script>
+  <script src="js/api.js"></script>
   <script src="js/product-detail.js"></script>
   <script>
     window.addEventListener('DOMContentLoaded', function () {
@@ -245,20 +247,39 @@
       const freshBtn = oldBtn.cloneNode(true);
       oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
 
-      freshBtn.addEventListener('click', function () {
-        const params = new URLSearchParams(window.location.search);
-        const id = params.get('id') || '2';
-        const visitDate = document.getElementById('visitDate')?.value || '';
-        const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+freshBtn.addEventListener('click', function () {
+  const params = new URLSearchParams(window.location.search);
+  const id = params.get('id') || '2';
+  const visitDate = document.getElementById('visitDate')?.value || '';
+  const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+  const scheduleSelect = document.getElementById('visitSchedule');
+  const scheduleId = scheduleSelect?.value || '';
 
-        const bookingUrl = new URL('booking-detail.html', window.location.href);
-        bookingUrl.searchParams.set('id', id);
-        if (visitDate) bookingUrl.searchParams.set('date', visitDate);
-        bookingUrl.searchParams.set('guests', guests);
+  if (!visitDate) {
+    alert('Vui lòng chọn ngày tham gia.');
+    return;
+  }
 
-        window.location.href = bookingUrl.toString();
-      });
+  if (!scheduleId) {
+    alert('Vui lòng chọn khung giờ.');
+    return;
+  }
+
+  const selectedTime =
+    scheduleSelect.selectedOptions[0]?.textContent?.split('|')[0].trim() || '';
+
+  const bookingUrl = new URL('booking-detail.html', window.location.href);
+  bookingUrl.searchParams.set('id', id);
+  bookingUrl.searchParams.set('date', visitDate);
+  bookingUrl.searchParams.set('guests', guests);
+  bookingUrl.searchParams.set('schedule_id', scheduleId);
+  bookingUrl.searchParams.set('time', selectedTime);
+
+  window.location.href = bookingUrl.toString();
+});
     });
   </script>
+
+  <script src="js/layout.js"></script>
 </body>
 </html>

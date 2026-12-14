@@ -769,49 +769,93 @@ function formatCurrency(amount) {
 function getProductById(id) {
  return products.find(item => item.id === Number(id));
 }
+function deduplicateProducts(list) {
+  if (!Array.isArray(list)) return [];
+  const seenIds = new Set();
+  const uniqueList = [];
 
+  for (const item of list) {
+    if (!item || item.id === undefined || item.id === null) continue;
+    const key = Number(item.id);
+    if (!seenIds.has(key)) {
+      seenIds.add(key);
+      uniqueList.push(item);
+    }
+  }
+  return uniqueList;
+}
 // ==============================================================
 // 3. HÀM HIỂN THỊ DANH SÁCH SẢN PHẨM (Phụ trách: Ngô Mỹ Châu)
 // ==============================================================
 const PRODUCTS_PER_PAGE = 8;
 let currentProductList = [];
-let currentPage = 0;
+let visibleCount = 0;
+const renderedIds = new Set();
 
-/**
- * Hiển thị danh sách sản phẩm động ra giao diện HTML
- * @param {Array} productList - Mảng các sản phẩm cần hiển thị
- */
+function updateResultSummary(shownCount, totalCount) {
+  const resultCount = document.getElementById('result-count');
+  const loadMoreButton = document.getElementById('load-more');
+
+  if (resultCount) {
+    resultCount.textContent = totalCount === 0
+      ? 'Tìm thấy 0 trải nghiệm'
+      : `Hiển thị ${shownCount} / ${totalCount} trải nghiệm`;
+  }
+
+  if (loadMoreButton) {
+    loadMoreButton.hidden = totalCount === 0 || shownCount >= totalCount;
+  }
+}
+
 function renderProducts(productList, showNextPage = false) {
   const container = document.getElementById('product-grid');
   const emptyMessage = document.getElementById('empty-state');
-  const loadMoreButton = document.getElementById('load-more');
 
-  // Nếu trang hiện tại không có container (ví dụ trang about hoặc cart) thì thoát
   if (!container) return;
 
-  // TRƯỜNG HỢP 1: Danh sách không có sản phẩm nào
-  if (!productList || productList.length === 0) {
+  const cleanList = showNextPage ? currentProductList : deduplicateProducts(productList);
+
+  if (!cleanList || cleanList.length === 0) {
     currentProductList = [];
-    currentPage = 0;
+    visibleCount = 0;
+    renderedIds.clear();
     container.innerHTML = '';
     if (emptyMessage) emptyMessage.style.display = 'block';
-    if (loadMoreButton) loadMoreButton.hidden = true;
+    updateResultSummary(0, 0);
     return;
   }
 
-  // TRƯỜNG HỢP 2: Có sản phẩm -> Ẩn thông báo rỗng và vẽ danh sách
   if (emptyMessage) emptyMessage.style.display = 'none';
+
+  if (!showNextPage) {
+    currentProductList = cleanList;
+    visibleCount = 0;
+    renderedIds.clear();
+    container.innerHTML = '';
+  }
+
+  const favIds = new Set(getFavoriteExperienceIds());
 
   const renderCards = items => items.map(item => {
     const displayName = item.displayName || item.name;
+    const isFav = favIds.has(Number(item.id));
     return `
     <article class="product-card" data-id="${item.id}" data-category="${item.category}">
-<a href="product-detail.html?id=${item.id}" class="product-visual" aria-label="Xem chi tiết ${item.name}" style="position: relative; display: block; overflow: hidden;">
-     <img src="${item.image}" alt="${item.name}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">
-     <span class="product-badge" style="position: absolute; top: 12px; left: 12px; z-index: 2;">${item.categoryName ? item.categoryName.toUpperCase() : 'TRẢI NGHIỆM'}</span>
-   </a>
+      <div class="product-visual" style="position: relative; overflow: hidden;">
+        <a href="product-detail.html?id=${item.id}" aria-label="Xem chi tiết ${item.name}" style="display: block;">
+          <img src="${item.image}" alt="${item.name}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+        </a>
+        <span class="product-badge" style="position: absolute; top: 12px; left: 12px; z-index: 2;">${item.categoryName ? item.categoryName.toUpperCase() : 'TRẢI NGHIỆM'}</span>
+        <button
+          type="button"
+          class="favorite-button ${isFav ? 'is-active' : ''}"
+          data-fav-toggle="${item.id}"
+          aria-label="${isFav ? 'Bỏ lưu' : 'Lưu'} ${displayName}"
+          aria-pressed="${isFav ? 'true' : 'false'}"
+        >${isFav ? '♥' : '♡'}</button>
+      </div>
       <div class="product-info" style="padding: 16px; display: flex; flex-direction: column; flex-grow: 1;">
-        <small style="color: #666; font-size: 0.8rem; margin-bottom: 6px;">📍 ${item.location} • ⏱️ ${item.duration}</small>
+        <small style="color: #666; font-size: 0.8rem; margin-bottom: 6px;">📍 ${item.location} • <span style="white-space: nowrap;">⏱️ ${item.duration}</span></small>
         <h3 style="margin: 0 0 8px 0; font-size: 1.1rem; line-height: 1.4;">
           <a href="product-detail.html?id=${item.id}" title="${item.name}" style="color: inherit; text-decoration: none;">
             ${displayName}
@@ -834,27 +878,24 @@ function renderProducts(productList, showNextPage = false) {
   `;
   }).join('');
 
-  const pageCount = Math.ceil(productList.length / PRODUCTS_PER_PAGE);
-  if (showNextPage) {
-    currentPage = Math.min(currentPage + 1, pageCount - 1);
-  } else {
-    currentProductList = productList;
-    currentPage = 0;
+ const sliceEnd = showNextPage
+  ? currentProductList.length
+  : Math.min(visibleCount + PRODUCTS_PER_PAGE, currentProductList.length);
+  const freshItems = currentProductList.slice(visibleCount, sliceEnd).filter(item => {
+    const key = Number(item.id);
+    if (renderedIds.has(key)) return false;
+    renderedIds.add(key);
+    return true;
+  });
+
+  visibleCount = sliceEnd;
+  if (freshItems.length > 0) {
+    container.insertAdjacentHTML('beforeend', renderCards(freshItems));
   }
 
-  const startIndex = currentPage * PRODUCTS_PER_PAGE;
-  const visibleProducts = productList.slice(startIndex, startIndex + PRODUCTS_PER_PAGE);
-  container.innerHTML = renderCards(visibleProducts);
-
-  if (loadMoreButton) loadMoreButton.hidden = currentPage >= pageCount - 1;
+  updateResultSummary(renderedIds.size, currentProductList.length);
+  syncFavoriteButtonsUI();
 }
-
-// Tự động kích hoạt hiển thị 8 sản phẩm khi trang web tải xong
-document.addEventListener('DOMContentLoaded', () => {
-  if (typeof products !== 'undefined' && Array.isArray(products)) {
-    renderProducts(products);
-  }
-});
 // ==============================================================
 
 // ==============================================================
@@ -871,7 +912,30 @@ function normalizeVietnamese(str) {
     .replace(/Đ/g, 'D')
     .toLowerCase();
 }
+function syncFiltersToUrl() {
+  const keywordInput = document.getElementById('keyword');
+  const regionSelect = document.getElementById('region');
+  const categorySelect = document.getElementById('experience-type');
+  const sortPrice = document.getElementById('sort-price');
 
+  const params = new URLSearchParams();
+  const kw = keywordInput ? keywordInput.value.trim() : '';
+  const reg = regionSelect ? regionSelect.value : '';
+  const cat = categorySelect ? categorySelect.value : '';
+  const sort = sortPrice ? sortPrice.value : 'default';
+
+  if (kw) params.set('keyword', kw);
+  if (reg) params.set('region', reg);
+  if (cat && cat !== 'all') params.set('category', cat);
+  if (sort && sort !== 'default') params.set('sort', sort);
+
+  const queryString = params.toString();
+  const nextUrl = queryString
+    ? `${window.location.pathname}?${queryString}`
+    : window.location.pathname;
+
+  window.history.replaceState(null, '', nextUrl);
+}
 function applyFilterAndSort() {
   const keywordInput = document.getElementById('keyword');
   const regionSelect = document.getElementById('region');
@@ -884,7 +948,7 @@ function applyFilterAndSort() {
   const selectedCategory = categorySelect ? categorySelect.value : '';
   const sortOption = sortPrice ? sortPrice.value : 'default';
 
-  let result = [...products];
+let result = deduplicateProducts(products);
 
   // 1. TÌM KIẾM THEO TÊN, ĐỊA ĐIỂM, DANH MỤC HOẶC MÔ TẢ
   if (keyword !== '') {
@@ -914,12 +978,8 @@ function applyFilterAndSort() {
   }
 
   // 5. HIỂN THỊ KẾT QUẢ RA LƯỚI SẢN PHẨM
-  renderProducts(result);
-
-  const resultCount = document.getElementById('result-count');
-  if (resultCount) {
-    resultCount.textContent = `Tìm thấy ${result.length} trải nghiệm`;
-  }
+  renderProducts(result, false);
+  syncFiltersToUrl();
 }
 // ==============================================================
 // 5. KHỞI TẠO VÀ ĐỒNG BỘ TÌM KIẾM TỪ TRANG CHỦ & TRANG DANH SÁCH
@@ -1013,8 +1073,80 @@ document.addEventListener('DOMContentLoaded', () => {
   if (loadMoreButton) {
     loadMoreButton.addEventListener('click', () => {
       renderProducts(currentProductList, true);
-      const target = document.getElementById('danh-sach');
-      if (target) target.scrollIntoView({ behavior: 'smooth' });
     });
+  }
+});
+const FAVORITES_STORAGE_KEY = 'netviet_favorite_experiences';
+
+function readFavoriteExperiences() {
+  try {
+    const raw = localStorage.getItem(FAVORITES_STORAGE_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeFavoriteExperiences(items) {
+  localStorage.setItem(FAVORITES_STORAGE_KEY, JSON.stringify(items));
+}
+
+function getFavoriteExperienceIds() {
+  return readFavoriteExperiences().map(item => Number(item.id));
+}
+
+function syncFavoriteButtonsUI() {
+  const favIds = new Set(getFavoriteExperienceIds());
+  document.querySelectorAll('[data-fav-toggle]').forEach(btn => {
+    const id = Number(btn.dataset.favToggle);
+    const active = favIds.has(id);
+    const product = typeof getProductById === 'function' ? getProductById(id) : null;
+    const title = (product && (product.displayName || product.name)) || `Trải nghiệm #${id}`;
+
+    btn.classList.toggle('is-active', active);
+    btn.setAttribute('aria-pressed', String(active));
+    btn.setAttribute('aria-label', `${active ? 'Bỏ lưu' : 'Lưu'} ${title}`);
+    btn.title = active ? 'Bỏ lưu khỏi yêu thích' : 'Lưu vào trải nghiệm yêu thích';
+    btn.textContent = active ? '♥' : '♡';
+  });
+}
+
+document.addEventListener('click', (event) => {
+  const btn = event.target.closest('[data-fav-toggle]');
+  if (!btn) return;
+
+  event.preventDefault();
+  event.stopPropagation();
+
+  const id = Number(btn.dataset.favToggle);
+  if (!id) return;
+
+  const currentList = readFavoriteExperiences();
+  const exists = currentList.some(item => Number(item.id) === id);
+
+  const nextList = exists
+    ? currentList.filter(item => Number(item.id) !== id)
+    : (() => {
+        const item = typeof getProductById === 'function' ? getProductById(id) : null;
+        if (!item) return currentList;
+        return [{
+          id: Number(item.id),
+          title: item.displayName || item.name,
+          location: item.location || '',
+          duration: item.duration || '',
+          price: Number(item.price) || 0,
+          desc: item.description || '',
+          image: item.image || ''
+        }, ...currentList];
+      })();
+
+  writeFavoriteExperiences(nextList);
+  syncFavoriteButtonsUI();
+});
+
+window.addEventListener('storage', (event) => {
+  if (event.key === FAVORITES_STORAGE_KEY) {
+    syncFavoriteButtonsUI();
   }
 });

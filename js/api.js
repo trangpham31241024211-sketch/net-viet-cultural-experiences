@@ -1,5 +1,9 @@
 const API_BASE_URL = 'http://localhost:3000/api';
 
+function apiAssetUrl(path) {
+  return new URL(path, new URL(API_BASE_URL).origin).href;
+}
+
 function getAuthToken() {
   return localStorage.getItem('netviet_token') || '';
 }
@@ -19,9 +23,18 @@ async function apiRequest(endpoint, options = {}) {
     headers
   });
 
-  const data = await response.json();
+  let data = {};
+  try {
+    data = await response.json();
+    if (!data || typeof data !== 'object') data = {};
+  } catch {
+    data = {};
+  }
   if (!response.ok) {
-    throw new Error(data.message || 'Có lỗi xảy ra khi gọi máy chủ.');
+    const error = new Error(data.message || 'Có lỗi xảy ra khi gọi máy chủ.');
+    error.status = response.status;
+    error.code = data.code;
+    throw error;
   }
   return data;
 }
