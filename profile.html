@@ -869,6 +869,373 @@
             background: var(--nv-surface-alt);
         }
 
+        /* Vouchers */
+        .voucher-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+            padding: 18px 22px;
+            margin-bottom: 20px;
+            border: 1px solid var(--nv-line);
+            border-left: 3px solid var(--nv-green);
+            border-radius: var(--nv-radius-md);
+            background: linear-gradient(135deg, #f3f7f4 0%, #faf8f4 100%);
+        }
+        .voucher-summary h3 {
+            margin: 0;
+            color: var(--nv-green);
+            font-size: 15.5px;
+            font-weight: 600;
+        }
+        .voucher-summary p {
+            margin: 3px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+        .voucher-summary-count {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-shrink: 0;
+            padding-left: 20px;
+            border-left: 1px solid var(--nv-line);
+        }
+        .voucher-summary-icon {
+            display: grid;
+            place-items: center;
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            border: 1px solid rgba(15, 61, 46, 0.08);
+        }
+        .voucher-summary-icon svg {
+            width: 21px;
+            height: 21px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.75;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .voucher-summary-count strong {
+            display: block;
+            color: var(--nv-green);
+            font-size: 24px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+        .voucher-summary-count span {
+            color: var(--nv-muted);
+            font-size: 12px;
+        }
+
+        .voucher-tabs {
+            display: flex;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            scrollbar-width: none;
+            gap: 20px;
+            margin-bottom: 20px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+        .voucher-tabs::-webkit-scrollbar { display: none; }
+        .voucher-tab-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            flex-shrink: 0;
+            padding: 10px 2px 12px;
+            border: 0;
+            background: transparent;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+            font-weight: 500;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: color 0.18s ease;
+        }
+        .voucher-tab-btn:hover { color: var(--nv-green); }
+        .voucher-tab-btn[aria-pressed="true"] {
+            color: var(--nv-green);
+            font-weight: 600;
+        }
+        .voucher-tab-btn[aria-pressed="true"]::after {
+            content: "";
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: -1px;
+            height: 2px;
+            background: var(--nv-green);
+        }
+        .voucher-tab-count {
+            display: inline-grid;
+            place-items: center;
+            min-width: 20px;
+            height: 20px;
+            padding: 0 6px;
+            border-radius: 999px;
+            background: var(--nv-surface-alt);
+            color: var(--nv-muted);
+            font-size: 11.5px;
+            font-weight: 600;
+        }
+        .voucher-tab-btn[aria-pressed="true"] .voucher-tab-count {
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .voucher-list {
+            display: grid;
+            gap: 14px;
+        }
+        .voucher-card {
+            display: grid;
+            grid-template-columns: 124px minmax(0, 1fr);
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+        }
+        .voucher-card:hover {
+            border-color: var(--nv-line-strong);
+            box-shadow: var(--nv-shadow-md);
+        }
+        .voucher-stub {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 18px 12px;
+            background: linear-gradient(180deg, #edf4ef 0%, #e4efe8 100%);
+            color: var(--nv-green);
+            text-align: center;
+            border-right: 1.5px dashed #c3d3c8;
+        }
+        .voucher-stub::before,
+        .voucher-stub::after {
+            content: "";
+            position: absolute;
+            right: -7px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: var(--nv-surface);
+            border: 1px solid var(--nv-line);
+            z-index: 1;
+        }
+        .voucher-stub::before { top: -8px; }
+        .voucher-stub::after { bottom: -8px; }
+        .voucher-card.is-muted .voucher-stub {
+            background: #f2f4f1;
+            color: var(--nv-subtle);
+            border-right-color: var(--nv-line-strong);
+        }
+        .voucher-value {
+            font-family: var(--nv-font-body);
+            font-size: 25px;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            font-variant-numeric: tabular-nums;
+            line-height: 1.1;
+        }
+        .voucher-stub-label {
+            margin-top: 4px;
+            font-size: 10px;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            opacity: 0.85;
+        }
+
+        .voucher-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 16px 20px;
+            min-width: 0;
+        }
+        .voucher-topline {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 12px;
+        }
+        .voucher-eyebrow {
+            display: block;
+            margin-bottom: 3px;
+            color: var(--nv-gold);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .voucher-card.is-muted .voucher-eyebrow {
+            color: var(--nv-subtle);
+        }
+        .voucher-body h3 {
+            margin: 0;
+            color: var(--nv-ink);
+            font-size: 15.5px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+        .voucher-card.is-muted .voucher-body h3 {
+            color: var(--nv-muted);
+        }
+        .voucher-desc {
+            margin: 4px 0 10px;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+        .voucher-meta {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px 10px;
+            font-size: 12.5px;
+            color: var(--nv-muted);
+        }
+        .voucher-code-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 3px 9px;
+            border: 1px dashed var(--nv-line-strong);
+            border-radius: 6px;
+            background: var(--nv-surface-alt);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.02em;
+            cursor: pointer;
+            transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+        }
+        .voucher-code-btn svg {
+            width: 13px;
+            height: 13px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            opacity: 0.75;
+        }
+        .voucher-code-btn:hover {
+            background: var(--nv-green-soft);
+            border-color: var(--nv-green);
+        }
+        .voucher-code-btn.is-copied {
+            background: var(--nv-green);
+            border-color: var(--nv-green);
+            color: #fff;
+        }
+        .voucher-footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 12px;
+            padding-top: 10px;
+            border-top: 1px solid var(--nv-line);
+            font-size: 12.5px;
+            color: var(--nv-subtle);
+        }
+        .voucher-footer .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+        .voucher-status-note {
+            font-size: 12.5px;
+            color: var(--nv-subtle);
+            font-weight: 500;
+        }
+        .status-badge.available {
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+        .status-badge.used {
+            background: var(--nv-surface-alt);
+            color: var(--nv-muted);
+        }
+        .status-badge.expired {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .voucher-notice {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-top: 18px;
+            padding: 14px 18px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface-alt);
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+        .voucher-notice-icon {
+            display: grid;
+            place-items: center;
+            width: 32px;
+            height: 32px;
+            flex-shrink: 0;
+            border-radius: 50%;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+        .voucher-notice-icon svg {
+            width: 18px;
+            height: 18px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.9;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+        .voucher-notice strong {
+            display: block;
+            margin-bottom: 2px;
+            color: var(--nv-ink);
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .voucher-summary {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .voucher-summary-count {
+                padding-left: 0;
+                padding-top: 12px;
+                border-left: 0;
+                border-top: 1px solid var(--nv-line);
+                width: 100%;
+            }
+            .voucher-card {
+                grid-template-columns: 1fr;
+            }
+            .voucher-stub {
+                flex-direction: row;
+                gap: 10px;
+                padding: 12px 16px;
+                border-right: 0;
+                border-bottom: 1.5px dashed var(--nv-line-strong);
+            }
+            .voucher-stub::before,
+            .voucher-stub::after { display: none; }
+            .voucher-stub-label { margin-top: 0; }
+        }
+
         /* Settings */
         .settings-card { padding-bottom: 10px; }
         .settings-row {
@@ -1256,6 +1623,10 @@
                         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 2v4M16 2v4M3 10h18"/></svg>
                         <span>Trải nghiệm của tôi</span>
                     </button>
+                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false" aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>
+                        <span>Voucher của tôi</span>
+                    </button>
                     <button class="account-tab" id="tab-settings" type="button" role="tab" aria-selected="false" aria-controls="settings" tabindex="-1" data-tab="settings">
                         <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
                         <span>Cài đặt tài khoản</span>
@@ -1292,25 +1663,25 @@
                         <div class="avatar-upload">
                             <div class="account-avatar" data-avatar-initials aria-hidden="true">NA</div>
                             <div class="avatar-upload-meta">
-                                <p>Ảnh đại diện (JPG, PNG hoặc WebP, tối đa 3 MB)</p>
+                                <p>Ảnh đại diện (JPG, PNG hoặc WebP, tối đa 2 MB)</p>
                                 <div class="avatar-upload-actions">
                                     <label class="secondary-button file-button">
                                         Thay ảnh đại diện
                                         <input type="file" id="avatar-file" accept="image/png,image/jpeg,image/webp" aria-label="Chọn ảnh đại diện">
                                     </label>
-                                    <button class="quiet-button" type="button" id="avatar-remove" hidden>Gỡ ảnh</button>
                                 </div>
+                                <p>API hiện hỗ trợ thay ảnh, chưa hỗ trợ gỡ ảnh khỏi tài khoản.</p>
                             </div>
                         </div>
 
                         <form class="profile-form" id="profile-form">
                             <div class="form-field">
                                 <label for="profile-name">Họ và tên</label>
-                                <input id="profile-name" name="name" autocomplete="name" maxlength="80" required value="Nguyễn Văn A">
+                                <input id="profile-name" name="name" autocomplete="name" maxlength="80" required>
                             </div>
                             <div class="form-field">
                                 <label for="profile-email">Email</label>
-                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120" required value="nguyenvana@example.com">
+                                <input id="profile-email" name="email" type="email" autocomplete="email" maxlength="120" required readonly>
                             </div>
                             <div class="form-field">
                                 <label for="profile-phone">Số điện thoại</label>
@@ -1333,13 +1704,14 @@
                             <div class="form-field">
                                 <label for="profile-city">Tỉnh / Thành phố</label>
                                 <input id="profile-city" name="city" autocomplete="address-level2" maxlength="80" placeholder="Ví dụ: Hà Nội">
+                                <small class="form-note">Trường này hiện chỉ lưu trên trình duyệt, chưa đồng bộ với tài khoản.</small>
                             </div>
                             <div class="form-field full-width">
                                 <label for="profile-address">Địa chỉ</label>
                                 <input id="profile-address" name="address" autocomplete="street-address" maxlength="180" placeholder="Số nhà, đường, phường / xã">
                             </div>
                             <div class="profile-footer">
-                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Dữ liệu được lưu cục bộ trên trình duyệt này.</p>
+                                <p class="form-note" id="profile-message" role="status" aria-live="polite">Đang tải hồ sơ từ tài khoản…</p>
                                 <button class="primary-button" type="submit">Lưu thay đổi</button>
                             </div>
                         </form>
@@ -1482,7 +1854,69 @@
                     <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.</p>
                 </section>
 
-                <!-- TAB 4: SETTINGS -->
+                <!-- TAB 4: VOUCHERS -->
+                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0" data-panel="vouchers" hidden>
+                    <div class="panel-heading">
+                        <div>
+                            <span class="panel-eyebrow">Ưu đãi thành viên</span>
+                            <h1>Voucher của tôi</h1>
+                            <p>Quản lý mã giảm giá và ưu đãi dành riêng cho các hành trình Nét Việt.</p>
+                        </div>
+                    </div>
+
+                    <div class="voucher-summary">
+                        <div>
+                            <h3>Ưu đãi dành riêng cho bạn</h3>
+                            <p>Lưu giữ và sử dụng những mã ưu đãi để hành trình khám phá Việt Nam thêm trọn vẹn.</p>
+                        </div>
+                        <div class="voucher-summary-count">
+                            <div class="voucher-summary-icon" aria-hidden="true">
+                                <svg viewBox="0 0 24 24">
+                                    <path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/>
+                                    <path d="M9 6v12" stroke-dasharray="2 2"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <strong id="voucher-available-count">00</strong>
+                                <span>Voucher hiện có</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="voucher-tabs" role="group" aria-label="Lọc voucher">
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="all" aria-pressed="true">
+                            Tất cả <span class="voucher-tab-count" data-voucher-count="all">0</span>
+                        </button>
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="available" aria-pressed="false">
+                            Chưa sử dụng <span class="voucher-tab-count" data-voucher-count="available">0</span>
+                        </button>
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="used" aria-pressed="false">
+                            Đã sử dụng <span class="voucher-tab-count" data-voucher-count="used">0</span>
+                        </button>
+                        <button class="voucher-tab-btn" type="button" data-voucher-filter="expired" aria-pressed="false">
+                            Hết hạn <span class="voucher-tab-count" data-voucher-count="expired">0</span>
+                        </button>
+                    </div>
+
+                    <div class="voucher-list" id="voucher-list"></div>
+                    <p class="empty-results" id="voucher-empty" hidden>Không có voucher nào trong mục này.</p>
+
+                    <div class="voucher-notice">
+                        <span class="voucher-notice-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="9"/>
+                                <path d="M12 11v5"/>
+                                <circle cx="12" cy="7.5" r="0.8" fill="currentColor" stroke="none"/>
+                            </svg>
+                        </span>
+                        <div>
+                            <strong>Lưu ý khi sử dụng voucher</strong>
+                            <span>Mỗi voucher có điều kiện và thời hạn sử dụng riêng. Vui lòng kiểm tra thông tin trước khi áp dụng cho đơn đặt dịch vụ.</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- TAB 5: SETTINGS -->
                 <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" data-panel="settings" hidden>
                     <div class="panel-heading">
                         <div>
@@ -1523,6 +1957,29 @@
                                     <option value="vi">Tiếng Việt</option>
                                     <option value="en">English</option>
                                 </select>
+                            </div>
+                        </section>
+
+                        <section class="settings-card" aria-labelledby="linked-accounts-title">
+                            <div class="card-heading">
+                                <div>
+                                    <h3 id="linked-accounts-title">Tài khoản liên kết</h3>
+                                    <p>Trạng thái mô phỏng; hiện chưa thực hiện xác thực OAuth với Google hoặc Facebook.</p>
+                                </div>
+                            </div>
+                            <div class="settings-row">
+                                <div class="setting-copy">
+                                    <strong>Google</strong>
+                                    <small data-linked-status="google">Đang tải trạng thái…</small>
+                                </div>
+                                <button class="secondary-button" type="button" data-linked-toggle="google" disabled>Mô phỏng liên kết</button>
+                            </div>
+                            <div class="settings-row">
+                                <div class="setting-copy">
+                                    <strong>Facebook</strong>
+                                    <small data-linked-status="facebook">Đang tải trạng thái…</small>
+                                </div>
+                                <button class="secondary-button" type="button" data-linked-toggle="facebook" disabled>Mô phỏng liên kết</button>
                             </div>
                         </section>
 
@@ -1717,6 +2174,7 @@
     </div>
 
     <div class="account-toast" id="account-toast" role="status" aria-live="polite"></div>
+    <script src="js/api.js" defer></script>
     <script src="js/products.js" defer></script>
     <script src="js/profile.js" defer></script>
 

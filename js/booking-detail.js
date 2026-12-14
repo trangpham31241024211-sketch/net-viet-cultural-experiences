@@ -1,6 +1,9 @@
 document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(window.location.search);
   const idParam = params.get('id') || '2';
+  const scheduleIdParam = params.get('schedule_id');
+const dateParam = params.get('date') || '';
+const timeParam = params.get('time') || '';
 
   const selectedExp =
     (typeof getProductById === 'function' && getProductById(idParam)) ||
@@ -10,17 +13,39 @@ document.addEventListener('DOMContentLoaded', function () {
         products[0]
       : null);
 
-  const adultPrice = selectedExp && Number(selectedExp.price) > 0 ? Number(selectedExp.price) : 350000;
-  const childPrice = Math.max(50000, Math.round((adultPrice * 0.6) / 10000) * 10000);
-  const maxGuestsPerSlot = 15;
-  const baseAvailableSeats = 8;
+  let adultPrice = 0;
+  let childPrice = 0;
+  let adultPriceId = null;
+  let childPriceId = null;
+  let selectedAdultPricing = null;
+  let selectedChildPricing = null;
+  let pricingRowsCache = [];
+  let pricingLoaded = false;
+  let maxGuestsPerSlot = 15;
+let baseAvailableSeats = 0;
+let availabilityLoaded = false;
 
-  let adultQty = 2;
+  let adultQty = Math.max(1, Number(params.get('guests')) || 1);
   let childQty = 0;
 
   const dateInput = document.getElementById('bookingDate');
   const timeSelect = document.getElementById('bookingTimeSlot');
+  const adultPriceSelect = document.getElementById('adultPriceSelect');
+  const childPriceSelect = document.getElementById('childPriceSelect');
+if (dateInput && dateParam) {
+  dateInput.value = dateParam;
+}
 
+if (timeSelect && timeParam) {
+  let option = [...timeSelect.options].find((item) => item.value === timeParam);
+
+  if (!option) {
+    option = new Option(timeParam, timeParam);
+    timeSelect.add(option);
+  }
+
+  timeSelect.value = timeParam;
+}
   if (dateInput && !dateInput.value) {
     const today = new Date();
     today.setDate(today.getDate() + 3);
@@ -49,6 +74,85 @@ document.addEventListener('DOMContentLoaded', function () {
   function setHtml(id, html) {
     const el = document.getElementById(id);
     if (el) el.innerHTML = html;
+  }
+
+  function formatPriceRange(row) {
+    const from = Number(row.price_from);
+    const to = Number(row.price_to);
+    return from === to ? formatVnd(from) : `${formatVnd(from)}–${formatVnd(to)}`;
+  }
+
+  function setPricingOptions(select, rows, group) {
+    if (!select) return rows[0] || null;
+
+    select.replaceChildren();
+    if (rows.length <= 1) {
+      select.hidden = true;
+      return rows[0] || null;
+    }
+
+    select.hidden = false;
+    const placeholder = document.createElement('option');
+    placeholder.value = '';
+    placeholder.textContent = `Chọn mức giá ${group}`;
+    select.appendChild(placeholder);
+
+    rows.forEach((row) => {
+      const option = document.createElement('option');
+      option.value = row.price_id == null ? '' : String(row.price_id);
+      option.textContent = `${row.price_label || group} - ${formatPriceRange(row)}`;
+      if (row.price_id == null) option.disabled = true;
+      select.appendChild(option);
+    });
+
+    select.value = '';
+    return null;
+  }
+
+  function applyPricingRow(group, row) {
+    const isAdult = group === 'adult';
+    const unitPrice = row ? Number(row.price_from) : 0;
+    const priceId = row && row.price_id != null ? Number(row.price_id) : null;
+
+    if (isAdult) {
+      selectedAdultPricing = row;
+      adultPrice = unitPrice;
+      adultPriceId = priceId;
+      setText('adultUnitPriceLabel', row ? `${formatPriceRange(row)}/người` : 'Chưa có giá');
+    } else {
+      selectedChildPricing = row;
+      childPrice = unitPrice;
+      childPriceId = priceId;
+      setText('childUnitPriceLabel', row ? `${formatPriceRange(row)}/người` : 'Chưa có giá');
+    }
+  }
+
+  async function loadExperiencePricing() {
+    try {
+      const result = await apiRequest(`/pricing/${encodeURIComponent(idParam)}`);
+      if (result?.success === false || !Array.isArray(result?.data) || result.data.length === 0) {
+        throw new Error('API không trả về danh sách giá hợp lệ.');
+      }
+
+      const rows = result.data;
+      pricingRowsCache = rows;
+      const allRows = rows.filter((row) => String(row.age_group || 'all').toLowerCase() === 'all');
+      const adultRows = rows.filter((row) => String(row.age_group || '').toLowerCase() === 'adult');
+      const childRows = rows.filter((row) => String(row.age_group || '').toLowerCase() === 'child');
+      const resolvedAdultRows = adultRows.length ? adultRows : allRows;
+      const resolvedChildRows = childRows.length ? childRows : allRows;
+
+      const initialAdult = setPricingOptions(adultPriceSelect, resolvedAdultRows, 'người lớn');
+      const initialChild = setPricingOptions(childPriceSelect, resolvedChildRows, 'trẻ em');
+      applyPricingRow('adult', initialAdult);
+      applyPricingRow('child', initialChild);
+      pricingLoaded = true;
+      updateSummary();
+    } catch (error) {
+      pricingLoaded = false;
+      console.error('Không tải được bảng giá:', error);
+      setHtml('slotAvailabilityBanner', '<span>Không tải được giá. Vui lòng tải lại trang hoặc thử lại sau.</span>');
+    }
   }
 
   function populateExperienceDetails() {
@@ -121,12 +225,16 @@ document.addEventListener('DOMContentLoaded', function () {
 
   function updateSummary() {
     const totalGuests = adultQty + childQty;
-    const adultSubtotal = adultQty * adultPrice;
-    const childSubtotal = childQty * childPrice;
+    const adultSubtotal = selectedAdultPricing && Number(selectedAdultPricing.price_from) === Number(selectedAdultPricing.price_to)
+      ? adultQty * adultPrice
+      : 0;
+    const childSubtotal = selectedChildPricing && Number(selectedChildPricing.price_from) === Number(selectedChildPricing.price_to)
+      ? childQty * childPrice
+      : 0;
     const grandTotal = adultSubtotal + childSubtotal;
 
-    setText('adultUnitPriceLabel', `${formatVnd(adultPrice)}/người`);
-    setText('childUnitPriceLabel', `${formatVnd(childPrice)}/người`);
+    if (!selectedAdultPricing && adultPriceSelect?.hidden) setText('adultUnitPriceLabel', 'Chưa có giá');
+    if (!selectedChildPricing && childPriceSelect?.hidden) setText('childUnitPriceLabel', 'Chưa có giá');
     setText('adultQtyDisplay', String(adultQty));
     setText('childQtyDisplay', String(childQty));
 
@@ -145,9 +253,12 @@ document.addEventListener('DOMContentLoaded', function () {
     setText('summaryAdultSubtotal', formatVnd(adultSubtotal));
     setText('summaryChildCalcLabel', `Trẻ em (${formatVnd(childPrice)} × ${childQty})`);
     setText('summaryChildSubtotal', formatVnd(childSubtotal));
-    setText('summaryGrandTotal', formatVnd(grandTotal));
+    const hasUnpricedSelection =
+      (adultQty > 0 && (!selectedAdultPricing || Number(selectedAdultPricing.price_from) !== Number(selectedAdultPricing.price_to))) ||
+      (childQty > 0 && (!selectedChildPricing || Number(selectedChildPricing.price_from) !== Number(selectedChildPricing.price_to)));
+    setText('summaryGrandTotal', hasUnpricedSelection ? 'Cần chọn giá cụ thể' : formatVnd(grandTotal));
 
-    const remainingSeats = Math.max(0, baseAvailableSeats - totalGuests);
+const remainingSeats = baseAvailableSeats;
     setHtml(
       'slotAvailabilityBanner',
       `<i class="fa-solid fa-circle-check"></i><span>Còn ${remainingSeats} chỗ cho khung giờ đã chọn.</span>`
@@ -159,9 +270,42 @@ document.addEventListener('DOMContentLoaded', function () {
     const plusChildBtn = document.getElementById('childPlusBtn');
 
     if (minusAdultBtn) minusAdultBtn.disabled = adultQty <= 0 || totalGuests <= 1;
-    if (plusAdultBtn) plusAdultBtn.disabled = totalGuests >= maxGuestsPerSlot;
+    if (plusAdultBtn) plusAdultBtn.disabled = totalGuests >= maxGuestsPerSlot || !selectedAdultPricing;
     if (minusChildBtn) minusChildBtn.disabled = childQty <= 0;
-    if (plusChildBtn) plusChildBtn.disabled = totalGuests >= maxGuestsPerSlot;
+    if (plusChildBtn) plusChildBtn.disabled = totalGuests >= maxGuestsPerSlot || !selectedChildPricing;
+  }
+    async function loadSelectedAvailability() {
+    if (!dateInput?.value || !scheduleIdParam) return;
+
+    try {
+      const result = await apiRequest(
+        `/availability/experiences/${encodeURIComponent(idParam)}?date=${encodeURIComponent(dateInput.value)}`
+      );
+
+      if (!Array.isArray(result.data)) {
+        throw new Error("Dữ liệu sức chứa không đúng định dạng.");
+      }
+
+      const slot = result.data.find(
+        (item) => String(item.schedule_id) === String(scheduleIdParam)
+      );
+
+      if (!slot) {
+        throw new Error("Không tìm thấy khung giờ đã chọn cho ngày này.");
+      }
+
+      maxGuestsPerSlot = Number(slot.remaining);
+      baseAvailableSeats = Number(slot.remaining);
+      availabilityLoaded = true;
+      updateSummary();
+    } catch (error) {
+      availabilityLoaded = false;
+      console.error("Không tải được sức chứa:", error);
+      setHtml(
+        "slotAvailabilityBanner",
+        "<span>Không xác nhận được số chỗ. Vui lòng thử lại.</span>"
+      );
+    }
   }
 
   function saveBookingDraft() {
@@ -173,12 +317,17 @@ document.addEventListener('DOMContentLoaded', function () {
       location: selectedExp ? selectedExp.location : 'Bát Tràng, Gia Lâm, Hà Nội',
       date: dateInput ? dateInput.value : '',
       timeSlot: timeSelect ? timeSelect.value : '09:00 - 11:00',
+      scheduleId: scheduleIdParam ? Number(scheduleIdParam) : null,
       adultQty: adultQty,
       childQty: childQty,
       totalGuests: totalGuests,
       adultPrice: adultPrice,
       childPrice: childPrice,
       totalPrice: adultQty * adultPrice + childQty * childPrice,
+      adultPriceId: adultPriceId,
+      childPriceId: childPriceId,
+      adultPriceLabel: selectedAdultPricing ? selectedAdultPricing.price_label : '',
+      childPriceLabel: selectedChildPricing ? selectedChildPricing.price_label : '',
       updatedAt: new Date().toISOString()
     };
 
@@ -191,6 +340,10 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function validateBeforeAction() {
+    if (!pricingLoaded) {
+      alert('Chưa tải được bảng giá. Vui lòng thử lại.');
+      return false;
+    }
     if (dateInput && !dateInput.value) {
       alert('Vui lòng chọn ngày tham gia trải nghiệm.');
       dateInput.focus();
@@ -198,6 +351,21 @@ document.addEventListener('DOMContentLoaded', function () {
     }
     if (adultQty + childQty <= 0) {
       alert('Vui lòng chọn ít nhất 1 khách tham gia.');
+      return false;
+    }
+    if (
+      (adultQty > 0 && (!selectedAdultPricing || Number(selectedAdultPricing.price_from) !== Number(selectedAdultPricing.price_to))) ||
+      (childQty > 0 && (!selectedChildPricing || Number(selectedChildPricing.price_from) !== Number(selectedChildPricing.price_to)))
+    ) {
+      alert('Mức giá đang chọn chưa có giá cố định. Vui lòng chọn mức giá cụ thể trước khi đặt.');
+      return false;
+    }
+    if (scheduleIdParam && !availabilityLoaded) {
+      alert('Chưa xác nhận được số chỗ của khung giờ. Vui lòng thử tải lại lịch.');
+      return false;
+    }
+    if (adultQty + childQty > maxGuestsPerSlot) {
+      alert(`Khung giờ chỉ còn ${maxGuestsPerSlot} chỗ, vui lòng giảm số lượng khách.`);
       return false;
     }
     return true;
@@ -246,12 +414,31 @@ document.addEventListener('DOMContentLoaded', function () {
     });
   }
 
-  if (dateInput) {
-    dateInput.addEventListener('change', updateSummary);
-  }
+if (dateInput) {
+  dateInput.addEventListener('change', function () {
+    updateSummary();
+    loadSelectedAvailability();
+  });
+}
 
   if (timeSelect) {
     timeSelect.addEventListener('change', updateSummary);
+  }
+
+  if (adultPriceSelect) {
+    adultPriceSelect.addEventListener('change', function () {
+      const result = pricingRowsCache.find((item) => String(item.price_id) === adultPriceSelect.value);
+      applyPricingRow('adult', result || null);
+      updateSummary();
+    });
+  }
+
+  if (childPriceSelect) {
+    childPriceSelect.addEventListener('change', function () {
+      const result = pricingRowsCache.find((item) => String(item.price_id) === childPriceSelect.value);
+      applyPricingRow('child', result || null);
+      updateSummary();
+    });
   }
 
   if (bookNowBtn) {
@@ -259,9 +446,22 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!validateBeforeAction()) return;
       const draft = saveBookingDraft();
       const qtyToAdd = Math.max(1, draft.totalGuests);
+      const bookingMeta = {
+        date: draft.date,
+        timeSlot: draft.timeSlot,
+        scheduleId: draft.scheduleId,
+        adultQty: draft.adultQty,
+        childQty: draft.childQty,
+        adultPriceId: draft.adultPriceId,
+        childPriceId: draft.childPriceId,
+        adultPrice: draft.adultPrice,
+        childPrice: draft.childPrice,
+        adultPriceLabel: draft.adultPriceLabel,
+        childPriceLabel: draft.childPriceLabel
+      };
 
       if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd);
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {
         syncCartBadgeFallback(qtyToAdd);
       }
@@ -280,9 +480,22 @@ document.addEventListener('DOMContentLoaded', function () {
       if (!validateBeforeAction()) return;
       const draft = saveBookingDraft();
       const qtyToAdd = Math.max(1, draft.totalGuests);
+      const bookingMeta = {
+        date: draft.date,
+        timeSlot: draft.timeSlot,
+        scheduleId: draft.scheduleId,
+        adultQty: draft.adultQty,
+        childQty: draft.childQty,
+        adultPriceId: draft.adultPriceId,
+        childPriceId: draft.childPriceId,
+        adultPrice: draft.adultPrice,
+        childPrice: draft.childPrice,
+        adultPriceLabel: draft.adultPriceLabel,
+        childPriceLabel: draft.childPriceLabel
+      };
 
       if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd);
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {
         syncCartBadgeFallback(qtyToAdd);
       }
@@ -293,4 +506,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   populateExperienceDetails();
   updateSummary();
+  populateExperienceDetails();
+updateSummary();
+loadExperiencePricing();
+loadSelectedAvailability();
 });

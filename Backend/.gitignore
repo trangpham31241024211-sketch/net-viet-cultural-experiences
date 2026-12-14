@@ -1,3 +1,5 @@
 node_modules/
 .env
 /uploads/
+certs/
+database/cultural_tourism_chung.sql
