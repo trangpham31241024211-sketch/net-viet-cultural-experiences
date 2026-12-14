@@ -1551,56 +1551,7 @@
             color: var(--nv-ink);
             font-size: 13.5px;
         }
-        [data-password-form] {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 16px 20px;
-            max-width: 720px;
-            margin-top: 18px;
-        }
-        .password-field {
-            display: grid;
-            gap: 7px;
-            min-width: 0;
-        }
-        .password-field label {
-            color: var(--nv-ink);
-            font-size: 13px;
-            font-weight: 600;
-        }
-        .password-field input {
-            width: 100%;
-            min-height: 44px;
-            padding: 10px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            transition: border-color 0.18s ease, box-shadow 0.18s ease;
-        }
-        .password-field input:focus {
-            border-color: var(--nv-green);
-            outline: 0;
-            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
-        }
-        .password-message {
-            grid-column: 1 / -1;
-            margin: 0;
-            color: var(--nv-muted);
-            font-size: 13px;
-            overflow-wrap: anywhere;
-        }
-        .password-message:empty { display: none; }
-        .password-actions {
-            grid-column: 1 / -1;
-            display: flex;
-            flex-wrap: wrap;
-            gap: 10px;
-        }
-        .password-actions button:disabled {
-            cursor: wait;
-            opacity: 0.65;
-        }
+
         .danger-card {
             border-color: #f0d0cb;
             background: #fffdfb;
@@ -1914,23 +1865,17 @@
             }
         }
 
-       @media (max-width: 540px) {
-    .profile-form {
-        grid-template-columns: 1fr;
-    }
+        @media (max-width: 540px) {
+            .profile-form {
+                grid-template-columns: 1fr;
+            }
 
-    [data-password-form] {
-        grid-template-columns: 1fr;
-    }
+            .profile-footer,
+            .settings-footer {
+                flex-direction: column;
+                align-items: flex-start;
+            }
 
-    .profile-footer,
-    .settings-footer {
-        flex-direction: column;
-        align-items: stretch;
-    }
-
-    /* Giữ các quy tắc responsive khác đang có ở đây */
-}
             .experience-card {
                 grid-template-columns: 1fr;
             }
@@ -3503,6 +3448,23 @@
                 flex-direction: column;
                 align-items: flex-start;
             }
+
+            .experience-card {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-photo {
+                height: 180px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
         }
 
         /* Fix màu chữ trắng cho thẻ <a> dùng class .primary-button */
@@ -3753,27 +3715,124 @@
                             </div>
                         </div>
 
-                        <div class="filter-row" role="group" aria-label="Lọc hành trình">
-                            <button class="filter-chip" type="button" data-journey-filter="all" aria-pressed="true">Tất
-                                cả (3)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="planned"
-                                aria-pressed="false">Sắp diễn ra (1)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="ongoing"
-                                aria-pressed="false">Đang trải nghiệm (0)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="completed"
-                                aria-pressed="false">Đã hoàn thành (1)</button>
-                            <button class="filter-chip" type="button" data-journey-filter="cancelled"
-                                aria-pressed="false">Đã hủy (1)</button>
+                    <div class="filter-row" role="group" aria-label="Lọc hành trình">
+                        <button class="filter-chip" type="button" data-journey-filter="all">Tất cả</button>
+                        <button class="filter-chip" type="button" data-journey-filter="planned">Sắp diễn ra</button>
+                        <button class="filter-chip" type="button" data-journey-filter="ongoing">Đang trải nghiệm</button>
+                        <button class="filter-chip" type="button" data-journey-filter="completed">Đã hoàn thành</button>
+                    </div>
+
+                    <div class="journey-list" id="journey-list">
+                        <div class="journey-list" id="journey-list">
+                            <p>Đang tải hành trình…</p>
                         </div>
 
-                        <div class="journey-toolbar">
-                            <div class="journey-search-wrap">
-                                <svg viewBox="0 0 24 24" aria-hidden="true">
-                                    <circle cx="11" cy="11" r="7" />
-                                    <path d="m20 20-3.8-3.8" />
-                                </svg>
-                                <input type="search" class="journey-search-input" id="journey-search"
-                                    placeholder="Tìm kiếm hành trình..." aria-label="Tìm kiếm hành trình">
+                        <article class="journey-card" data-journey-status="ongoing">
+                            <div class="journey-card-header">
+                                <div class="journey-title-wrap">
+                                    <span class="journey-number">02</span>
+                                    <div>
+                                        <h3>Khám phá Sa Pa</h3>
+                                        <p>LÀO CAI · 3 NGÀY 2 ĐÊM</p>
+                                    </div>
+                                </div>
+                                <span class="status-badge ongoing">Đang trải nghiệm</span>
+                            </div>
+                            <div class="journey-card-body">
+                                <div class="journey-facts">
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>12/10/2026 – 15/10/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>4 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>3.200.000đ/người</span>
+                                </div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Ruộng bậc thang Lao Chải → Bản Tả
+                                    Van → Homestay bản địa → Bản Cát Cát</div>
+                                <div class="stop-list">
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Ngắm ruộng bậc thang Lao Chải</strong><small>08:00 · Tìm hiểu văn
+                                                hóa người H'Mông</small></div><span class="stop-state">Đã hoàn
+                                            thành</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Ghé thăm bản Tả Van</strong><small>11:00 · Gặp gỡ gia đình bản
+                                                địa</small></div><span class="stop-state">Hôm nay</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Trải nghiệm homestay bản địa</strong><small>15:00 · Nghỉ lại giữa
+                                                thung lũng</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">04</span>
+                                        <div><strong>Khám phá bản Cát Cát</strong><small>09:00 · Tìm hiểu nghề thủ công
+                                                truyền thống</small></div><span class="stop-state">Sắp tới</span>
+                                    </div>
+                                </div>
+                                <div class="journey-card-footer">
+                                    <small>Cập nhật lần cuối: 12/10/2026</small>
+                                    <a class="quiet-button" href="products.html">Khám phá thêm →</a>
+                                </div>
+                            </div>
+                        </article>
+
+                        <article class="journey-card" data-journey-status="completed">
+                            <div class="journey-card-header">
+                                <div class="journey-title-wrap">
+                                    <span class="journey-number">03</span>
+                                    <div>
+                                        <h3>Khám phá ẩm thực Huế</h3>
+                                        <p>THỪA THIÊN HUẾ · 1 NGÀY</p>
+                                    </div>
+                                </div>
+                                <span class="status-badge completed">Đã hoàn thành</span>
+                            </div>
+                            <div class="journey-card-body">
+                                <div class="journey-facts">
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <rect x="3" y="4" width="18" height="18" rx="2" />
+                                            <path d="M16 2v4M8 2v4M3 10h18" />
+                                        </svg>02/11/2026 – 04/11/2026</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                            <circle cx="9" cy="7" r="4" />
+                                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                        </svg>2 người</span>
+                                    <span class="fact-item"><svg viewBox="0 0 24 24">
+                                            <circle cx="12" cy="12" r="9" />
+                                            <path
+                                                d="M14.5 9a2.5 2.5 0 0 0-5 0c0 2.5 5 2 5 4.5a2.5 2.5 0 0 1-5 0M12 6v12" />
+                                        </svg>650.000đ/người</span>
+                                </div>
+                                <div class="journey-route"><strong>Lộ trình:</strong> Chợ Đông Ba → Lớp học nấu món Huế
+                                    → Ẩm thực cung đình</div>
+                                <div class="stop-list">
+                                    <div class="stop-row"><span class="stop-index">01</span>
+                                        <div><strong>Khám phá chợ Đông Ba</strong><small>08:00 · Chọn nguyên liệu cùng
+                                                người địa phương</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">02</span>
+                                        <div><strong>Lớp học nấu món Huế</strong><small>10:00 · Tự tay chế biến món ăn
+                                                truyền thống</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                    <div class="stop-row"><span class="stop-index">03</span>
+                                        <div><strong>Thưởng thức ẩm thực cung đình</strong><small>13:00 · Khép lại hành
+                                                trình vị giác</small></div><span class="stop-state">Đã xong</span>
+                                    </div>
+                                </div>
+                                <div class="journey-card-footer">
+                                    <small>Chuyến đi đã hoàn thành</small>
+                                    <a class="quiet-button" href="product-detail.html?id=5">Xem trải nghiệm →</a>
+                                </div>
                             </div>
                             <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
                                 <option value="newest">Mới nhất</option>
@@ -3804,12 +3863,6 @@
                     </div>
 
                     <div class="filter-row" role="group" aria-label="Lọc trải nghiệm">
-                        <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất cả</button>
-                        <button class="filter-chip" type="button" data-experience-filter="upcoming" aria-pressed="false">Sắp diễn ra</button>
-                        <button class="filter-chip" type="button" data-experience-filter="ongoing" aria-pressed="false">Đang trải nghiệm</button>
-                        <button class="filter-chip" type="button" data-experience-filter="completed" aria-pressed="false">Đã hoàn thành</button>
-                        <button class="filter-chip" type="button" data-experience-filter="cancelled" aria-pressed="false">Đã hủy</button>
-                        
                         <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất
                             cả</button>
                         <button class="filter-chip" type="button" data-experience-filter="upcoming"
@@ -3913,8 +3966,6 @@
                     </div>
                 </section>
 
-                <!-- TAB 6: SETTINGS -->
-                <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0" data-panel="settings" hidden>
                 <!-- TAB 5: SETTINGS -->
                 <section class="account-panel" id="settings" role="tabpanel" aria-labelledby="tab-settings" tabindex="0"
                     data-panel="settings" hidden>

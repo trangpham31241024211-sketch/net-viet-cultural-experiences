@@ -9930,6 +9930,37 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
   color: #1E3326;
 }
 
+.puzzle-page [hidden] {
+  display: none !important;
+}
+
+.puzzle-experience-picker-content {
+  display: grid;
+  gap: 8px;
+  flex: 1;
+}
+
+.puzzle-experience-picker-content label {
+  color: #2B2416;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.puzzle-experience-picker-content select {
+  width: 100%;
+  min-height: 42px;
+  padding: 8px 12px;
+  border: 1px solid #C8DDD0;
+  border-radius: 8px;
+  background: #FFFFFF;
+  color: #0F2E21;
+  font: inherit;
+}
+
+.puzzle-experience-picker-content .btn-puzzle-green {
+  justify-self: start;
+}
+
 .puzzle-hero {
   background: linear-gradient(120deg, #0D2F23 0%, #154433 65%, #1B543F 100%);
   color: #FFFFFF;
@@ -10844,7 +10875,7 @@ body.about-page main > section.bg-light:first-of-type { background-color: #ECF3E
 
 .shards-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
   gap: 16px;
 }
 
