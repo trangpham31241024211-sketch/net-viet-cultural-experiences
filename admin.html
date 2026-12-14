@@ -407,6 +407,7 @@
            </button>
          </div>
        </div>
+       <div class="ad-card" id="exp-notice" role="status" aria-live="polite" hidden></div>
        <div class="ad-kpi-grid" id="exp-kpi-grid"></div>
        <article class="ad-card">
          <div class="ad-card-head">
@@ -434,7 +435,7 @@
            <select class="ad-input" id="exp-status-filter">
              <option value="all">Tất cả trạng thái</option>
              <option value="active">Đang hiển thị</option>
-             <option value="pending">Chờ duyệt</option>
+             <option value="draft">Bản nháp</option>
              <option value="hidden">Đã ẩn</option>
            </select>
            <button type="button" class="ad-btn-outline" id="exp-filter-btn">Lọc dữ liệu</button>
@@ -502,7 +503,7 @@
                  </div>
                  <div class="ad-field">
                    <label for="detail-location">Địa điểm *</label>
-                   <input type="text" class="ad-input" id="detail-location" required>
+                   <select class="ad-input" id="detail-location" required></select>
                  </div>
                  <div class="ad-field">
                    <label for="detail-duration">Thời lượng</label>
@@ -512,6 +513,12 @@
                    <label for="detail-price">Giá / Người (VNĐ) *</label>
                    <input type="number" class="ad-input" id="detail-price" min="0" required>
                  </div>
+               </div>
+               <div class="ad-field" style="margin-top:14px;">
+                 <label>Các mức giá</label>
+                 <div id="detail-prices-list"></div>
+                 <button type="button" class="ad-btn-outline" id="btn-add-price-level" style="margin-top:10px;">Thêm mức giá</button>
+                 <span class="ad-field-hint">Đánh dấu một mức làm giá mặc định; các mức còn lại có thể dùng cho nhóm khách khác.</span>
                </div>
              </article>
              <!-- 02 -->
@@ -563,7 +570,7 @@
                  </div>
                  <div class="ad-field">
                    <label for="detail-max-cap">Số lượng tối đa</label>
-                   <input type="number" class="ad-input" id="detail-max-cap" min="1">
+                   <input type="text" class="ad-input" id="detail-max-cap" placeholder="Ví dụ: Tối đa 12 khách mỗi lớp">
                  </div>
                  <div class="ad-field">
                    <label for="detail-start-time">Giờ bắt đầu</label>
@@ -599,7 +606,7 @@
                  <label for="detail-approval-select">Trạng thái kiểm duyệt</label>
                  <select class="ad-input" id="detail-approval-select">
                    <option value="active">Đã duyệt (Đang hiển thị)</option>
-                   <option value="pending">Chờ duyệt</option>
+                   <option value="draft">Bản nháp</option>
                    <option value="hidden">Đã ẩn</option>
                  </select>
                </div>
