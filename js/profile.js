@@ -1239,8 +1239,56 @@
     /* ------------------------------------------------------------
        7. Account Actions & Cart Badge
     ------------------------------------------------------------ */
+    const passwordPanel = $("[data-password-panel]");
+    const passwordForm = $("[data-password-form]");
+    const passwordMessage = $("[data-password-message]");
+    const passwordSubmit = passwordForm?.querySelector('button[type="submit"]');
+
     $("[data-password]")?.addEventListener("click", () => {
-        showToast("Tính năng đổi mật khẩu sẽ mở khi kết nối hệ thống xác thực.");
+        if (!passwordPanel) return;
+        passwordPanel.hidden = false;
+        passwordMessage.textContent = "";
+        $("#current-password", passwordForm)?.focus();
+    });
+
+    $("[data-password-cancel]")?.addEventListener("click", () => {
+        passwordForm.reset();
+        passwordMessage.textContent = "";
+        passwordPanel.hidden = true;
+    });
+
+    passwordForm?.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const formData = new FormData(passwordForm);
+        const currentPassword = String(formData.get("current_password") || "");
+        const newPassword = String(formData.get("new_password") || "");
+        const confirmPassword = String(formData.get("confirm_password") || "");
+
+        if (newPassword !== confirmPassword) {
+            passwordMessage.textContent = "Mật khẩu nhập lại không khớp.";
+            return;
+        }
+
+        passwordSubmit.disabled = true;
+        passwordMessage.textContent = "Đang cập nhật mật khẩu…";
+
+        try {
+            const result = await apiRequest("/auth/change-password", {
+                method: "POST",
+                body: JSON.stringify({
+                    current_password: currentPassword,
+                    new_password: newPassword
+                })
+            });
+
+            passwordForm.reset();
+            passwordMessage.textContent = result.message || "Đổi mật khẩu thành công.";
+        } catch (error) {
+            passwordMessage.textContent = error.message || "Không thể đổi mật khẩu.";
+        } finally {
+            passwordSubmit.disabled = false;
+        }
     });
 
     $("[data-view-privacy]")?.addEventListener("click", () => {
@@ -1270,7 +1318,11 @@
             title: "Đăng xuất khỏi Nét Việt?",
             description: "Bạn sẽ kết thúc phiên truy cập hiện tại trên trình duyệt này.",
             confirmLabel: "Đăng xuất",
-            onConfirm: () => showToast("Đã đăng xuất phiên làm việc hiện tại.")
+                        onConfirm: () => {
+                localStorage.removeItem("netviet_token");
+                localStorage.removeItem("netviet_user");
+                window.location.replace("account.html");
+            }
         });
     });
 

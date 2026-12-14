@@ -1504,7 +1504,56 @@
             color: var(--nv-ink);
             font-size: 13.5px;
         }
-
+        [data-password-form] {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 16px 20px;
+            max-width: 720px;
+            margin-top: 18px;
+        }
+        .password-field {
+            display: grid;
+            gap: 7px;
+            min-width: 0;
+        }
+        .password-field label {
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+        .password-field input {
+            width: 100%;
+            min-height: 44px;
+            padding: 10px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+        .password-field input:focus {
+            border-color: var(--nv-green);
+            outline: 0;
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.12);
+        }
+        .password-message {
+            grid-column: 1 / -1;
+            margin: 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+        .password-message:empty { display: none; }
+        .password-actions {
+            grid-column: 1 / -1;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .password-actions button:disabled {
+            cursor: wait;
+            opacity: 0.65;
+        }
         .danger-card {
             border-color: #f0d0cb;
             background: #fffdfb;
@@ -1818,17 +1867,23 @@
             }
         }
 
-        @media (max-width: 540px) {
-            .profile-form {
-                grid-template-columns: 1fr;
-            }
+       @media (max-width: 540px) {
+    .profile-form {
+        grid-template-columns: 1fr;
+    }
 
-            .profile-footer,
-            .settings-footer {
-                flex-direction: column;
-                align-items: stretch;
-            }
+    [data-password-form] {
+        grid-template-columns: 1fr;
+    }
 
+    .profile-footer,
+    .settings-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    /* Giữ các quy tắc responsive khác đang có ở đây */
+}
             .experience-card {
                 grid-template-columns: 1fr;
             }
@@ -3986,6 +4041,42 @@
                             <button class="primary-button" type="submit">Lưu cài đặt →</button>
                         </div>
                     </form>
+                    <section class="settings-card" data-password-panel hidden aria-labelledby="password-panel-title">
+                        <div class="card-heading">
+                            <div>
+                                <h3 id="password-panel-title">Đổi mật khẩu</h3>
+                                <p>Nhập mật khẩu hiện tại và chọn mật khẩu mới cho tài khoản.</p>
+                            </div>
+                        </div>
+
+                        <form data-password-form>
+                            <div class="password-field">
+                                <label for="current-password">Mật khẩu hiện tại</label>
+                                <input id="current-password" name="current_password"
+                                       type="password" autocomplete="current-password" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="new-password">Mật khẩu mới</label>
+                                <input id="new-password" name="new_password"
+                                       type="password" autocomplete="new-password"
+                                       minlength="8" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="confirm-password">Nhập lại mật khẩu mới</label>
+                                <input id="confirm-password" name="confirm_password"
+                                       type="password" autocomplete="new-password" required>
+                            </div>
+
+                            <p class="password-message" data-password-message role="status" aria-live="polite"></p>
+
+                            <div class="password-actions">
+                                <button class="primary-button" type="submit">Cập nhật mật khẩu</button>
+                                <button class="quiet-button" type="button" data-password-cancel>Hủy</button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
             </div>
         </div>
