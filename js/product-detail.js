@@ -168,7 +168,8 @@ if (!productId) {
         event.preventDefault();
         const quantity = getSelectedQuantity();
         if (typeof addToCart === 'function') {
-          addToCart(product.id, quantity);
+          const added = addToCart(product.id, quantity);
+          if (added === false) return;
         }
         window.location.href = 'cart.html';
       });

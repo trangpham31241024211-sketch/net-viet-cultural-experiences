@@ -174,14 +174,16 @@
         const badge = document.getElementById("cart-count-badge");
         if (!badge) return;
         let count = 0;
-        try {
-            const raw = localStorage.getItem("netviet_cart");
-            const cart = raw ? JSON.parse(raw) : [];
-            if (Array.isArray(cart)) {
-                count = cart.reduce((sum, item) => sum + (Number(item?.quantity) > 0 ? Number(item.quantity) : 0), 0);
+        if (getAuthSession()) {
+            try {
+                const raw = localStorage.getItem("netviet_cart");
+                const cart = raw ? JSON.parse(raw) : [];
+                if (Array.isArray(cart)) {
+                    count = cart.reduce((sum, item) => sum + (Number(item?.quantity) > 0 ? Number(item.quantity) : 0), 0);
+                }
+            } catch (err) {
+                count = 0;
             }
-        } catch (err) {
-            count = 0;
         }
         badge.textContent = String(count);
         const cartLink = badge.closest("a");
@@ -298,6 +300,7 @@
         }
         if (event.key === "netviet_token" || event.key === "netviet_user") {
             syncAccountLink();
+            syncCartBadge();
         }
     });
 

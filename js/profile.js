@@ -1343,7 +1343,10 @@
     const updateCartBadge = () => {
         const badge = $("#cart-count-badge");
         if (!badge) return;
-        const cart = storage.get(KEYS.cart);
+        const hasAuth = typeof window.getNetVietAuthSession === "function"
+            ? Boolean(window.getNetVietAuthSession())
+            : Boolean(localStorage.getItem("netviet_token"));
+        const cart = hasAuth ? storage.get(KEYS.cart) : [];
         const count = Array.isArray(cart)
             ? cart.reduce((sum, item) => sum + (Number(item?.quantity) > 0 ? Number(item.quantity) : 0), 0)
             : 0;

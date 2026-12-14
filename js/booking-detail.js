@@ -236,6 +236,13 @@ let availabilityRequestId = 0;
 
   function syncCartBadgeFallback(addedQty) {
     const badge = document.getElementById('cart-count-badge');
+    const hasAuth = typeof window.getNetVietAuthSession === 'function'
+      ? Boolean(window.getNetVietAuthSession())
+      : Boolean(localStorage.getItem('netviet_token'));
+    if (!hasAuth) {
+      if (badge) badge.textContent = '0';
+      return;
+    }
     try {
       const rawCart = localStorage.getItem('netviet_cart');
       if (rawCart) {
@@ -573,8 +580,21 @@ let availabilityRequestId = 0;
       };
 
       if (typeof addToCart === 'function' && selectedExp) {
-        addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
+        const added = addToCart(selectedExp.id, qtyToAdd, { bookingMeta, silent: true });
+        if (added === false) {
+          if (typeof requireCartAuth === 'function') requireCartAuth('thêm trải nghiệm vào giỏ');
+          return;
+        }
       } else {
+        const hasAuth = typeof window.getNetVietAuthSession === 'function'
+          ? Boolean(window.getNetVietAuthSession())
+          : Boolean(localStorage.getItem('netviet_token'));
+        if (!hasAuth) {
+          if (confirm('Bạn cần đăng nhập hoặc đăng ký tài khoản để thêm trải nghiệm vào giỏ.\n\nNhấn OK để chuyển đến trang Đăng nhập / Đăng ký.')) {
+            window.location.href = 'account.html?mode=login';
+          }
+          return;
+        }
         syncCartBadgeFallback(qtyToAdd);
       }
 
@@ -587,3 +607,4 @@ if (!paymentBookingId) {
   loadExperiencePricing();
   loadSelectedAvailability(scheduleIdParam);
 }
+});

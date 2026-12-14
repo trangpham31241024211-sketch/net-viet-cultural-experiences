@@ -435,7 +435,10 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
     const updateCartBadge = () => {
         const badge = $("#cart-count-badge");
         if (!badge) return;
-        const cart = readJSON(CART_KEY, []);
+        const hasAuth = typeof window.getNetVietAuthSession === "function"
+            ? Boolean(window.getNetVietAuthSession())
+            : Boolean(localStorage.getItem("netviet_token"));
+        const cart = hasAuth ? readJSON(CART_KEY, []) : [];
         const count = Array.isArray(cart)
             ? cart.reduce((sum, item) => sum + (Number(item?.quantity) > 0 ? Number(item.quantity) : 0), 0)
             : 0;

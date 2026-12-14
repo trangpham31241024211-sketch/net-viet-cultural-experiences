@@ -7,6 +7,25 @@
 const CART_KEY = 'netviet_cart';
 const DEFAULT_TIME_SLOTS = ['09:00 - 11:00', '09:00 - 12:00', '14:00 - 16:00', '15:30 - 17:30'];
 
+function isCartAuthenticated() {
+  if (typeof window.getNetVietAuthSession === 'function') {
+    return Boolean(window.getNetVietAuthSession());
+  }
+  try {
+    return Boolean(localStorage.getItem('netviet_token'));
+  } catch (e) {
+    return false;
+  }
+}
+
+function requireCartAuth(actionText = 'sử dụng giỏ trải nghiệm') {
+  if (isCartAuthenticated()) return true;
+  if (confirm(`Bạn cần đăng nhập hoặc đăng ký tài khoản để ${actionText}.\n\nNhấn OK để chuyển đến trang Đăng nhập / Đăng ký.`)) {
+    window.location.href = 'account.html?mode=login';
+  }
+  return false;
+}
+
 function getDefaultDate() {
   const d = new Date();
   d.setDate(d.getDate() + 3);
@@ -33,7 +52,9 @@ function updateCartBadge() {
   const badge = document.getElementById('cart-count-badge');
   if (!badge) return;
 
-  const count = getCart().reduce((total, item) => total + (Number(item.quantity) || 0), 0);
+  const count = isCartAuthenticated()
+    ? getCart().reduce((total, item) => total + (Number(item.quantity) || 0), 0)
+    : 0;
   badge.textContent = String(count);
 
   const cartLink = badge.closest('a');
@@ -105,9 +126,16 @@ function mergeBookingMeta(previous, next) {
 
 // 3. Thêm sản phẩm vào giỏ (xử lý cộng dồn số lượng)
 function addToCart(productId, quantity = 1, options = {}) {
+  const silent = Boolean(options && options.silent);
+  if (!silent && !requireCartAuth('thêm trải nghiệm vào giỏ')) {
+    return false;
+  }
+  if (silent && !isCartAuthenticated()) {
+    return false;
+  }
+
   const pId = parseInt(productId, 10);
   const qty = parseInt(quantity, 10) || 1;
-  const silent = Boolean(options && options.silent);
   const bookingMeta = options && options.bookingMeta ? options.bookingMeta : null;
 
   let cart = getCart();
@@ -153,10 +181,12 @@ function addToCart(productId, quantity = 1, options = {}) {
   if (!silent) {
     alert('Đã thêm trải nghiệm vào giỏ trải nghiệm của bạn!');
   }
+  return true;
 }
 
 // 4. Bật/tắt tick chọn trải nghiệm để tính tiền
 function toggleSelectItem(productId) {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   const pId = parseInt(productId, 10);
   const cart = getCart();
   const item = cart.find(p => parseInt(p.id, 10) === pId);
@@ -169,6 +199,7 @@ function toggleSelectItem(productId) {
 
 // 5. Cập nhật ngày tham gia hoặc khung giờ ngay trên giỏ
 function updateCartItemMeta(productId, field, value) {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   const pId = parseInt(productId, 10);
   const cart = getCart();
   const item = cart.find(p => parseInt(p.id, 10) === pId);
@@ -182,6 +213,7 @@ function updateCartItemMeta(productId, field, value) {
 
 // 6. Đổi số lượng trực tiếp từ dropdown
 function setCartQuantity(productId, newQty) {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   const pId = parseInt(productId, 10);
   const qty = Math.max(1, parseInt(newQty, 10) || 1);
   const cart = getCart();
@@ -195,6 +227,7 @@ function setCartQuantity(productId, newQty) {
 
 // Giữ lại hàm cũ để tương thích nếu có chỗ khác gọi
 function updateQuantity(productId, change) {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   const pId = parseInt(productId, 10);
   let cart = getCart();
   const item = cart.find(p => parseInt(p.id, 10) === pId);
@@ -210,6 +243,7 @@ function updateQuantity(productId, change) {
 
 // 7. Xóa 1 trải nghiệm khỏi giỏ
 function removeFromCart(productId) {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   const pId = parseInt(productId, 10);
   if (confirm('Bạn có chắc chắn muốn xóa trải nghiệm này khỏi giỏ?')) {
     const cart = getCart().filter(p => parseInt(p.id, 10) !== pId);
@@ -220,6 +254,7 @@ function removeFromCart(productId) {
 
 // 8. Xóa tất cả trải nghiệm trong giỏ
 function clearCart() {
+  if (!requireCartAuth('chỉnh sửa giỏ trải nghiệm')) return;
   if (getCart().length === 0) return;
   if (confirm('Bạn có chắc chắn muốn xóa toàn bộ trải nghiệm trong giỏ không?')) {
     saveCart([]);
@@ -229,6 +264,7 @@ function clearCart() {
 
 // 9. Xử lý nút Thanh toán & Đưa vào hành trình
 function proceedToCheckout() {
+  if (!requireCartAuth('tiến hành thanh toán')) return;
   const selectedItems = getCart()
     .map(enrichProductInfo)
     .filter(item => item.selected !== false);
@@ -243,6 +279,7 @@ function proceedToCheckout() {
 }
 
 function addSelectedToJourney() {
+  if (!requireCartAuth('đưa trải nghiệm vào hành trình')) return;
   const selectedItems = getCart()
     .map(enrichProductInfo)
     .filter(item => item.selected !== false);
@@ -259,6 +296,7 @@ function addSelectedToJourney() {
 // 10. Hiển thị danh sách giỏ trải nghiệm & Tóm tắt bên phải
 function renderCart() {
   const container = document.getElementById('cart-items-body');
+  const authMsg = document.getElementById('cart-auth-required');
   const emptyMsg = document.getElementById('empty-cart-message');
   const contentWrapper = document.getElementById('cart-content-wrapper');
   const countElem = document.getElementById('cart-items-count');
@@ -269,6 +307,14 @@ function renderCart() {
   const totalPriceElem = document.getElementById('cart-total-price');
 
   if (!container) return;
+
+  if (!isCartAuthenticated()) {
+    if (authMsg) authMsg.style.display = 'block';
+    if (emptyMsg) emptyMsg.style.display = 'none';
+    if (contentWrapper) contentWrapper.style.display = 'none';
+    return;
+  }
+  if (authMsg) authMsg.style.display = 'none';
 
   const rawCart = getCart();
   if (rawCart.length === 0) {
@@ -413,9 +459,9 @@ document.addEventListener('DOMContentLoaded', () => {
   renderCart();
 });
 
-// Đồng bộ badge nếu giỏ hàng thay đổi ở tab khác
+// Đồng bộ badge nếu giỏ hàng hoặc trạng thái đăng nhập thay đổi ở tab khác
 window.addEventListener('storage', (event) => {
-  if (event.key === CART_KEY) {
+  if (event.key === CART_KEY || event.key === 'netviet_token' || event.key === 'netviet_user') {
     updateCartBadge();
     renderCart();
   }
