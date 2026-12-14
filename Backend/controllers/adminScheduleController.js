@@ -81,7 +81,7 @@ exports.getAdminSchedules = async (req, res) => {
             ORDER BY ss.shift_date ASC, ss.start_time ASC, ss.shift_id ASC`
        );
        const enriched = rows.map((r) => {
-           const capacity = Number(r.max_capacity) || 15;
+           const capacity = Number(r.max_capacity) || 0;
            const booked = Number(r.booked_guests) || 0;
            const remaining = Math.max(0, capacity - booked);
            const status = computeShiftStatus(capacity, booked, Number(r.is_closed) === 1);
@@ -338,35 +338,76 @@ exports.updateScheduleShift = async (req, res) => {
        return res.status(400).json({ success: false, message: 'Mã ca không hợp lệ.' });
    }
    const { shift_date, start_time, end_time, max_capacity, status, note } = req.body || {};
-   const maxCap = parsePositiveInt(max_capacity);
-   if (!shift_date || !start_time || !end_time || !maxCap || end_time <= start_time) {
+   const maxCap = Number(max_capacity);
+   if (!shift_date || !start_time || !end_time || !Number.isFinite(maxCap) ||
+       (maxCap > 0 && !Number.isSafeInteger(maxCap)) || end_time <= start_time) {
        return res.status(400).json({
            success: false,
            message: 'Thông tin ngày, khung giờ hoặc sức chứa của ca không hợp lệ.'
        });
    }
+   if (!['open', 'closed'].includes(status)) {
+       return res.status(400).json({ success: false, message: 'Trạng thái ca phải là open hoặc closed.' });
+   }
+   const connection = await pool.getConnection();
    try {
-       const [existing] = await pool.query(
-           `SELECT shift_id FROM schedule_shifts WHERE shift_id = ? LIMIT 1`,
+       await connection.beginTransaction();
+       const [existing] = await connection.query(
+           `SELECT shift_id, experience_id, schedule_id, shift_date, start_time, end_time
+            FROM schedule_shifts WHERE shift_id = ? LIMIT 1 FOR UPDATE`,
            [shiftId]
        );
        if (existing.length === 0) {
+           await connection.rollback();
            return res.status(404).json({ success: false, message: 'Không tìm thấy ca trải nghiệm.' });
        }
+       const shift = existing[0];
+       const [bookedRows] = await connection.query(
+           `SELECT COALESCE(SUM(bd.quantity), 0) AS booked_guests
+            FROM booking_details bd
+            INNER JOIN bookings b ON b.booking_id = bd.booking_id
+            WHERE bd.experience_id = ? AND bd.schedule_id <=> ? AND bd.experience_date = ?
+              AND b.booking_status <> 'cancelled'`,
+           [shift.experience_id, shift.schedule_id, shift.shift_date]
+       );
+       const bookedGuests = Number(bookedRows[0]?.booked_guests) || 0;
+       if (maxCap <= 0 || maxCap < bookedGuests) {
+           await connection.rollback();
+           return res.status(409).json({
+               success: false,
+               code: 'CAPACITY_BELOW_BOOKED',
+               message: `Sức chứa không được nhỏ hơn số khách đã đặt (${bookedGuests}).`
+           });
+       }
+       const dateOrTimeChanged = String(shift.shift_date).slice(0, 10) !== shift_date ||
+           String(shift.start_time).slice(0, 5) !== start_time ||
+           String(shift.end_time).slice(0, 5) !== end_time;
+       if (bookedGuests > 0 && dateOrTimeChanged) {
+           await connection.rollback();
+           return res.status(409).json({
+               success: false,
+               code: 'SHIFT_HAS_BOOKINGS',
+               message: 'Không thể đổi ngày hoặc giờ vì ca đã có booking.'
+           });
+       }
        const isClosed = status === 'closed' ? 1 : 0;
-       await pool.query(
+       await connection.query(
            `UPDATE schedule_shifts
             SET shift_date = ?, start_time = ?, end_time = ?, max_capacity = ?, is_closed = ?, note = COALESCE(?, note)
             WHERE shift_id = ?`,
            [shift_date, start_time, end_time, maxCap, isClosed, note || null, shiftId]
        );
+       await connection.commit();
        return res.status(200).json({
            success: true,
            message: 'Cập nhật ca trải nghiệm thành công.',
            data: { shift_id: shiftId, shift_date, start_time, end_time, max_capacity: maxCap, is_closed: isClosed }
        });
    } catch (error) {
+       await connection.rollback();
        console.error('ADMIN_UPDATE_SHIFT_ERROR:', error.message);
        return res.status(500).json({ success: false, message: 'Không thể cập nhật ca trải nghiệm.' });
+   } finally {
+       connection.release();
    }
 };
