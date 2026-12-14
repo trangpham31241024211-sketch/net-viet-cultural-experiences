@@ -286,6 +286,78 @@ test("POST create booking - rejects missing required fields", async () => {
   assert.equal(res.statusCode, 400);
 });
 
+test("POST create booking - rejects malformed price_items", async () => {
+  const res = await invoke(controller.createAdminBooking, {
+    body: {
+      customer_name: "Khách thử nghiệm",
+      customer_phone: "0900000000",
+      experience_id: 34,
+      experience_date: "2026-12-20",
+      price_items: [{ price_id: "invalid", quantity: 1 }],
+    },
+  });
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, "VALIDATION_ERROR");
+});
+
+test("POST create booking - calculates each selected price_id separately", async () => {
+  const detailInserts = [];
+  const connection = {
+    async beginTransaction() {},
+    async commit() {},
+    async rollback() {},
+    release() {},
+    async query(sql, params = []) {
+      if (sql.includes("SELECT experience_id, experience_name")) {
+        return [[{ experience_id: 34, experience_name: "Kayak" }]];
+      }
+      if (sql.includes("FROM experience_pricing")) {
+        const prices = {
+          101: { price_id: 101, price_from: "100000.00", price_to: "100000.00" },
+          102: { price_id: 102, price_from: "50000.00", price_to: "50000.00" },
+        };
+        const row = prices[params[0]];
+        return [row && params[1] === 34 ? [row] : []];
+      }
+      if (sql.includes("FROM users")) {
+        return [[{ user_id: 5, role: "customer", account_status: "active" }]];
+      }
+      if (sql.includes("INSERT INTO bookings")) return [{ insertId: 88 }];
+      if (sql.includes("INSERT INTO booking_details")) {
+        detailInserts.push(params);
+        return [{ insertId: detailInserts.length }];
+      }
+      return [{ insertId: 1, affectedRows: 1 }];
+    },
+  };
+  const testController = createAdminBookingController({
+    pool: { async getConnection() { return connection; } },
+  });
+
+  const res = await invoke(testController.createAdminBooking, {
+    body: {
+      customer_name: "Khách thử nghiệm",
+      customer_phone: "0900000000",
+      customer_email: "customer@example.com",
+      experience_id: 34,
+      experience_date: "2026-12-20",
+      price_items: [
+        { price_id: 101, quantity: 1 },
+        { price_id: 102, quantity: 1 },
+      ],
+    },
+  });
+
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.data.total_amount, 150000);
+  assert.equal(detailInserts.length, 2);
+  assert.deepEqual(detailInserts.map((row) => [row[2], row[5], row[6], row[7]]), [
+    [101, 1, 100000, 100000],
+    [102, 1, 50000, 50000],
+  ]);
+});
+
 test("PATCH booking status - rejects invalid booking ID", async () => {
   const res = await invoke(controller.updateAdminBookingStatus, {
     params: { bookingId: "abc" },

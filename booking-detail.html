@@ -140,6 +140,7 @@
                 </div>
                 <div class="guest-controls-right">
                   <span class="guest-unit-price" id="adultUnitPriceLabel">350.000đ/người</span>
+                  <select id="adultPriceSelect" class="guest-price-select" aria-label="Chọn mức giá người lớn" hidden></select>
                   <div class="qty-stepper">
                     <button type="button" class="qty-btn" id="adultMinusBtn" aria-label="Giảm số người lớn">-</button>
                     <span class="qty-value" id="adultQtyDisplay">2</span>
@@ -158,6 +159,7 @@
                 </div>
                 <div class="guest-controls-right">
                   <span class="guest-unit-price" id="childUnitPriceLabel">200.000đ/người</span>
+                  <select id="childPriceSelect" class="guest-price-select" aria-label="Chọn mức giá trẻ em" hidden></select>
                   <div class="qty-stepper">
                     <button type="button" class="qty-btn" id="childMinusBtn" aria-label="Giảm số trẻ em">-</button>
                     <span class="qty-value" id="childQtyDisplay">0</span>
@@ -341,6 +343,7 @@
   <script src="js/products.js" defer></script>
   <script src="js/app.js" defer></script>
   <script src="js/cart.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script src="js/booking-detail.js" defer></script>
 
   <script src="js/layout.js"></script>

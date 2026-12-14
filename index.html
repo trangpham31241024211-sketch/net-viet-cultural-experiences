@@ -119,17 +119,17 @@
             </div>
 
             <div class="journey-grid">
-                <a class="journey-card journey-planner" href="products.html">
+                <a class="journey-card journey-planner" href="journey.html">
                     <span class="card-index">01 · LÊN KẾ HOẠCH</span>
                     <span class="round-arrow">↗</span>
                     <div><h3>Nét Việt Tour Planner</h3><p>Tìm kiếm và lựa chọn trải nghiệm phù hợp với thời gian, sở thích và ngân sách.</p><span class="text-link">KHÁM PHÁ NGAY →</span></div>
                 </a>
-                <a class="journey-card journey-route" href="products.html">
+                <a class="journey-card journey-route" href="journey-diary.html">
                     <span class="card-index">02 · HÀNH TRÌNH</span>
                     <span class="round-arrow">↗</span>
                     <div><h3>Nhật Kí Hành Trình</h3><p>Lưu giữ những điểm dừng chân và khoảnh khắc đáng nhớ trên mỗi chuyến đi.</p><span class="text-link">TÌM CẢM HỨNG →</span></div>
                 </a>
-                <a class="journey-card journey-memory" href="#cam-nang">
+                <a class="journey-card journey-memory" href="puzzle.html">
                     <span class="card-index">03 · LƯU DẤU ẤN</span>
                     <span class="round-arrow">↗</span>
                     <div><h3>Hành Trình Giải Mã</h3><p>Khám phá những câu chuyện, phong tục và nét văn hóa ẩn sau mỗi vùng đất.</p><span class="text-link">ĐỌC CÂU CHUYỆN →</span></div>
@@ -348,6 +348,7 @@
     <div class="home-toast" id="home-toast" role="status" aria-live="polite"></div>
 
     <script src="js/products.js"></script>
+    <script src="js/api.js"></script>
     <script>
         (() => {
             "use strict";
@@ -358,10 +359,9 @@
             const toast = document.getElementById("home-toast");
             let toastTimer;
 
-            if (!grid || typeof products === "undefined" || !Array.isArray(products)) return;
+           if (!grid) return;
 
             // Chọn 4 trải nghiệm đại diện cho 4 danh mục (khớp ảnh, ID và nội dung)
-            const featuredIds = [4, 2, 5, 7];
 
             const readFavorites = () => {
                 try {
@@ -387,39 +387,118 @@
                 toast.classList.add("is-visible");
                 toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2600);
             };
+const categoryNames = {
+    craft: "Làng nghề",
+    nature: "Thiên nhiên",
+    food: "Ẩm thực",
+    culture: "Văn hóa"
+};
 
-            const renderFeatured = (category = "all") => {
-                const favs = readFavorites();
-                const list = category === "all"
-                    ? featuredIds.map((id) => products.find((p) => p.id === id)).filter(Boolean)
-                    : products.filter((p) => p.category === category).slice(0, 4);
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+})[char]);
 
-                grid.innerHTML = list.map((item) => {
-                    const isFav = favs.includes(item.id);
-                    return `
-                        <article class="product-card" data-category="${item.category}">
-                            <div class="product-visual" style="background-image: url('${item.image}')">
-                                <a href="product-detail.html?id=${item.id}" class="product-visual-link" aria-label="Xem chi tiết ${item.name}"></a>
-                                <span class="product-badge">${(item.categoryName || "Trải nghiệm").toUpperCase()}</span>
-                                <button class="heart ${isFav ? "is-favorited" : ""}" type="button" data-fav-id="${item.id}" aria-pressed="${isFav}" aria-label="${isFav ? "Bỏ yêu thích" : "Thêm vào yêu thích"}: ${item.name}">
-                                    ${isFav ? "♥" : "♡"}
-                                </button>
-                            </div>
-                            <div class="product-info">
-                                <small>⌖ ${item.location}</small>
-                                <h3><a href="product-detail.html?id=${item.id}">${item.name}</a></h3>
-                                <div class="product-bottom">
-                                    <span class="product-price">
-                                        <small>Giá tham khảo từ</small>
-                                        <strong>${Number(item.price).toLocaleString("vi-VN")}đ <small>/ người</small></strong>
-                                    </span>
-                                    <a href="product-detail.html?id=${item.id}">Xem chi tiết <span aria-hidden="true">→</span></a>
-                                </div>
-                            </div>
-                        </article>
-                    `;
-                }).join("");
-            };
+const resolveImageUrl = (value) => {
+    const path = typeof value === "string" ? value.trim() : "";
+    if (!path) return "";
+
+    try {
+        const urlPath = path.startsWith("/uploads/") ? apiAssetUrl(path) : path;
+        const url = new URL(urlPath, window.location.href);
+        return ["http:", "https:"].includes(url.protocol) ? url.href : "";
+    } catch {
+        return "";
+    }
+};
+
+const renderFeatured = (items) => {
+    const favs = readFavorites();
+
+    if (items.length === 0) {
+        grid.textContent = "Chưa có trải nghiệm nổi bật phù hợp.";
+        return;
+    }
+
+    grid.innerHTML = items.map((item) => {
+        const id = Number(item.experience_id);
+        const name = escapeHtml(item.experience_name || "Trải nghiệm");
+        const category = escapeHtml(item.category_name || "Trải nghiệm");
+        const location = escapeHtml(
+            [item.location_name, item.province].filter(Boolean).join(", ")
+        );
+        const image = resolveImageUrl(item.main_image);
+        const imageStyle = image
+            ? `style="background-image: url(&quot;${escapeHtml(image)}&quot;)"`
+            : "";
+        const priceValue = Number(item.price_from);
+        const hasPrice = item.price_from !== null
+            && item.price_from !== ""
+            && Number.isFinite(priceValue);
+        const price = hasPrice
+            ? `${priceValue.toLocaleString("vi-VN")}đ <small>/ người</small>`
+            : "Đang cập nhật";
+        const isFav = favs.includes(id);
+
+        return `
+            <article class="product-card" data-category="${category}">
+                <div class="product-visual" ${imageStyle}>
+                    <a href="product-detail.html?id=${id}"
+                       class="product-visual-link"
+                       aria-label="Xem chi tiết ${name}"></a>
+                    <span class="product-badge">${category.toUpperCase()}</span>
+                    <button class="heart ${isFav ? "is-favorited" : ""}"
+                            type="button"
+                            data-fav-id="${id}"
+                            aria-pressed="${isFav}"
+                            aria-label="${isFav ? "Bỏ yêu thích" : "Thêm vào yêu thích"}: ${name}">
+                        ${isFav ? "♥" : "♡"}
+                    </button>
+                </div>
+                <div class="product-info">
+                    <small>⌖ ${location}</small>
+                    <h3><a href="product-detail.html?id=${id}">${name}</a></h3>
+                    <div class="product-bottom">
+                        <span class="product-price">
+                            <small>Giá tham khảo từ</small>
+                            <strong>${price}</strong>
+                        </span>
+                        <a href="product-detail.html?id=${id}">
+                            Xem chi tiết <span aria-hidden="true">→</span>
+                        </a>
+                    </div>
+                </div>
+            </article>
+        `;
+    }).join("");
+};
+
+const loadFeatured = async (category = "all") => {
+    grid.textContent = "Đang tải trải nghiệm...";
+
+    const params = new URLSearchParams({ limit: "4" });
+    if (categoryNames[category]) {
+        params.set("category", categoryNames[category]);
+    }
+
+    try {
+        const result = await apiRequest(
+            `/experiences/featured?${params.toString()}`
+        );
+
+        if (!Array.isArray(result.data)) {
+            throw new Error("Dữ liệu API không đúng định dạng.");
+        }
+
+        renderFeatured(result.data);
+    } catch (error) {
+        console.error("Không tải được trải nghiệm nổi bật:", error);
+        grid.textContent = "Không tải được trải nghiệm. Vui lòng thử lại.";
+    }
+};
 
             filterButtons.forEach((btn) => {
                 btn.addEventListener("click", () => {
@@ -429,7 +508,7 @@
                         b.classList.toggle("selected", active);
                         b.setAttribute("aria-pressed", String(active));
                     });
-                    renderFeatured(filter);
+                    loadFeatured(filter);
                 });
             });
 
@@ -449,7 +528,7 @@
                 showToast(!exists ? "Đã thêm vào danh sách yêu thích." : "Đã bỏ khỏi danh sách yêu thích.");
             });
 
-            renderFeatured("all");
+            loadFeatured("all");
         })();
     </script>
 
