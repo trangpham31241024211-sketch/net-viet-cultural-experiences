@@ -3,147 +3,6 @@
 * File: js/admin.js
 * Nhiệm vụ: Render dữ liệu Dashboard quản trị, biểu đồ doanh thu SVG, biểu đồ Donut và điều hướng Sidebar
 */
-const DASHBOARD_BY_DAYS = {
-  7: {
-    revenue: '12,45 trđ',
-    revenueFull: '12.450.000đ',
-    revenueGrowth: '↑ 6,4% so với 7 ngày trước',
-    bookings: 49,
-    bookingGrowth: '↑ 4,1% so với kỳ trước',
-    avgDaily: '1,78 trđ',
-    avgSub: '12,45 triệu / 7 ngày',
-    rating: '4,9/5',
-    ratingNum: '4,9',
-    ratingSub: 'Từ 112 đánh giá đã duyệt',
-    positivePct: '99%',
-    growthPct: '+6,4%',
-    fillRate: '81%',
-    fillDetail: 'Đã đặt 130 / 160 chỗ',
-    validRate: '99%',
-    labels: ['25/11', '26/11', '27/11', '28/11', '29/11', '30/11', '01/12'],
-    points: [11, 14, 13, 18, 17, 23, 27],
-    status: [
-      { label: 'Đã xác nhận', count: 28, color: '#145a39' },
-      { label: 'Hoàn thành', count: 14, color: '#5fb67d' },
-      { label: 'Chờ xác nhận', count: 4, color: '#e9b949' },
-      { label: 'Đã hủy', count: 3, color: '#e3877b' }
-    ],
-    regions: [
-      { label: 'Miền Bắc', count: 20, pct: 41, color: '#145a39' },
-      { label: 'Miền Trung', count: 16, pct: 33, color: '#5fb67d' },
-      { label: 'Miền Nam', count: 9, pct: 18, color: '#e9b949' },
-      { label: 'Khác', count: 4, pct: 8, color: '#f3d179' }
-    ]
-  },
-  30: {
-    revenue: '48,68 trđ',
-    revenueFull: '48.680.000đ',
-    revenueGrowth: '↑ 12,5% so với kỳ trước',
-    bookings: 186,
-    bookingGrowth: '↑ 8,2% so với kỳ trước',
-    avgDaily: '1,62 trđ',
-    avgSub: '48,68 triệu / 30 ngày',
-    rating: '4,8/5',
-    ratingNum: '4,8',
-    ratingSub: 'Từ 432 đánh giá đã duyệt',
-    positivePct: '98%',
-    growthPct: '+12,5%',
-    fillRate: '76%',
-    fillDetail: 'Đã đặt 456 / 600 chỗ',
-    validRate: '98%',
-    labels: ['01/11', '05/11', '09/11', '13/11', '17/11', '21/11', '25/11', '29/11', '01/12'],
-    points: [8, 15, 13, 18, 17, 24, 19, 25, 28, 23, 32, 37, 42],
-    status: [
-      { label: 'Đã xác nhận', count: 106, color: '#145a39' },
-      { label: 'Hoàn thành', count: 56, color: '#5fb67d' },
-      { label: 'Chờ xác nhận', count: 12, color: '#e9b949' },
-      { label: 'Đã hủy', count: 12, color: '#e3877b' }
-    ],
-    regions: [
-      { label: 'Miền Bắc', count: 71, pct: 38, color: '#145a39' },
-      { label: 'Miền Trung', count: 60, pct: 32, color: '#5fb67d' },
-      { label: 'Miền Nam', count: 33, pct: 18, color: '#e9b949' },
-      { label: 'Khác', count: 22, pct: 12, color: '#f3d179' }
-    ]
-  },
-  90: {
-    revenue: '134,20 trđ',
-    revenueFull: '134.200.000đ',
-    revenueGrowth: '↑ 18,9% so với quý trước',
-    bookings: 512,
-    bookingGrowth: '↑ 14,0% so với quý trước',
-    avgDaily: '1,49 trđ',
-    avgSub: '134,20 triệu / 90 ngày',
-    rating: '4,8/5',
-    ratingNum: '4,8',
-    ratingSub: 'Từ 1.180 đánh giá đã duyệt',
-    positivePct: '97%',
-    growthPct: '+18,9%',
-    fillRate: '79%',
-    fillDetail: 'Đã đặt 1.422 / 1.800 chỗ',
-    validRate: '98%',
-    labels: ['01/09', '15/09', '01/10', '15/10', '01/11', '15/11', '01/12'],
-    points: [16, 22, 20, 29, 34, 39, 46],
-    status: [
-      { label: 'Đã xác nhận', count: 280, color: '#145a39' },
-      { label: 'Hoàn thành', count: 175, color: '#5fb67d' },
-      { label: 'Chờ xác nhận', count: 31, color: '#e9b949' },
-      { label: 'Đã hủy', count: 26, color: '#e3877b' }
-    ],
-    regions: [
-      { label: 'Miền Bắc', count: 195, pct: 38, color: '#145a39' },
-      { label: 'Miền Trung', count: 169, pct: 33, color: '#5fb67d' },
-      { label: 'Miền Nam', count: 102, pct: 20, color: '#e9b949' },
-      { label: 'Khác', count: 46, pct: 9, color: '#f3d179' }
-    ]
-  }
-};
-const TOP_EXPERIENCES = [
-  { name: 'Làm gốm Bát Tràng', count: 56, img: 'images/pottery-main.jpg' },
-  { name: 'Lớp học ẩm thực Huế', count: 42, img: 'images/about-festival.jpg' },
-  { name: 'Làm đèn lồng Hội An', count: 28, img: 'images/related-1.jpg' },
-  { name: 'Trekking bản Tả Van', count: 20, img: 'images/about-landscape.jpg' },
-  { name: 'Dệt thổ cẩm Sapa', count: 18, img: 'images/about-heritage.jpg' }
-];
-const VOUCHERS_DATA = [
-  { code: 'NETVIET10', value: '10%', uses: 84, status: 'Còn hiệu lực', type: 'ok' },
-  { code: 'VANHOA50', value: '50.000đ', uses: 52, status: 'Còn hiệu lực', type: 'ok' },
-  { code: 'KHAMPHA20', value: '20%', uses: 31, status: 'Sắp hết hạn', type: 'warn' }
-];
-const SCHEDULES_DATA = [
-  { time: '02/12 · 09:00', name: 'Làm gốm Bát Tràng', img: 'images/pottery-main.jpg', place: 'Bát Tràng, Hà Nội', booked: 8, cap: 10, status: 'Sắp đầy', type: 'warn' },
-  { time: '02/12 · 14:00', name: 'Lớp học ẩm thực Huế', img: 'images/about-festival.jpg', place: 'Huế, TP. Huế', booked: 6, cap: 12, status: 'Còn chỗ', type: 'ok' },
-  { time: '03/12 · 08:30', name: 'Làm đèn lồng Hội An', img: 'images/related-1.jpg', place: 'Hội An, Quảng Nam', booked: 10, cap: 10, status: 'Hết chỗ', type: 'danger' },
-  { time: '04/12 · 07:00', name: 'Trekking bản Tả Van', img: 'images/about-landscape.jpg', place: 'Sa Pa, Lào Cai', booked: 16, cap: 20, status: 'Sắp đầy', type: 'warn' },
-  { time: '04/12 · 14:00', name: 'Dệt thổ cẩm Sapa', img: 'images/about-heritage.jpg', place: 'Sa Pa, Lào Cai', booked: 7, cap: 12, status: 'Còn chỗ', type: 'ok' }
-];
-const OPS_ACTIVITIES = [
-  { time: '09:30 · Hôm nay', icon: 'fa-calendar-plus', cls: 'green', title: '3 booking mới', desc: 'Khách vừa đặt chỗ cho trải nghiệm Làm gốm Bát Tràng' },
-  { time: '10:15 · Hôm nay', icon: 'fa-users', cls: 'gold', title: 'Lịch làm gốm Bát Tràng sắp đầy', desc: 'Đã đặt 8/10 chỗ (80%)' },
-  { time: '11:00 · Hôm nay', icon: 'fa-star', cls: 'green', title: '2 đánh giá cần duyệt', desc: 'Có nội dung mới từ khách hàng gửi lên' },
-  { time: '13:45 · Hôm nay', icon: 'fa-robot', cls: 'green', title: 'AI Agent chuyển yêu cầu', desc: '1 cuộc hội thoại cần nhân viên tiếp nhận' }
-];
-const OPS_TODO_ITEMS = [
-  { icon: 'fa-calendar-check', cls: 'gold', title: '12 booking chờ xác nhận', desc: 'Cần kiểm tra lịch tham gia và xác nhận cho khách hàng', btn: 'Xem booking', target: 'bookings' },
-  { icon: 'fa-calendar-days', cls: 'gold', title: '3 lịch trải nghiệm sắp đầy', desc: 'Nên kiểm tra để thêm chỗ hoặc mở thêm lịch mới', btn: 'Xem lịch', target: 'schedules' },
-  { icon: 'fa-credit-card', cls: 'gold', title: '2 giao dịch cần kiểm tra', desc: 'Thanh toán chuyển khoản chờ đối soát với ngân hàng', btn: 'Đối soát', target: 'payments' },
-  { icon: 'fa-star', cls: 'green', title: '5 đánh giá đang chờ duyệt', desc: 'Kiểm tra nội dung bình luận trước khi hiển thị công khai', btn: 'Duyệt đánh giá', target: 'reviews' },
-  { icon: 'fa-comments', cls: 'green', title: '2 cuộc hội thoại AI cần hỗ trợ', desc: 'Khách hàng yêu cầu gặp nhân viên tư vấn trực tiếp', btn: 'Xem hội thoại', target: 'ai-reports' }
-];
-const RECENT_BOOKINGS = [
-  { code: 'NV26120', initials: 'NA', customer: 'Nguyễn Tuấn A', exp: 'Làm gốm Bát Tràng', time: '02/12/2026 · 09:00', total: 500000, status: 'pending' },
-  { code: 'NV26119', initials: 'TB', customer: 'Trần Thị B', exp: 'Lớp học ẩm thực Huế', time: '02/12/2026 · 14:00', total: 900000, status: 'confirmed' },
-  { code: 'NV26118', initials: 'LC', customer: 'Lê Văn C', exp: 'Làm đèn lồng Hội An', time: '03/12/2026 · 08:30', total: 600000, status: 'cancelled' },
-  { code: 'NV26117', initials: 'PD', customer: 'Phạm Thảo D', exp: 'Trekking bản Tả Van', time: '04/12/2026 · 07:00', total: 1200000, status: 'completed' },
-  { code: 'NV26116', initials: 'HM', customer: 'Hoàng Minh H', exp: 'Dệt thổ cẩm Sapa', time: '04/12/2026 · 14:00', total: 750000, status: 'confirmed' },
-  { code: 'NV26115', initials: 'HH', customer: 'Đỗ Huy H', exp: 'Trải nghiệm chợ nổi Cái Răng', time: '05/12/2026 · 06:00', total: 420000, status: 'pending' },
-  { code: 'NV26114', initials: 'MT', customer: 'Ngô Minh T', exp: 'Làm tranh dân gian Đông Hồ', time: '05/12/2026 · 09:00', total: 700000, status: 'confirmed' },
-  { code: 'NV26113', initials: 'PL', customer: 'Bùi Phương L', exp: 'Ghé thăm làng hương Thủy Xuân', time: '06/12/2026 · 08:30', total: 360000, status: 'completed' },
-  { code: 'NV26112', initials: 'VK', customer: 'Đặng Văn K', exp: 'Ngắm bình minh trên vịnh Hạ Long', time: '06/12/2026 · 05:30', total: 1300000, status: 'confirmed' },
-  { code: 'NV26111', initials: 'TN', customer: 'Lý Thảo N', exp: 'Vào bếp cùng người Huế', time: '07/12/2026 · 09:00', total: 840000, status: 'pending' },
-  { code: 'NV26110', initials: 'QA', customer: 'Trịnh Quốc A', exp: 'Len lỏi rừng tràm Trà Sư', time: '07/12/2026 · 08:00', total: 960000, status: 'completed' },
-  { code: 'NV26109', initials: 'NH', customer: 'Phùng Ngọc H', exp: 'Đêm phố cổ Hội An', time: '08/12/2026 · 18:00', total: 640000, status: 'cancelled' }
-];
 document.addEventListener('DOMContentLoaded', () => {
   // Kiểm tra quyền Admin nếu đã đăng nhập tài khoản khác
   try {
@@ -164,8 +23,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let renderExperienceManager;
   function renderKPIs(data) {
     const kpis = [
-      { icon: 'fa-sack-dollar', cls: 'green', label: 'Doanh thu đã thu', val: data.revenue, sub: data.revenueGrowth, up: true },
-      { icon: 'fa-calendar-check', cls: 'green', label: 'Tổng booking', val: data.bookings, sub: data.bookingGrowth, up: true },
+      { icon: 'fa-sack-dollar', cls: 'green', label: 'Doanh thu đã thu', val: data.revenue, sub: data.revenueGrowth, up: !data.revenueGrowth.startsWith("-") },
+      { icon: 'fa-calendar-check', cls: 'green', label: 'Tổng booking', val: data.bookings, sub: data.bookingGrowth, up: !data.bookingGrowth.startsWith("-") },
       { icon: 'fa-coins', cls: 'gold', label: 'Doanh thu TB/ngày', val: data.avgDaily, sub: data.avgSub, up: false },
       { icon: 'fa-star', cls: 'gold', label: 'Đánh giá trung bình', val: data.rating, sub: data.ratingSub, up: false }
     ];
@@ -179,8 +38,10 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function renderRevenueChart(data, chartId = 'ad-revenue-chart', summaryId = 'ad-revenue-summary', thirdLabel = 'Lấp đầy trung tâm', thirdVal = data.fillRate) {
     const W = 620, H = 210, padL = 36, padR = 16, padT = 16, padB = 28;
-    const maxVal = 50;
     const pts = data.points;
+    const ceiling = Math.max(0.01, ...pts);
+    const unit = 10 ** Math.floor(Math.log10(ceiling));
+    const maxVal = Math.ceil(ceiling / unit) * unit;
     const stepX = (W - padL - padR) / Math.max(1, pts.length - 1);
     const coords = pts.map((v, i) => {
       const x = padL + i * stepX;
@@ -188,16 +49,18 @@ document.addEventListener('DOMContentLoaded', () => {
       return { x: Number(x.toFixed(1)), y: Number(y.toFixed(1)), v };
     });
     const linePath = coords.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x} ${p.y}`).join(' ');
-    const areaPath = `${linePath} L ${coords[coords.length - 1].x} ${H - padB} L ${coords[0].x} ${H - padB} Z`;
-    const yGrid = [0, 10, 20, 30, 40, 50].map(val => {
+    const areaPath = !coords.length ? "" : `${linePath} L ${coords[coords.length - 1].x} ${H - padB} L ${coords[0].x} ${H - padB} Z`;
+    const yGrid = [0, 1, 2, 3, 4, 5].map(index => {
+      const val = index * maxVal / 5;
       const y = padT + (H - padT - padB) * (1 - val / maxVal);
       return `
        <line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#edf1ed" stroke-width="1"/>
-       <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#88968e">${val}</text>
+       <text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="#88968e">${Number(val.toFixed(3))}</text>
      `;
     }).join('');
     const labelStep = (W - padL - padR) / Math.max(1, data.labels.length - 1);
     const xLabels = data.labels.map((lbl, i) => {
+      if (i % Math.ceil(data.labels.length / 8) !== 0) return "";
       const x = padL + i * labelStep;
       return `<text x="${x}" y="${H - 6}" text-anchor="middle" font-size="10" fill="#88968e">${lbl}</text>`;
     }).join('');
@@ -206,7 +69,7 @@ document.addEventListener('DOMContentLoaded', () => {
     ).join('');
     const chartEl = document.getElementById(chartId);
     if (chartEl) {
-      chartEl.innerHTML = `
+      chartEl.innerHTML = !pts.length ? 'Chưa có doanh thu trong kỳ.' : `
        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;">
          <defs>
            <linearGradient id="revGrad-${chartId}" x1="0" y1="0" x2="0" y2="1">
@@ -226,14 +89,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (summaryEl) {
       summaryEl.innerHTML = `
        <div><strong>${data.revenue}</strong><small>Doanh thu đã thu</small></div>
-       <div><strong style="color:#1d7a46;">${summaryId === 'ops-revenue-summary' ? data.avgDaily : data.growthPct}</strong><small>${summaryId === 'ops-revenue-summary' ? 'Doanh thu TB/ngày' : 'Tăng trưởng'}</small></div>
-       <div><strong>${thirdVal}</strong><small>${thirdLabel}</small></div>
+       <div><strong>${summaryId === 'ops-revenue-summary' ? data.avgDaily : data.growthPct}</strong><small>${summaryId === 'ops-revenue-summary' ? 'Doanh thu TB/ngày' : 'Tăng trưởng'}</small></div>
+       <div><strong>${thirdVal ?? '—'}</strong><small>${thirdLabel}</small></div>
      `;
     }
   }
   function renderDonut(containerId, items, totalNumber, showPct = false) {
     let acc = 0;
-    const sum = items.reduce((s, i) => s + i.count, 0) || 1;
+    const sum = items.reduce((s, i) => s + i.count, 0);
+    if (!sum) {
+      document.getElementById(containerId).textContent = 'Chưa có dữ liệu trong kỳ.';
+      return;
+    }
     const stops = items.map(item => {
       const start = (acc / sum) * 100;
       acc += item.count;
@@ -250,127 +117,131 @@ document.addEventListener('DOMContentLoaded', () => {
      <div class="ad-legend">
        ${items.map(i => `
          <div class="ad-legend-item">
-           <span class="ad-legend-left"><span class="ad-dot" style="background:${i.color};"></span>${i.label}</span>
+           <span class="ad-legend-left"><span class="ad-dot" style="background:${i.color};"></span><span class="ad-legend-text"></span></span>
            <strong>${i.count}${showPct ? ` · ${i.pct}%` : ''}</strong>
          </div>
        `).join('')}
      </div>
    `;
-  }
-  function renderStaticBlocks() {
-    const maxTop = TOP_EXPERIENCES[0].count;
-    document.getElementById('ad-top-experiences').innerHTML = TOP_EXPERIENCES.map(t => `
-     <div class="ad-top-row">
-       <div class="ad-top-exp"><img src="${t.img}" alt="${t.name}"><span>${t.name}</span></div>
-       <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${Math.round((t.count / maxTop) * 100)}%;"></div></div>
-       <strong style="text-align:right; font-size:0.84rem;">${t.count}</strong>
-     </div>
-   `).join('');
-    document.getElementById('ad-vouchers-body').innerHTML = VOUCHERS_DATA.map(v => `
-     <tr>
-       <td><strong>${v.code}</strong></td>
-       <td>${v.value}</td>
-       <td>${v.uses}</td>
-       <td><span class="ad-pill ${v.type}">${v.status}</span></td>
-     </tr>
-   `).join('');
-    document.getElementById('ad-quiz-stats').innerHTML = `
-     <div class="ad-quiz-stat"><strong>324</strong><small>Lượt bắt đầu giải mã trong kỳ</small></div>
-     <div class="ad-quiz-stat"><strong>75%</strong><small>Tỷ lệ hoàn thành thử thách</small></div>
-     <div class="ad-quiz-stat"><strong>2</strong><small>Thử thách cần cải thiện</small></div>
-   `;
-    const quizTypes = [
-      { label: 'Trắc nghiệm lựa chọn', pct: 42 },
-      { label: 'Quan sát hình ảnh và trả lời', pct: 31 },
-      { label: 'Sắp xếp quy trình', pct: 27 }
-    ];
-    document.getElementById('ad-quiz-types').innerHTML = quizTypes.map(q => `
-     <div style="margin-bottom:10px;">
-       <div style="display:flex; justify-content:space-between; font-size:0.82rem; margin-bottom:4px;">
-         <span>${q.label}</span><strong>${q.pct}%</strong>
-       </div>
-       <div class="ad-bar-track"><div class="ad-bar-fill" style="width:${q.pct}%;"></div></div>
-     </div>
-   `).join('');
-    const scheduleRowsHtml = SCHEDULES_DATA.map(s => {
-      const pct = Math.round((s.booked / s.cap) * 100);
-      return `
-       <tr>
-         <td style="font-weight:700;">${s.time}</td>
-         <td><div class="ad-top-exp"><img src="${s.img}" alt="${s.name}"><strong>${s.name}</strong></div></td>
-         <td style="color:var(--ad-muted);">${s.place}</td>
-         <td><strong>${s.booked}</strong> / ${s.cap}</td>
-         <td>
-           <div style="display:flex; align-items:center; gap:8px;">
-             <div class="ad-bar-track" style="width:90px;"><div class="ad-bar-fill" style="width:${pct}%;"></div></div>
-             <small style="font-weight:700;">${pct}%</small>
-           </div>
-         </td>
-         <td><span class="ad-pill ${s.type}">${s.status}</span></td>
-       </tr>
-     `;
-    }).join('');
-    ['ad-schedules-body', 'ops-schedules-body'].forEach(id => {
-      const el = document.getElementById(id);
-      if (el) el.innerHTML = scheduleRowsHtml;
+    document.querySelectorAll('#' + containerId + ' .ad-legend-text').forEach((label, i) => {
+      label.textContent = items[i].label;
     });
+  }
+const dashboardNode = id => document.getElementById('ad-' + id);
+  const updateNote = dashboardNode('update-text');
+  const statusLabels = {
+    confirmed: 'Đã xác nhận', completed: 'Hoàn thành',
+    pending: 'Chờ xác nhận', cancelled: 'Đã hủy'
+  };
+  const colors = ['#145a39', '#5fb67d', '#e9b949', '#e3877b'];
+  const numberText = value => Number(value).toLocaleString('vi-VN', { maximumFractionDigits: 2 });
+  const amount = value => value >= 1000000 ? numberText(value / 1000000) + ' trđ' : numberText(value) + ' đ';
+  const growth = value => (value > 0 ? '+' : '') + numberText(value) + '%';
 
-    const activitiesEl = document.getElementById('ops-activities-list');
-    if (activitiesEl) {
-      activitiesEl.innerHTML = OPS_ACTIVITIES.map(a => `
-        <div class="ad-timeline-item">
-          <span class="ad-timeline-dot ${a.cls}"><i class="fa-solid ${a.icon}"></i></span>
-          <div class="ad-timeline-time">${a.time}</div>
-          <strong class="ad-timeline-title">${a.title}</strong>
-          <p class="ad-timeline-desc">${a.desc}</p>
-        </div>
-      `).join('');
+  function fromDashboard(data) {
+    const k = data.kpis;
+    const reviews = data.content_summary.total_reviews;
+    const regions = data.region_breakdown.map((row, i) => ({
+      label: row.region_name, count: Number(row.total_bookings), color: colors[i % colors.length]
+    }));
+    const regionTotal = regions.reduce((sum, item) => sum + item.count, 0);
+    for (const region of regions) {
+      region.pct = regionTotal ? Math.round(region.count * 100 / regionTotal) : 0;
     }
+    const dayLabel = new Intl.DateTimeFormat('en-GB', {
+      day: '2-digit', month: '2-digit', timeZone: 'Asia/Ho_Chi_Minh'
+    });
+    return {
+      revenue: amount(k.revenue),
+       revenueFull: numberText(k.revenue) + " đ",
+       ratingNum: reviews ? numberText(k.average_rating) : "—",
+       positivePct: "—", fillRate: "—", fillDetail: "Chưa có dữ liệu", validRate: "—",
+      revenueGrowth: growth(k.revenue_growth) + ' so với kỳ trước',
+      bookings: numberText(k.total_bookings),
+      bookingGrowth: growth(k.bookings_growth) + ' so với kỳ trước',
+      avgDaily: amount(k.average_daily_revenue),
+      avgSub: amount(k.revenue) + ' / ' + currentDays + ' ngày',
+      rating: reviews ? numberText(k.average_rating) + '/5' : '—',
+      ratingSub: 'Từ ' + numberText(reviews) + ' đánh giá toàn hệ thống',
+      growthPct: growth(k.revenue_growth),
+      points: data.revenue_chart.map(row => Number(row.revenue) / 1000000),
+      labels: data.revenue_chart.map(row => dayLabel.format(new Date(row.date))),
+      status: data.booking_status_breakdown.map((row, i) => ({
+        label: statusLabels[row.status] || 'Khác', count: Number(row.total), color: colors[i % colors.length]
+      })),
+      regions, regionTotal
+    };
+  }
 
-    const miniStatsEl = document.getElementById('ops-mini-stats');
-    if (miniStatsEl) {
-      const miniCards = [
-        { icon: 'fa-calendar-check', cls: 'gold', val: 12, label: 'Chờ xác nhận', target: 'bookings' },
-        { icon: 'fa-flag', cls: 'green', val: adminExps?.length || 8, label: 'Trải nghiệm hiện có', target: 'experiences' },
-        { icon: 'fa-star', cls: 'gold', val: 5, label: 'Đánh giá chờ duyệt', target: 'reviews' },
-        { icon: 'fa-credit-card', cls: 'green', val: 2, label: 'Giao dịch cần đối soát', target: 'payments' }
-      ];
-      miniStatsEl.innerHTML = miniCards.map(c => `
-        <button type="button" class="ad-mini-stat-card" data-ops-nav="${c.target}">
-          <span class="ad-mini-stat-left">
-            <span class="ad-mini-stat-icon ${c.cls}"><i class="fa-solid ${c.icon}"></i></span>
-            <span><strong>${c.val}</strong><span>${c.label}</span></span>
-          </span>
-          <i class="fa-solid fa-arrow-right" style="color:#8b9890; font-size:0.8rem;"></i>
-        </button>
-      `).join('');
+  function dashboardImage(path) {
+    const src = String(path || '');
+    if (/^\/?uploads\//.test(src)) return apiAssetUrl(src);
+    if (/^(?:\/?images\/|https?:\/\/)/i.test(src)) return src;
+    return '';
+  }
+
+  function setExperience(container, row) {
+    const img = container.querySelector('img');
+    const src = dashboardImage(row.image_url);
+    if (src) img.src = src;
+    else img.remove();
+    container.querySelector('span, strong').textContent = row.experience_name;
+  }
+
+  function renderDashboardTables(data) {
+    const top = dashboardNode('top-experiences');
+    const max = Math.max(1, ...data.top_experiences.map(row => Number(row.total_bookings)));
+    top.replaceChildren();
+    for (const row of data.top_experiences) {
+      const line = document.createElement('div');
+      line.className = 'ad-top-row';
+      line.innerHTML = `
+        <div class="ad-top-exp"><img alt=""><span></span></div>
+        <div class="ad-bar-track"><div class="ad-bar-fill"></div></div>
+        <strong style="text-align:right; font-size:0.84rem;"></strong>`;
+      setExperience(line, row);
+      line.querySelector('.ad-bar-fill').style.width = Math.round(row.total_bookings * 100 / max) + '%';
+      line.querySelector('strong').textContent = numberText(row.total_bookings);
+      top.append(line);
     }
+    if (!top.childElementCount) top.textContent = 'Chưa có lượt đặt trong kỳ.';
 
-    const todoEl = document.getElementById('ops-todo-list');
-    if (todoEl) {
-      todoEl.innerHTML = OPS_TODO_ITEMS.map(t => `
-        <div class="ad-todo-item">
-          <div class="ad-todo-left">
-            <span class="ad-mini-stat-icon ${t.cls}"><i class="fa-solid ${t.icon}"></i></span>
-            <div><strong>${t.title}</strong><small>${t.desc}</small></div>
-          </div>
-          <button type="button" class="ad-btn-outline" data-ops-nav="${t.target}">
-            ${t.btn} <i class="fa-solid fa-chevron-right" style="font-size:0.7rem; margin-left:4px;"></i>
-          </button>
-        </div>
-      `).join('');
+    const schedules = dashboardNode('schedules-body');
+    schedules.replaceChildren();
+    for (const row of data.upcoming_schedules) {
+      const tr = schedules.insertRow();
+      tr.innerHTML = `
+        <td style="font-weight:700;"></td>
+        <td><div class="ad-top-exp"><img alt=""><strong></strong></div></td>
+        <td style="color:var(--ad-muted);">—</td>
+        <td><strong></strong> / —</td><td>—</td><td>—</td>`;
+      const hours = [row.start_time, row.end_time].filter(Boolean).map(t => t.slice(0, 5)).join('–');
+      tr.cells[0].textContent = [row.operating_days, hours].filter(Boolean).join(' · ') || '—';
+      setExperience(tr.cells[1], row);
+      tr.cells[3].firstChild.textContent = numberText(row.booked_guests);
     }
+    if (!schedules.rows.length) schedules.innerHTML = '<tr><td colspan="6">Chưa có lịch trải nghiệm.</td></tr>';
+    const opsSchedules = document.getElementById('ops-schedules-body');
+    if (opsSchedules) opsSchedules.innerHTML = schedules.innerHTML;
+    dashboardNode('draft-count').textContent = numberText(data.content_summary.draft_experiences) + ' trải nghiệm nháp';
+    dashboardNode('review-count').textContent = numberText(data.content_summary.total_reviews) + ' đánh giá toàn hệ thống';
+    // API hiện trả coupons = [] và journey_performance = null.
+    dashboardNode('vouchers-body').innerHTML = '<tr><td colspan="4">Chưa có dữ liệu mã giảm giá.</td></tr>';
+    dashboardNode('quiz-types').textContent = 'Chưa có dữ liệu hành trình giải mã.';
+  }
 
-    const opsQuizEl = document.getElementById('ops-quiz-stats');
-    if (opsQuizEl) {
-      opsQuizEl.innerHTML = `
-        <div class="ad-quiz-stat"><strong>24</strong><small>Tổng thử thách giải mã</small></div>
-        <div class="ad-quiz-stat"><strong>6</strong><small>Thử thách giải mã chờ xuất bản</small></div>
-        <div class="ad-quiz-stat"><strong>75%</strong><small>Người dùng tham gia hoàn thành</small></div>
-      `;
+  function clearDashboard() {
+    for (const id of ['ops-revenue-chart', 'ops-revenue-summary', 'ops-perf-grid', 'ops-rating-split', 'ops-schedules-body', 'ops-mini-stats', 'ops-activities-list', 'ops-todo-list', 'ops-quiz-stats', 'ad-quiz-stats']) {
+      document.getElementById(id)?.replaceChildren();
+    }
+    for (const key of ['kpi-grid', 'revenue-chart', 'revenue-summary', 'status-subtitle',
+      'status-donut', 'region-donut', 'top-experiences', 'draft-count', 'review-count',
+      'schedules-body', 'vouchers-body', 'quiz-types']) {
+      dashboardNode(key)?.replaceChildren();
     }
   }
 
+  const dashboardRecentBookings = [];
   let opsBookingStatus = 'all';
   let opsBookingPage = 1;
   const OPS_BOOKING_PER_PAGE = 6;
@@ -390,11 +261,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const kw = (document.getElementById('ops-booking-search')?.value || '').trim().toLowerCase();
     const counts = {
-      all: RECENT_BOOKINGS.length,
-      pending: RECENT_BOOKINGS.filter(b => b.status === 'pending').length,
-      confirmed: RECENT_BOOKINGS.filter(b => b.status === 'confirmed').length,
-      completed: RECENT_BOOKINGS.filter(b => b.status === 'completed').length,
-      cancelled: RECENT_BOOKINGS.filter(b => b.status === 'cancelled').length
+      all: dashboardRecentBookings.length,
+      pending: dashboardRecentBookings.filter(b => b.status === 'pending').length,
+      confirmed: dashboardRecentBookings.filter(b => b.status === 'confirmed').length,
+      completed: dashboardRecentBookings.filter(b => b.status === 'completed').length,
+      cancelled: dashboardRecentBookings.filter(b => b.status === 'cancelled').length
     };
     const filterTabs = [
       { key: 'all', label: `Tất cả (${counts.all})` },
@@ -407,7 +278,7 @@ document.addEventListener('DOMContentLoaded', () => {
       <button type="button" class="ad-status-pill ${opsBookingStatus === t.key ? 'active' : ''}" data-bk-filter="${t.key}">${t.label}</button>
     `).join('');
 
-    const filtered = RECENT_BOOKINGS.filter(b => {
+    const filtered = dashboardRecentBookings.filter(b => {
       const matchStatus = opsBookingStatus === 'all' || b.status === opsBookingStatus;
       const matchKw = !kw || b.code.toLowerCase().includes(kw) || b.customer.toLowerCase().includes(kw) || b.exp.toLowerCase().includes(kw);
       return matchStatus && matchKw;
@@ -442,7 +313,7 @@ document.addEventListener('DOMContentLoaded', () => {
           </tr>
         `;
       }).join('')
-      : '<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--ad-muted);">Không có booking nào phù hợp bộ lọc.</td></tr>';
+      : '<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--ad-muted);">Dashboard chưa có dữ liệu booking gần đây. Xem tại Quản lý booking.</td></tr>';
 
     infoEl.textContent = filtered.length
       ? `Hiển thị ${start + 1}–${Math.min(start + OPS_BOOKING_PER_PAGE, filtered.length)} trên tổng số ${filtered.length} booking`
@@ -470,13 +341,13 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     bodyEl.querySelectorAll('[data-bk-view]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const bk = RECENT_BOOKINGS.find(x => x.code === btn.dataset.bkView);
+        const bk = dashboardRecentBookings.find(x => x.code === btn.dataset.bkView);
         if (bk) alert(`Booking ${bk.code}\nKhách hàng: ${bk.customer}\nTrải nghiệm: ${bk.exp}\nThời gian: ${bk.time}\nTổng tiền: ${Number(bk.total).toLocaleString('vi-VN')}đ`);
       });
     });
     bodyEl.querySelectorAll('[data-bk-confirm]').forEach(btn => {
       btn.addEventListener('click', () => {
-        const bk = RECENT_BOOKINGS.find(x => x.code === btn.dataset.bkConfirm);
+        const bk = dashboardRecentBookings.find(x => x.code === btn.dataset.bkConfirm);
         if (bk && confirm(`Xác nhận booking ${bk.code} của ${bk.customer}?`)) {
           bk.status = 'confirmed';
           renderRecentBookings();
@@ -507,13 +378,13 @@ document.addEventListener('DOMContentLoaded', () => {
       ratingEl.innerHTML = `
         <div class="ad-rating-col">
           <div class="ad-rating-big">${data.ratingNum}<small>/5</small></div>
-          <div class="ad-stars" aria-label="5 sao">★★★★★</div>
+          
           <div class="ad-kpi-sub">${data.ratingSub}</div>
         </div>
         <div class="ad-rating-col">
           <div class="ad-rating-big">${data.positivePct}</div>
           <div class="ad-kpi-sub" style="margin:6px 0 8px;">Khách đánh giá từ 4 sao trở lên</div>
-          <span class="ad-pill ok">Phản hồi tích cực</span>
+          
         </div>
       `;
     }
@@ -530,21 +401,70 @@ document.addEventListener('DOMContentLoaded', () => {
     if (analyticsView) analyticsView.hidden = activeSubtab !== 'analytics';
   }
 
-  function renderDashboard(days) {
-    currentDays = Number(days) || 30;
-    const data = DASHBOARD_BY_DAYS[currentDays] || DASHBOARD_BY_DAYS[30];
-    renderKPIs(data);
-    renderRevenueChart(data, 'ad-revenue-chart', 'ad-revenue-summary', 'Lấp đầy trung tâm', data.fillRate);
-    renderRevenueChart(data, 'ops-revenue-chart', 'ops-revenue-summary', 'Tỷ lệ thu hợp lệ', data.validRate);
-    renderOpsMetrics(data);
-    document.getElementById('ad-status-subtitle').textContent = `${data.bookings} booking trong ${currentDays} ngày gần nhất.`;
-    renderDonut('ad-status-donut', data.status, data.bookings, false);
-    renderDonut('ad-region-donut', data.regions, data.bookings, true);
-    document.getElementById('ad-period-select').value = String(currentDays);
+  function renderStaticBlocks() {
+    renderRecentBookings();
+  }
+
+  function renderOpsUnavailable(data) {
+    const pending = data.status.find(row => row.label === 'Chờ xác nhận')?.count ?? 0;
+    const cards = [
+      ['bookings', numberText(pending), 'Chờ xác nhận trong kỳ'],
+      ['experiences', '—', 'Trải nghiệm hiện có'],
+      ['reviews', '—', 'Đánh giá chờ duyệt'],
+      ['payments', '—', 'Giao dịch cần đối soát']
+    ];
+    const mini = document.getElementById('ops-mini-stats');
+    if (mini) mini.innerHTML = cards.map(([target, value, label]) => `<button type="button" class="ad-mini-stat-card" data-ops-nav="${target}"><span><strong>${value}</strong> ${label}</span></button>`).join('');
+    for (const id of ['ops-activities-list', 'ops-todo-list', 'ops-quiz-stats', 'ad-quiz-stats']) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = 'Chưa có dữ liệu từ API.';
+    }
+  }
+
+  let dashboardRequest = 0;
+  async function renderDashboard(days) {
+    const request = ++dashboardRequest;
+    currentDays = [7, 30, 90].includes(Number(days)) ? Number(days) : 30;
+    dashboardNode('period-select').value = String(currentDays);
     document.querySelectorAll('.ad-range-pill').forEach(p => {
       p.classList.toggle('active', Number(p.dataset.days) === currentDays);
     });
+    dashboardNode('top-subtitle').textContent = 'Xếp theo số booking trong ' + currentDays + ' ngày gần nhất.';
+    clearDashboard();
+    const token = getAuthToken();
+    if (!token) {
+      updateNote.textContent = 'Vui lòng đăng nhập bằng tài khoản quản trị.';
+      return;
+    }
+    updateNote.textContent = 'Đang tải số liệu…';
+    try {
+      const result = await apiRequest('/admin/dashboard?days=' + currentDays, { cache: 'no-store' });
+      if (request !== dashboardRequest || token !== getAuthToken()) return;
+      if (!result.success || result.data?.period_days !== currentDays) {
+        throw new Error('Dữ liệu Dashboard không hợp lệ.');
+      }
+      const data = fromDashboard(result.data);
+      renderKPIs(data);
+      renderRevenueChart(data, 'ad-revenue-chart', 'ad-revenue-summary', 'Lấp đầy trung tâm', '—');
+renderRevenueChart(data, 'ops-revenue-chart', 'ops-revenue-summary', 'Tỷ lệ thu hợp lệ', '—');
+renderOpsMetrics(data);
+renderOpsUnavailable(data);
+renderRecentBookings();
+      dashboardNode('status-subtitle').textContent = data.bookings + ' booking trong ' + currentDays + ' ngày gần nhất.';
+      renderDonut('ad-status-donut', data.status, data.bookings);
+      renderDonut('ad-region-donut', data.regions, numberText(data.regionTotal), true);
+      renderDashboardTables(result.data);
+      updateNote.textContent = 'Cập nhật ' + new Date().toLocaleString('vi-VN');
+    } catch (error) {
+      if (request !== dashboardRequest) return;
+      clearDashboard();
+      updateNote.textContent = error instanceof TypeError || error instanceof SyntaxError || error instanceof RangeError
+        ? 'Không tải được số liệu. Vui lòng thử làm mới.' : error.message;
+    }
   }
+  window.addEventListener('storage', event => {
+    if (!event.key || event.key === 'netviet_token') window.location.reload();
+  });
   // Sự kiện lọc ngày, chuyển tab, tìm kiếm, Sidebar & Đăng xuất
   document.getElementById('ad-period-select').addEventListener('change', e => renderDashboard(e.target.value));
   document.querySelectorAll('.ad-range-pill').forEach(pill => {
@@ -674,6 +594,7 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
       window.location.href = 'account.html?mode=admin';
     }
   });
+  renderDashboard(30);
   /* ===== QUẢN LÝ TRẢI NGHIỆM (DANH SÁCH & CHI TIẾT) ===== */
   /* ===== QUẢN LÝ TRẢI NGHIỆM: API ADMIN ===== */
   let adminExps = [];

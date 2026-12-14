@@ -131,7 +131,7 @@
              <i class="fa-solid fa-chart-column"></i> Phân tích &amp; hiệu suất
            </button>
          </div>
-         <span class="ad-update-note"><i class="fa-regular fa-clock"></i> Dữ liệu minh họa · Cập nhật 01/12/2026</span>
+         <span class="ad-update-note"><i class="fa-regular fa-clock"></i> <span id="ad-update-text" role="status">Đang tải số liệu…</span></span>
        </div>
 
        <!-- SUBTAB 1: TỔNG QUAN VẬN HÀNH -->
@@ -293,7 +293,7 @@
            <div class="ad-card-head">
              <div>
                <h2><i class="fa-regular fa-calendar-check" style="color:var(--ad-green);"></i> Cơ cấu trạng thái booking</h2>
-               <p id="ad-status-subtitle">186 booking trong 30 ngày gần nhất.</p>
+               <p id="ad-status-subtitle"></p>
              </div>
            </div>
            <div class="ad-donut-wrap" id="ad-status-donut"></div>
@@ -305,7 +305,7 @@
            <div class="ad-card-head">
              <div>
                <h2><i class="fa-regular fa-flag" style="color:var(--ad-green);"></i> Top 5 trải nghiệm được đặt nhiều</h2>
-               <p>Xếp theo số booking trong 30 ngày gần nhất.</p>
+               <p id="ad-top-subtitle">Xếp theo số booking trong 30 ngày gần nhất.</p>
              </div>
            </div>
            <div id="ad-top-experiences"></div>
@@ -362,11 +362,11 @@
          </div>
          <div class="ad-notice-item">
            <div class="ad-kpi-icon green"><i class="fa-regular fa-file-lines"></i></div>
-           <div><strong style="display:block; font-size:0.88rem;">6 bài viết đang chờ xuất bản</strong><small style="color:var(--ad-muted);">Ưu tiên nội dung văn hóa và hướng dẫn trải nghiệm.</small></div>
+           <div><strong style="display:block; font-size:0.88rem;" id="ad-draft-count"></strong><small style="color:var(--ad-muted);">Kiểm tra nội dung trải nghiệm trước khi xuất bản.</small></div>
          </div>
          <div class="ad-notice-item">
            <div class="ad-kpi-icon gold"><i class="fa-regular fa-star"></i></div>
-           <div><strong style="display:block; font-size:0.88rem;">5 đánh giá chờ kiểm duyệt</strong><small style="color:var(--ad-muted);">Đảm bảo nội dung hiển thị phù hợp và hữu ích.</small></div>
+           <div><strong style="display:block; font-size:0.88rem;" id="ad-review-count"></strong><small style="color:var(--ad-muted);">Đảm bảo nội dung hiển thị phù hợp và hữu ích.</small></div>
          </div>
          <div class="ad-notice-warn">
            <i class="fa-solid fa-circle-info"></i> Các chỉ số lượt xem và chuyển đổi cần tích hợp công cụ theo dõi thực tế.
@@ -377,6 +377,7 @@
          <div class="ad-card-head">
            <div>
              <h2><i class="fa-regular fa-calendar" style="color:var(--ad-green);"></i> Lịch trải nghiệm và sức chứa</h2>
+             <p>Lượt khách đã đặt theo lịch định kỳ. Dấu — chỉ thông tin chưa có.</p>
            </div>
            <a href="#schedules" class="ad-card-link" data-jump="schedules">Xem chi tiết lịch →</a>
          </div>

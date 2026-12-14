@@ -76,6 +76,8 @@
     const closeModal = () => {
         if (!modal) return;
         modal.hidden = true;
+        modalCancel.hidden = false;
+        modalDesc.style.cssText = "";
         onModalConfirm = null;
     };
 
@@ -104,6 +106,7 @@
     /* ------------------------------------------------------------
        2. Tabs & Mobile Navigation
     ------------------------------------------------------------ */
+    let bookingsReady = false;
     const activateTab = (name, { focus = false, updateHash = true } = {}) => {
         const targetTab = tabs.find((t) => t.dataset.tab === name);
         const targetPanel = panels.find((p) => p.dataset.panel === name);
@@ -118,6 +121,7 @@
             panel.hidden = panel !== targetPanel;
         });
 
+        if (bookingsReady && name === "experiences") void loadBookings();
         if (focus) targetTab.focus();
         if (updateHash && window.location.hash !== `#${name}`) {
             window.history.replaceState(null, "", `#${name}`);
@@ -806,7 +810,7 @@
     loadJourneys();
 
     /* ------------------------------------------------------------
-       6. Experiences (đồng bộ với js/products.js + fallback an toàn)
+       6. Trải nghiệm của tôi
     ------------------------------------------------------------ */
     const experienceList = $("#experience-list");
     const experienceFilters = $$("[data-experience-filter]");
@@ -820,144 +824,6 @@
     };
     const FILTER_LABELS = { all: "Tất cả", ...STATUS_LABELS };
 
-    const fallbackCatalog = [
-        { id: 2, name: "Tự tay làm gốm ở Bát Tràng", price: 250000, location: "Gia Lâm, Hà Nội", categoryName: "Làng nghề", duration: "2,5 giờ", image: "images/pottery-main.jpg" },
-        { id: 20, name: "Khám phá ẩm thực vùng cao tại Sapa", price: 500000, location: "Thị trấn Sa Pa", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/amthucsapa-5.jpg" },
-        { id: 5, name: "Vào bếp cùng người Huế", price: 420000, location: "Huế", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/nauanhue-4.jpg" }
-    ];
-
-    const catalog = (typeof products !== "undefined" && Array.isArray(products))
-        ? products
-        : fallbackCatalog;
-
-    
-    (async () => {
-        if (!experienceList) return;
-
-        experienceList.textContent = "Đang tải trải nghiệm...";
-
-        try {
-            const result = await apiRequest("/my-experiences?status=all");
-            const bookings = Array.isArray(result.data) ? result.data : [];
-
-            const items = bookings.flatMap((booking) =>
-                (booking.items || []).map((item) => ({
-                    ...item,
-                    booking_id: booking.booking_id
-                }))
-            );
-
-            const fragment = document.createDocumentFragment();
-
-            const formatDate = (value) => {
-                if (!value) return "Chưa xác định";
-                const datePart = String(value).split("T")[0];
-                const parts = datePart.split("-");
-                if (parts.length !== 3) return datePart;
-                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            };
-
-            items.forEach((record) => {
-                const product = catalog.find(
-                    (p) => Number(p.id) === Number(record.experience_id)
-                );
-
-                const name = record.experience_name || product?.name || "Trải nghiệm";
-                const status = record.status || "upcoming";
-                const imagePath = record.main_image || product?.image || "";
-                const location = [
-                    record.location_name || product?.location,
-                    record.category_name || product?.categoryName,
-                    record.duration_text || product?.duration
-                ].filter(Boolean).join(" · ");
-
-                const card = createEl("article", "experience-card");
-                card.dataset.experienceStatus = status;
-
-                const photo = createEl("div", "experience-photo");
-                const img = createEl("img");
-                if (imagePath) img.src = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
-                img.alt = name;
-                img.loading = "lazy";
-                photo.append(img);
-
-                const info = createEl("div", "experience-info");
-                const topGroup = createEl("div");
-
-                const topline = createEl("div", "experience-topline");
-                topline.append(
-                    createEl("h3", "", name),
-                    createEl(
-                        "span",
-                        `status-badge ${status}`,
-                        STATUS_LABELS[status] || "Chưa xác định"
-                    )
-                );
-
-                const meta = createEl("div", "experience-meta");
-
-                const dateFact = createEl("span", "fact-item");
-                dateFact.textContent = `Ngày trải nghiệm: ${formatDate(record.experience_date)}`;
-
-                const guestFact = createEl("span", "fact-item");
-                guestFact.textContent = `${record.quantity || 1} khách`;
-
-                const priceFact = createEl("span", "fact-item");
-                priceFact.textContent = `${Number(record.subtotal ?? record.unit_price ?? 0).toLocaleString("vi-VN")}đ`;
-
-                meta.append(dateFact, guestFact, priceFact);
-
-                const loc = createEl("div", "experience-location", location);
-                topGroup.append(topline, meta, loc);
-
-                const actions = createEl("div", "experience-actions");
-
-                const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
-                detailLink.href = `product-detail.html?id=${encodeURIComponent(record.experience_id)}`;
-                actions.append(detailLink);
-
-                if (status === "completed") {
-                    const reviewLink = createEl("a", "secondary-button", "Đánh giá");
-                    reviewLink.href =
-                        `review.html?id=${encodeURIComponent(record.experience_id)}` +
-                        `&booking_detail_id=${encodeURIComponent(record.booking_detail_id)}`;
-                    actions.append(reviewLink);
-                } else {
-                    const actionBtn = createEl(
-                        "button",
-                        "quiet-button",
-                        status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
-                    );
-                    actionBtn.type = "button";
-                    actionBtn.dataset.experienceAction = status;
-                    actionBtn.dataset.experienceName = name;
-                    actions.append(actionBtn);
-                }
-
-                info.append(topGroup, actions);
-                card.append(photo, info);
-                fragment.append(card);
-            });
-
-            experienceList.replaceChildren(fragment);
-
-            const experienceCards = $$(".experience-card[data-experience-status]");
-
-            experienceFilters.forEach((btn) => {
-                const filter = btn.dataset.experienceFilter;
-                const count = filter === "all"
-                    ? experienceCards.length
-                    : experienceCards.filter(
-                        (card) => card.dataset.experienceStatus === filter
-                    ).length;
-
-                btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
-    const bookings = [
-        { productId: 2, status: "upcoming", date: "30/11/2026", guests: 2 },
-        { productId: 20, status: "completed", date: "20/10/2026", guests: 2 },
-        { productId: 5, status: "cancelled", date: "05/11/2026", guests: 2 }
-    ];
-
     const createEl = (tag, className, text) => {
         const el = document.createElement(tag);
         if (className) el.className = className;
@@ -965,204 +831,229 @@
         return el;
     };
 
-        experienceList.textContent = "Đang tải trải nghiệm...";
+    const createSvgIcon = (pathD) => {
+        const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("aria-hidden", "true");
+        svg.innerHTML = pathD;
+        return svg;
+    };
 
-        try {
-            const result = await apiRequest("/my-experiences?status=all");
-            const bookings = Array.isArray(result.data) ? result.data : [];
+    const bookingLabels = {
+        pending: "Chờ xác nhận", confirmed: "Đã xác nhận", ...STATUS_LABELS,
+        paid: "Đã thanh toán", unpaid: "Chưa thanh toán", refunded: "Đã hoàn tiền"
+    };
+    const money = value => Number(value).toLocaleString("vi-VN") + " đ";
+    const dateText = item => item.experience_date.split("-").reverse().join("/") +
+        (item.start_time ? " · " + item.start_time.slice(0, 5) : "");
 
-            const items = bookings.flatMap((booking) =>
-                (booking.items || []).map((item) => ({
-                    ...item,
-                    booking_id: booking.booking_id
-                }))
-            );
+    // Mỗi đơn chỉ có một trạng thái lọc, theo thứ tự ưu tiên của API.
+    function bookingStatus(items) {
+        return ["cancelled", "ongoing", "upcoming", "completed"]
+            .find(status => items.some(item => item.status === status));
+    }
+
+    function cancellationError(items) {
+        for (const item of items) {
+            const start = Date.parse(item.experience_date + "T" + item.start_time + "+07:00");
+            if (!Number.isFinite(start)) return "Chưa xác định được giờ bắt đầu. Vui lòng liên hệ hỗ trợ.";
+            if (start - Date.now() < 48 * 3600000) {
+                return "Chỉ được hủy khi tất cả trải nghiệm còn ít nhất 48 giờ trước khi bắt đầu.";
+            }
+        }
+        return "";
+    }
+
+    let filter = "all";
+    let requestId = 0;
+    const cancelling = new Set();
+
+    function renderBookings(bookings) {
+        const fragment = document.createDocumentFragment();
+        for (const booking of bookings) {
+            const { items, booking_id: id } = booking;
+            const status = bookingStatus(items);
+            const item = items.find(entry => entry.status === status);
+            const multiple = items.length > 1;
+            const name = item.experience_name + (multiple ? " (+" + (items.length - 1) + ")" : "");
+            const card = createEl("article", "experience-card");
+            card.dataset.experienceStatus = status;
+
+            const photo = createEl("div", "experience-photo");
+            const img = createEl("img");
+            const path = item.main_image || "";
+            if (/^\/?uploads\//.test(path)) img.src = apiAssetUrl(path);
+            else if (/^(?:\/?images\/|https?:\/\/)/i.test(path)) img.src = path;
+            else img.hidden = true;
+            img.alt = name;
+            img.loading = "lazy";
+            photo.append(img);
 
             const fragment = document.createDocumentFragment();
 
-            const formatDate = (value) => {
-                if (!value) return "Chưa xác định";
-                const datePart = String(value).split("T")[0];
-                const parts = datePart.split("-");
-                if (parts.length !== 3) return datePart;
-                return `${parts[2]}/${parts[1]}/${parts[0]}`;
-            };
+            const topline = createEl("div", "experience-topline");
+            topline.append(
+                createEl("h3", "", name),
+                createEl("span", `status-badge ${status}`, STATUS_LABELS[status] || "Chưa xác định")
+            );
 
-            items.forEach((record) => {
-                const product = catalog.find(
-                    (p) => Number(p.id) === Number(record.experience_id)
-                );
+            const meta = createEl("div", "experience-meta");
+            const dateFact = createEl("span", "fact-item");
+            dateFact.append(createSvgIcon('<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>'), document.createTextNode(multiple ? 'Đơn #' + id : dateText(item)));
 
-                const name = record.experience_name || product?.name || "Trải nghiệm";
-                const status = record.status || "upcoming";
-                const imagePath = record.main_image || product?.image || "";
-                const location = [
-                    record.location_name || product?.location,
-                    record.category_name || product?.categoryName,
-                    record.duration_text || product?.duration
-                ].filter(Boolean).join(" · ");
+            const guestFact = createEl("span", "fact-item");
+            guestFact.append(createSvgIcon('<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/>'), document.createTextNode(`${multiple ? items.length + ' trải nghiệm' : item.quantity + ' người'}`));
 
-                const card = createEl("article", "experience-card");
-                card.dataset.experienceStatus = status;
-
-                const photo = createEl("div", "experience-photo");
-                const img = createEl("img");
-                if (imagePath) img.src = imagePath.startsWith("/") ? imagePath : `/${imagePath}`;
-                img.alt = name;
-                img.loading = "lazy";
-                photo.append(img);
-
-                const info = createEl("div", "experience-info");
-                const topGroup = createEl("div");
-
-                const topline = createEl("div", "experience-topline");
-                topline.append(
-                    createEl("h3", "", name),
-                    createEl(
-                        "span",
-                        `status-badge ${status}`,
-                        STATUS_LABELS[status] || "Chưa xác định"
-                    )
-                );
-
-                const meta = createEl("div", "experience-meta");
-
-                const dateFact = createEl("span", "fact-item");
-                dateFact.textContent = `Ngày trải nghiệm: ${formatDate(record.experience_date)}`;
-
-                const guestFact = createEl("span", "fact-item");
-                guestFact.textContent = `${record.quantity || 1} khách`;
-
-                const priceFact = createEl("span", "fact-item");
-                priceFact.textContent = `${Number(record.subtotal ?? record.unit_price ?? 0).toLocaleString("vi-VN")}đ`;
-
-                meta.append(dateFact, guestFact, priceFact);
-
-                const loc = createEl("div", "experience-location", location);
-                topGroup.append(topline, meta, loc);
-
-                const actions = createEl("div", "experience-actions");
-
-                const detailLink = createEl("a", "secondary-button", "Xem chi tiết");
-                detailLink.href = `product-detail.html?id=${encodeURIComponent(record.experience_id)}`;
-                actions.append(detailLink);
-
-                if (status === "completed") {
-                    const reviewLink = createEl("a", "secondary-button", "Đánh giá");
-                    reviewLink.href =
-                        `review.html?id=${encodeURIComponent(record.experience_id)}` +
-                        `&booking_detail_id=${encodeURIComponent(record.booking_detail_id)}`;
-                    actions.append(reviewLink);
-                } else {
-                    const actionBtn = createEl(
-                        "button",
-                        "quiet-button",
-                        status === "upcoming" ? "Hủy đặt chỗ" : "Hỗ trợ"
-                    );
-                    actionBtn.type = "button";
-                    actionBtn.dataset.experienceAction = status;
-                    actionBtn.dataset.experienceName = name;
-                    actions.append(actionBtn);
-                }
-
-                info.append(topGroup, actions);
-                card.append(photo, info);
-                fragment.append(card);
-            });
-
-            experienceList.replaceChildren(fragment);
+            const priceFact = createEl("span", "fact-item");
+            priceFact.append(createSvgIcon('<circle cx="12" cy="12" r="9"/><path d="M12 6v12"/>'), document.createTextNode(multiple ? money(booking.total_amount) : money(item.unit_price) + '/người'));
 
             const experienceCards = $$(".experience-card[data-experience-status]");
 
-            experienceFilters.forEach((btn) => {
-                const filter = btn.dataset.experienceFilter;
-                const count = filter === "all"
-                    ? experienceCards.length
-                    : experienceCards.filter(
-                        (card) => card.dataset.experienceStatus === filter
-                    ).length;
+            const loc = createEl("div", "experience-location", multiple ? items.map(entry => entry.experience_name).join(' · ') : [item.location_name, item.category_name, item.duration_text].filter(Boolean).join(' · '));
+            topGroup.append(topline, meta, loc);
 
                 btn.textContent = `${FILTER_LABELS[filter] || filter} (${count})`;
             const actions = createEl("div", "experience-actions");
-            const linkedJourney = journeysData.find(
-                (journey) => journey.productId === record.productId
-            );
+            const details = createEl("button", "secondary-button", "Xem chi tiết");
+            details.type = "button";
+            details.addEventListener("click", () => showBooking(id, details));
 
-            const detailLink = createEl("button", "secondary-button", "Xem chi tiết");
-            detailLink.type = "button";
-
-            detailLink.addEventListener("click", () => {
-                if (!linkedJourney) return;
-                activateTab("journeys");
-                openJourneyDetail(linkedJourney.id);
+            const upcoming = status === "upcoming";
+            const action = createEl("button", "quiet-button", upcoming ? "Hủy đặt chỗ" : "Hỗ trợ");
+            action.type = "button";
+            action.disabled = cancelling.has(id);
+            action.addEventListener("click", () => {
+                if (!upcoming) return showToast("Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho đơn #" + id + ".");
+                const reason = cancellationError(items);
+                if (reason) return showToast(reason);
+                openModal({
+                    title: "Hủy đặt chỗ?",
+                    description: "Bạn muốn hủy toàn bộ đơn #" + id + " gồm " + items.length +
+                        " trải nghiệm? Điều kiện hủy là trước giờ bắt đầu ít nhất 48 giờ.",
+                    confirmLabel: "Hủy toàn bộ đơn",
+                    onConfirm: () => cancelBooking(booking, action)
+                });
             });
-            let actionBtn = null;
+            actions.append(details);
 
-            if (record.status === "upcoming") {
-                actionBtn = createEl("button", "quiet-button", "Hủy đặt chỗ");
-                actionBtn.type = "button";
-                actionBtn.dataset.experienceAction = "upcoming";
-                actionBtn.dataset.experienceName = product.name;
-            } else if (record.status === "completed" && linkedJourney) {
-                actionBtn = createEl("a", "quiet-button", "Đánh giá");
-                actionBtn.href =
-                    `review.html?id=${encodeURIComponent(product.id)}`
-                    + `&booking=${encodeURIComponent(linkedJourney.bookingCode)}`;
-            }
+for (const entry of items) {
+    if (
+        entry.status === "completed" &&
+        entry.experience_id &&
+        entry.booking_detail_id
+    ) {
+        const reviewLink = createEl(
+            "a",
+            "secondary-button",
+            items.length > 1
+                ? "Đánh giá " + entry.experience_name
+                : "Đánh giá"
+        );
 
-            actions.append(detailLink);
-            if (actionBtn) actions.append(actionBtn);
+        reviewLink.href =
+            `review.html?id=${encodeURIComponent(entry.experience_id)}` +
+            `&booking_detail_id=${encodeURIComponent(entry.booking_detail_id)}`;
+
+        actions.append(reviewLink);
+    }
+}
+
+actions.append(action);
             info.append(topGroup, actions);
             card.append(photo, info);
             fragment.append(card);
-        });
+        }
+        experienceList.replaceChildren(fragment);
+    }
 
-                btn.addEventListener("click", () => {
-                    let visible = 0;
+    function errorText(error) {
+        return error instanceof TypeError || error instanceof SyntaxError
+            ? "Không tải được dữ liệu. Vui lòng thử lại." : error.message;
+    }
 
-                    experienceCards.forEach((card) => {
-                        const show = filter === "all" ||
-                            card.dataset.experienceStatus === filter;
-                        card.hidden = !show;
-                        if (show) visible++;
-                    });
-
-                    experienceFilters.forEach((f) =>
-                        f.setAttribute("aria-pressed", String(f === btn))
-                    );
-
-                    if (experienceEmpty) experienceEmpty.hidden = visible > 0;
-                });
-            });
-
-            if (experienceEmpty) {
-                experienceEmpty.hidden = experienceCards.length > 0;
+    async function loadBookings() {
+        const current = ++requestId;
+        const token = getAuthToken();
+        experienceList.replaceChildren();
+        experienceEmpty.hidden = false;
+        experienceEmpty.textContent = token ? "Đang tải lịch đặt…" : "Vui lòng đăng nhập để xem lịch đặt.";
+        for (const btn of experienceFilters) {
+            const key = btn.dataset.experienceFilter;
+            btn.setAttribute("aria-pressed", String(key === filter));
+            btn.textContent = FILTER_LABELS[key];
+        }
+        if (!token) return;
+        try {
+            const { data, counts } = await apiRequest("/my-experiences?status=" + encodeURIComponent(filter));
+            if (current !== requestId || token !== getAuthToken()) return;
+            renderBookings(data);
+            for (const btn of experienceFilters) {
+                const key = btn.dataset.experienceFilter;
+                btn.textContent = FILTER_LABELS[key] + " (" + counts[key] + ")";
             }
+            experienceEmpty.hidden = data.length > 0;
+            experienceEmpty.textContent = counts.all ? "Không có trải nghiệm phù hợp với bộ lọc này." : "Bạn chưa đặt trải nghiệm nào.";
         } catch (error) {
-            console.error("Load my experiences failed:", error);
-            experienceList.replaceChildren(
-                createEl("p", "empty-results", error.message || "Không thể tải trải nghiệm.")
+            if (current === requestId) experienceEmpty.textContent = errorText(error);
+        }
+    }
+
+    async function showBooking(id, button) {
+        button.disabled = true;
+        try {
+            const { data } = await apiRequest("/my-experiences/" + encodeURIComponent(id));
+            if (!button.isConnected || !modal.hidden || $("#experiences").hidden) return;
+            const lines = data.items.map(item =>
+                item.experience_name + " · " + dateText(item) + " · " + item.quantity + " người · " + money(item.subtotal)
             );
-            if (experienceEmpty) experienceEmpty.hidden = true;
-        }
-    })();
-
-
-    experienceList?.addEventListener("click", (e) => {
-        const btn = e.target.closest("[data-experience-action]");
-        if (!btn) return;
-        const { experienceAction: status, experienceName: name } = btn.dataset;
-        if (status === "upcoming") {
             openModal({
-                title: "Hủy đặt chỗ?",
-                description: `Bạn có chắc muốn gửi yêu cầu hủy trải nghiệm "${name}" không?`,
-                confirmLabel: "Gửi yêu cầu hủy",
-                onConfirm: () => showToast(`Đã ghi nhận yêu cầu hỗ trợ hủy "${name}".`)
+                title: "Chi tiết đơn #" + id,
+                description: [
+                    "Trạng thái đơn: " + (bookingLabels[data.booking_status] || data.booking_status),
+                    "Thanh toán: " + (bookingLabels[data.payment_status] || data.payment_status),
+                    ...lines, "Tổng tiền: " + money(data.total_amount)
+                ].join("\n"),
+                confirmLabel: "Đóng"
             });
-        } else {
-            showToast(`Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho trải nghiệm "${name}".`);
+            modalDesc.style.cssText = "white-space:pre-line;max-height:50vh;overflow:auto";
+            modalCancel.hidden = true;
+        } catch (error) {
+            showToast(errorText(error));
+        } finally {
+            button.disabled = false;
         }
-    });
+    }
+
+    async function cancelBooking(booking, button) {
+        const id = booking.booking_id;
+        if (!button.isConnected || cancelling.has(id)) return;
+        const reason = cancellationError(booking.items);
+        if (reason) return showToast(reason);
+        cancelling.add(id);
+        button.disabled = true;
+        try {
+            await apiRequest("/my-experiences/" + encodeURIComponent(id) + "/cancel", { method: "PATCH" });
+            showToast("Đã hủy đơn #" + id + ".");
+        } catch (error) {
+            showToast(errorText(error));
+        } finally {
+            cancelling.delete(id);
+            await loadBookings();
+        }
+    }
+
+    experienceFilters.forEach(btn => btn.addEventListener("click", () => {
+        filter = btn.dataset.experienceFilter;
+        void loadBookings();
+    }));
+    if (experienceList) {
+        bookingsReady = true;
+        experienceEmpty.setAttribute("role", "status");
+        window.addEventListener("storage", event => {
+            if (!event.key || event.key === "netviet_token") window.location.reload();
+        });
+        if (!$("#experiences").hidden) void loadBookings();
+    }
 
     /* ------------------------------------------------------------
        6b. Vouchers
