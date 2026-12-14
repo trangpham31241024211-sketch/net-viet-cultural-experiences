@@ -1580,7 +1580,7 @@
             <i class="fa-solid fa-up-right-from-square"></i> Xem website
           </a>
           <button type="button" class="ad-btn-primary" id="btn-cnt-save-all">
-            <i class="fa-solid fa-check"></i> Lưu tất cả thay đổi
+            <i class="fa-solid fa-rotate"></i> Tải lại dữ liệu
           </button>
         </div>
       </div>
@@ -1589,7 +1589,7 @@
         <button type="button" class="ad-cnt-tab active" id="cnt-tab-banners">Quản lý banner</button>
         <button type="button" class="ad-cnt-tab" id="cnt-tab-articles">Bài viết Cẩm nang</button>
       </div>
-      <!-- 4 KPI Cards -->
+      <div id="cnt-notice" role="status" aria-live="polite"></div>
       <div class="ad-kpi-grid" id="cnt-kpi-grid"></div>
       <!-- PANE 1: QUẢN LÝ BANNER -->
       <div id="cnt-pane-banners">
@@ -1647,6 +1647,12 @@
               <option value="Miền Bắc">Miền Bắc</option>
               <option value="Miền Trung">Miền Trung</option>
               <option value="Miền Nam">Miền Nam</option>
+            </select>
+            <select class="ad-input" id="cnt-art-status" aria-label="Trạng thái bài viết">
+              <option value="all">Tất cả trạng thái</option>
+              <option value="active">Đang hiển thị</option>
+              <option value="draft">Bản nháp</option>
+              <option value="hidden">Đã ẩn</option>
             </select>
             <input type="search" class="ad-input" id="cnt-art-search" placeholder="Tìm theo tiêu đề bài viết...">
           </div>
@@ -1741,8 +1747,12 @@
                 <strong>Tải ảnh banner lên</strong>
                 <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
                 <button type="button" class="ad-btn-outline" id="btn-cnt-bf-choose">Chọn hình ảnh</button>
-                <input type="file" id="cnt-bf-file" accept="image/*" hidden>
+                <input type="file" id="cnt-bf-file" accept="image/jpeg,image/png,image/webp" hidden>
                 <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang tỷ lệ 16:9 hoặc theo kích thước banner thực tế.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-bf-source">Đường dẫn ảnh thay cho tệp</label>
+                <input type="text" class="ad-input" id="cnt-bf-source" placeholder="images/... hoặc https://...">
               </div>
               <div class="ad-field" style="margin-top:14px;">
                 <label for="cnt-bf-alt">Văn bản thay thế (Alt text)</label>
@@ -1816,7 +1826,7 @@
             <article class="ad-card">
               <h2 style="font-size:0.98rem; margin:0 0 8px;">Trạng thái xuất bản</h2>
               <div class="ad-kv-row"><span>Trạng thái hiện tại</span><span class="ad-pill warn" id="cnt-bf-pub-badge">Đang hiển thị</span></div>
-              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Banner chỉ xuất hiện trên website khi được thiết lập hiển thị và đáp ứng thời gian xuất bản.</p>
+              <p style="font-size:0.75rem; color:var(--ad-muted); margin:8px 0 0;">Trang khách hàng chưa tự động hiển thị banner theo lịch.</p>
             </article>
           </aside>
         </div>
@@ -1874,7 +1884,7 @@
               <div class="ad-form-grid-2">
                 <div class="ad-field">
                   <label for="cnt-af-readtime">Thời gian đọc (phút) *</label>
-                  <input type="number" class="ad-input" id="cnt-af-readtime" min="1" max="60" value="5" required>
+                  <input type="number" class="ad-input" id="cnt-af-readtime" min="1" max="2147483647" value="5" required>
                 </div>
                 <div class="ad-field">
                   <label for="cnt-af-status">Trạng thái</label>
@@ -1937,8 +1947,12 @@
                 <strong>Tải hình ảnh lên</strong>
                 <small style="color:var(--ad-muted); display:block; margin:4px 0 10px;">Kéo thả hình ảnh vào đây hoặc chọn tệp từ thiết bị</small>
                 <button type="button" class="ad-btn-outline" id="btn-cnt-af-choose">Chọn hình ảnh</button>
-                <input type="file" id="cnt-af-file" accept="image/*" hidden>
+                <input type="file" id="cnt-af-file" accept="image/jpeg,image/png,image/webp" hidden>
                 <span class="ad-field-hint" style="margin-top:8px;">Định dạng JPG, PNG, WEBP. Khuyến nghị ảnh ngang rõ nét.</span>
+              </div>
+              <div class="ad-field" style="margin-top:14px;">
+                <label for="cnt-af-source">Đường dẫn ảnh thay cho tệp</label>
+                <input type="text" class="ad-input" id="cnt-af-source" placeholder="images/... hoặc https://...">
               </div>
               <div class="ad-field" style="margin-top:14px;">
                 <label for="cnt-af-img-alt">Mô tả hình ảnh (Alt text)</label>
@@ -1956,7 +1970,7 @@
               </div>
               <div class="ad-field">
                 <label for="cnt-af-link">Đường dẫn trải nghiệm liên kết (nút Đọc tiếp →)</label>
-                <input type="text" class="ad-input" id="cnt-af-link" placeholder="Ví dụ: product-detail.html?id=4" value="product-detail.html?id=2">
+                <input type="text" class="ad-input" id="cnt-af-link" placeholder="Ví dụ: product-detail.html?id=4" value="products.html">
               </div>
               <div class="ad-field">
                 <label for="cnt-af-keywords">Từ khóa</label>
@@ -1967,7 +1981,7 @@
                 <textarea class="ad-textarea" id="cnt-af-seo" rows="2" placeholder="Nhập mô tả ngắn cho công cụ tìm kiếm..."></textarea>
               </div>
               <div class="ad-form-grid-2">
-                <div class="ad-field"><label>Người biên tập</label><input type="text" class="ad-input" id="cnt-af-author" readonly value="Admin"></div>
+                <div class="ad-field"><label>Người biên tập</label><input type="text" class="ad-input" id="cnt-af-author" readonly placeholder="Theo tài khoản tạo bài"></div>
                 <div class="ad-field"><label>Ngày cập nhật</label><input type="text" class="ad-input" id="cnt-af-updated" readonly></div>
               </div>
             </article>
@@ -2847,6 +2861,7 @@
      </footer>
    </main>
  </div>
+ <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
 </body>
 </html>
