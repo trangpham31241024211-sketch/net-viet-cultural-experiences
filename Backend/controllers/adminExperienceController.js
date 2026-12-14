@@ -3,6 +3,47 @@ const ALLOWED_STATUSES = ['active', 'draft', 'hidden'];
 function formatVndLabel(price) {
  return Number(price || 0).toLocaleString('vi-VN') + ' VND';
 }
+function normalizePrices(body) {
+ const submitted = body.prices;
+ const prices = submitted === undefined
+   ? (body.price !== undefined ? [{ price_from: body.price, price_to: body.price, price_unit: body.price_unit || 'người', price_label: formatVndLabel(body.price), age_group: 'all', is_default: true }] : null)
+   : submitted;
+ if (!Array.isArray(prices) || prices.length === 0) return null;
+ if (prices.some((price) => !price || typeof price !== 'object' || Array.isArray(price))) return null;
+ const normalized = prices.map((price) => {
+   const from = Number(price.price_from);
+   const to = price.price_to === undefined ? from : Number(price.price_to);
+   const group = typeof price.age_group === 'string' ? price.age_group.trim() : 'all';
+   const unit = typeof price.price_unit === 'string' && price.price_unit.trim() ? price.price_unit.trim() : 'người';
+   const label = typeof price.price_label === 'string' && price.price_label.trim() ? price.price_label.trim() : `${formatVndLabel(from)}${to !== from ? ` – ${formatVndLabel(to)}` : ''}`;
+   const priceId = price.price_id === undefined ? null : Number(price.price_id);
+   const note = price.price_note == null ? null : String(price.price_note).trim();
+   if (!Number.isFinite(from) || from < 0 || from > 9999999999.99 || !Number.isFinite(to) || to < from || to > 9999999999.99 || !group || group.length > 20 || unit.length > 50 || label.length > 255 || (note && note.length > 500) || (priceId !== null && (!Number.isInteger(priceId) || priceId <= 0))) return null;
+   return { price_id: priceId, price_from: from, price_to: to, price_unit: unit, price_note: note, price_label: label, age_group: group, is_default: price.is_default === true || price.is_default === 1 };
+ });
+ if (normalized.some((price) => price === null) || normalized.filter((price) => price.is_default).length > 1) return null;
+ if (!normalized.some((price) => price.is_default)) normalized[0].is_default = true;
+ return normalized;
+}
+
+async function savePrices(connection, experienceId, prices) {
+ // Keep old price rows because booking_details may reference their price_id.
+ await connection.query('UPDATE experience_pricing SET is_default = 0 WHERE experience_id = ?', [experienceId]);
+ for (const price of prices) {
+   if (price.price_id) {
+     const [result] = await connection.query(
+       `UPDATE experience_pricing SET price_from = ?, price_to = ?, price_unit = ?, price_note = ?, price_label = ?, age_group = ?, is_default = ? WHERE price_id = ? AND experience_id = ?`,
+       [price.price_from, price.price_to, price.price_unit, price.price_note, price.price_label, price.age_group, price.is_default ? 1 : 0, price.price_id, experienceId]
+     );
+     if (!result.affectedRows) throw Object.assign(new Error('price_id không thuộc trải nghiệm này.'), { validation: true });
+   } else {
+     await connection.query(
+       `INSERT INTO experience_pricing (experience_id, price_from, price_to, price_unit, price_note, price_label, age_group, is_default) VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+       [experienceId, price.price_from, price.price_to, price.price_unit, price.price_note, price.price_label, price.age_group, price.is_default ? 1 : 0]
+     );
+   }
+ }
+}
 // 1. GET /api/admin/experiences/meta/options — Dữ liệu dropdown Danh mục & Địa điểm
 exports.getFormOptions = async (req, res) => {
  try {
@@ -132,6 +173,10 @@ exports.getAdminExperienceById = async (req, res) => {
      'SELECT * FROM experience_schedules WHERE experience_id = ? ORDER BY schedule_id ASC',
      [id]
    );
+   const [prices] = await pool.query(
+     'SELECT price_id, price_from, price_to, price_unit, price_note, price_label, age_group, is_default, effective_from, effective_to FROM experience_pricing WHERE experience_id = ? ORDER BY is_default DESC, price_id ASC',
+     [id]
+   );
    const [statsRows] = await pool.query(
      `SELECT COALESCE(SUM(bd.quantity), 0) AS total_bookings,
              COALESCE(SUM(bd.subtotal), 0) AS estimated_revenue
@@ -144,6 +189,7 @@ exports.getAdminExperienceById = async (req, res) => {
      success: true,
      data: {
        ...rows[0],
+       prices,
        schedules,
        performance: {
          total_bookings: Number(statsRows[0].total_bookings) || 0,
@@ -164,7 +210,7 @@ exports.createExperience = async (req, res) => {
    const experienceName = typeof body.experience_name === 'string' ? body.experience_name.trim() : '';
    const categoryId = parseInt(body.category_id, 10);
    const locationId = parseInt(body.location_id, 10);
-   const price = Number(body.price);
+   const prices = normalizePrices(body);
    const status = body.status || 'active';
    // Validate dữ liệu bắt buộc
    if (!experienceCode || experienceCode.length > 10) {
@@ -173,11 +219,12 @@ exports.createExperience = async (req, res) => {
    if (!experienceName) {
      return res.status(400).json({ success: false, message: 'Tên trải nghiệm không được để trống.' });
    }
-   if (!Number.isInteger(categoryId) || !Number.isInteger(locationId)) {
+   if (!Number.isInteger(categoryId) || categoryId <= 0 || !Number.isInteger(locationId) || locationId <= 0) {
      return res.status(400).json({ success: false, message: 'Vui lòng chọn category_id và location_id hợp lệ.' });
    }
-   if (!Number.isFinite(price) || price < 0) {
-     return res.status(400).json({ success: false, message: 'Giá trải nghiệm phải là số >= 0.' });
+   if (body.prices && body.prices.some((price) => price && price.price_id !== undefined)) return res.status(400).json({ success: false, message: 'Không gửi price_id khi tạo trải nghiệm mới.' });
+   if (!prices) {
+     return res.status(400).json({ success: false, message: 'Cần gửi price hợp lệ hoặc prices gồm ít nhất một mức giá; mỗi mức cần price_from >= 0 và price_to >= price_from.' });
    }
    if (!ALLOWED_STATUSES.includes(status)) {
      return res.status(400).json({ success: false, message: 'Trạng thái chỉ nhận: active, draft hoặc hidden.' });
@@ -209,12 +256,7 @@ exports.createExperience = async (req, res) => {
    );
    const newId = insertExp.insertId;
    // 4.2 Lưu giá mặc định vào experience_pricing
-   await connection.query(
-     `INSERT INTO experience_pricing
-      (experience_id, price_from, price_to, price_unit, price_label, age_group, is_default)
-      VALUES (?, ?, ?, ?, ?, 'all', 1)`,
-     [newId, price, price, body.price_unit || 'người', formatVndLabel(price)]
-   );
+   await savePrices(connection, newId, prices);
    // 4.3 Lưu ảnh đại diện vào experience_images
    if (body.main_image) {
      await connection.query(
@@ -252,17 +294,27 @@ exports.updateExperience = async (req, res) => {
  try {
    const id = parseInt(req.params.id, 10);
    const body = req.body || {};
+   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'ID trải nghiệm không hợp lệ.' });
+   const prices = body.prices !== undefined || body.price !== undefined ? normalizePrices(body) : null;
+   if ((body.prices !== undefined || body.price !== undefined) && !prices) {
+     return res.status(400).json({ success: false, message: 'Danh sách giá không hợp lệ; kiểm tra price_id, price_from, price_to và chỉ chọn tối đa một mức mặc định.' });
+   }
+   if (body.experience_name !== undefined && (typeof body.experience_name !== 'string' || !body.experience_name.trim())) return res.status(400).json({ success: false, message: 'Tên trải nghiệm không được để trống.' });
+   for (const field of ['category_id', 'location_id']) {
+     if (body[field] !== undefined && (!Number.isInteger(Number(body[field])) || Number(body[field]) <= 0)) return res.status(400).json({ success: false, message: `${field} phải là số nguyên dương.` });
+   }
    const [existing] = await connection.query('SELECT * FROM experiences WHERE experience_id = ? LIMIT 1', [id]);
    if (!existing.length) {
      return res.status(404).json({ success: false, message: 'Không tìm thấy trải nghiệm.' });
    }
    const cur = existing[0];
+   if (prices && body.prices === undefined && body.price !== undefined) {
+     const [defaultRows] = await connection.query('SELECT price_id FROM experience_pricing WHERE experience_id = ? AND is_default = 1 LIMIT 1', [id]);
+     if (defaultRows.length) prices[0].price_id = Number(defaultRows[0].price_id);
+   }
    const nextStatus = body.status || cur.status;
    if (!ALLOWED_STATUSES.includes(nextStatus)) {
      return res.status(400).json({ success: false, message: 'Trạng thái chỉ nhận: active, draft hoặc hidden.' });
-   }
-   if (body.price !== undefined && (!Number.isFinite(Number(body.price)) || Number(body.price) < 0)) {
-     return res.status(400).json({ success: false, message: 'Giá trải nghiệm phải >= 0.' });
    }
    await connection.beginTransaction();
    await connection.query(
@@ -284,21 +336,7 @@ exports.updateExperience = async (req, res) => {
        id
      ]
    );
-   if (body.price !== undefined) {
-     const nextPrice = Number(body.price);
-     const [pr] = await connection.query('SELECT price_id FROM experience_pricing WHERE experience_id = ? AND is_default = 1 LIMIT 1', [id]);
-     if (pr.length) {
-       await connection.query(
-         'UPDATE experience_pricing SET price_from = ?, price_to = ?, price_label = ? WHERE price_id = ?',
-         [nextPrice, nextPrice, formatVndLabel(nextPrice), pr[0].price_id]
-       );
-     } else {
-       await connection.query(
-         "INSERT INTO experience_pricing (experience_id, price_from, price_to, price_unit, price_label, age_group, is_default) VALUES (?, ?, ?, 'người', ?, 'all', 1)",
-         [id, nextPrice, nextPrice, formatVndLabel(nextPrice)]
-       );
-     }
-   }
+   if (prices) await savePrices(connection, id, prices);
    if (body.main_image) {
      await connection.query('UPDATE experience_images SET is_main = 0 WHERE experience_id = ?', [id]);
      await connection.query(
@@ -324,6 +362,8 @@ exports.updateExperience = async (req, res) => {
    res.json({ success: true, message: 'Cập nhật thông tin trải nghiệm thành công!' });
  } catch (error) {
    await connection.rollback();
+   if (error.validation) return res.status(400).json({ success: false, message: error.message });
+   if (error.code === 'ER_NO_REFERENCED_ROW_2') return res.status(400).json({ success: false, message: 'category_id hoặc location_id không tồn tại trong Database.' });
    res.status(500).json({ success: false, message: 'Không thể cập nhật trải nghiệm.', error: error.message });
  } finally {
    connection.release();
@@ -333,6 +373,7 @@ exports.updateExperience = async (req, res) => {
 exports.toggleExperienceStatus = async (req, res) => {
  try {
    const id = parseInt(req.params.id, 10);
+   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'ID trải nghiệm không hợp lệ.' });
    const { status } = req.body || {};
    if (!ALLOWED_STATUSES.includes(status)) {
      return res.status(400).json({ success: false, message: 'status chỉ nhận giá trị: active, draft hoặc hidden.' });
@@ -350,6 +391,7 @@ exports.toggleExperienceStatus = async (req, res) => {
 exports.deleteExperience = async (req, res) => {
  try {
    const id = parseInt(req.params.id, 10);
+   if (!Number.isInteger(id) || id <= 0) return res.status(400).json({ success: false, message: 'ID trải nghiệm không hợp lệ.' });
    // Kiểm tra xem trải nghiệm đã có trong đơn đặt booking_details chưa
    const [booked] = await pool.query('SELECT booking_detail_id FROM booking_details WHERE experience_id = ? LIMIT 1', [id]);
    if (booked.length) {

@@ -47,12 +47,8 @@
         .account-page {
             min-width: 320px;
             margin: 0;
-            background: var(--nv-bg);
+            background: var(--nv-green-soft);
             color: var(--nv-ink);
-            font-family: var(--nv-font-body);
-            font-size: 14px;
-            line-height: 1.6;
-            -webkit-font-smoothing: antialiased;
         }
 
         .account-page *,
@@ -248,6 +244,7 @@
         }
 
         /* Sidebar */
+      /* Sidebar */
         .account-sidebar {
             position: sticky;
             top: 96px;
@@ -974,7 +971,57 @@
             gap: 8px;
             margin-top: 14px;
         }
-
+.tab-badge {
+    margin-left: auto;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--nv-surface-alt);
+    color: var(--nv-muted);
+    font-size: 11px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+.account-tab[aria-selected="true"] .tab-badge {
+    background: var(--nv-green);
+    color: #fff;
+}
+.favorites-list {
+    display: grid;
+    gap: 14px;
+}
+#favorites .experience-desc {
+    margin: 6px 0 0;
+    color: var(--nv-muted);
+    font-size: 13px;
+}
+#favorites .favorite-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 30px;
+    height: 30px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--nv-danger);
+    cursor: pointer;
+}
+#favorites .favorite-toggle-btn:hover {
+    background: var(--nv-danger-soft);
+}
+#favorites .favorite-toggle-btn svg {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+}
+#favorites .primary-button {
+    background: var(--nv-green) !important;
+    color: #ffffff !important;
+    border-color: var(--nv-green) !important;
+}
+#favorites .primary-button:hover {
+    background: var(--nv-green-hover) !important;
+}
         .empty-results {
             padding: 40px 20px;
             border: 1px dashed var(--nv-line-strong);
@@ -1826,7 +1873,7 @@
             .profile-footer,
             .settings-footer {
                 flex-direction: column;
-                align-items: stretch;
+                align-items: flex-start;
             }
 
             .experience-card {
@@ -1845,6 +1892,1599 @@
                 flex-direction: column;
                 align-items: flex-start;
             }
+        }
+
+        /* Experience Detail View (Tab Trải nghiệm của tôi) */
+        .exp-detail-hero {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .exp-detail-cover {
+            position: relative;
+            border-radius: var(--nv-radius-md);
+            overflow: hidden;
+            min-height: 210px;
+            background: var(--nv-green-soft);
+        }
+
+        .exp-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .exp-back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(15, 61, 46, 0.85);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.18s ease;
+        }
+
+        .exp-back-btn:hover {
+            background: var(--nv-green-hover);
+        }
+
+        .exp-detail-hero-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .exp-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .exp-booking-code {
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .exp-detail-hero-body h2 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(21px, 2.2vw, 26px);
+            font-weight: 600;
+            line-height: 1.28;
+        }
+
+        .exp-hero-desc {
+            margin: 0 0 12px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+
+        .exp-hero-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-ink);
+        }
+
+        .exp-hero-rating .star {
+            color: var(--nv-gold);
+        }
+
+        .exp-hero-rating span.muted {
+            color: var(--nv-muted);
+            font-weight: 400;
+        }
+
+        .exp-hero-facts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .exp-hero-fact small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11.5px;
+        }
+
+        .exp-hero-fact strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .exp-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .exp-detail-main {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .exp-detail-main .panel-card {
+            margin-bottom: 0;
+        }
+
+        .exp-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .exp-card-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 26px;
+            height: 26px;
+            border-radius: 7px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            flex-shrink: 0;
+        }
+
+        .exp-card-icon svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .exp-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .exp-info-tile {
+            padding: 12px 14px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .exp-info-tile small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .exp-info-tile strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-total-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .exp-total-bar span {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-total-bar strong {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .exp-intro-text {
+            margin: 14px 0;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .exp-intro-text p {
+            margin: 0 0 10px;
+        }
+
+        .exp-intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .exp-gallery-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+
+        .exp-gallery-2 img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--nv-radius-sm);
+            border: 1px solid var(--nv-line);
+            display: block;
+        }
+
+        .exp-highlight-box {
+            padding: 12px 14px;
+            border-left: 3px solid var(--nv-gold);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-gold-soft);
+            color: #6f4e16;
+            font-size: 13px;
+        }
+
+        .exp-timeline {
+            margin-top: 14px;
+        }
+
+        .exp-timeline-row {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr);
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-timeline-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .exp-time-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 6px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .exp-timeline-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-timeline-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .exp-prep-list {
+            margin-top: 14px;
+        }
+
+        .exp-prep-row {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-prep-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .exp-prep-dot {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--nv-surface-alt);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .exp-prep-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .exp-prep-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .exp-review-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            margin-top: 14px;
+            padding: 14px 16px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .exp-review-box strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .exp-review-box small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .exp-review-form {
+            margin-top: 14px;
+            padding: 16px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+            display: grid;
+            gap: 12px;
+        }
+
+        .exp-review-form textarea {
+            width: 100%;
+            min-height: 84px;
+            padding: 10px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            font: inherit;
+            resize: vertical;
+        }
+
+        .exp-star-picker {
+            display: inline-flex;
+            gap: 6px;
+        }
+
+        .exp-star-btn {
+            border: 1px solid var(--nv-line-strong);
+            background: #fff;
+            border-radius: 6px;
+            padding: 4px 10px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-muted);
+            cursor: pointer;
+        }
+
+        .exp-star-btn[aria-pressed="true"] {
+            border-color: var(--nv-gold);
+            background: var(--nv-gold-soft);
+            color: #8f641b;
+        }
+
+        /* Sticky Summary Sidebar */
+        .exp-detail-aside {
+            position: sticky;
+            top: 96px;
+        }
+
+        .exp-summary-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .exp-summary-mini img {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--nv-radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .exp-summary-mini h4 {
+            margin: 0 0 4px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .exp-summary-rows {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+            display: grid;
+            gap: 8px;
+        }
+
+        .exp-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .exp-summary-row span {
+            color: var(--nv-muted);
+        }
+
+        .exp-summary-row strong {
+            color: var(--nv-ink);
+            font-weight: 600;
+        }
+
+        .exp-summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 14px 0;
+        }
+
+        .exp-summary-total span {
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .exp-summary-total strong {
+            color: var(--nv-green);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .exp-summary-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .exp-summary-actions .primary-button,
+        .exp-summary-actions .secondary-button,
+        .exp-summary-actions .quiet-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        /* Related Experiences */
+        .exp-related-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .exp-related-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .exp-related-head h3 {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 20px;
+        }
+
+        .exp-related-head p {
+            margin: 3px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        .exp-related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .exp-related-card {
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .exp-related-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--nv-shadow-md);
+        }
+
+        .exp-related-card img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .exp-related-body {
+            padding: 12px 14px;
+        }
+
+        .exp-related-cat {
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--nv-gold);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .exp-related-body h4 {
+            margin: 0 0 6px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .exp-related-price {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+            .exp-detail-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-detail-aside {
+                position: static;
+            }
+
+            .exp-related-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .exp-hero-facts,
+            .exp-info-grid,
+            .exp-gallery-2,
+            .exp-related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exp-review-box {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Journeys Toolbar & Updated Card */
+        .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .journey-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Journeys Toolbar & Updated Card */
+        .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .journey-toolbar {
+                grid-template-columns: 1fr;
+            }
+
+            .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* ===== JOURNEYS TOOLBAR & CARD ===== */
+        .account-page .journey-toolbar {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 170px;
+            gap: 10px;
+            margin-bottom: 18px;
+        }
+
+        .account-page .journey-search-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .account-page .journey-search-wrap svg {
+            position: absolute;
+            left: 12px;
+            width: 16px;
+            height: 16px;
+            stroke: var(--nv-subtle);
+            fill: none;
+            stroke-width: 1.8;
+            pointer-events: none;
+        }
+
+        .account-page .journey-search-input {
+            width: 100%;
+            min-height: 40px;
+            padding: 8px 12px 8px 36px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            outline: none;
+        }
+
+        .account-page .journey-search-input:focus {
+            border-color: var(--nv-green);
+            box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
+        }
+
+        .account-page .journey-sort-select {
+            min-height: 40px;
+            padding: 8px 12px;
+            border: 1px solid var(--nv-line-strong);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface);
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .account-page .journey-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .account-page .journey-header-actions .secondary-button {
+            min-height: 32px;
+            padding: 5px 12px;
+            font-size: 12.5px;
+        }
+
+        .account-page .stop-title-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .account-page .stop-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .account-page .stop-badge.ongoing {
+            background: var(--nv-info-soft);
+            color: var(--nv-info);
+        }
+
+        .account-page .stop-badge.cancelled {
+            background: var(--nv-danger-soft);
+            color: var(--nv-danger);
+        }
+
+        .account-page .stop-price-col {
+            text-align: right;
+            white-space: nowrap;
+        }
+
+        .account-page .stop-price-col small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11px;
+        }
+
+        .account-page .stop-price-col strong {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        .account-page .journey-link-btn {
+            border: 0;
+            background: transparent;
+            padding: 0;
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-page .journey-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        /* ===== DETAIL VIEW (CHI TIẾT HÀNH TRÌNH / TRẢI NGHIỆM) ===== */
+        .account-page .exp-detail-hero {
+            display: grid;
+            grid-template-columns: 320px minmax(0, 1fr);
+            gap: 24px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-lg);
+            background: var(--nv-surface);
+            box-shadow: var(--nv-shadow-sm);
+        }
+
+        .account-page .exp-detail-cover {
+            position: relative;
+            border-radius: var(--nv-radius-md);
+            overflow: hidden;
+            min-height: 210px;
+            background: var(--nv-green-soft);
+        }
+
+        .account-page .exp-detail-cover img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+        }
+
+        .account-page .exp-back-btn {
+            position: absolute;
+            top: 12px;
+            left: 12px;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            border-radius: 999px;
+            background: rgba(15, 61, 46, 0.88);
+            backdrop-filter: blur(6px);
+            color: #fff;
+            font-size: 12.5px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .account-page .exp-back-btn:hover {
+            background: var(--nv-green-hover);
+        }
+
+        .account-page .exp-detail-hero-body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-width: 0;
+        }
+
+        .account-page .exp-hero-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 8px;
+        }
+
+        .account-page .exp-booking-code {
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-detail-hero-body h2 {
+            margin: 0 0 8px;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: clamp(21px, 2.2vw, 26px);
+            font-weight: 600;
+            line-height: 1.28;
+        }
+
+        .account-page .exp-hero-desc {
+            margin: 0 0 12px;
+            color: var(--nv-muted);
+            font-size: 13.5px;
+        }
+
+        .account-page .exp-hero-rating {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 14px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--nv-ink);
+        }
+
+        .account-page .exp-hero-rating .star {
+            color: var(--nv-gold);
+        }
+
+        .account-page .exp-hero-rating .muted {
+            color: var(--nv-muted);
+            font-weight: 400;
+        }
+
+        .account-page .exp-hero-facts {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            padding-top: 12px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-hero-fact small {
+            display: block;
+            color: var(--nv-subtle);
+            font-size: 11.5px;
+        }
+
+        .account-page .exp-hero-fact strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-detail-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        .account-page .exp-detail-main {
+            display: grid;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .account-page .exp-detail-main .panel-card {
+            margin-bottom: 0;
+        }
+
+        .account-page .exp-card-title {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .account-page .exp-card-icon {
+            display: inline-grid;
+            place-items: center;
+            width: 28px;
+            height: 28px;
+            border-radius: 7px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-card-icon svg {
+            width: 15px;
+            height: 15px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .account-page .exp-info-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 16px;
+        }
+
+        .account-page .exp-info-tile {
+            padding: 12px 14px;
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-surface-alt);
+        }
+
+        .account-page .exp-info-tile small {
+            display: block;
+            color: var(--nv-muted);
+            font-size: 12px;
+            margin-bottom: 2px;
+        }
+
+        .account-page .exp-info-tile strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-total-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 14px;
+            padding: 12px 16px;
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+        }
+
+        .account-page .exp-total-bar span {
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-total-bar strong {
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-intro-text {
+            margin: 14px 0;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            line-height: 1.7;
+        }
+
+        .account-page .exp-intro-text p {
+            margin: 0 0 10px;
+        }
+
+        .account-page .exp-intro-text p:last-child {
+            margin-bottom: 0;
+        }
+
+        .account-page .exp-gallery-2 {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin: 14px 0;
+        }
+
+        .account-page .exp-gallery-2 img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: var(--nv-radius-sm);
+            border: 1px solid var(--nv-line);
+            display: block;
+        }
+
+        .account-page .exp-highlight-box {
+            padding: 12px 14px;
+            border-left: 3px solid var(--nv-gold);
+            border-radius: var(--nv-radius-sm);
+            background: var(--nv-gold-soft);
+            color: #6f4e16;
+            font-size: 13px;
+        }
+
+        .account-page .exp-timeline {
+            margin-top: 14px;
+        }
+
+        .account-page .exp-timeline-row {
+            display: grid;
+            grid-template-columns: 64px minmax(0, 1fr);
+            gap: 12px;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-timeline-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .account-page .exp-time-badge {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 26px;
+            padding: 0 8px;
+            border-radius: 6px;
+            background: var(--nv-green-soft);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .account-page .exp-timeline-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-timeline-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+        }
+
+        .account-page .exp-prep-list {
+            margin-top: 14px;
+        }
+
+        .account-page .exp-prep-row {
+            display: grid;
+            grid-template-columns: 32px minmax(0, 1fr);
+            gap: 12px;
+            align-items: start;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-prep-row:last-child {
+            border-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .account-page .exp-prep-dot {
+            display: grid;
+            place-items: center;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: var(--nv-surface-alt);
+            color: var(--nv-green);
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-prep-row strong {
+            display: block;
+            color: var(--nv-ink);
+            font-size: 13.5px;
+        }
+
+        .account-page .exp-prep-row small {
+            display: block;
+            margin-top: 2px;
+            color: var(--nv-muted);
+            font-size: 12.5px;
+            line-height: 1.55;
+        }
+
+        .account-page .exp-detail-aside {
+            position: sticky;
+            top: 96px;
+        }
+
+        .account-page .exp-summary-mini {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-summary-mini img {
+            width: 56px;
+            height: 56px;
+            border-radius: var(--nv-radius-sm);
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-summary-mini h4 {
+            margin: 0 0 4px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .account-page .exp-summary-rows {
+            padding: 12px 0;
+            border-bottom: 1px solid var(--nv-line);
+            display: grid;
+            gap: 8px;
+        }
+
+        .account-page .exp-summary-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 13px;
+        }
+
+        .account-page .exp-summary-row span {
+            color: var(--nv-muted);
+        }
+
+        .account-page .exp-summary-row strong {
+            color: var(--nv-ink);
+            font-weight: 600;
+        }
+
+        .account-page .exp-summary-total {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            padding: 14px 0;
+        }
+
+        .account-page .exp-summary-total span {
+            color: var(--nv-ink);
+            font-size: 13.5px;
+            font-weight: 600;
+        }
+
+        .account-page .exp-summary-total strong {
+            color: var(--nv-green);
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .account-page .exp-summary-actions {
+            display: grid;
+            gap: 8px;
+        }
+
+        .account-page .exp-summary-actions .primary-button,
+        .account-page .exp-summary-actions .secondary-button,
+        .account-page .exp-summary-actions .quiet-button {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .account-page .exp-related-section {
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--nv-line);
+        }
+
+        .account-page .exp-related-head {
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .account-page .exp-related-head h3 {
+            margin: 0;
+            color: var(--nv-green);
+            font-family: var(--nv-font-heading);
+            font-size: 20px;
+        }
+
+        .account-page .exp-related-head p {
+            margin: 3px 0 0;
+            color: var(--nv-muted);
+            font-size: 13px;
+        }
+
+        .account-page .exp-related-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .account-page .exp-related-card {
+            border: 1px solid var(--nv-line);
+            border-radius: var(--nv-radius-md);
+            background: var(--nv-surface);
+            overflow: hidden;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .account-page .exp-related-card:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--nv-shadow-md);
+        }
+
+        .account-page .exp-related-card img {
+            width: 100%;
+            height: 128px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .account-page .exp-related-body {
+            padding: 12px 14px;
+        }
+
+        .account-page .exp-related-cat {
+            display: inline-block;
+            margin-bottom: 4px;
+            color: var(--nv-gold);
+            font-size: 10.5px;
+            font-weight: 700;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+        }
+
+        .account-page .exp-related-body h4 {
+            margin: 0 0 6px;
+            color: var(--nv-ink);
+            font-size: 14px;
+            font-weight: 600;
+            line-height: 1.35;
+        }
+
+        .account-page .exp-related-price {
+            color: var(--nv-green);
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        @media (max-width: 960px) {
+            .account-page .exp-detail-hero {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .exp-detail-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .exp-detail-aside {
+                position: static;
+            }
+
+            .account-page .exp-related-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 600px) {
+
+            .account-page .journey-toolbar,
+            .account-page .exp-hero-facts,
+            .account-page .exp-info-grid,
+            .account-page .exp-gallery-2,
+            .account-page .exp-related-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .account-page .journey-card-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .experience-card {
+                grid-template-columns: 1fr;
+            }
+
+            .experience-photo {
+                height: 180px;
+            }
+
+            .footer-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        /* Fix màu chữ trắng cho thẻ <a> dùng class .primary-button */
+        .account-page a.primary-button,
+        .account-page .primary-button {
+            color: #fff;
+        }
+
+        /* Fix chữ ở cột tóm tắt bên phải không bị xuống dòng xấu */
+        .account-page .exp-summary-row span {
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .account-page .exp-summary-row strong {
+            text-align: right;
+        }
+
+        .account-page .exp-summary-total span {
+            white-space: nowrap;
         }
     </style>
 </head>
@@ -1939,6 +3579,13 @@
                         </svg>
                         <span>Trải nghiệm của tôi</span>
                     </button>
+                    <button class="account-tab" id="tab-favorites" type="button" role="tab" aria-selected="false" aria-controls="favorites" tabindex="-1" data-tab="favorites">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+    <span>Trải nghiệm yêu thích</span>
+    <span class="tab-badge" id="favorites-tab-count">3</span>
+</button>
+                    <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false" aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2.5a1.5 1.5 0 0 0 0 3V16a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2.5a1.5 1.5 0 0 0 0-3V8z"/><path d="M9 6v12" stroke-dasharray="2 2"/></svg>
                     <button class="account-tab" id="tab-vouchers" type="button" role="tab" aria-selected="false"
                         aria-controls="vouchers" tabindex="-1" data-tab="vouchers">
                         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -2059,13 +3706,14 @@
                 <!-- TAB 2: JOURNEYS -->
                 <section class="account-panel" id="journeys" role="tabpanel" aria-labelledby="tab-journeys" tabindex="0"
                     data-panel="journeys" hidden>
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-eyebrow">Lịch trình cá nhân</span>
-                            <h1>Hành trình của tôi</h1>
-                            <p>Lưu giữ kế hoạch, điểm dừng và dấu ấn trên mỗi chuyến đi.</p>
+                    <div id="journey-list-view">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-eyebrow">Lịch trình cá nhân</span>
+                                <h1>Hành trình của tôi</h1>
+                                <p>Lưu giữ kế hoạch, điểm dừng và dấu ấn trên mỗi chuyến đi.</p>
+                            </div>
                         </div>
-                    </div>
 
                     <div class="filter-row" role="group" aria-label="Lọc hành trình">
                         <button class="filter-chip" type="button" data-journey-filter="all">Tất cả</button>
@@ -2186,11 +3834,22 @@
                                     <a class="quiet-button" href="product-detail.html?id=5">Xem trải nghiệm →</a>
                                 </div>
                             </div>
-                        </article>
+                            <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
+                                <option value="newest">Mới nhất</option>
+                                <option value="oldest">Cũ nhất</option>
+                                <option value="price-asc">Giá: Thấp → Cao</option>
+                                <option value="price-desc">Giá: Cao → Thấp</option>
+                            </select>
+                        </div>
+
+                        <div class="journey-list" id="journey-list"></div>
+                        <p class="empty-results" id="journey-empty" hidden>Chưa có hành trình phù hợp.</p>
+                        <nav class="pagination" id="journey-pagination" aria-label="Phân trang hành trình"></nav>
                     </div>
-                    <p class="empty-results" id="journey-empty" hidden>Chưa có hành trình ở trạng thái này.</p>
-                    <nav class="pagination" id="journey-pagination" aria-label="Phân trang hành trình"></nav>
+
+                    <div id="journey-detail-view" hidden></div>
                 </section>
+
 
                 <!-- TAB 3: EXPERIENCES -->
                 <section class="account-panel" id="experiences" role="tabpanel" aria-labelledby="tab-experiences"
@@ -2220,7 +3879,26 @@
                     <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
                     </p>
                 </section>
+<!-- TAB 4: FAVORITES (TRẢI NGHIỆM YÊU THÍCH) -->
+<section class="account-panel" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" tabindex="0" data-panel="favorites" hidden>
+    <div class="panel-heading">
+        <div>
+            <span class="panel-eyebrow">Danh sách đã lưu</span>
+            <h1>Trải nghiệm yêu thích</h1>
+            <p>Những trải nghiệm bạn đã lưu để khám phá sau này.</p>
+        </div>
+        <span class="form-note" id="favorites-count-label">3 trải nghiệm đã lưu</span>
+    </div>
 
+    <div class="favorites-list" id="favorites-list"></div>
+
+    <div class="empty-results" id="favorites-empty" hidden>
+        <p>Bạn chưa lưu trải nghiệm yêu thích nào.</p>
+        <a class="secondary-button" href="products.html">Khám phá trải nghiệm →</a>
+    </div>
+</section>
+                <!-- TAB 5: VOUCHERS -->
+                <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0" data-panel="vouchers" hidden>
                 <!-- TAB 4: VOUCHERS -->
                 <section class="account-panel" id="vouchers" role="tabpanel" aria-labelledby="tab-vouchers" tabindex="0"
                     data-panel="vouchers" hidden>
@@ -2495,6 +4173,42 @@
                             <button class="primary-button" type="submit">Lưu cài đặt →</button>
                         </div>
                     </form>
+                    <section class="settings-card" data-password-panel hidden aria-labelledby="password-panel-title">
+                        <div class="card-heading">
+                            <div>
+                                <h3 id="password-panel-title">Đổi mật khẩu</h3>
+                                <p>Nhập mật khẩu hiện tại và chọn mật khẩu mới cho tài khoản.</p>
+                            </div>
+                        </div>
+
+                        <form data-password-form>
+                            <div class="password-field">
+                                <label for="current-password">Mật khẩu hiện tại</label>
+                                <input id="current-password" name="current_password"
+                                       type="password" autocomplete="current-password" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="new-password">Mật khẩu mới</label>
+                                <input id="new-password" name="new_password"
+                                       type="password" autocomplete="new-password"
+                                       minlength="8" required>
+                            </div>
+
+                            <div class="password-field">
+                                <label for="confirm-password">Nhập lại mật khẩu mới</label>
+                                <input id="confirm-password" name="confirm_password"
+                                       type="password" autocomplete="new-password" required>
+                            </div>
+
+                            <p class="password-message" data-password-message role="status" aria-live="polite"></p>
+
+                            <div class="password-actions">
+                                <button class="primary-button" type="submit">Cập nhật mật khẩu</button>
+                                <button class="quiet-button" type="button" data-password-cancel>Hủy</button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
             </div>
         </div>
