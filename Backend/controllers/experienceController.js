@@ -15,14 +15,25 @@ const getAllExperiences = async (req, res) => {
                 e.experience_name,
                 e.name_en,
                 e.description,
-                e.duration_text,
+COALESCE((
+    SELECT ep.price_from
+    FROM experience_pricing ep
+    WHERE ep.experience_id = e.experience_id
+      AND ep.is_default = 1
+      AND (ep.effective_from IS NULL OR ep.effective_from <= CURDATE())
+      AND (ep.effective_to IS NULL OR ep.effective_to >= CURDATE())
+    ORDER BY ep.price_id DESC
+    LIMIT 1
+), 0) AS price,
+e.duration_text,
                 e.rating_avg,
                 e.review_count,
                 e.status,
                 l.location_name,
                 l.province,
                 r.region_name,
-                c.category_name
+c.category_name,
+img.image_url AS main_image
             FROM experiences e
             LEFT JOIN locations l
                 ON e.location_id = l.location_id
@@ -30,7 +41,10 @@ const getAllExperiences = async (req, res) => {
                 ON l.region_id = r.region_id
             LEFT JOIN categories c
                 ON e.category_id = c.category_id
-            WHERE 1 = 1
+LEFT JOIN experience_images img
+    ON e.experience_id = img.experience_id
+    AND img.is_main = 1
+            WHERE e.status = 'active'
         `;
 
         const params = [];

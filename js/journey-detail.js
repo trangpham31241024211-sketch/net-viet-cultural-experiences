@@ -119,17 +119,82 @@ function formatMoney(n) {
   return Number(n || 0).toLocaleString('vi-VN') + 'đ';
 }
 
-document.addEventListener('DOMContentLoaded', () => {
-  // Đọc hành trình từ localStorage nếu có, không thì dùng dữ liệu mẫu Sapa
+
+document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
-  const journeyId = Number(params.get('id')) || 1;
+  const rawJourneyId = params.get('id');
+  const journeyId = Number(rawJourneyId);
   let journey = SAMPLE_JOURNEY;
 
-  try {
-    const savedList = JSON.parse(localStorage.getItem('netviet_journeys') || '[]');
-    const found = savedList.find(j => Number(j.id) === journeyId);
-    if (found && Array.isArray(found.days)) journey = found;
-  } catch (e) {}
+  // Có ID trên URL thì bắt buộc tải hành trình thật từ backend.
+  if (rawJourneyId) {
+    if (!journeyId) {
+      alert('Mã hành trình không hợp lệ.');
+      return;
+    }
+
+    try {
+      const response = await apiRequest(`/my-journeys/${journeyId}`);
+      const data = response.data;
+
+      const startDate = new Date(`${data.start_date}T00:00:00`);
+      const endDate = new Date(`${data.end_date}T00:00:00`);
+      const dateRange = `${data.start_date} – ${data.end_date}`;
+
+      const stops = (data.stops || []).map((stop, index) => ({
+        id: Number(stop.stop_id),
+        code: String(index + 1).padStart(2, '0'),
+        name: stop.title,
+        time: stop.stop_time || 'Chưa xác định',
+        place: stop.description || data.destination,
+        price: '—',
+        duration: 'Theo lịch trình',
+        image: SAMPLE_JOURNEY.image,
+        status: ['completed', 'done', 'đã hoàn thành'].includes(
+          String(stop.stop_status || '').toLowerCase()
+        ) ? 'done' : 'next',
+        mapPos: {
+          x: 15 + (index % 4) * 23,
+          y: 20 + Math.floor(index / 4) * 25
+        }
+      }));
+
+      const totalCost = Number(data.price_per_person || 0) *
+        Number(data.guests || 1);
+
+      journey = {
+        id: Number(data.journey_id),
+        title: data.title,
+        titleMain: data.title,
+        titleHighlight: '',
+        noteTitle: data.route_summary || data.destination,
+        location: data.destination,
+        dateRange,
+        duration: data.duration_label,
+        guests: `${data.guests} người`,
+        image: SAMPLE_JOURNEY.image,
+        targetBudget: totalCost,
+        budgets: [
+          {
+            name: 'Chi phí dự kiến',
+            note: 'Tổng chi phí theo ngân sách đã lưu',
+            amount: totalCost
+          }
+        ],
+        tips: SAMPLE_JOURNEY.tips,
+        days: [{
+          dayLabel: 'Lịch trình',
+          dayTitle: data.route_summary || data.destination,
+          dayDate: dateRange,
+          stops
+        }]
+      };
+    } catch (error) {
+      alert(error.message || 'Không thể tải hành trình.');
+      return;
+    }
+  }
+
 
   // Điền Hero & Progress Bar
   document.getElementById('jd-hero-title').innerHTML = `${journey.titleMain} <em>${journey.titleHighlight}</em>`;

@@ -89,7 +89,8 @@ exports.getMyJourneys = async (req, res) => {
        console.error('GET_MY_JOURNEYS_ERROR:', error.message);
        return res.status(500).json({
            success: false,
-           message: 'Không thể tải danh sách hành trình của bạn.'
+           message: 'Không thể tải danh sách hành trình của bạn.',
+           debug: error.message
        });
    }
 };
@@ -209,7 +210,11 @@ exports.createMyJourney = async (req, res) => {
    } catch (error) {
        await connection.rollback();
        console.error('CREATE_MY_JOURNEY_ERROR:', error.message);
-       return res.status(500).json({ success: false, message: 'Không thể tạo hành trình.' });
+       return res.status(500).json({
+    success: false,
+    message: 'Không thể tạo hành trình.',
+    debug: error.message
+});
    } finally {
        connection.release();
    }

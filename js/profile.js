@@ -731,54 +731,45 @@
         expired: "Hết hạn"
     };
 
-    const vouchers = [
-        {
-            code: "NETVIET20",
-            value: "20%",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI TRẢI NGHIỆM",
-            title: "Giảm 20% cho hành trình khám phá",
-            description: "Áp dụng cho các hành trình và trải nghiệm văn hóa được chọn trên Nét Việt.",
-            minOrder: 500000,
-            dateText: "Hạn sử dụng: 31/12/2026",
-            status: "available"
-        },
-        {
-            code: "CHAOMUNG100",
-            value: "100K",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI ĐẶC BIỆT",
-            title: "Ưu đãi 100.000đ cho đơn hàng",
-            description: "Dành cho thành viên khi đặt trải nghiệm hoặc hành trình trên nền tảng.",
-            minOrder: 800000,
-            dateText: "Hạn sử dụng: 15/01/2027",
-            status: "available"
-        },
-        {
-            code: "FFGIFT15",
-            value: "15%",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "ƯU ĐÃI THÀNH VIÊN",
-            title: "Giảm 15% cho trải nghiệm đầu tiên",
-            description: "Ưu đãi dành cho lần đặt trải nghiệm đầu tiên của bạn tại Nét Việt.",
-            minOrder: 300000,
-            dateText: "Đã sử dụng: 20/10/2026",
-            status: "used"
-        },
-        {
-            code: "UUD15050",
-            value: "50K",
-            stubLabel: "GIẢM GIÁ",
-            eyebrow: "QUÀ TẶNG THÀNH VIÊN",
-            title: "Giảm 50.000đ cho đơn hàng bất kỳ",
-            description: "Voucher ưu đãi tích lũy dành cho khách hàng thân thiết.",
-            minOrder: 250000,
-            dateText: "Hết hạn: 30/09/2026",
-            status: "expired"
-        }
-    ];
+    let vouchers = [];
 
     let activeVoucherFilter = "all";
+const loadVouchers = async () => {
+    if (voucherList) {
+        voucherList.innerHTML = '<p class="loading-text">Đang tải voucher...</p>';
+    }
+
+    try {
+        const response = await apiRequest("/vouchers");
+        vouchers = (response.data || []).map((v) => ({
+            ...v,
+            stubLabel: v.discount_type === "percent" ? "GIẢM GIÁ" : "ƯU ĐÃI",
+            minOrder: Number(v.min_order_amount || 0),
+            dateText: v.expires_at
+                ? `Hết hạn: ${new Date(v.expires_at).toLocaleDateString("vi-VN")}`
+                : "Không có ngày hết hạn"
+        }));
+
+        updateVoucherCounts();
+        renderVouchers();
+    } catch (error) {
+        console.error("Không thể tải voucher:", error);
+
+        if (voucherList) {
+            voucherList.innerHTML = "";
+        }
+
+        if (voucherEmpty) {
+            voucherEmpty.hidden = false;
+            voucherEmpty.textContent = "Không thể tải voucher. Vui lòng đăng nhập lại hoặc thử lại sau.";
+        }
+
+        if (voucherAvailableCount) {
+            voucherAvailableCount.textContent = "00";
+        }
+    }
+};
+  
 
     const updateVoucherCounts = () => {
         const counts = {
@@ -878,8 +869,7 @@
         showToast(`Đã sao chép mã ưu đãi "${code}".`);
     });
 
-    updateVoucherCounts();
-    renderVouchers();
+    loadVouchers();
 
     /* ------------------------------------------------------------
        7. Account Actions & Cart Badge
