@@ -13,8 +13,8 @@ document.addEventListener('DOMContentLoaded', function () {
     (typeof getProductById === 'function' && getProductById(idParam)) ||
     (typeof products !== 'undefined'
       ? products.find(function (item) { return String(item.id) === String(idParam); }) ||
-        products.find(function (item) { return item.id === 2; }) ||
-        products[0]
+      products.find(function (item) { return item.id === 2; }) ||
+      products[0]
       : null);
 
   let adultPrice = 0;
@@ -42,7 +42,28 @@ let availabilityRequestId = 0;
   const timeSelect = document.getElementById('bookingTimeSlot');
   const adultPriceSelect = document.getElementById('adultPriceSelect');
   const childPriceSelect = document.getElementById('childPriceSelect');
-if (dateInput && dateParam) dateInput.value = dateParam;
+  if (dateInput && dateParam) {
+    dateInput.value = dateParam;
+  }
+
+  if (timeSelect && timeParam) {
+    let option = [...timeSelect.options].find((item) => item.value === timeParam);
+
+    if (!option) {
+      option = new Option(timeParam, timeParam);
+      timeSelect.add(option);
+    }
+
+    timeSelect.value = timeParam;
+  }
+  if (dateInput && !dateInput.value) {
+    const today = new Date();
+    today.setDate(today.getDate() + 3);
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0');
+    const dd = String(today.getDate()).padStart(2, '0');
+    dateInput.value = `${yyyy}-${mm}-${dd}`;
+  }
 
   function formatVnd(amount) {
     return `${Number(amount || 0).toLocaleString('vi-VN')}đ`;
@@ -481,12 +502,12 @@ if (dateInput && dateParam) dateInput.value = dateParam;
     });
   }
 
-if (dateInput) {
-  dateInput.addEventListener('change', function () {
-    updateSummary();
-    loadSelectedAvailability();
-  });
-}
+  if (dateInput) {
+    dateInput.addEventListener('change', function () {
+      updateSummary();
+      loadSelectedAvailability();
+    });
+  }
 
   if (timeSelect) {
     timeSelect.addEventListener('change', function () {
@@ -516,7 +537,8 @@ if (dateInput) {
   if (bookNowBtn) {
     bookNowBtn.addEventListener('click', function () {
       if (!validateBeforeAction()) return;
-      const draft = saveBookingDraft();
+
+      saveBookingDraft();
       window.location.href = 'payment.html?source=booking';
     });
   }
@@ -552,6 +574,7 @@ if (dateInput) {
 
   populateExperienceDetails();
   updateSummary();
+  populateExperienceDetails();
   loadExperiencePricing();
   loadSelectedAvailability(scheduleIdParam);
 });
