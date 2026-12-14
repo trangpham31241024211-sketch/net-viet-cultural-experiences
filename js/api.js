@@ -23,9 +23,13 @@ async function apiRequest(endpoint, options = {}) {
     headers
   });
 
-  const data = await response.json();
+  const data = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new Error(data.message || 'Có lỗi xảy ra khi gọi máy chủ.');
+    const error = new Error(data.message || 'Có lỗi xảy ra khi gọi máy chủ.');
+    error.status = response.status;
+    error.code = data.code;
+    error.data = data;
+    throw error;
   }
   return data;
 }
