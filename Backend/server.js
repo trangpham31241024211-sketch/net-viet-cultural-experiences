@@ -40,6 +40,19 @@ app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/admin/schedules', adminScheduleRoutes);
+app.use('/api/vouchers', voucherRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/bookings', bookingRoutes);
+app.use('/api/vouchers', voucherRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/admin/bookings', adminBookingRoutes);
+app.use('/api/admin', adminDashboardRoutes);
+app.use('/api/my-journeys', myJourneyRoutes);
+app.use('/api/reviews', reviewRoutes);
+app.use('/api/admin/puzzles', adminPuzzleRoutes);
+app.use('/api/puzzles', puzzleRoutes);
 // Kiểm tra Backend
 app.get('/', (req, res) => {
     res.json({
