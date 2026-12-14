@@ -30,7 +30,7 @@ const getExperienceAvailability = async (req, res) => {
 
         // Lấy thông tin trải nghiệm
         const [experiences] = await pool.query(
-            `SELECT experience_id, experience_name, max_capacity
+            `SELECT experience_id, experience_name
              FROM experiences
              WHERE experience_id = ?`,
             [id]
@@ -45,59 +45,53 @@ const getExperienceAvailability = async (req, res) => {
 
         const experience = experiences[0];
 
-        if (
-            experience.max_capacity === null ||
-            experience.max_capacity === undefined
-        ) {
-            return res.status(409).json({
-                success: false,
-                message: 'Trải nghiệm chưa được thiết lập sức chứa tối đa.'
-            });
-        }
-
-        // Lấy các ca và số khách đã đặt của từng ca
+        // Lấy ca cụ thể trong ngày; schedule_shifts là nguồn chuẩn về sức chứa/trạng thái.
         const [schedules] = await pool.query(
             `SELECT
-                s.schedule_id,
-                s.operating_days,
-                s.start_time,
-                s.end_time,
-                s.schedule_note,
+                ss.shift_id,
+                ss.schedule_id,
+                ss.start_time,
+                ss.end_time,
+                ss.max_capacity,
+                ss.is_closed,
                 COALESCE(booked.booked_count, 0) AS booked_count
-             FROM experience_schedules s
+             FROM schedule_shifts ss
              LEFT JOIN (
                 SELECT
+                    bd.experience_id,
                     bd.schedule_id,
+                    bd.experience_date,
                     SUM(bd.quantity) AS booked_count
                 FROM booking_details bd
                 INNER JOIN bookings b
                     ON bd.booking_id = b.booking_id
                 WHERE bd.experience_id = ?
                     AND bd.experience_date = ?
-                    AND b.booking_status IN ('confirmed', 'completed')
-                    AND b.payment_status = 'paid'
-                GROUP BY bd.schedule_id
+                    AND b.booking_status <> 'cancelled'
+                GROUP BY bd.experience_id, bd.schedule_id, bd.experience_date
              ) booked
-                ON s.schedule_id = booked.schedule_id
-             WHERE s.experience_id = ?
-             ORDER BY s.start_time ASC`,
-            [id, date, id]
+                ON ss.experience_id = booked.experience_id
+                AND ss.schedule_id <=> booked.schedule_id
+                AND ss.shift_date = booked.experience_date
+             WHERE ss.experience_id = ? AND ss.shift_date = ?
+             ORDER BY ss.start_time ASC, ss.shift_id ASC`,
+            [id, date, id, date]
         );
 
         const data = schedules.map(schedule => {
-            const maxCapacity = Number(experience.max_capacity);
-            const bookedCount = Number(schedule.booked_count);
+            const maxCapacity = Number(schedule.max_capacity) || 0;
+            const bookedCount = Number(schedule.booked_count) || 0;
             const remaining = Math.max(0, maxCapacity - bookedCount);
 
             return {
+                shift_id: schedule.shift_id,
                 schedule_id: schedule.schedule_id,
-                operating_days: schedule.operating_days,
                 start_time: schedule.start_time,
                 end_time: schedule.end_time,
-                schedule_note: schedule.schedule_note,
                 max_capacity: maxCapacity,
                 booked_count: bookedCount,
                 remaining,
+                is_closed: Number(schedule.is_closed) === 1,
                 is_full: remaining === 0
             };
         });
@@ -106,8 +100,7 @@ const getExperienceAvailability = async (req, res) => {
             success: true,
             experience: {
                 experience_id: experience.experience_id,
-                experience_name: experience.experience_name,
-                max_capacity_per_schedule: Number(experience.max_capacity)
+                experience_name: experience.experience_name
             },
             date,
             total_schedules: data.length,
