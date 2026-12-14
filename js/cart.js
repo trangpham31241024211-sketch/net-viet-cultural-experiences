@@ -208,10 +208,9 @@ function proceedToCheckout() {
     return;
   }
 
-  const total = selectedItems.reduce((sum, item) => sum + item.price * item.quantity, 0);
-  alert(`Xác nhận thanh toán ${selectedItems.length} trải nghiệm với tổng tạm tính ${formatVND(total)}!`);
+  localStorage.setItem('netviet_cart', JSON.stringify(selectedItems));
+  window.location.href = 'payment.html';
 }
-
 function addSelectedToJourney() {
   const selectedItems = getCart()
     .map(enrichProductInfo)

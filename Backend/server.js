@@ -11,6 +11,7 @@ const userRoutes = require('./routes/userRoutes');
 const authRoutes = require('./routes/authRoutes');
 const adminExperienceRoutes = require('./routes/adminExperienceRoutes');
 const adminBookingRoutes = require('./routes/adminBookingRoutes');
+const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const adminVoucherRoutes = require('./routes/adminVoucherRoutes');
 const diaryRoutes = require('./routes/diaryRoutes');
 const myExperienceRoutes = require('./routes/myExperienceRoutes');

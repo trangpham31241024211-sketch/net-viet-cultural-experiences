@@ -919,6 +919,17 @@ function createAdminBookingController(dependencies = {}) {
       }
 
       const previousStatus = bookingRows[0].booking_status;
+      if (booking_status === "cancelled") {
+  await connection.query(
+    `UPDATE user_vouchers
+     SET status = 'available',
+         used_at = NULL,
+         booking_id = NULL
+     WHERE booking_id = ?
+       AND status = 'reserved'`,
+    [bookingId]
+  );
+}
 
       await connection.query(
         `UPDATE bookings
