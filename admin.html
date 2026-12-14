@@ -1278,9 +1278,9 @@
           <p>Theo dõi giao dịch, hoàn tiền và đối soát trên hệ thống Nét Việt.</p>
         </div>
         <div class="ad-head-controls">
-          <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Môi trường mô phỏng</span>
+          <span class="ad-pill" style="background:#f3f5f3; color:var(--ad-muted);">Giao dịch từ Backend</span>
           <button type="button" class="ad-btn-outline" id="btn-pay-reset">
-            <i class="fa-solid fa-rotate-left"></i> Đặt lại demo
+            <i class="fa-solid fa-rotate"></i> Tải lại giao dịch
           </button>
           <button type="button" class="ad-btn-outline" id="btn-pay-export">
             <i class="fa-solid fa-download"></i> Xuất CSV
@@ -1346,27 +1346,29 @@
           </div>
           <div class="ad-pay-filter-bar">
             <div class="ad-field" style="margin:0;">
-              <label for="pay-search">Tìm giao dịch / booking / khách hàng</label>
-              <input type="search" class="ad-input" id="pay-search" placeholder="PAY00128, NV00128, Nguyễn Văn An...">
+              <label for="pay-search">Tìm mã đơn / giao dịch / khách hàng</label>
+              <input type="search" class="ad-input" id="pay-search" placeholder="NV00021, mã giao dịch hoặc tên khách">
             </div>
             <div class="ad-field" style="margin:0;">
               <label for="pay-status-filter">Trạng thái</label>
               <select class="ad-input" id="pay-status-filter">
                 <option value="all">Tất cả trạng thái</option>
-                <option value="success">Thành công</option>
+                <option value="paid">Đã thanh toán</option>
+                <option value="unpaid">Chưa thanh toán</option>
                 <option value="pending">Chờ thanh toán</option>
                 <option value="failed">Thất bại</option>
                 <option value="cancelled">Đã hủy</option>
+                <option value="refunded">Đã hoàn tiền</option>
               </select>
             </div>
             <div class="ad-field" style="margin:0;">
               <label for="pay-method-filter">Phương thức</label>
               <select class="ad-input" id="pay-method-filter">
                 <option value="all">Tất cả phương thức</option>
-                <option value="MoMo">MoMo</option>
-                <option value="VNPay">VNPay</option>
-                <option value="Chuyển khoản">Chuyển khoản</option>
-                <option value="Tại điểm">Tại điểm</option>
+                <option value="Ví điện tử MoMo">MoMo</option>
+                <option value="VNPay QR">VNPay</option>
+                <option value="Chuyển khoản ngân hàng">Chuyển khoản</option>
+                <option value="Thanh toán tại địa điểm">Tại điểm</option>
               </select>
             </div>
             <div class="ad-field" style="margin:0;">
@@ -1378,6 +1380,9 @@
               <input type="date" class="ad-input" id="pay-to">
             </div>
             <button type="button" class="ad-btn-outline" id="pay-clear-filter" style="height:38px;">↻ Xóa lọc</button>
+          </div>
+          <div class="ad-pay-info-banner" id="pay-api-message" role="status" aria-live="polite" style="margin-bottom:14px;">
+            Đang tải giao dịch từ Backend…
           </div>
           <div class="ad-pill-tabs" id="pay-tabs" style="margin-bottom:14px; flex-wrap:wrap;"></div>
           <div class="ad-table-wrap">
@@ -1512,7 +1517,7 @@
         <!-- Cột phải sticky -->
         <aside style="display:flex; flex-direction:column; gap:16px; position:sticky; top:76px;">
           <article class="ad-card" id="pay-det-customer"></article>
-          <article class="ad-card">
+          <article class="ad-card" id="pay-live-actions">
             <h2 style="font-size:0.95rem; margin:0 0 6px;"><i class="fa-regular fa-circle-check" style="color:var(--ad-green);"></i> Thao tác quản trị</h2>
             <p style="font-size:0.76rem; color:var(--ad-muted); margin:0 0 12px;">Các giao dịch online chỉ được xác thực qua cổng thanh toán/backend.</p>
             <div style="display:flex; flex-direction:column; gap:9px;">
@@ -1522,7 +1527,7 @@
             </div>
             <span class="ad-field-hint" style="margin-top:10px;">Chỉ nhân viên được phân quyền mới được ghi nhận khoản thu trực tiếp. Không hỗ trợ sửa trạng thái giao dịch online thủ công.</span>
           </article>
-          <article class="ad-card">
+          <article class="ad-card" id="pay-live-notes">
             <h2 style="font-size:0.95rem; margin:0 0 8px;"><i class="fa-regular fa-note-sticky" style="color:var(--ad-green);"></i> Ghi chú nội bộ</h2>
             <textarea class="ad-textarea" id="pay-det-note" rows="3" placeholder="Ví dụ: Đã kiểm tra chứng từ đối soát ngày..."></textarea>
             <button type="button" class="ad-btn-primary" id="btn-pay-save-note" style="width:100%; justify-content:center; margin-top:10px;">Lưu ghi chú</button>
@@ -2847,6 +2852,7 @@
      </footer>
    </main>
  </div>
+ <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
 </body>
 </html>

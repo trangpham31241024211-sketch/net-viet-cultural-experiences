@@ -281,8 +281,8 @@ function createPaymentRouter(dependencies = {}) {
   * @swagger
   * /api/payment/transactions:
   *   get:
-  *     summary: Lấy lịch sử thanh toán của user đang đăng nhập
-  *     description: Trả từng giao dịch payment_transactions; booking offline chưa có giao dịch vẫn xuất hiện với payment_id rỗng. booking_code được tạo theo dạng NV + booking_id đệm 5 chữ số. paid_at lấy từ payment_transactions.updated_at khi giao dịch success; bookings không có cột thời điểm thanh toán riêng.
+  *     summary: Lấy lịch sử thanh toán của user đang đăng nhập hoặc Admin
+  *     description: Admin xem toàn hệ thống; user chỉ xem booking của mình. Booking offline chưa có giao dịch vẫn xuất hiện với payment_id rỗng. booking_code được tạo theo dạng NV + booking_id đệm 5 chữ số.
   *     tags: [Payments]
   *     security:
   *       - bearerAuth: []
@@ -301,6 +301,11 @@ function createPaymentRouter(dependencies = {}) {
   *         description: Tìm gần đúng theo txn_ref, gateway_txn_no hoặc booking_admin_meta.transaction_code
   *         schema: { type: string }
   *         example: NV21_1760000000000
+  *       - in: query
+  *         name: search
+  *         description: Tìm theo mã đơn, mã giao dịch, tên hoặc email khách hàng.
+  *         schema: { type: string }
+  *         example: Nguyen Van An
   *       - in: query
   *         name: payment_status
   *         schema: { type: string, enum: [all, unpaid, pending, paid, failed, cancelled, refunded], default: all }

@@ -475,7 +475,18 @@ function createPaymentController(dependencies = {}) {
    try {
      const db = getDatabase(pool);
      const [bookingRows] = await db.query(
-       "SELECT booking_id, user_id, total_amount, booking_status, payment_status FROM bookings WHERE booking_id = ? LIMIT 1",
+       `SELECT
+          b.booking_id,
+          CONCAT('NV', LPAD(b.booking_id, 5, '0')) AS booking_code,
+          b.user_id,
+          b.total_amount,
+          b.total_amount AS amount,
+          b.booking_status,
+          b.payment_status,
+          bm.payment_method
+        FROM bookings b
+        LEFT JOIN booking_admin_meta bm ON bm.booking_id = b.booking_id
+        WHERE b.booking_id = ? LIMIT 1`,
        [bookingId]
      );
      if (!bookingRows.length) {
@@ -499,9 +510,22 @@ function createPaymentController(dependencies = {}) {
           pt.response_code,
           pt.transaction_status,
           pt.created_at,
-          pt.updated_at
+          pt.updated_at,
+          CASE
+            WHEN pt.transaction_status = 'success' OR booking.payment_status = 'paid' THEN pt.updated_at
+            ELSE NULL
+          END AS paid_at,
+          CASE
+            WHEN booking.payment_status = 'refunded' THEN 'refunded'
+            WHEN booking.payment_status = 'paid' OR pt.transaction_status = 'success' THEN 'paid'
+            WHEN pt.transaction_status = 'failed' THEN 'failed'
+            WHEN pt.transaction_status = 'cancelled' THEN 'cancelled'
+            WHEN pt.transaction_status = 'pending' THEN 'pending'
+            ELSE booking.payment_status
+          END AS payment_status
         FROM payment_transactions pt
         LEFT JOIN booking_admin_meta bm ON bm.booking_id = pt.booking_id
+        INNER JOIN bookings booking ON booking.booking_id = pt.booking_id
         WHERE pt.booking_id = ?
         ORDER BY pt.transaction_id DESC`,
        [bookingId]
@@ -529,6 +553,9 @@ function createPaymentController(dependencies = {}) {
    const transactionCode = typeof req.query?.transaction_code === "string"
      ? req.query.transaction_code.trim()
      : "";
+   const search = typeof req.query?.search === "string"
+     ? req.query.search.trim()
+     : "";
    const status = typeof req.query?.payment_status === "string"
      ? req.query.payment_status.trim().toLowerCase()
      : "all";
@@ -549,8 +576,9 @@ function createPaymentController(dependencies = {}) {
    const limit = Math.min(limitRaw, 50);
    const offset = (page - 1) * limit;
 
-   let whereSql = " WHERE b.user_id = ?";
-   const params = [req.user.user_id];
+   const isAdmin = req.user?.role === "admin";
+   let whereSql = isAdmin ? " WHERE 1 = 1" : " WHERE b.user_id = ?";
+   const params = isAdmin ? [] : [req.user.user_id];
    if (bookingId) {
      whereSql += " AND b.booking_id = ?";
      params.push(bookingId);
@@ -564,6 +592,19 @@ function createPaymentController(dependencies = {}) {
      const searchTerm = `%${transactionCode}%`;
      params.push(searchTerm, searchTerm, searchTerm);
    }
+   if (search) {
+     whereSql += ` AND (
+       CONCAT('NV', LPAD(b.booking_id, 5, '0')) LIKE ?
+       OR CAST(b.booking_id AS CHAR) LIKE ?
+       OR pt.txn_ref LIKE ?
+       OR pt.gateway_txn_no LIKE ?
+       OR bm.transaction_code LIKE ?
+       OR u.full_name LIKE ?
+       OR u.email LIKE ?
+     )`;
+     const searchTerm = `%${search}%`;
+     params.push(searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm, searchTerm);
+   }
 
    const historySql = `
      SELECT
@@ -573,6 +614,9 @@ function createPaymentController(dependencies = {}) {
        b.booking_date,
        b.booking_status,
        b.payment_status AS booking_payment_status,
+       u.full_name AS customer_name,
+       u.email AS customer_email,
+       u.phone AS customer_phone,
        CASE WHEN pt.provider = 'vnpay' THEN 'VNPay QR' WHEN bm.payment_method IS NOT NULL THEN bm.payment_method WHEN pt.provider = 'simulation' THEN 'Mô phỏng' ELSE NULL END AS payment_method,
        pt.provider,
        COALESCE(pt.amount, b.total_amount) AS amount,
@@ -596,6 +640,7 @@ function createPaymentController(dependencies = {}) {
          ELSE b.payment_status
        END AS payment_status
      FROM bookings b
+     LEFT JOIN users u ON u.user_id = b.user_id
      LEFT JOIN payment_transactions pt ON pt.booking_id = b.booking_id
      LEFT JOIN booking_admin_meta bm ON bm.booking_id = b.booking_id
      ${whereSql}`;

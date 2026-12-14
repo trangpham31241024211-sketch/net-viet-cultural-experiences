@@ -4,6 +4,88 @@ document.addEventListener('DOMContentLoaded', function () {
   const scheduleIdParam = params.get('schedule_id');
 const dateParam = params.get('date') || '';
 const timeParam = params.get('time') || '';
+  const paymentBookingId = params.get('booking_id');
+
+  async function loadPaymentBookingDetail() {
+    if (!paymentBookingId) return;
+    const panel = document.getElementById('booking-payment-detail');
+    const message = document.getElementById('booking-payment-message');
+    const summary = document.getElementById('booking-payment-summary');
+    const transactionList = document.getElementById('booking-payment-transactions');
+    if (!panel || !message || !summary || !transactionList) return;
+
+    panel.hidden = false;
+    const bookingGrid = document.querySelector('.booking-grid');
+    if (bookingGrid) bookingGrid.hidden = true;
+    const title = document.getElementById('booking-page-title');
+    if (title) title.textContent = 'Chi tiết đơn đặt chỗ';
+    const subtitle = document.querySelector('.booking-page-subtitle');
+    if (subtitle) subtitle.textContent = 'Thông tin booking và trạng thái giao dịch thanh toán.';
+    const stepper = document.querySelector('.booking-stepper');
+    if (stepper) stepper.hidden = true;
+
+    if (!localStorage.getItem('netviet_token')) {
+      message.textContent = 'Vui lòng đăng nhập để xem thông tin giao dịch.';
+      window.location.href = 'account.html';
+      return;
+    }
+    try {
+      const result = await apiRequest(`/payment/transactions/${encodeURIComponent(paymentBookingId)}`);
+      const booking = result?.data?.booking;
+      const rows = Array.isArray(result?.data?.transactions) ? result.data.transactions : [];
+      if (!booking) throw new Error('Không nhận được dữ liệu đơn đặt chỗ.');
+      const statusLabels = {
+        unpaid: 'Chưa thanh toán', pending: 'Đang xử lý', paid: 'Đã thanh toán',
+        failed: 'Thất bại', cancelled: 'Đã hủy', refunded: 'Đã hoàn tiền'
+      };
+      summary.replaceChildren();
+      [
+        ['Mã đơn', booking.booking_code || `NV${String(booking.booking_id).padStart(5, '0')}`],
+        ['Trạng thái đơn', booking.booking_status || 'Chưa xác định'],
+        ['Thanh toán', statusLabels[booking.payment_status] || booking.payment_status || 'Chưa xác định'],
+        ['Phương thức', booking.payment_method || rows[0]?.payment_method || 'Chưa ghi nhận'],
+        ['Tổng tiền', `${Number(booking.total_amount || booking.amount || 0).toLocaleString('vi-VN')}đ`]
+      ].forEach(([label, value]) => {
+        const line = document.createElement('p');
+        const strong = document.createElement('strong');
+        strong.textContent = `${label}: `;
+        line.append(strong, document.createTextNode(String(value)));
+        summary.appendChild(line);
+      });
+      transactionList.replaceChildren();
+      rows.forEach((transaction) => {
+        const card = document.createElement('article');
+        card.className = 'booking-card';
+        [
+          ['Mã giao dịch', transaction.transaction_code || transaction.txn_ref || transaction.payment_id || 'Chưa có'],
+          ['Phương thức', transaction.payment_method || transaction.provider || 'Chưa ghi nhận'],
+          ['Số tiền', `${Number(transaction.amount || 0).toLocaleString('vi-VN')}đ`],
+          ['Trạng thái', statusLabels[transaction.payment_status || transaction.transaction_status] || transaction.payment_status || transaction.transaction_status || 'Chưa xác định'],
+          ['Thời gian', transaction.paid_at || transaction.created_at
+            ? new Date(transaction.paid_at || transaction.created_at).toLocaleString('vi-VN')
+            : 'Chưa ghi nhận']
+        ].forEach(([label, value]) => {
+          const line = document.createElement('p');
+          const strong = document.createElement('strong');
+          strong.textContent = `${label}: `;
+          line.append(strong, document.createTextNode(String(value)));
+          card.appendChild(line);
+        });
+        transactionList.appendChild(card);
+      });
+      message.textContent = rows.length ? `Đã tải ${rows.length} giao dịch.` : 'Đơn này chưa có giao dịch thanh toán.';
+    } catch (error) {
+      if (error.status === 401) {
+        message.textContent = 'Phiên đăng nhập đã hết hạn. Đang chuyển tới trang đăng nhập…';
+        window.location.href = 'account.html';
+      } else if (error.status === 403) {
+        message.textContent = 'Bạn không có quyền xem đơn đặt chỗ này.';
+      } else {
+        message.textContent = error.message || 'Không thể tải chi tiết giao dịch. Vui lòng thử lại.';
+      }
+    }
+  }
+  void loadPaymentBookingDetail();
 
   const selectedExp =
     (typeof getProductById === 'function' && getProductById(idParam)) ||
@@ -504,10 +586,10 @@ if (dateInput) {
     });
   }
 
-  populateExperienceDetails();
-  updateSummary();
-  populateExperienceDetails();
-updateSummary();
-loadExperiencePricing();
-loadSelectedAvailability();
+  if (!paymentBookingId) {
+    populateExperienceDetails();
+    updateSummary();
+    loadExperiencePricing();
+    loadSelectedAvailability();
+  }
 });
