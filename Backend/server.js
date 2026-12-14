@@ -24,7 +24,9 @@ const adminDashboardRoutes = require('./routes/adminDashboardRoutes');
 const myJourneyRoutes = require('./routes/myJourneyRoutes');
 const voucherRoutes = require('./routes/voucherRoutes');
 const reviewRoutes = require('./routes/reviewRoutes');
+const bookingRoutes = require('./routes/bookingRoutes');
 const adminPuzzleRoutes = require('./routes/adminPuzzleRoutes');
+
 const app = express();
 const PORT = process.env.PORT || 3000;
 
@@ -60,6 +62,11 @@ app.use('/api/my-experiences', myExperienceRoutes);
 app.use('/api/journeys', journeyRoutes);
 app.use('/api/availability', availabilityRoutes);
 app.use('/api/cart', cartRoutes);
+app.use('/api/admin/schedules', adminScheduleRoutes);
+app.use('/api/vouchers', voucherRoutes);
+app.use('/api/admin/reviews', adminReviewRoutes);
+app.use('/api/payment', paymentRoutes);
+app.use('/api/bookings', bookingRoutes);
 app.use('/api/vouchers', voucherRoutes);
 app.use('/api/admin/reviews', adminReviewRoutes);
 app.use('/api/payment', paymentRoutes);

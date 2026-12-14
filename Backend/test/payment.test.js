@@ -66,3 +66,156 @@ test("vnpayIpn xác thực thành công và cập nhật đơn paid (RspCode 00)
  assert.equal(res.body.RspCode, "00");
  assert.ok(executedSql.some((s) => s.includes("UPDATE bookings SET payment_status = 'paid'")));
 });
+
+test("offline booking tính riêng từng price_id và lưu từng dòng giá", async () => {
+ const details = [];
+ const connection = {
+   async beginTransaction() {},
+   async commit() {},
+   async rollback() {},
+   release() {},
+   async query(sql, params = []) {
+     if (sql.includes("FROM experience_pricing")) {
+       const prices = {
+         101: { price_id: 101, price_from: "100000.00", price_to: "100000.00" },
+         102: { price_id: 102, price_from: "50000.00", price_to: "50000.00" }
+       };
+       const row = prices[params[0]];
+       return [row && row.experience_id !== 999 ? [row] : []];
+     }
+     if (sql.includes("FROM booking_details bd")) return [[{ booked: 0 }]];
+     if (sql.includes("INSERT INTO bookings")) return [{ insertId: 77 }];
+     if (sql.includes("INSERT INTO booking_details")) {
+       details.push(params);
+       return [{ insertId: details.length }];
+     }
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const pool = { async getConnection() { return connection; } };
+ const controller = createPaymentController({ pool, env: TEST_ENV });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     items: [
+       { experience_id: 34, price_id: 101, experience_date: "2026-12-20", quantity: 1 },
+       { experience_id: 34, price_id: 102, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 201);
+ assert.equal(res.body.data.total_amount, 150000);
+ assert.equal(details.length, 2);
+ assert.deepEqual(details.map((row) => [row[2], row[6], row[7]]), [
+   [101, 100000, 100000],
+   [102, 50000, 50000]
+ ]);
+});
+
+test("offline booking rejects a price_id that belongs to another experience", async () => {
+ let committed = false;
+ const connection = {
+   async beginTransaction() {},
+   async commit() { committed = true; },
+   async rollback() {},
+   release() {},
+   async query(sql) {
+     if (sql.includes("FROM experience_pricing")) return [[]];
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const controller = createPaymentController({
+   pool: { async getConnection() { return connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     items: [
+       { experience_id: 34, price_id: 999, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 400);
+ assert.equal(res.body.code, "INVALID_PRICE_SELECTION");
+ assert.equal(committed, false);
+});
+
+test("offline booking rejects a selected price range instead of guessing its amount", async () => {
+ const connection = {
+   async beginTransaction() {},
+   async commit() {},
+   async rollback() {},
+   release() {},
+   async query(sql) {
+     if (sql.includes("FROM experience_pricing")) {
+       return [[{ price_id: 103, price_from: "50000.00", price_to: "100000.00" }]];
+     }
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const controller = createPaymentController({
+   pool: { async getConnection() { return connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     items: [
+       { experience_id: 34, price_id: 103, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 400);
+ assert.equal(res.body.code, "PRICE_SELECTION_REQUIRED");
+});
+
+test("offline booking checks capacity against all selected price lines", async () => {
+ const connection = {
+   async beginTransaction() {},
+   async commit() {},
+   async rollback() {},
+   release() {},
+   async query(sql, params = []) {
+     if (sql.includes("FROM experience_schedules")) {
+       return [[{ schedule_id: params[0], max_capacity: 1 }]];
+     }
+     if (sql.includes("FROM experience_pricing")) {
+       const prices = {
+         101: { price_id: 101, price_from: "100000.00", price_to: "100000.00" },
+         102: { price_id: 102, price_from: "50000.00", price_to: "50000.00" }
+       };
+       return [prices[params[0]] ? [prices[params[0]]] : []];
+     }
+     if (sql.includes("FROM booking_details bd")) return [[{ booked: 0 }]];
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const controller = createPaymentController({
+   pool: { async getConnection() { return connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     items: [
+       { experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 },
+       { experience_id: 34, price_id: 102, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 409);
+ assert.equal(res.body.code, "SLOT_CAPACITY_EXCEEDED");
+});
