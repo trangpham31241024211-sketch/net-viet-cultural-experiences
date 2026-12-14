@@ -2596,7 +2596,7 @@
         </div>
         <div class="ad-head-controls">
           <button type="button" class="ad-btn-outline" id="btn-vc-reset">
-            <i class="fa-solid fa-rotate-left"></i> Đặt lại demo
+            <i class="fa-solid fa-rotate"></i> Làm mới
           </button>
           <button type="button" class="ad-btn-primary" id="btn-vc-create">
             <i class="fa-solid fa-plus"></i> Thêm mã giảm giá
@@ -2604,6 +2604,14 @@
         </div>
       </div>
 
+      <div id="vc-notice" role="status" style="margin-bottom:10px"></div>
+      <dialog id="vc-history" class="ad-card" aria-labelledby="vc-history-title" style="width:min(1160px,94vw);max-height:85vh;margin:auto;color:var(--ad-ink);font:inherit">
+        <div class="ad-card-head">
+          <h2 id="vc-history-title">Lịch sử phân bổ và sử dụng</h2>
+          <button type="button" class="ad-btn-outline" id="vc-history-close">Đóng</button>
+        </div>
+        <div class="ad-table-wrap" id="vc-history-body" role="status"></div>
+      </dialog>
       <div class="ad-kpi-grid" id="vc-kpi-grid"></div>
 
       <article class="ad-card">
@@ -2670,6 +2678,7 @@
         <button type="button" class="ad-btn-outline" id="btn-vc-back">Quay lại danh sách</button>
       </div>
 
+      <div id="vc-form-notice" role="alert" style="margin-bottom:12px"></div>
       <form id="vc-form">
         <input type="hidden" id="vcf-id">
         <div class="ad-detail-grid">
@@ -2687,7 +2696,7 @@
               </div>
               <div class="ad-field">
                 <label for="vcf-name">Tên chương trình ưu đãi *</label>
-                <input type="text" class="ad-input" id="vcf-name" required placeholder="Ví dụ: Giảm 20% cho hành trình khám phá">
+                <input type="text" class="ad-input" id="vcf-name" maxlength="255" required placeholder="Ví dụ: Giảm 20% cho hành trình khám phá">
               </div>
               <div class="ad-field">
                 <label for="vcf-desc">Mô tả chương trình</label>
@@ -2695,15 +2704,16 @@
               </div>
               <div class="ad-form-grid-2">
                 <div class="ad-field">
-                  <label for="vcf-category">Loại voucher</label>
-                  <select class="ad-input" id="vcf-category">
+                  <label for="vcf-category">Nhãn ưu đãi</label>
+                  <input class="ad-input" id="vcf-category" list="vc-labels" required maxlength="100">
+                  <datalist id="vc-labels">
                     <option value="Ưu đãi trải nghiệm">Ưu đãi trải nghiệm</option>
                     <option value="Ưu đãi đặc biệt">Ưu đãi đặc biệt</option>
                     <option value="Ưu đãi thành viên">Ưu đãi thành viên</option>
-                  </select>
+                  </datalist>
                 </div>
                 <div class="ad-field">
-                  <label for="vcf-status">Trạng thái khởi tạo</label>
+                  <label for="vcf-status">Trạng thái</label>
                   <select class="ad-input" id="vcf-status">
                     <option value="active">Đang hoạt động</option>
                     <option value="upcoming">Sắp diễn ra</option>
@@ -2733,19 +2743,19 @@
               <div class="ad-form-grid-2">
                 <div class="ad-field">
                   <label for="vcf-value">Giá trị giảm *</label>
-                  <input type="number" class="ad-input" id="vcf-value" min="1" required placeholder="20">
+                  <input type="number" class="ad-input" id="vcf-value" min="0.01" step="0.01" required placeholder="20">
                 </div>
                 <div class="ad-field">
                   <label for="vcf-max-discount">Giảm tối đa (VNĐ)</label>
-                  <input type="number" class="ad-input" id="vcf-max-discount" min="0" placeholder="Ví dụ: 200000">
+                  <input type="number" class="ad-input" id="vcf-max-discount" step="0.01" min="0.01" placeholder="Ví dụ: 200000">
                 </div>
                 <div class="ad-field">
                   <label for="vcf-min-order">Giá trị đơn hàng tối thiểu (VNĐ) *</label>
-                  <input type="number" class="ad-input" id="vcf-min-order" min="0" required value="500000">
+                  <input type="number" class="ad-input" id="vcf-min-order" step="0.01" min="0" required value="0">
                 </div>
                 <div class="ad-field">
                   <label for="vcf-max-uses">Tổng lượt sử dụng tối đa</label>
-                  <input type="number" class="ad-input" id="vcf-max-uses" min="1" value="200">
+                  <input type="number" class="ad-input" id="vcf-max-uses" min="1" placeholder="Không giới hạn">
                 </div>
               </div>
             </article>
@@ -2758,12 +2768,12 @@
               </div>
               <div class="ad-form-grid-2">
                 <div class="ad-field">
-                  <label for="vcf-start">Ngày bắt đầu *</label>
-                  <input type="date" class="ad-input" id="vcf-start" required>
+                  <label for="vcf-start">Bắt đầu (giờ Việt Nam)</label>
+                  <input type="datetime-local" step="1" class="ad-input" id="vcf-start">
                 </div>
                 <div class="ad-field">
-                  <label for="vcf-end">Ngày kết thúc *</label>
-                  <input type="date" class="ad-input" id="vcf-end" required>
+                  <label for="vcf-end">Kết thúc (giờ Việt Nam) *</label>
+                  <input type="datetime-local" step="1" class="ad-input" id="vcf-end" required>
                 </div>
               </div>
             </article>
@@ -2776,7 +2786,7 @@
               </div>
               <div class="ad-field">
                 <label for="vcf-audience">Đối tượng áp dụng</label>
-                <input type="text" class="ad-input" id="vcf-audience" value="Tất cả khách hàng">
+                <input type="text" class="ad-input" id="vcf-audience" maxlength="150" required value="Tất cả khách hàng">
               </div>
               <div class="ad-field">
                 <label>Áp dụng cho</label>
@@ -2803,14 +2813,14 @@
               <div class="ad-vc-preview-ticket">
                 <div class="ad-vc-preview-top">
                   <small>NÉT VIỆT</small>
-                  <strong id="vc-prev-val">20%</strong>
+                  <strong id="vc-prev-val">—</strong>
                   <span>ƯU ĐÃI DÀNH CHO BẠN</span>
                 </div>
                 <div class="ad-vc-preview-bottom">
-                  <div class="ad-vc-preview-code" id="vc-prev-code">NETVIET20</div>
-                  <div id="vc-prev-name" style="font-size:0.86rem; font-weight:600; margin-bottom:4px;">Giảm 20% cho hành trình khám phá</div>
-                  <small id="vc-prev-cond" style="display:block; color:var(--ad-muted);">Đơn tối thiểu 500.000đ</small>
-                  <small id="vc-prev-exp" style="display:block; color:var(--ad-muted); margin-top:4px;">Hạn dùng: 31/12/2026</small>
+                  <div class="ad-vc-preview-code" id="vc-prev-code">MÃ ƯU ĐÃI</div>
+                  <div id="vc-prev-name" style="font-size:0.86rem; font-weight:600; margin-bottom:4px;">Tên chương trình ưu đãi</div>
+                  <small id="vc-prev-cond" style="display:block; color:var(--ad-muted);">Đơn tối thiểu 0đ</small>
+                  <small id="vc-prev-exp" style="display:block; color:var(--ad-muted); margin-top:4px;">Chưa chọn ngày kết thúc</small>
                 </div>
               </div>
             </article>
@@ -2847,6 +2857,7 @@
      </footer>
    </main>
  </div>
+ <script src="js/api.js"></script>
  <script src="js/admin.js"></script>
 </body>
 </html>

@@ -638,7 +638,7 @@ if (quizChallengeFormSection) quizChallengeFormSection.hidden = sectionKey !== '
     if (sectionKey === 'bookings') renderBookingsManager();
     if (sectionKey === 'payments') renderPaymentsManager();
     if (sectionKey === 'contents') renderContentsManager();
-    if (sectionKey === 'vouchers') renderVouchersManager();
+    voucherNavigation(sectionKey);
     if (sectionKey === 'reviews') renderReviewsManager();
 if (sectionKey === 'quizzes') renderQuizzesManager();
     document.getElementById('ad-sidebar').classList.remove('open');
@@ -4336,250 +4336,396 @@ document.getElementById('btn-review-reset')
     renderQuizDetail(q.id);
   });
   /* ===== QUẢN LÝ MÃ GIẢM GIÁ (VOUCHER) ===== */
-  const VC_ADMIN_KEY = 'netviet_admin_vouchers_v1';
-  const DEFAULT_VOUCHERS = [
-    { id: 1, code: 'NETVIET20', category: 'Ưu đãi trải nghiệm', name: 'Giảm 20% cho hành trình khám phá', desc: 'Áp dụng cho hành trình và trải nghiệm văn hóa được chọn.', type: 'percent', value: 20, maxDiscount: 200000, minOrder: 500000, uses: 128, maxUses: 200, startDate: '2026-11-01', endDate: '2026-12-31', status: 'active', audience: 'Tất cả khách hàng' },
-    { id: 2, code: 'CHAOMUNG100', category: 'Ưu đãi đặc biệt', name: 'Ưu đãi 100.000đ cho đơn hàng', desc: 'Dành cho thành viên khi đặt trải nghiệm lần đầu.', type: 'fixed', value: 100000, maxDiscount: 0, minOrder: 800000, uses: 85, maxUses: 150, startDate: '2026-11-15', endDate: '2027-01-15', status: 'active', audience: 'Thành viên mới' },
-    { id: 3, code: 'TET2027', category: 'Ưu đãi đặc biệt', name: 'Đón Tết Việt – Nhận ưu đãi mới', desc: 'Áp dụng cho trải nghiệm mùa xuân và hành trình gia đình.', type: 'percent', value: 20, maxDiscount: 300000, minOrder: 600000, uses: 0, maxUses: 300, startDate: '2027-01-01', endDate: '2027-02-15', status: 'upcoming', audience: 'Tất cả khách hàng' },
-    { id: 4, code: 'FIRST15', category: 'Ưu đãi thành viên', name: 'Giảm 15% cho trải nghiệm đầu tiên', desc: 'Khám phá nét đẹp văn hóa bản địa cùng Nét Việt.', type: 'percent', value: 15, maxDiscount: 150000, minOrder: 400000, uses: 145, maxUses: 150, startDate: '2026-09-01', endDate: '2026-10-30', status: 'expired', audience: 'Khách hàng mới' },
-    { id: 5, code: 'VANPHUC30', category: 'Ưu đãi trải nghiệm', name: 'Ưu đãi làng lụa Vạn Phúc', desc: 'Áp dụng cho trải nghiệm dệt lụa truyền thống.', type: 'percent', value: 30, maxDiscount: 180000, minOrder: 600000, uses: 42, maxUses: 100, startDate: '2026-11-20', endDate: '2026-12-25', status: 'paused', audience: 'Tất cả khách hàng' }
-  ];
+  const voucherNavigation = createVoucherManager();
 
-  let adminVouchers = (() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(VC_ADMIN_KEY) || 'null');
-      if (Array.isArray(saved) && saved.length) return saved;
-    } catch (e) { }
-    return JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
-  })();
+  function createVoucherManager() {
+    const voucherId = value => Number.isSafeInteger(Number(value)) && Number(value) > 0 ? Number(value) : null;
+    const voucherText = value => value == null || value === '' ? '—' : String(value);
+    const voucherEscape = value => voucherText(value).replace(/[&<>"']/g, c => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
+    const voucherMoney = value => Number.isFinite(value) ? value.toLocaleString('vi-VN') + 'đ' : '—';
+    const voucherMeta = (map, key) => Object.hasOwn(map, key) ? map[key] : { label: '—', cls: '' };
 
-  const VC_STATUS_META = {
-    active: { label: 'Đang hoạt động', cls: 'ok' },
-    upcoming: { label: 'Sắp diễn ra', cls: 'warn' },
-    paused: { label: 'Tạm tắt', cls: '' },
-    expired: { label: 'Hết hạn', cls: 'danger' }
-  };
-
-  let vcActiveTab = 'all';
-
-  function saveVouchers() {
-    try { localStorage.setItem(VC_ADMIN_KEY, JSON.stringify(adminVouchers)); } catch (e) { }
-  }
-
-  function formatVoucherValue(v) {
-    return v.type === 'percent' ? `${v.value}%` : `${Number(v.value).toLocaleString('vi-VN')}đ`;
-  }
-
-  function renderVouchersManager() {
-    if (!voucherSection) return;
-    const activeCnt = adminVouchers.filter(v => v.status === 'active').length;
-    const upcomingCnt = adminVouchers.filter(v => v.status === 'upcoming').length;
-    const otherCnt = adminVouchers.filter(v => v.status === 'paused' || v.status === 'expired').length;
-
-    document.getElementById('vc-kpi-grid').innerHTML = [
-      { label: 'Tổng mã giảm giá', val: String(adminVouchers.length).padStart(2, '0'), sub: 'Tổng số voucher hiện có', cls: '' },
-      { label: 'Đang hoạt động', val: String(activeCnt).padStart(2, '0'), sub: 'Có thể sử dụng ngay', cls: 'up' },
-      { label: 'Sắp diễn ra', val: String(upcomingCnt).padStart(2, '0'), sub: 'Chưa đến thời gian áp dụng', cls: '' },
-      { label: 'Tạm tắt / Hết hạn', val: String(otherCnt).padStart(2, '0'), sub: 'Không còn hiệu lực', cls: '' }
-    ].map(k => `
-      <article class="ad-card">
-        <div class="ad-kpi-label">${k.label}</div>
-        <div class="ad-kpi-value">${k.val}</div>
-        <div class="ad-kpi-sub ${k.cls}">${k.sub}</div>
-      </article>
-    `).join('');
-
-    const counts = {
-      all: adminVouchers.length,
-      active: activeCnt,
-      upcoming: upcomingCnt,
-      paused: adminVouchers.filter(v => v.status === 'paused').length,
-      expired: adminVouchers.filter(v => v.status === 'expired').length
+    const el = id => document.getElementById(id);
+    const field = key => el('vcf-' + key);
+    const form = el('vc-form');
+    const submit = el('btn-vcf-submit');
+    const dialog = el('vc-history');
+    const table = el('vc-table-body');
+    const tabs = el('vc-tabs');
+    const notice = el('vc-notice');
+    const formNotice = el('vc-form-notice');
+    const pending = new Set();
+    const statuses = {
+      active: { label: 'Đang hoạt động', cls: 'ok' },
+      upcoming: { label: 'Sắp diễn ra', cls: 'warn' },
+      paused: { label: 'Tạm tắt', cls: '' },
+      expired: { label: 'Hết hạn', cls: 'danger' }
     };
-    const tabs = [['all', 'Tất cả'], ['active', 'Đang hoạt động'], ['upcoming', 'Sắp diễn ra'], ['paused', 'Tạm tắt'], ['expired', 'Hết hạn']];
-    document.getElementById('vc-tabs').innerHTML = tabs.map(([k, lbl]) =>
-      `<button type="button" class="ad-pill-tab ${vcActiveTab === k ? 'active' : ''}" data-vc-tab="${k}">${lbl} (${counts[k]})</button>`
-    ).join('');
-
-    const kw = (document.getElementById('vc-search')?.value || '').trim().toLowerCase();
-    const st = document.getElementById('vc-status-filter')?.value || 'all';
-    const tp = document.getElementById('vc-type-filter')?.value || 'all';
-
-    const list = adminVouchers.filter(v =>
-      (vcActiveTab === 'all' || v.status === vcActiveTab) &&
-      (st === 'all' || v.status === st) &&
-      (tp === 'all' || v.type === tp) &&
-      (!kw || v.code.toLowerCase().includes(kw) || v.name.toLowerCase().includes(kw))
-    );
-
-    document.getElementById('vc-total-badge').textContent = `${list.length} mã`;
-    document.getElementById('vc-table-body').innerHTML = list.length ? list.map(v => {
-      const meta = VC_STATUS_META[v.status] || VC_STATUS_META.paused;
-      const canToggle = v.status === 'active' || v.status === 'paused';
-      const usagePct = v.maxUses ? Math.min(100, Math.round((v.uses / v.maxUses) * 100)) : 0;
-      return `
-        <tr>
-          <td>
-            <span class="ad-vc-code-badge">${v.code}</span>
-            <small style="display:block; color:var(--ad-muted); margin-top:4px;">${v.category}</small>
-          </td>
-          <td>
-            <strong style="display:block;">${v.name}</strong>
-            <small style="color:var(--ad-muted);">Đơn tối thiểu: ${Number(v.minOrder).toLocaleString('vi-VN')}đ</small>
-          </td>
-          <td>
-            <strong style="color:var(--ad-green); font-size:0.95rem;">${formatVoucherValue(v)}</strong>
-            <small style="display:block; color:var(--ad-muted);">${v.type === 'percent' ? 'Phần trăm' : 'Số tiền cố định'}</small>
-          </td>
-          <td>
-            <strong>${fmtDateVi(v.endDate)}</strong>
-            <small style="display:block; color:var(--ad-muted);">Từ ${fmtDateVi(v.startDate)}</small>
-          </td>
-          <td>
-            <strong>${v.uses} / ${v.maxUses}</strong>
-            <div class="ad-bar-track" style="width:90px; margin-top:5px;"><div class="ad-bar-fill" style="width:${usagePct}%;"></div></div>
-          </td>
-          <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
-          <td>
-            <div class="ad-vc-actions">
-              ${canToggle ? `<button type="button" class="ad-vc-toggle-btn" data-vc-toggle="${v.id}">${v.status === 'active' ? 'Tắt mã' : 'Bật mã'}</button>` : ''}
-              <button type="button" class="ad-vc-toggle-btn" data-vc-edit="${v.id}">Sửa</button>
-              <button type="button" class="ad-vc-toggle-btn" style="color:#c53b2f;" data-vc-del="${v.id}">Xóa</button>
-            </div>
-          </td>
-        </tr>
-      `;
-    }).join('') : '<tr><td colspan="7" style="text-align:center; padding:24px; color:var(--ad-muted);">Không tìm thấy mã giảm giá phù hợp.</td></tr>';
-
-    document.getElementById('vc-range-info').textContent = `Hiển thị ${list.length} trong tổng số ${adminVouchers.length} mã giảm giá`;
-  }
-
-  function updateVoucherPreview() {
-    const code = (document.getElementById('vcf-code').value || 'NETVIET20').trim().toUpperCase();
-    const name = (document.getElementById('vcf-name').value || 'Tên chương trình ưu đãi').trim();
-    const type = document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent';
-    const val = Number(document.getElementById('vcf-value').value) || 0;
-    const minOrder = Number(document.getElementById('vcf-min-order').value) || 0;
-    const endDate = document.getElementById('vcf-end').value;
-
-    document.getElementById('vc-prev-code').textContent = code;
-    document.getElementById('vc-prev-name').textContent = name;
-    document.getElementById('vc-prev-val').textContent = type === 'percent' ? `${val}%` : `${val.toLocaleString('vi-VN')}đ`;
-    document.getElementById('vc-prev-cond').textContent = `Đơn tối thiểu ${minOrder.toLocaleString('vi-VN')}đ`;
-    document.getElementById('vc-prev-exp').textContent = endDate ? `Hạn dùng: ${fmtDateVi(endDate)}` : 'Chưa chọn ngày kết thúc';
-  }
-
-  function openVoucherForm(vcId = null) {
-    const v = vcId ? adminVouchers.find(x => x.id === vcId) : null;
-    document.getElementById('vc-form-title').textContent = v ? `Chỉnh sửa: ${v.code}` : 'Thêm mã giảm giá';
-    document.getElementById('vc-form-breadcrumb').textContent = v ? 'Chỉnh sửa mã' : 'Thêm mã giảm giá';
-    document.getElementById('btn-vcf-submit').textContent = v ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
-    document.getElementById('vcf-id').value = v ? v.id : '';
-    document.getElementById('vcf-code').value = v?.code || '';
-    document.getElementById('vcf-name').value = v?.name || '';
-    document.getElementById('vcf-desc').value = v?.desc || '';
-    document.getElementById('vcf-category').value = v?.category || 'Ưu đãi trải nghiệm';
-    document.getElementById('vcf-status').value = v?.status || 'active';
-    const dtype = v?.type || 'percent';
-    document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
-      r.checked = r.value === dtype;
-      r.closest('.ad-vc-radio-card')?.classList.toggle('selected', r.checked);
-    });
-    document.getElementById('vcf-value').value = v?.value ?? 20;
-    document.getElementById('vcf-max-discount').value = v?.maxDiscount ?? 200000;
-    document.getElementById('vcf-min-order').value = v?.minOrder ?? 500000;
-    document.getElementById('vcf-max-uses').value = v?.maxUses ?? 200;
-    document.getElementById('vcf-start').value = v?.startDate || '2026-12-01';
-    document.getElementById('vcf-end').value = v?.endDate || '2026-12-31';
-    document.getElementById('vcf-audience').value = v?.audience || 'Tất cả khách hàng';
-
-    updateVoucherPreview();
-    openSection('voucher-form');
-  }
-
-  // Sự kiện danh sách & form Mã giảm giá
-  document.getElementById('vc-tabs')?.addEventListener('click', e => {
-    const btn = e.target.closest('[data-vc-tab]');
-    if (!btn) return;
-    vcActiveTab = btn.dataset.vcTab;
-    renderVouchersManager();
-  });
-  document.getElementById('vc-filter-btn')?.addEventListener('click', renderVouchersManager);
-  document.getElementById('vc-search')?.addEventListener('input', renderVouchersManager);
-  ['vc-status-filter', 'vc-type-filter'].forEach(id => {
-    document.getElementById(id)?.addEventListener('change', renderVouchersManager);
-  });
-  document.getElementById('btn-vc-reset')?.addEventListener('click', () => {
-    if (!confirm('Khôi phục dữ liệu mã giảm giá demo?')) return;
-    adminVouchers = JSON.parse(JSON.stringify(DEFAULT_VOUCHERS));
-    saveVouchers();
-    renderVouchersManager();
-  });
-  document.getElementById('btn-vc-create')?.addEventListener('click', () => openVoucherForm(null));
-  ['btn-vc-back', 'btn-vcf-cancel'].forEach(id => {
-    document.getElementById(id)?.addEventListener('click', () => openSection('vouchers'));
-  });
-
-  document.getElementById('vc-table-body')?.addEventListener('click', e => {
-    const toggleBtn = e.target.closest('[data-vc-toggle]');
-    const editBtn = e.target.closest('[data-vc-edit]');
-    const delBtn = e.target.closest('[data-vc-del]');
-    if (toggleBtn) {
-      const v = adminVouchers.find(x => x.id === Number(toggleBtn.dataset.vcToggle));
-      if (!v) return;
-      v.status = v.status === 'active' ? 'paused' : 'active';
-      saveVouchers();
-      renderVouchersManager();
-    }
-    if (editBtn) return openVoucherForm(Number(editBtn.dataset.vcEdit));
-    if (delBtn) {
-      const id = Number(delBtn.dataset.vcDel);
-      if (!confirm('Xóa mã giảm giá này?')) return;
-      adminVouchers = adminVouchers.filter(x => x.id !== id);
-      saveVouchers();
-      renderVouchersManager();
-    }
-  });
-
-  document.querySelectorAll('input[name="vcf-discount-type"]').forEach(r => {
-    r.addEventListener('change', () => {
-      document.querySelectorAll('#section-voucher-form .ad-vc-radio-card').forEach(c => c.classList.remove('selected'));
-      r.closest('.ad-vc-radio-card')?.classList.add('selected');
-      updateVoucherPreview();
-    });
-  });
-  ['vcf-code', 'vcf-name', 'vcf-value', 'vcf-min-order', 'vcf-end'].forEach(id => {
-    document.getElementById(id)?.addEventListener('input', updateVoucherPreview);
-    document.getElementById(id)?.addEventListener('change', updateVoucherPreview);
-  });
-
-  document.getElementById('vc-form')?.addEventListener('submit', e => {
-    e.preventDefault();
-    const idVal = document.getElementById('vcf-id').value;
-    const payload = {
-      code: document.getElementById('vcf-code').value.trim().toUpperCase(),
-      name: document.getElementById('vcf-name').value.trim(),
-      desc: document.getElementById('vcf-desc').value.trim(),
-      category: document.getElementById('vcf-category').value,
-      status: document.getElementById('vcf-status').value,
-      type: document.querySelector('input[name="vcf-discount-type"]:checked')?.value || 'percent',
-      value: Number(document.getElementById('vcf-value').value) || 0,
-      maxDiscount: Number(document.getElementById('vcf-max-discount').value) || 0,
-      minOrder: Number(document.getElementById('vcf-min-order').value) || 0,
-      maxUses: Number(document.getElementById('vcf-max-uses').value) || 100,
-      startDate: document.getElementById('vcf-start').value,
-      endDate: document.getElementById('vcf-end').value,
-      audience: document.getElementById('vcf-audience').value.trim()
+    const labels = { all: 'Tất cả', ...Object.fromEntries(Object.entries(statuses).map(([k,v]) => [k,v.label])), exhausted: 'Hết lượt' };
+    let tab = 'all', timer, listVersion = 0, formVersion = 0, historyVersion = 0;
+    let current, saving = false, readOnly = false;
+    const errors = {
+      VOUCHER_CODE_EXISTS: 'Mã voucher đã tồn tại.',
+      MAX_USES_BELOW_USED_COUNT: 'Giới hạn lượt thấp hơn số lượt đã sử dụng.',
+      VOUCHER_EXPIRED: 'Voucher đã hết hạn.',
+      VOUCHER_ALREADY_USED: 'Không thể xóa voucher đã sử dụng.',
+      VOUCHER_ALREADY_ASSIGNED: 'Không thể xóa voucher đã phân bổ.',
+      VOUCHER_IN_USE: 'Voucher đang được dữ liệu khác tham chiếu.',
+      AUTH_TOKEN_EXPIRED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
+      FORBIDDEN: 'Bạn không có quyền quản trị.',
+      DATABASE_UNAVAILABLE: 'Dịch vụ dữ liệu tạm thời không khả dụng.',
+      ADMIN_VOUCHER_FAILED: 'Không thể thực hiện thao tác voucher.'
     };
-    if (idVal) {
-      const idx = adminVouchers.findIndex(x => x.id === Number(idVal));
-      if (idx !== -1) adminVouchers[idx] = { ...adminVouchers[idx], ...payload };
-    } else {
-      adminVouchers.unshift({ id: Date.now(), uses: 0, ...payload });
+
+    // apiRequest hiện chỉ giữ message khi lỗi. Module này cần cả code và errors[].
+    async function request(path, method = 'GET', payload) {
+      const token = getAuthToken();
+      if (!token) throw new Error('Vui lòng đăng nhập bằng tài khoản quản trị.');
+      let response, result;
+      try {
+        response = await fetch(API_BASE_URL + '/admin/vouchers' + path, {
+          method, cache: 'no-store',
+          headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+          body: payload ? JSON.stringify(payload) : undefined
+        });
+        result = await response.json();
+      } catch {
+        throw new Error(method === 'GET' ? 'Không tải được dữ liệu. Hãy kiểm tra kết nối.' :
+          'Chưa xác định được kết quả. Hãy làm mới danh sách trước khi thử lại.');
+      }
+      if (token !== getAuthToken()) throw new Error('Phiên đăng nhập đã thay đổi.');
+      if (!response.ok || result?.success !== true) {
+        const fallback = {401:'Vui lòng đăng nhập lại.',403:errors.FORBIDDEN,503:errors.DATABASE_UNAVAILABLE};
+        const message = Object.hasOwn(errors, result?.code) ? errors[result.code] : fallback[response.status];
+        throw Object.assign(new Error(result?.message || message || errors.ADMIN_VOUCHER_FAILED), {
+          status: response.status, code: result?.code, errors: Array.isArray(result?.errors) ? result.errors : []
+        });
+      }
+      return result;
     }
-    saveVouchers();
-    openSection('vouchers');
-  });
+
+    function showError(node, error) {
+      node.textContent = [error.message, ...(error.errors || [])].join(' ');
+      node.style.color = 'var(--ad-red, #a32929)';
+    }
+
+    // MySQL DATETIME không có múi giờ. Chuỗi ISO có offset được hiển thị theo giờ Việt Nam.
+    const clock = new Intl.DateTimeFormat('sv-SE', {
+      timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+    });
+    function localTime(value) {
+      if (!value) return '';
+      if (/(Z|[+-]\d\d:\d\d)$/i.test(value)) {
+        const date = new Date(value);
+        return Number.isFinite(date.getTime()) ? clock.format(date).replace(' ', 'T') : '';
+      }
+      return String(value).replace(' ', 'T').slice(0,19);
+    }
+
+    function dateText(value) {
+      const [date, time] = localTime(value).split('T');
+      return date ? [date.split('-').reverse().join('/'), time].join(' ').trim() : '—';
+    }
+    const money = n => n == null || n === '' ? '—' : voucherMoney(Number(n));
+    const rowMessage = text => `<tr><td colspan="7">${voucherEscape(text)}</td></tr>`;
+
+    function renderRow(v) {
+      const id = voucherId(v.voucher_id);
+      if (!id) throw new Error('ID voucher không hợp lệ.');
+      const meta = voucherMeta(statuses, v.status);
+      const limit = v.max_uses;
+      const pct = limit > 0 ? Math.min(100, Math.max(0, v.used_count / limit * 100)) : 0;
+      const scope = [v.apply_experiences && 'Trải nghiệm', v.apply_journeys && 'Hành trình'].filter(Boolean).join(' · ');
+      const toggle = !v.is_active || v.status === 'paused' ? 'Bật mã' : 'Tắt mã';
+      const buttons = { view:'Chi tiết', edit:'Sửa', history:'Lịch sử sử dụng', toggle, del:'Xóa' };
+      return `<tr>
+        <td><span class="ad-vc-code-badge">${voucherEscape(v.code)}</span><small style="display:block;color:var(--ad-muted)">${voucherEscape(v.eyebrow)}</small></td>
+        <td><strong>${voucherEscape(v.title)}</strong><small style="display:block;color:var(--ad-muted)">Đơn tối thiểu ${money(v.min_order_amount)}</small>
+          <small style="display:block;color:var(--ad-muted)">${voucherEscape(v.audience)}</small><small style="display:block;color:var(--ad-muted)">${voucherEscape(scope)}</small></td>
+        <td><strong style="color:var(--ad-green)">${v.discount_type === 'percent' ? voucherEscape(v.discount_value)+'%' : money(v.discount_value)}</strong>
+          <small style="display:block;color:var(--ad-muted)">${v.discount_type === 'percent' ? 'Phần trăm' : 'Số tiền cố định'}</small>
+          ${v.max_discount_amount == null ? '' : `<small style="display:block;color:var(--ad-muted)">Tối đa ${money(v.max_discount_amount)}</small>`}</td>
+        <td><strong>${voucherEscape(dateText(v.expires_at))}</strong><small style="display:block;color:var(--ad-muted)">Từ ${voucherEscape(dateText(v.start_at))}</small></td>
+        <td>${voucherEscape(v.used_count)} / ${limit == null ? 'Không giới hạn' : voucherEscape(limit)}
+          ${limit > 0 ? `<div class="ad-bar-track"><div class="ad-bar-fill" style="width:${pct}%"></div></div>` : ''}
+          ${limit > 0 && v.used_count >= limit ? '<small style="display:block;color:var(--ad-muted)">Hết lượt</small>' : ''}</td>
+        <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+        <td><div class="ad-vc-actions" style="flex-wrap:wrap;max-width:210px;white-space:normal" data-id="${id}" data-code="${voucherEscape(v.code)}">
+          ${Object.entries(buttons).map(([key,label]) => `<button type="button" class="ad-vc-toggle-btn" data-vc-${key}="${id}" ${pending.has(id) ? 'disabled' : ''}>${label}</button>`).join('')}
+        </div></td></tr>`;
+    }
+
+    function renderStats(k, counts) {
+      const cards = [
+        ['Tổng mã giảm giá', k.total, `Hết lượt: ${voucherText(k.exhausted)}`],
+        ['Đang hoạt động', k.active, 'Theo thống kê hệ thống'],
+        ['Sắp diễn ra', k.upcoming, 'Chưa đến thời gian áp dụng'],
+        ['Tạm tắt / Hết hạn', Number.isFinite(k.paused + k.expired) ? k.paused + k.expired : null, 'Không còn hiệu lực']
+      ];
+      el('vc-kpi-grid').innerHTML = cards.map(([name,n,sub]) => `<article class="ad-card">
+        <div class="ad-kpi-label">${name}</div><div class="ad-kpi-value">${voucherEscape(n)}</div>
+        <div class="ad-kpi-sub">${voucherEscape(sub)}</div></article>`).join('');
+      tabs.innerHTML = Object.entries(labels).map(([key,name]) =>
+        `<button class="ad-pill-tab ${tab === key ? 'active' : ''}" data-vc-tab="${key}">${name} (${voucherEscape(key === 'exhausted' ? k.exhausted : counts[key])})</button>`).join('');
+    }
+
+    async function load() {
+      clearTimeout(timer);
+      const version = ++listVersion;
+      const query = new URLSearchParams({
+        search: el('vc-search').value.trim(), tab,
+        status: el('vc-status-filter').value, discount_type: el('vc-type-filter').value
+      });
+      table.innerHTML = rowMessage('Đang tải mã giảm giá…');
+      el('vc-total-badge').textContent = '—';
+      el('vc-range-info').textContent = '';
+      renderStats({}, {});
+      try {
+        const {data} = await request('?' + query);
+        if (version !== listVersion) return;
+        if (!Array.isArray(data?.vouchers) || !data.kpis || !data.tabs) throw new Error('Dữ liệu voucher không hợp lệ.');
+        const rows = data.vouchers.map(renderRow);
+        renderStats(data.kpis, data.tabs);
+        table.innerHTML = rows.join('') || rowMessage(data.kpis.total === 0 ? 'Chưa có mã giảm giá.' : 'Không tìm thấy mã giảm giá phù hợp.');
+        el('vc-total-badge').textContent = rows.length + ' mã';
+        el('vc-range-info').textContent = `Hiển thị ${rows.length} mã giảm giá · Giờ Việt Nam`;
+      } catch (error) {
+        if (version !== listVersion) return;
+        table.innerHTML = rowMessage('Không thể tải danh sách. ' + error.message);
+        table.querySelector('td').insertAdjacentHTML('beforeend',' <button class="ad-btn-outline" data-retry>Thử lại</button>');
+      }
+    }
+
+    function refresh() {
+      notice.textContent = '';
+      load();
+    }
+    function success(message) {
+      notice.style.color = 'var(--ad-green)';
+      notice.textContent = message;
+      if (!voucherSection.hidden) load();
+    }
+    tabs.onclick = e => {
+      const key = e.target.dataset.vcTab;
+      if (Object.hasOwn(labels,key)) {
+        tab = key;
+        refresh();
+      }
+    };
+    el('vc-search').oninput = () => {
+      ++listVersion;
+      clearTimeout(timer);
+      timer = setTimeout(refresh, 320);
+    };
+    el('vc-filter-btn').onclick = el('btn-vc-reset').onclick = refresh;
+    el('vc-status-filter').onchange = el('vc-type-filter').onchange = refresh;
+
+    const fields = {code:'code', title:'name', description:'desc', eyebrow:'category', status:'status',
+      discount_value:'value', max_discount_amount:'max-discount', min_order_amount:'min-order',
+      max_uses:'max-uses', audience:'audience'};
+    const radios = form.querySelectorAll('[name="vcf-discount-type"]');
+    function preview() {
+      radios.forEach(r => r.closest('.ad-vc-radio-card').classList.toggle('selected', r.checked));
+      el('vc-prev-code').textContent = field('code').value.trim().toUpperCase() || 'MÃ ƯU ĐÃI';
+      el('vc-prev-name').textContent = field('name').value.trim() || 'Tên chương trình ưu đãi';
+      const value = field('value').value;
+      el('vc-prev-val').textContent = !value ? '—' : form.elements['vcf-discount-type'].value === 'percent' ? value+'%' : money(value);
+      el('vc-prev-cond').textContent = 'Đơn tối thiểu ' + money(field('min-order').value);
+      el('vc-prev-exp').textContent = field('end').value ? 'Hạn dùng: ' + dateText(field('end').value) : 'Chưa chọn ngày kết thúc';
+    }
+    form.oninput = preview;
+
+    async function openForm(id, view = false) {
+      if (saving) {
+        notice.textContent = 'Đang lưu voucher, vui lòng đợi.';
+        return;
+      }
+      openSection('voucher-form');
+      const version = ++formVersion;
+      current = null;
+      readOnly = view;
+      form.hidden = true;
+      const title = view ? 'Chi tiết mã giảm giá' : id ? 'Chỉnh sửa mã giảm giá' : 'Thêm mã giảm giá';
+      el('vc-form-title').textContent = el('vc-form-breadcrumb').textContent = title;
+      formNotice.textContent = id ? 'Đang tải chi tiết…' : '';
+      try {
+        const v = id ? (await request('/' + id)).data : {
+          status:'active', eyebrow:'ƯU ĐÃI THÀNH VIÊN', audience:'Tất cả khách hàng',
+          discount_type:'percent', min_order_amount:0, apply_experiences:true, apply_journeys:true
+        };
+        if (version !== formVersion) return;
+        if (id && v?.voucher_id !== id) throw new Error('Không tìm thấy voucher.');
+        current = id ? v : null;
+        form.reset();
+        field('id').value = id || '';
+        for (const [key,name] of Object.entries(fields)) field(name).value = v[key] ?? '';
+        for (const r of radios) r.checked = r.value === v.discount_type;
+        field('scope-exp').checked = v.apply_experiences;
+        field('scope-journey').checked = v.apply_journeys;
+        field('start').value = localTime(v.start_at);
+        field('end').value = localTime(v.expires_at);
+        for (const input of form.querySelectorAll('input,select,textarea')) input.disabled = view;
+        submit.hidden = view;
+        submit.textContent = id ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
+        formNotice.style.color = 'var(--ad-muted)';
+        formNotice.textContent = id ? `Đã sử dụng ${voucherText(v.used_count)} lượt · ${v.is_active ? 'Đang bật' : 'Đang tắt'}` : '';
+        form.hidden = false;
+        preview();
+      } catch (error) {
+        if (version === formVersion) showError(formNotice,error);
+      }
+    }
+
+    function sqlTime(input, required) {
+      if (!input.value && !required && !input.validity.badInput) return null;
+      const value = input.value.length === 16 ? input.value + ':00' : input.value;
+      const date = new Date(value + 'Z');
+      if (!/^[1-9]\d{3}-\d\d-\d\dT\d\d:\d\d:\d\d$/.test(value) ||
+          !Number.isFinite(date.getTime()) || date.toISOString().slice(0,19) !== value) {
+        throw new Error(required ? 'Nhập ngày giờ hết hạn hợp lệ.' : 'Ngày giờ bắt đầu không hợp lệ.');
+      }
+      return value.replace('T',' ');
+    }
+
+    function payload() {
+      const data = {};
+      for (const [key,name] of Object.entries(fields)) data[key] = field(name).value.trim();
+      data.code = data.code.toUpperCase();
+      data.description = data.description || (current?.description === '' ? '' : null);
+      data.discount_type = form.elements['vcf-discount-type'].value;
+      data.apply_experiences = field('scope-exp').checked;
+      data.apply_journeys = field('scope-journey').checked;
+      if (!/^[A-Z0-9_-]{3,50}$/.test(data.code)) throw new Error('Mã cần 3–50 chữ cái A–Z, chữ số, dấu _ hoặc -.');
+      if (!data.title || !data.eyebrow || !data.audience) throw new Error('Nhập tên, nhãn và đối tượng áp dụng.');
+      if (!Object.hasOwn(statuses,data.status) || !['percent','fixed'].includes(data.discount_type)) throw new Error('Kiểm tra trạng thái và loại giảm giá.');
+      for (const key of ['discount_value','max_discount_amount','min_order_amount']) {
+        if (key === 'max_discount_amount' && !data[key]) {
+          data[key] = null;
+          continue;
+        }
+        const amount = Number(data[key]);
+        if (!data[key] || !Number.isFinite(amount) || amount > 9999999999.99 ||
+            amount < (key === 'min_order_amount' ? 0 : 0.01) || Number(amount.toFixed(2)) !== amount) {
+          throw new Error('Kiểm tra giá trị giảm và đơn tối thiểu. Tối đa 9.999.999.999,99 với hai chữ số thập phân.');
+        }
+        data[key] = amount;
+      }
+      if (data.discount_type === 'percent' && data.discount_value > 100) throw new Error('Mức giảm không được vượt 100%.');
+      data.max_uses = data.max_uses === '' ? null : Number(data.max_uses);
+      if (data.max_uses !== null) {
+        if (!Number.isInteger(data.max_uses) || data.max_uses < 1 || data.max_uses > 2147483647) throw new Error('Giới hạn lượt phải là số nguyên từ 1 đến 2.147.483.647.');
+        if (current && data.max_uses < current.used_count) throw new Error(errors.MAX_USES_BELOW_USED_COUNT);
+      }
+      if (!data.apply_experiences && !data.apply_journeys) throw new Error('Chọn ít nhất một phạm vi áp dụng.');
+      data.start_at = sqlTime(field('start'), false);
+      data.expires_at = sqlTime(field('end'), true);
+      if (data.start_at && data.start_at > data.expires_at) throw new Error('Ngày hết hạn không được trước ngày bắt đầu.');
+      return data;
+    }
+
+    form.onsubmit = async e => {
+      e.preventDefault();
+      if (saving || readOnly || form.hidden) return;
+      const id = current?.voucher_id;
+      const version = formVersion;
+      try {
+        const body = payload();
+        saving = true;
+        submit.disabled = true;
+        submit.textContent = 'Đang lưu…';
+        formNotice.textContent = '';
+        const result = await request(id ? '/' + id : '', id ? 'PUT' : 'POST', body);
+        success(result.message || 'Đã lưu voucher.');
+        if (version === formVersion) openSection('vouchers');
+      } catch (error) {
+        showError(version === formVersion ? formNotice : notice, error);
+      } finally {
+        saving = false;
+        submit.disabled = false;
+        submit.textContent = id ? 'Lưu thay đổi' : 'Tạo mã giảm giá';
+      }
+    };
+    el('btn-vc-create').onclick = () => openForm(null);
+    el('btn-vc-back').onclick = el('btn-vcf-cancel').onclick = () => openSection('vouchers');
+
+    async function history(id) {
+      const version = ++historyVersion;
+      const body = el('vc-history-body');
+      const heading = el('vc-history-title');
+      heading.textContent = 'Lịch sử phân bổ và sử dụng';
+      body.style.color = '';
+      body.textContent = 'Đang tải lịch sử…';
+      dialog.showModal();
+      try {
+        const {data} = await request('/' + id + '/history');
+        if (version !== historyVersion || !dialog.open) return;
+        if (data?.voucher?.voucher_id !== id || !Array.isArray(data.history)) throw new Error('Lịch sử không hợp lệ.');
+        heading.textContent = `${data.voucher.code} · ${data.voucher.title} · ${data.total} bản ghi`;
+        if (!data.history.length) {
+          body.textContent = 'Chưa có lịch sử phân bổ hoặc sử dụng.';
+          return;
+        }
+        const usage = {available:{label:'Đã phân bổ',cls:'warn'},used:{label:'Đã sử dụng',cls:'ok'},expired:{label:'Hết hạn',cls:'danger'}};
+        const names = new Map(Object.entries({pending:'Chờ xác nhận',confirmed:'Đã xác nhận',completed:'Hoàn thành',
+          cancelled:'Đã hủy',paid:'Đã thanh toán',unpaid:'Chưa thanh toán',refunded:'Đã hoàn tiền'}));
+        const status = key => voucherEscape(names.get(key) || key);
+        body.innerHTML = `<table class="ad-table"><thead><tr><th>Khách hàng</th><th>Voucher</th><th>Phân bổ</th>
+          <th>Sử dụng</th><th>Booking</th><th>Giá trị đơn</th><th>Thanh toán</th><th>Giảm</th></tr></thead>
+          <tbody>${data.history.map(h => {
+            const meta = voucherMeta(usage,h.usage_status);
+            return `<tr><td>${voucherEscape(h.full_name)}<small style="display:block;color:var(--ad-muted)">${voucherEscape(h.email)}</small></td>
+              <td><span class="ad-pill ${meta.cls}">${meta.label}</span></td>
+              <td>${voucherEscape(dateText(h.assigned_at))}</td><td>${voucherEscape(dateText(h.used_at))}</td>
+              <td>${voucherEscape(h.booking_id)}<small style="display:block;color:var(--ad-muted)">${voucherEscape(dateText(h.booking_date))}</small>${status(h.booking_status)}</td>
+              <td>${money(h.total_amount)}</td><td>${status(h.payment_status)}</td><td>${money(h.discount_amount)}</td></tr>`;
+          }).join('')}</tbody></table>`;
+      } catch (error) {
+        if (version === historyVersion && dialog.open) showError(body,error);
+      }
+    }
+    el('vc-history-close').onclick = () => dialog.close();
+    dialog.onclose = () => {
+      if (dialog.open) return;
+      ++historyVersion;
+      el('vc-history-body').replaceChildren();
+    };
+
+    table.onclick = async e => {
+      const button = e.target.closest('button');
+      if (!button) return;
+      if (button.hasAttribute('data-retry')) return refresh();
+      const group = button.closest('[data-id]');
+      const id = voucherId(group?.dataset.id);
+      if (!id || pending.has(id)) return;
+      const action = button.dataset;
+      if (action.vcHistory) return history(id);
+      if (action.vcView || action.vcEdit) return openForm(id, !!action.vcView);
+      if (!action.vcDel && !action.vcToggle) return;
+      if (action.vcDel && !confirm(`Xóa vĩnh viễn voucher ${group.dataset.code}?`)) return;
+      pending.add(id);
+      group.querySelectorAll('button').forEach(b => b.disabled = true);
+      notice.textContent = '';
+      try {
+        const result = action.vcDel ? await request('/' + id, 'DELETE') : await request('/' + id + '/toggle', 'PATCH');
+        success(result.message || 'Đã cập nhật danh sách voucher.');
+      } catch (error) {
+        showError(notice,error);
+      } finally {
+        pending.delete(id);
+        table.querySelectorAll(`[data-id="${id}"] button`).forEach(b => b.disabled = false);
+      }
+    };
+
+    return function onSection(key) {
+      ++formVersion;
+      ++listVersion;
+      clearTimeout(timer);
+      if (key === 'vouchers') load();
+    };
+  }
 
   renderStaticBlocks();
   renderRecentBookings();
