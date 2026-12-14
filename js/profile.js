@@ -457,28 +457,416 @@
     });
 
     /* ------------------------------------------------------------
-       5. Journeys Filter & Pagination
+       5. Journeys Filter, Search, Sort, Pagination & Detail Link
     ------------------------------------------------------------ */
-    const journeyCards = $$(".journey-card[data-journey-status]");
+    const journeyListView = $("#journey-list-view");
+    const journeyDetailView = $("#journey-detail-view");
+    const journeyListEl = $("#journey-list");
     const journeyFilters = $$("[data-journey-filter]");
+    const journeySearchInput = $("#journey-search");
+    const journeySortSelect = $("#journey-sort");
     const journeyPagination = $("#journey-pagination");
     const journeyEmpty = $("#journey-empty");
+
+    const JOURNEY_STATUS_META = {
+        planned: { label: "Sắp diễn ra", badgeClass: "" },
+        ongoing: { label: "Đang trải nghiệm", badgeClass: "ongoing" },
+        completed: { label: "Đã hoàn thành", badgeClass: "completed" },
+        cancelled: { label: "Đã hủy", badgeClass: "cancelled" }
+    };
+
+    const journeysData = [
+        {
+            id: "01",
+            bookingCode: "NV-2026-0915",
+            productId: 2,
+            title: "Làng gốm Bát Tràng",
+            subtitle: "HÀ NỘI · 2 NGÀY 1 ĐÊM",
+            status: "planned",
+            dateRange: "16/11/2026 – 17/11/2026",
+            sortDate: "2026-11-16",
+            guests: 2,
+            pricePerPerson: 850000,
+            image: "images/pottery-main.jpg",
+            route: "Chợ gốm → Làm gốm thủ công → Ăn trưa tại Bát Tràng → Bảo tàng Bát Tràng",
+            stops: [
+                { title: "Khám phá chợ gốm Bát Tràng", state: "Đã lên lịch", desc: "Tham quan không gian làng nghề, tìm hiểu câu chuyện gốm truyền thống.", time: "08:30 – 10:00 · 16/11/2026", price: 0 },
+                { title: "Tự tay làm gốm thủ công", state: "Đã lên lịch", desc: "Thực hành xoay bàn gốm dưới sự hướng dẫn của nghệ nhân.", time: "10:00 – 12:00 · 16/11/2026", price: 350000 },
+                { title: "Thưởng thức ẩm thực Bát Tràng", state: "Đã lên lịch", desc: "Dùng bữa trưa với mâm cơm cổ truyền đặc trưng làng gốm.", time: "12:00 – 13:30 · 16/11/2026", price: 250000 },
+                { title: "Tham quan Bảo tàng Bát Tràng", state: "Đã lên lịch", desc: "Khám phá kiến trúc bàn xoay và không gian nghệ thuật đương đại.", time: "14:00 – 15:30 · 16/11/2026", price: 250000 }
+            ],
+            meetingPoint: "Cổng chợ gốm Bát Tràng, Gia Lâm, Hà Nội",
+            rating: "4.8 (94 đánh giá)",
+            intro: [
+                "Một ngày hóa thân thành nghệ nhân tại làng gốm cổ truyền Bát Tràng bên bờ sông Hồng, tự tay xoay bàn gốm và vẽ men lam.",
+                "Bạn sẽ được nghệ nhân hướng dẫn từng công đoạn từ chọn đất, tạo hình đến nung sản phẩm mang về."
+            ],
+            highlight: "Sản phẩm gốm tự tay làm sẽ được nung hoàn thiện và gửi tận nhà trong vòng 5–7 ngày.",
+            prep: [
+                { title: "Trang phục phù hợp", desc: "Nên mặc quần áo gọn gàng; xưởng có sẵn tạp dề bảo hộ." },
+                { title: "Di chuyển & điểm hẹn", desc: "Có chỗ gửi xe máy và ô tô ngay gần cổng chợ gốm." },
+                { title: "Chính sách đổi / hủy", desc: "Hỗ trợ dời lịch miễn phí trước 48 giờ." }
+            ],
+            contact: {
+                guide: "Nghệ nhân Nguyễn Văn Hưng",
+                phone: "0912 345 678",
+                email: "battrang@netviet.vn",
+                address: "Xóm 3, Giang Cao, Bát Tràng, Hà Nội"
+            }
+        },
+        {
+            id: "02",
+            bookingCode: "NV-2026-0704",
+            productId: 20,
+            title: "Khám phá Sa Pa",
+            subtitle: "LÀO CAI · 3 NGÀY 2 ĐÊM",
+            status: "completed",
+            dateRange: "20/10/2026 – 22/10/2026",
+            sortDate: "2026-10-20",
+            guests: 2,
+            pricePerPerson: 3200000,
+            image: "images/amthucsapa-5.jpg",
+            route: "Ruộng bậc thang Lao Chải → Bản Tả Van → Homestay bản địa → Bản Cát Cát",
+            stops: [
+                { title: "Ngắm ruộng bậc thang Lao Chải", state: "Đã hoàn thành", desc: "Tìm hiểu văn hóa người H'Mông giữa thung lũng Mường Hoa.", time: "08:00 – 11:00 · 20/10/2026", price: 450000 },
+                { title: "Ghé thăm bản Tả Van", state: "Đã hoàn thành", desc: "Gặp gỡ gia đình bản địa và tìm hiểu nghề dệt lanh.", time: "11:00 – 14:30 · 20/10/2026", price: 350000 },
+                { title: "Nghỉ dưỡng tại homestay bản địa", state: "Đã hoàn thành", desc: "Trải nghiệm không gian nhà gỗ giữa thung lũng mây.", time: "15:00 – 08:00 hôm sau · 20/10/2026", price: 1850000 },
+                { title: "Khám phá bản Cát Cát", state: "Đã hoàn thành", desc: "Tìm hiểu nghề thủ công chạm bạc và nhuộm chàm.", time: "09:00 – 12:00 · 22/10/2026", price: 550000 }
+            ],
+            meetingPoint: "Nhà thờ Đá Sa Pa, Lào Cai",
+            rating: "4.9 (156 đánh giá)",
+            intro: [
+                "Hành trình 3 ngày 2 đêm khám phá bản làng Lao Chải – Tả Van, tìm hiểu nghề dệt lanh nhuộm chàm của người H'Mông đen."
+            ],
+            highlight: "Trải nghiệm nghỉ homestay view thung lũng Mường Hoa và bữa tối bên bếp lửa.",
+            prep: [
+                { title: "Trang phục phù hợp", desc: "Giày trekking có độ bám tốt và áo ấm chống gió." },
+                { title: "Chính sách đổi / hủy", desc: "Đổi lịch trước 72 giờ để đảm bảo sắp xếp homestay." }
+            ],
+            contact: {
+                guide: "Giàng A Páo",
+                phone: "0988 222 333",
+                email: "sapa@netviet.vn",
+                address: "Thôn Tả Van Giáy, Sa Pa, Lào Cai"
+            }
+        },
+        {
+            id: "03",
+            bookingCode: "NV-2026-0799",
+            productId: 5,
+            title: "Khám phá ẩm thực Huế",
+            subtitle: "THỪA THIÊN HUẾ · 1 NGÀY",
+            status: "cancelled",
+            dateRange: "05/11/2026",
+            sortDate: "2026-11-05",
+            guests: 2,
+            pricePerPerson: 650000,
+            image: "images/nauanhue-4.jpg",
+            route: "Chợ Đông Ba → Lớp học nấu món Huế → Ẩm thực cung đình Huế",
+            stops: [
+                { title: "Khám phá chợ Đông Ba", state: "Đã hủy", desc: "Chọn nguyên liệu và tìm hiểu gia vị địa phương.", time: "08:00 – 10:00 · 05/11/2026", price: 150000 },
+                { title: "Lớp học nấu món Huế", state: "Đã hủy", desc: "Tự tay chế biến bánh bèo, bánh nậm và bún bò Huế.", time: "10:00 – 12:30 · 05/11/2026", price: 250000 },
+                { title: "Thưởng thức ẩm thực cung đình Huế", state: "Đã hủy", desc: "Khép lại hành trình vị giác trong không gian nhã nhạc.", time: "13:00 – 15:00 · 05/11/2026", price: 250000 }
+            ],
+            meetingPoint: "Bến Tòa Khâm, TP. Huế",
+            rating: "4.7 (62 đánh giá)",
+            intro: [
+                "Khám phá tinh hoa ẩm thực cung đình Huế từ khâu chọn nguyên liệu tại chợ Đông Ba đến chế biến và thưởng thức."
+            ],
+            highlight: "Đơn đặt chỗ đã được hủy theo yêu cầu và hoàn tiền về phương thức thanh toán ban đầu.",
+            prep: [
+                { title: "Trạng thái đơn", desc: "Đơn đã hủy; bạn có thể đặt lại bất cứ lúc nào." }
+            ],
+            contact: {
+                guide: "Lê Thị Minh Tâm",
+                phone: "0905 777 888",
+                email: "hue@netviet.vn",
+                address: "24 Lê Lợi, TP. Huế"
+            }
+        }
+    ];
+
     const PAGE_SIZE = 2;
     let journeyFilter = "all";
+    let journeySearch = "";
+    let journeySort = "newest";
     let journeyPage = 1;
 
+    const openJourneyDetail = (journeyId) => {
+        const j = journeysData.find((item) => item.id === journeyId);
+        if (!j || !journeyDetailView || !journeyListView) return;
+
+        const catalogList = (typeof products !== "undefined" && Array.isArray(products)) ? products : [];
+        const matchedProduct = catalogList.find((p) => Number(p.id) === Number(j.productId));
+        const mainImage = matchedProduct?.image || j.image;
+        const galleryImages = (matchedProduct?.thumbnails && matchedProduct.thumbnails.length >= 2)
+            ? matchedProduct.thumbnails.slice(0, 2)
+            : [mainImage, mainImage];
+
+        const meta = JOURNEY_STATUS_META[j.status] || JOURNEY_STATUS_META.planned;
+        const total = j.pricePerPerson * j.guests;
+        const relatedItems = catalogList
+            .filter((p) => Number(p.id) !== Number(j.productId))
+            .slice(0, 3);
+
+        journeyDetailView.innerHTML = `
+            <div class="exp-detail-hero">
+                <div class="exp-detail-cover">
+                    <img src="${mainImage}" alt="${j.title}">
+                    <button type="button" class="exp-back-btn" data-journey-back>← Quay lại</button>
+                </div>
+                <div class="exp-detail-hero-body">
+                    <div>
+                        <div class="exp-hero-top">
+                            <span class="status-badge ${meta.badgeClass}">${meta.label}</span>
+                            <span class="exp-booking-code">Mã hành trình: #${j.bookingCode}</span>
+                        </div>
+                        <h2>${j.title}</h2>
+                        <p class="exp-hero-desc">${j.intro[0] || ""}</p>
+                        <div class="exp-hero-rating">
+                            <span class="star">★</span>
+                            <span>${j.rating}</span>
+                            <span class="muted">· ${j.subtitle}</span>
+                        </div>
+                    </div>
+                    <div class="exp-hero-facts">
+                        <div class="exp-hero-fact"><small>Thời gian</small><strong>${j.dateRange}</strong></div>
+                        <div class="exp-hero-fact"><small>Số điểm dừng</small><strong>${j.stops.length} trải nghiệm</strong></div>
+                        <div class="exp-hero-fact"><small>Số khách</small><strong>${j.guests} người</strong></div>
+                        <div class="exp-hero-fact"><small>Điểm hẹn</small><strong>${j.meetingPoint}</strong></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="exp-detail-grid">
+                <div class="exp-detail-main">
+                    <section class="panel-card">
+                        <div class="card-heading">
+                            <div class="exp-card-title">
+                                <span class="exp-card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+                                <h3>Thông tin đặt chỗ</h3>
+                            </div>
+                            <span class="status-badge ${meta.badgeClass}">${meta.label}</span>
+                        </div>
+                        <div class="exp-info-grid">
+                            <div class="exp-info-tile"><small>Ngày tham gia</small><strong>${j.dateRange}</strong></div>
+                            <div class="exp-info-tile"><small>Lộ trình</small><strong>${j.stops.length} chặng trải nghiệm</strong></div>
+                            <div class="exp-info-tile"><small>Số lượng khách</small><strong>${j.guests} người</strong></div>
+                            <div class="exp-info-tile"><small>Điểm tập trung</small><strong>${j.meetingPoint}</strong></div>
+                        </div>
+                        <div class="exp-total-bar">
+                            <span>Tổng cộng</span>
+                            <strong>${total.toLocaleString("vi-VN")}đ</strong>
+                        </div>
+                    </section>
+
+                    <section class="panel-card">
+                        <div class="card-heading">
+                            <div class="exp-card-title">
+                                <span class="exp-card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/></svg></span>
+                                <h3>Giới thiệu hành trình</h3>
+                            </div>
+                        </div>
+                        <div class="exp-intro-text">${j.intro.map((p) => `<p>${p}</p>`).join("")}</div>
+                        <div class="exp-gallery-2">${galleryImages.map((src, i) => `<img src="${src}" alt="${j.title} - ảnh ${i + 1}" loading="lazy">`).join("")}</div>
+                        <div class="exp-highlight-box"><strong>Điểm nhấn bao gồm:</strong> ${j.highlight}</div>
+                    </section>
+
+                    <section class="panel-card">
+                        <div class="card-heading">
+                            <div class="exp-card-title">
+                                <span class="exp-card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg></span>
+                                <h3>Lịch trình trải nghiệm</h3>
+                            </div>
+                            <span class="status-badge">${j.stops.length} điểm dừng</span>
+                        </div>
+                        <div class="exp-timeline">
+                            ${j.stops.map((s) => `
+                                <div class="exp-timeline-row">
+                                    <span class="exp-time-badge">${s.time.split(" ")[0]}</span>
+                                    <div>
+                                        <strong>${s.title}</strong>
+                                        <small>${s.desc} · <b>${s.price === 0 ? "Miễn phí" : `${s.price.toLocaleString("vi-VN")}đ`}</b></small>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </section>
+
+                    <section class="panel-card">
+                        <div class="card-heading">
+                            <div class="exp-card-title">
+                                <span class="exp-card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+                                <h3>Thông tin trước khi tham gia</h3>
+                            </div>
+                        </div>
+                        <div class="exp-prep-list">
+                            ${j.prep.map((p, idx) => `
+                                <div class="exp-prep-row">
+                                    <span class="exp-prep-dot">${String(idx + 1).padStart(2, "0")}</span>
+                                    <div><strong>${p.title}</strong><small>${p.desc}</small></div>
+                                </div>
+                            `).join("")}
+                        </div>
+                    </section>
+
+                    <section class="panel-card">
+                        <div class="card-heading">
+                            <div class="exp-card-title">
+                                <span class="exp-card-icon"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg></span>
+                                <h3>Thông tin liên hệ &amp; Hỗ trợ</h3>
+                            </div>
+                        </div>
+                        <div class="exp-info-grid">
+                            <div class="exp-info-tile"><small>Hướng dẫn viên</small><strong>${j.contact.guide}</strong></div>
+                            <div class="exp-info-tile"><small>Hotline hỗ trợ</small><strong>${j.contact.phone}</strong></div>
+                            <div class="exp-info-tile"><small>Email liên hệ</small><strong>${j.contact.email}</strong></div>
+                            <div class="exp-info-tile"><small>Điểm tập trung</small><strong>${j.contact.address}</strong></div>
+                        </div>
+                    </section>
+                </div>
+
+                <aside class="exp-detail-aside">
+                    <div class="panel-card">
+                        <div class="exp-summary-mini">
+                            <img src="${mainImage}" alt="${j.title}">
+                            <div>
+                                <h4>${j.title}</h4>
+                                <span class="status-badge ${meta.badgeClass}">${meta.label}</span>
+                            </div>
+                        </div>
+                        <div class="exp-summary-rows">
+                            <div class="exp-summary-row"><span>Mã hành trình</span><strong>#${j.bookingCode}</strong></div>
+                            <div class="exp-summary-row"><span>Thời gian</span><strong>${j.dateRange}</strong></div>
+                            <div class="exp-summary-row"><span>Số khách</span><strong>${j.guests} người</strong></div>
+                            <div class="exp-summary-row"><span>Đơn giá</span><strong>${j.pricePerPerson.toLocaleString("vi-VN")}đ/người</strong></div>
+                        </div>
+                        <div class="exp-summary-total">
+                            <span>Tổng thanh toán</span>
+                            <strong>${total.toLocaleString("vi-VN")}đ</strong>
+                        </div>
+                            <div class="exp-summary-actions">
+                            <a class="primary-button" href="product-detail.html?id=${encodeURIComponent(j.productId)}">Đặt lại hành trình</a>
+                            <a class="secondary-button" href="review.html?id=${encodeURIComponent(j.productId)}&booking=${encodeURIComponent(j.bookingCode)}">Viết đánh giá</a>
+                            <button type="button" class="secondary-button" data-journey-back>Quay lại danh sách</button>
+                        </div>
+                    </div>
+                </aside>
+            </div>
+
+            ${relatedItems.length ? `
+                <section class="exp-related-section">
+                    <div class="exp-related-head">
+                        <div>
+                            <h3>Những trải nghiệm có thể bạn thích</h3>
+                            <p>Gợi ý thêm các hành trình văn hóa phù hợp với sở thích của bạn.</p>
+                        </div>
+                        <a class="quiet-button" href="products.html">Xem tất cả →</a>
+                    </div>
+                    <div class="exp-related-grid">
+                        ${relatedItems.map((item) => `
+                            <a class="exp-related-card" href="product-detail.html?id=${encodeURIComponent(item.id)}">
+                                <img src="${item.image}" alt="${item.name}" loading="lazy">
+                                <div class="exp-related-body">
+                                    <span class="exp-related-cat">${item.categoryName}</span>
+                                    <h4>${item.displayName || item.name}</h4>
+                                    <span class="exp-related-price">${Number(item.price).toLocaleString("vi-VN")}đ/người</span>
+                                </div>
+                            </a>
+                        `).join("")}
+                    </div>
+                </section>
+            ` : ""}
+        `;
+
+        journeyDetailView.querySelectorAll("[data-journey-back]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                journeyDetailView.hidden = true;
+                journeyListView.hidden = false;
+                journeyDetailView.replaceChildren();
+            });
+        });
+        journeyListView.hidden = true;
+        journeyDetailView.hidden = false;
+        journeyDetailView.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
+
     const renderJourneys = () => {
-        const matches = journeyCards.filter(
-            (card) => journeyFilter === "all" || card.dataset.journeyStatus === journeyFilter
-        );
+        if (!journeyListEl) return;
+
+        const keyword = journeySearch.trim().toLocaleLowerCase("vi");
+        let matches = journeysData.filter((j) => {
+            const matchStatus = journeyFilter === "all" || j.status === journeyFilter;
+            const matchSearch = !keyword ||
+                j.title.toLocaleLowerCase("vi").includes(keyword) ||
+                j.subtitle.toLocaleLowerCase("vi").includes(keyword) ||
+                j.route.toLocaleLowerCase("vi").includes(keyword);
+            return matchStatus && matchSearch;
+        });
+
+        matches = [...matches].sort((a, b) => {
+            if (journeySort === "oldest") return a.sortDate.localeCompare(b.sortDate);
+            if (journeySort === "price-asc") return a.pricePerPerson - b.pricePerPerson;
+            if (journeySort === "price-desc") return b.pricePerPerson - a.pricePerPerson;
+            return b.sortDate.localeCompare(a.sortDate);
+        });
+
         const pageCount = Math.max(1, Math.ceil(matches.length / PAGE_SIZE));
         journeyPage = Math.min(journeyPage, pageCount);
         const start = (journeyPage - 1) * PAGE_SIZE;
+        const pageItems = matches.slice(start, start + PAGE_SIZE);
 
-        journeyCards.forEach((card) => {
-            const idx = matches.indexOf(card);
-            card.hidden = idx < 0 || idx < start || idx >= start + PAGE_SIZE;
-        });
+        journeyListEl.innerHTML = pageItems.map((j) => {
+            const meta = JOURNEY_STATUS_META[j.status] || JOURNEY_STATUS_META.planned;
+            return `
+                <article class="journey-card" data-journey-status="${j.status}">
+                    <div class="journey-card-header">
+                        <div class="journey-title-wrap">
+                            <span class="journey-number">${j.id}</span>
+                            <div>
+                                <h3>${j.title}</h3>
+                                <p>${j.subtitle}</p>
+                            </div>
+                        </div>
+                        <div class="journey-header-actions">
+                            <span class="status-badge ${meta.badgeClass}">${meta.label}</span>
+                            <button type="button" class="secondary-button" data-open-journey-detail="${j.id}">Xem chi tiết</button>
+                        </div>
+                    </div>
+                    <div class="journey-card-body">
+                        <div class="journey-facts">
+                            <span class="fact-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>${j.dateRange}</span>
+                            <span class="fact-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>${j.guests} người tham gia</span>
+                            <span class="fact-item"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v12"/></svg>${j.pricePerPerson.toLocaleString("vi-VN")}đ/người</span>
+                        </div>
+                        <div class="journey-route"><strong>Lộ trình hành trình:</strong> ${j.route}</div>
+                        <div class="stop-list">
+                            ${j.stops.map((s, idx) => `
+                                <div class="stop-row">
+                                    <span class="stop-index">${String(idx + 1).padStart(2, "0")}</span>
+                                    <div>
+                                        <div class="stop-title-row">
+                                            <strong>${s.title}</strong>
+                                            <span class="stop-badge ${meta.badgeClass}">${s.state}</span>
+                                        </div>
+                                        <small>${s.desc}</small>
+                                        <small>${s.time}</small>
+                                    </div>
+                                    <div class="stop-price-col">
+                                        <small>Giá trải nghiệm</small>
+                                        <strong>${s.price === 0 ? "Miễn phí" : `${s.price.toLocaleString("vi-VN")}đ`}</strong>
+                                    </div>
+                                </div>
+                            `).join("")}
+                        </div>
+                        <div class="journey-card-footer">
+                            <small>${j.stops.length} trải nghiệm trong hành trình này</small>
+                            <button type="button" class="journey-link-btn" data-open-journey-detail="${j.id}">Xem thông tin hành trình →</button>
+                        </div>
+                    </div>
+                </article>
+            `;
+        }).join("");
 
         if (journeyEmpty) journeyEmpty.hidden = matches.length > 0;
         if (!journeyPagination) return;
@@ -495,12 +883,36 @@
     };
 
     journeyFilters.forEach((btn) => {
+        const filter = btn.dataset.journeyFilter;
+        const count = filter === "all"
+            ? journeysData.length
+            : journeysData.filter((j) => j.status === filter).length;
+        const baseLabel = btn.textContent.replace(/\s*\(\d+\)$/, "");
+        btn.textContent = `${baseLabel} (${count})`;
+
         btn.addEventListener("click", () => {
-            journeyFilter = btn.dataset.journeyFilter;
+            journeyFilter = filter;
             journeyPage = 1;
             journeyFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
             renderJourneys();
         });
+    });
+
+    journeySearchInput?.addEventListener("input", () => {
+        journeySearch = journeySearchInput.value;
+        journeyPage = 1;
+        renderJourneys();
+    });
+
+    journeySortSelect?.addEventListener("change", () => {
+        journeySort = journeySortSelect.value;
+        journeyPage = 1;
+        renderJourneys();
+    });
+
+    journeyListEl?.addEventListener("click", (e) => {
+        const trigger = e.target.closest("[data-open-journey-detail]");
+        if (trigger) openJourneyDetail(trigger.dataset.openJourneyDetail);
     });
 
     journeyPagination?.addEventListener("click", (e) => {
@@ -508,7 +920,7 @@
         if (!btn || btn.disabled) return;
         journeyPage = Number(btn.dataset.journeyPage);
         renderJourneys();
-        $("#journey-list")?.scrollIntoView({ behavior: "smooth", block: "start" });
+        journeyListEl?.scrollIntoView({ behavior: "smooth", block: "start" });
     });
 
     renderJourneys();
@@ -529,9 +941,9 @@
     const FILTER_LABELS = { all: "Tất cả", ...STATUS_LABELS };
 
     const fallbackCatalog = [
-        { id: 2, name: "Trải nghiệm làm gốm Bát Tràng", price: 850000, location: "Gia Lâm, Hà Nội", categoryName: "Làng nghề", duration: "1 ngày", image: "images/bat-trang.jpg" },
-        { id: 7, name: "Khám phá văn hóa Sa Pa", price: 3200000, location: "Sa Pa, Lào Cai", categoryName: "Di sản", duration: "3 ngày 2 đêm", image: "images/sapa.jpg" },
-        { id: 5, name: "Ẩm thực cung đình Huế", price: 650000, location: "TP. Huế", categoryName: "Ẩm thực", duration: "Nửa ngày", image: "images/hue-food.jpg" }
+        { id: 2, name: "Tự tay làm gốm ở Bát Tràng", price: 250000, location: "Gia Lâm, Hà Nội", categoryName: "Làng nghề", duration: "2,5 giờ", image: "images/pottery-main.jpg" },
+        { id: 20, name: "Khám phá ẩm thực vùng cao tại Sapa", price: 500000, location: "Thị trấn Sa Pa", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/amthucsapa-5.jpg" },
+        { id: 5, name: "Vào bếp cùng người Huế", price: 420000, location: "Huế", categoryName: "Ẩm thực", duration: "3 giờ", image: "images/nauanhue-4.jpg" }
     ];
 
     const catalog = (typeof products !== "undefined" && Array.isArray(products))
@@ -540,7 +952,7 @@
 
     const bookings = [
         { productId: 2, status: "upcoming", date: "30/11/2026", guests: 2 },
-        { productId: 7, status: "completed", date: "20/10/2026", guests: 2 },
+        { productId: 20, status: "completed", date: "20/10/2026", guests: 2 },
         { productId: 5, status: "cancelled", date: "05/11/2026", guests: 2 }
     ];
 
@@ -659,7 +1071,8 @@
             showToast(`Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho trải nghiệm "${name}".`);
         }
     });
-        /* ------------------------------------------------------------
+
+    /* ------------------------------------------------------------
        6b. Vouchers
     ------------------------------------------------------------ */
     const voucherList = $("#voucher-list");
@@ -816,7 +1229,7 @@
         const copyBtn = e.target.closest("[data-copy-voucher]");
         if (!copyBtn) return;
         const code = copyBtn.dataset.copyVoucher;
-        navigator.clipboard?.writeText(code).catch(() => {});
+        navigator.clipboard?.writeText(code).catch(() => { });
         showToast(`Đã sao chép mã ưu đãi "${code}".`);
     });
 
