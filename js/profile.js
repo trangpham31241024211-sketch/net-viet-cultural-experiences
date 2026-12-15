@@ -1106,12 +1106,21 @@ actions.append(action);
     /* ------------------------------------------------------------
        6b. Vouchers
     ------------------------------------------------------------ */
+    
+    /* ------------------------------------------------------------
+       6b. Vouchers
+    ------------------------------------------------------------ */
     const voucherList = $("#voucher-list");
     const voucherEmpty = $("#voucher-empty");
     const voucherFilters = $$("[data-voucher-filter]");
     const voucherAvailableCount = $("#voucher-available-count");
 
     const VOUCHER_STATUS_LABELS = {
+    available: "Chưa sử dụng",
+    reserved: "Đang giữ",
+    used: "Đã sử dụng",
+    expired: "Hết hạn"
+};
         available: "Chưa sử dụng",
         used: "Đã sử dụng",
         expired: "Hết hạn"
@@ -1119,6 +1128,7 @@ actions.append(action);
 
     let vouchers = [];
 
+    let vouchers = [];
     let activeVoucherFilter = "all";
 const loadVouchers = async () => {
     if (voucherList) {
@@ -1160,13 +1170,16 @@ const loadVouchers = async () => {
     const updateVoucherCounts = () => {
         const counts = {
             all: vouchers.length,
-            available: vouchers.filter((v) => v.status === "available").length,
-            used: vouchers.filter((v) => v.status === "used").length,
-            expired: vouchers.filter((v) => v.status === "expired").length
+            available: vouchers.filter(v => v.status === "available").length,
+            reserved: vouchers.filter(v => v.status === "reserved").length,
+            used: vouchers.filter(v => v.status === "used").length,
+            expired: vouchers.filter(v => v.status === "expired").length
         };
+
         if (voucherAvailableCount) {
             voucherAvailableCount.textContent = String(counts.available).padStart(2, "0");
         }
+
         Object.entries(counts).forEach(([key, count]) => {
             const el = $(`[data-voucher-count="${key}"]`);
             if (el) el.textContent = String(count);
@@ -1175,45 +1188,60 @@ const loadVouchers = async () => {
 
     const renderVouchers = () => {
         if (!voucherList) return;
+
         const filtered = vouchers.filter(
-            (v) => activeVoucherFilter === "all" || v.status === activeVoucherFilter
+            v => activeVoucherFilter === "all" || v.status === activeVoucherFilter
         );
 
         const fragment = document.createDocumentFragment();
-        filtered.forEach((v) => {
+
+        filtered.forEach(v => {
             const isMuted = v.status !== "available";
-            const card = createEl("article", `voucher-card${isMuted ? " is-muted" : ""}`);
+            const card = createEl(
+                "article",
+                `voucher-card${isMuted ? " is-muted" : ""}`
+            );
 
             const stub = createEl("div", "voucher-stub");
             stub.append(
                 createEl("span", "voucher-value", v.value),
-                createEl("span", "voucher-stub-label", v.stubLabel)
+                createEl("span", "voucher-stub-label", "GIẢM GIÁ")
             );
 
             const body = createEl("div", "voucher-body");
             const top = createEl("div");
-
             const topline = createEl("div", "voucher-topline");
             const titleBox = createEl("div");
+
             titleBox.append(
-                createEl("span", "voucher-eyebrow", v.eyebrow),
+                createEl("span", "voucher-eyebrow", v.eyebrow || "ƯU ĐÃI"),
                 createEl("h3", "", v.title)
             );
+
             topline.append(
                 titleBox,
-                createEl("span", `status-badge ${v.status}`, VOUCHER_STATUS_LABELS[v.status] || "")
+                createEl(
+                    "span",
+                    `status-badge ${v.status}`,
+                    VOUCHER_STATUS_LABELS[v.status] || ""
+                )
             );
 
-            const desc = createEl("p", "voucher-desc", v.description);
-
+            const desc = createEl("p", "voucher-desc", v.description || "");
             const meta = createEl("div", "voucher-meta");
+
             const codeBtn = createEl("button", "voucher-code-btn", `Mã: ${v.code}`);
             codeBtn.type = "button";
             codeBtn.dataset.copyVoucher = v.code;
             codeBtn.title = "Bấm để sao chép mã";
+
             meta.append(
                 codeBtn,
-                createEl("span", "", `Đơn tối thiểu: ${v.minOrder.toLocaleString("vi-VN")}đ`)
+                createEl(
+                    "span",
+                    "",
+                    `Đơn tối thiểu: ${v.minOrder.toLocaleString("vi-VN")}đ`
+                )
             );
 
             top.append(topline, desc, meta);
@@ -1226,8 +1254,17 @@ const loadVouchers = async () => {
                 useLink.href = `products.html?voucher=${encodeURIComponent(v.code)}`;
                 footer.append(useLink);
             } else {
-                const note = v.status === "used" ? "Ưu đãi đã được áp dụng" : "Không còn hiệu lực";
-                footer.append(createEl("span", "voucher-status-note", note));
+                footer.append(
+                    createEl(
+                        "span",
+                        "voucher-status-note",
+                        v.status === "used"
+    ? "Ưu đãi đã được áp dụng"
+    : v.status === "reserved"
+        ? "Đang được giữ cho đơn đặt chỗ"
+        : "Không còn hiệu lực"
+                    )
+                );
             }
 
             body.append(top, footer);
@@ -1236,17 +1273,72 @@ const loadVouchers = async () => {
         });
 
         voucherList.replaceChildren(fragment);
-        if (voucherEmpty) voucherEmpty.hidden = filtered.length > 0;
+
+        if (voucherEmpty) {
+            voucherEmpty.hidden = filtered.length > 0;
+        }
     };
 
-    voucherFilters.forEach((btn) => {
+    const formatVoucherDate = date => {
+        if (!date) return "Không giới hạn thời gian";
+
+        const d = new Date(date);
+        return Number.isNaN(d.getTime())
+            ? ""
+            : d.toLocaleDateString("vi-VN");
+    };
+
+    const loadVouchers = async () => {
+        try {
+            const response = await apiRequest("/vouchers");
+
+            vouchers = (response.data || []).map(v => ({
+                ...v,
+                minOrder: Number(v.min_order_amount || 0),
+                dateText: v.status === "used"
+                    ? `Đã sử dụng: ${formatVoucherDate(v.used_at)}`
+                    : `Hạn sử dụng: ${formatVoucherDate(v.expires_at)}`
+            }));
+
+            updateVoucherCounts();
+            renderVouchers();
+        } catch (error) {
+            console.error("Không thể tải voucher:", error);
+            vouchers = [];
+            updateVoucherCounts();
+            renderVouchers();
+            showToast(error.message || "Không thể tải voucher.");
+        }
+    };
+
+    voucherFilters.forEach(btn => {
         btn.addEventListener("click", () => {
             activeVoucherFilter = btn.dataset.voucherFilter;
-            voucherFilters.forEach((f) => f.setAttribute("aria-pressed", String(f === btn)));
+
+            voucherFilters.forEach(filterBtn => {
+                filterBtn.setAttribute(
+                    "aria-pressed",
+                    String(filterBtn === btn)
+                );
+            });
+
             renderVouchers();
         });
     });
 
+    voucherList?.addEventListener("click", async e => {
+        const btn = e.target.closest("[data-copy-voucher]");
+        if (!btn) return;
+
+        try {
+            await navigator.clipboard.writeText(btn.dataset.copyVoucher);
+            showToast("Đã sao chép mã voucher.");
+        } catch {
+            showToast("Không thể sao chép mã voucher.");
+        }
+    });
+
+    loadVouchers();
     voucherList?.addEventListener("click", (e) => {
         const copyBtn = e.target.closest("[data-copy-voucher]");
         if (!copyBtn) return;
