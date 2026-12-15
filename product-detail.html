@@ -475,11 +475,16 @@
       oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
 
       freshBtn.addEventListener('click', function () {
-        if (!localStorage.getItem('netviet_token')) {
-          const msg = document.getElementById('bookingMessage');
-          if (msg) {
-            msg.style.color = '#b44332';
-            msg.innerHTML = 'Khách vãng lai chưa thể đặt trải nghiệm. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
+        const token =
+          (typeof getAuthToken === 'function' ? getAuthToken() : null) ||
+          localStorage.getItem('netviet_token');
+
+        if (!token) {
+          const message = document.getElementById('bookingMessage');
+          if (message) {
+            message.style.color = '#b44332';
+            message.innerHTML =
+              'Khách vãng lai chưa thể đặt trải nghiệm. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
           } else {
             alert('Vui lòng đăng nhập tài khoản Nét Việt để đặt trải nghiệm.');
             window.location.href = 'account.html';
@@ -488,9 +493,19 @@
         }
 
         const params = new URLSearchParams(window.location.search);
-        const id = params.get('id') || '2';
+        const id = params.get('id');
+        if (!id) {
+          const message = document.getElementById('bookingMessage');
+          if (message) {
+            message.textContent =
+              'Không xác định được trải nghiệm. Vui lòng quay lại danh sách.';
+          }
+          return;
+        }
+
         const visitDate = document.getElementById('visitDate')?.value || '';
-        const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+        const guests =
+          document.getElementById('peopleCount')?.textContent?.trim() || '1';
         const scheduleSelect = document.getElementById('visitSchedule');
         const scheduleId = scheduleSelect?.value || '';
 
@@ -516,8 +531,6 @@
 
         window.location.href = bookingUrl.toString();
       });
-    });
-  </script>
 
   <script src="js/layout.js"></script>
 </body>

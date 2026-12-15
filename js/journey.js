@@ -640,10 +640,14 @@
     byId('confirmJourney').addEventListener('click', async () => {
       const message = byId('confirmMessage');
       const button = byId('confirmJourney');
-      const token = (typeof getAuthToken === 'function' ? getAuthToken() : null) || localStorage.getItem('netviet_token');
+      const token =
+        (typeof getAuthToken === 'function' ? getAuthToken() : null) ||
+        localStorage.getItem('netviet_token');
+
       if (!token) {
         message.style.color = '#b44332';
-        message.innerHTML = 'Khách vãng lai chưa thể đặt hành trình. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
+        message.innerHTML =
+          'Khách vãng lai chưa thể đặt hành trình. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
         return;
       }
 
@@ -720,6 +724,7 @@
           time: firstItem.time || '',
           journeyId: response.data.journey_id
         }));
+
         window.location.href = bookingUrl.toString();
       } catch (error) {
         message.textContent =

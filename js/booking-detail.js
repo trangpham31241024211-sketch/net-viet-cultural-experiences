@@ -8,18 +8,20 @@ document.addEventListener('DOMContentLoaded', function () {
     sessionStorage.removeItem('netviet_journey_booking_context');
   } catch (_) {}
 
-  const idParam =
-    params.get('id') ||
-    journeyBookingContext?.experienceId ||
-    '2';
   let savedDraft = null;
   try {
     savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
   } catch (_) {}
 
+  const draftExperienceId = savedDraft?.experienceId ?? savedDraft?.productId;
+  const idParam =
+    params.get('id') ||
+    journeyBookingContext?.experienceId ||
+    (draftExperienceId == null ? '' : String(draftExperienceId));
+
   const draftMatchesExperience =
-    savedDraft &&
-    String(savedDraft.experienceId || savedDraft.productId) === String(idParam);
+    Boolean(savedDraft && draftExperienceId != null && idParam) &&
+    String(draftExperienceId) === String(idParam);
 
   const scheduleIdParam =
     params.get('schedule_id') ||
@@ -38,11 +40,51 @@ document.addEventListener('DOMContentLoaded', function () {
     params.get('journey_id') || journeyBookingContext?.journeyId;
 
   let selectedExp =
-    (typeof getProductById === 'function' && getProductById(idParam)) ||
-    (typeof products !== 'undefined'
+    (idParam && typeof getProductById === 'function' && getProductById(idParam)) ||
+    (idParam && typeof products !== 'undefined'
       ? products.find(function (item) { return String(item.id) === String(idParam); })
-      : null);
+      : null) ||
+    null;
 
+  if (!paymentBookingId && (!idParam || !selectedExp)) {
+    const pageTitle = document.getElementById('booking-page-title');
+    const pageSubtitle = document.querySelector('.booking-page-subtitle');
+    const bookingGrid = document.querySelector('.booking-grid');
+    const breadcrumbLink = document.getElementById('breadcrumbExpLink');
+    const main = document.querySelector('.booking-main-wrap');
+
+    if (pageTitle) pageTitle.textContent = 'Không xác định được trải nghiệm';
+    if (pageSubtitle) {
+      pageSubtitle.textContent = 'Vui lòng quay lại danh sách và chọn trải nghiệm cần đặt.';
+    }
+    if (bookingGrid) {
+      bookingGrid.hidden = true;
+      bookingGrid.style.display = 'none';
+    }
+    if (breadcrumbLink) {
+      breadcrumbLink.textContent = 'Đặt trải nghiệm';
+      breadcrumbLink.href = 'products.html';
+    }
+
+    if (main) {
+      const errorCard = document.createElement('div');
+      errorCard.className = 'booking-card';
+      errorCard.setAttribute('role', 'alert');
+
+      const message = document.createElement('p');
+      message.textContent = idParam
+        ? 'Trải nghiệm không tồn tại hoặc không có trong danh sách đặt chỗ.'
+        : 'Thiếu mã trải nghiệm. Không thể tải thông tin đặt chỗ.';
+
+      const backLink = document.createElement('a');
+      backLink.href = 'products.html';
+      backLink.textContent = 'Quay lại danh sách trải nghiệm';
+
+      errorCard.append(message, backLink);
+      main.prepend(errorCard);
+    }
+    return;
+  }
   let adultPrice = 0;
   let childPrice = 0;
   let adultPriceId = null;
