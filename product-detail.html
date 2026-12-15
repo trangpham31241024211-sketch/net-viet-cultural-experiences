@@ -1,12 +1,177 @@
 ﻿<!DOCTYPE html>
 <html lang="vi">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Làm gốm Bát Tràng - Chi tiết trải nghiệm - Nét Việt</title>
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    .detail-page #related-experiences .product-card {
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      overflow: hidden;
+    }
+
+    .detail-page #related-experiences .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 26px rgba(15, 61, 46, 0.12);
+    }
+
+    .detail-page #related-experiences .product-card-img {
+      transition: transform 0.3s ease;
+    }
+
+    .detail-page #related-experiences .product-card:hover .product-card-img {
+      transform: scale(1.04);
+    }
+
+    .detail-page .gallery-main-img img {
+      cursor: zoom-in;
+    }
+
+    .detail-page .thumb-item {
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+
+    .detail-page .thumb-item[aria-pressed="true"] {
+      outline: 2px solid var(--primary-green);
+      opacity: 1;
+    }
+
+    .detail-page .lightbox-modal.is-open {
+      display: flex !important;
+      opacity: 1 !important;
+      visibility: visible !important;
+    }
+
+    .nv-reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 16px;
+      margin-top: 20px;
+    }
+
+    .nv-review-card {
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 16px;
+    }
+
+    .nv-review-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+    }
+
+    .nv-review-stars {
+      color: var(--accent-gold);
+      font-weight: 700;
+    }
+
+    .nv-review-form {
+      margin-top: 20px;
+      background: #fff;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .nv-star-picker {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+
+    .nv-star-btn {
+      background: none;
+      border: 0;
+      padding: 2px;
+      cursor: pointer;
+      font-size: 1.45rem;
+      line-height: 1;
+      color: #d5dcd7;
+      transition: color 0.15s, transform 0.15s;
+    }
+
+    .nv-star-btn.is-active,
+    .nv-star-btn.is-hover {
+      color: #e5a126;
+    }
+
+    .nv-star-btn:hover {
+      transform: scale(1.15);
+    }
+
+    .nv-review-submit {
+      padding: 10px 22px;
+      border: 0;
+      border-radius: 6px;
+      background: var(--primary-green, #0f3d2e);
+      color: #fff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+    }
+
+    .nv-review-submit:hover {
+      background: #0a2c21;
+      transform: translateY(-1px);
+    }
+
+    .nv-review-form textarea {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid var(--border-light);
+      border-radius: 6px;
+      font: inherit;
+      resize: vertical;
+    }
+
+      .detail-page #related-experiences .product-card {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+      }
+
+      .detail-page #related-experiences .product-card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+        gap: 6px;
+      }
+
+      .detail-page #related-experiences .product-card-title {
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+        min-height: 2.8em;
+        line-height: 1.4;
+      }
+
+      .detail-page #related-experiences .product-card-body>div:nth-child(2) {
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .detail-page #related-experiences .product-card-meta {
+        margin-top: auto;
+        padding-top: 10px;
+        border-top: 1px solid var(--border-light);
+      }
+  </style>
 </head>
+
 <body class="detail-page">
 
   <!-- Top Announcement Bar -->
@@ -14,7 +179,7 @@
     VĂN HÓA KHÔNG CHỈ ĐỂ NGẮM NHÌN – <span class="highlight">HÃY TRỰC TIẾP TRẢI NGHIỆM.</span>
   </div>
 
-  <!-- Site Header (Đã thêm mục Hành trình và Cẩm nang theo Figma) -->
+  <!-- Site Header -->
   <header class="site-header">
     <div class="header-container">
       <a href="index.html" class="logo" aria-label="Nét Việt - Trang chủ">
@@ -30,10 +195,16 @@
         <a href="about.html" class="nav-link">Về chúng tôi</a>
       </nav>
       <div class="header-actions">
-        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a>
-        <a class="icon-btn" href="about.html#contact" aria-label="Liên hệ Nét Việt"><i class="fa-regular fa-envelope" aria-hidden="true"></i></a>
+        <a class="icon-btn" href="products.html#tim-kiem" aria-label="Tìm trải nghiệm"><i
+            class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></a>
+        <a class="icon-btn" href="about.html#contact" aria-label="Liên hệ Nét Việt"><i class="fa-regular fa-envelope"
+            aria-hidden="true"></i></a>
         <a class="cart-link" href="cart.html" aria-label="Giỏ hàng, 0 sản phẩm">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path><circle cx="10" cy="20" r="1"></circle><circle cx="18" cy="20" r="1"></circle></svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.9a2 2 0 0 0 1.9-1.5L22 8H6"></path>
+            <circle cx="10" cy="20" r="1"></circle>
+            <circle cx="18" cy="20" r="1"></circle>
+          </svg>
           <span id="cart-count-badge" class="cart-count-badge" aria-live="polite">0</span>
         </a>
       </div>
@@ -42,151 +213,206 @@
 
   <main id="detail-main-content">
 
-  <!-- Main Product Detail Section -->
-  <section id="product-main" class="section-padding">
-    <div class="container grid-2" style="align-items: start;">
-      <div>
-        <div class="gallery-main-img">
-          <img id="detail-image" src="images/pottery-main.jpg" alt="Làm gốm Bát Tràng">
-          <button class="badge-overlay" id="openGalleryBtn" type="button" style="bottom: 12px; right: 12px; padding: 6px 14px; font-size: 0.78rem;">
-            <span>Xem tất cả</span>
-          </button>
-        </div>
-        <div class="gallery-thumbs" id="galleryThumbs" role="group" aria-label="Ảnh phụ của trải nghiệm"></div>
-      </div>
-
-      <div>
-        <span id="detail-category" class="product-meta-tag">Làng nghề</span>
-        <h1 id="detail-title" class="product-title">Làm gốm Bát Tràng</h1>
-        <p class="product-location"><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> <span id="detail-location">Gia Lâm, Hà Nội</span></p>
-        
-        <!-- Đánh giá và số lượt trải nghiệm theo Figma mới -->
-        <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
-          <span id="detail-rating" style="color: var(--accent-gold); font-weight: 700;">★ 4.8</span>
+    <!-- Main Product Detail Section -->
+    <section id="product-main" class="section-padding">
+      <div class="container grid-2" style="align-items: start;">
+        <div>
+          <div class="gallery-main-img">
+            <img id="detail-image" src="images/pottery-main.jpg" alt="Làm gốm Bát Tràng">
+            <button class="badge-overlay" id="openGalleryBtn" type="button"
+              style="bottom: 12px; right: 12px; padding: 6px 14px; font-size: 0.78rem;">
+              <span>Xem tất cả</span>
+            </button>
+          </div>
+          <div class="gallery-thumbs" id="galleryThumbs" role="group" aria-label="Ảnh phụ của trải nghiệm"></div>
         </div>
 
-        <div class="product-stats-grid">
-          <div class="stat-box">
-            <i class="fa-regular fa-clock"></i>
-            <span id="detail-duration" class="stat-value">2 - 3 tiếng</span>
-            <span class="stat-label">Thời lượng</span>
-          </div>
-          <div class="stat-box">
-            <i class="fa-regular fa-calendar"></i>
-            <span class="stat-value">Hàng ngày</span>
-            <span class="stat-label">Thời gian</span>
-          </div>
-          <div class="stat-box">
-            <i class="fa-solid fa-users"></i>
-            <span class="stat-value">Tối đa 15 người</span>
-            <span class="stat-label">Quy mô</span>
-          </div>
-          <div class="stat-box">
-            <i class="fa-regular fa-face-smile"></i>
-            <span class="stat-value">Mọi lứa tuổi</span>
-            <span class="stat-label">Đối tượng</span>
-          </div>
-        </div>
+        <div>
+          <span id="detail-category" class="product-meta-tag">Làng nghề</span>
+          <h1 id="detail-title" class="product-title">Làm gốm Bát Tràng</h1>
+          <p class="product-location"><i class="fa-solid fa-location-dot" style="color: var(--accent-gold);"></i> <span
+              id="detail-location">Gia Lâm, Hà Nội</span></p>
 
-        <p id="detail-description" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
-          Trải nghiệm làm gốm Bát Tràng truyền thống mang đến cơ hội tự tay sáng tạo nên những sản phẩm gốm độc đáo dưới sự hướng dẫn tỉ mỉ của các nghệ nhân. Bạn sẽ được tìm hiểu quy trình sản xuất gốm truyền thống có lịch sử hơn 700 năm phát triển.
-        </p>
+          <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 20px;">
+            <span id="detail-rating" style="color: var(--accent-gold); font-weight: 700;">★ 4.8</span>
+          </div>
 
-        <div class="booking-card">
-          <div class="booking-header">
-            <span style="font-weight: 600; font-size: 0.95rem;">Đặt trải nghiệm ngay</span>
-            <span class="price-text"><strong id="detail-price">250.000đ</strong> <small style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">/ người</small></span>
-          </div>
-          <div class="form-group" style="margin-bottom: 12px;">
-            <label class="sr-only" for="visitDate">Ngày tham gia</label>
-            <input type="date" id="visitDate" name="visitDate" required style="background:#fff; width: 100%; padding: 10px; border: 1px solid var(--border-light); border-radius: 4px;">
-          </div>
-          <div class="form-group" style="margin-bottom: 12px;">
-  <label for="visitSchedule">Khung giờ</label>
-  <select id="visitSchedule" style="width: 100%; padding: 10px;">
-    <option value="">Chọn ngày trước</option>
-  </select>
-</div>
-          <div class="booking-row">
-            <span style="font-size: 0.88rem; color: var(--text-muted);">Số lượng khách</span>
-            <div class="quantity-counter">
-              <button class="counter-btn" id="minus" type="button" aria-label="Giảm số lượng khách">-</button>
-              <span style="font-weight: 600;" id="peopleCount" aria-live="polite">1</span>
-              <button class="counter-btn" id="plus" type="button" aria-label="Tăng số lượng khách">+</button>
+          <div class="product-stats-grid">
+            <div class="stat-box">
+              <i class="fa-regular fa-clock"></i>
+              <span id="detail-duration" class="stat-value">2 - 3 tiếng</span>
+              <span class="stat-label">Thời lượng</span>
+            </div>
+            <div class="stat-box">
+              <i class="fa-regular fa-calendar"></i>
+              <span class="stat-value">Hàng ngày</span>
+              <span class="stat-label">Thời gian</span>
+            </div>
+            <div class="stat-box">
+              <i class="fa-solid fa-users"></i>
+              <span class="stat-value">Tối đa 15 người</span>
+              <span class="stat-label">Quy mô</span>
+            </div>
+            <div class="stat-box">
+              <i class="fa-regular fa-face-smile"></i>
+              <span class="stat-value">Mọi lứa tuổi</span>
+              <span class="stat-label">Đối tượng</span>
             </div>
           </div>
-          <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
-            <button type="button" id="btn-add-to-cart" style="width: 100%; padding: 12px; background: #fff; color: #b35e27; border: 2px solid #b35e27; border-radius: 4px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
-              <i class="fa-solid fa-cart-shopping"></i> Thêm vào giỏ
-            </button>
-            <button class="btn-block-dark" id="btn-book-now" type="button" style="margin-top: 0;">
-              ĐẶT TRẢI NGHIỆM NGAY &rarr;
-            </button>
+
+          <p id="detail-description" style="font-size: 0.9rem; color: var(--text-muted); line-height: 1.6;">
+            Trải nghiệm làm gốm Bát Tràng truyền thống mang đến cơ hội tự tay sáng tạo nên những sản phẩm gốm độc đáo
+            dưới sự hướng dẫn tỉ mỉ của các nghệ nhân. Bạn sẽ được tìm hiểu quy trình sản xuất gốm truyền thống có lịch
+            sử hơn 700 năm phát triển.
+          </p>
+
+          <div class="booking-card">
+            <div class="booking-header">
+              <span style="font-weight: 600; font-size: 0.95rem;">Đặt trải nghiệm ngay</span>
+              <span class="price-text"><strong id="detail-price">250.000đ</strong> <small
+                  style="font-size: 0.8rem; font-weight: 400; color: var(--text-muted);">/ người</small></span>
+            </div>
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label class="sr-only" for="visitDate">Ngày tham gia</label>
+              <input type="date" id="visitDate" name="visitDate" required
+                style="background:#fff; width: 100%; padding: 10px; border: 1px solid var(--border-light); border-radius: 4px;">
+            </div>
+            <div class="form-group" style="margin-bottom: 12px;">
+              <label for="visitSchedule">Khung giờ</label>
+              <select id="visitSchedule" style="width: 100%; padding: 10px;">
+                <option value="">Chọn ngày trước</option>
+              </select>
+            </div>
+            <div class="booking-row">
+              <span style="font-size: 0.88rem; color: var(--text-muted);">Số lượng khách</span>
+              <div class="quantity-counter">
+                <button class="counter-btn" id="minus" type="button" aria-label="Giảm số lượng khách">-</button>
+                <span style="font-weight: 600;" id="peopleCount" aria-live="polite">1</span>
+                <button class="counter-btn" id="plus" type="button" aria-label="Tăng số lượng khách">+</button>
+              </div>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 8px; margin-top: 14px;">
+              <button type="button" id="btn-add-to-cart"
+                style="width: 100%; padding: 12px; background: #fff; color: #b35e27; border: 2px solid #b35e27; border-radius: 4px; font-weight: 700; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 0.95rem;">
+                <i class="fa-solid fa-cart-shopping"></i> Thêm vào giỏ
+              </button>
+              <button class="btn-block-dark" id="btn-book-now" type="button" style="margin-top: 0;">
+                ĐẶT TRẢI NGHIỆM NGAY &rarr;
+              </button>
+            </div>
+            <div id="bookingMessage" role="status" aria-live="polite"
+              style="font-size: 0.8rem; margin-top: 10px; text-align: center;"></div>
+            <div class="booking-features">
+              <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Hủy miễn phí trước 24h</span>
+              <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Xác nhận tức thì</span>
+              <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Thanh toán an toàn</span>
+            </div>
           </div>
-          <div id="bookingMessage" role="status" aria-live="polite" style="font-size: 0.8rem; margin-top: 10px; text-align: center;"></div>
-          <div class="booking-features">
-            <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Hủy miễn phí trước 24h</span>
-            <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Xác nhận tức thì</span>
-            <span><i class="fa-solid fa-check" style="color: var(--primary-green);"></i> Thanh toán an toàn</span>
-          </div>
+
         </div>
-
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Cultural Story Section -->
-  <section class="section-padding bg-light" id="bat-trang-story">
-    <div class="container grid-2">
-      <div>
-        <div class="img-arch" style="margin-bottom: 20px; max-width: 320px;">
-          <img src="images/pottery-story.jpg" alt="Hồn đất Việt">
-        </div>
-        <span class="section-label">— CÂU CHUYỆN VĂN HÓA</span>
-        <h2 class="section-heading">Làng gốm hơn 700 năm<br>giữ hồn đất Việt.</h2>
-        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">Bát Tràng là làng nghề gốm sứ truyền thống nổi tiếng bậc nhất Việt Nam, hình thành từ thế kỷ XIV. Nơi đây quy tụ nhiều nghệ nhân tài hoa, giữ gìn và phát triển kỹ thuật chế tác gốm đỉnh cao, tạo nên những sản phẩm tinh xảo mang đậm đà bản sắc Việt.</p>
-        <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Tham gia trải nghiệm, du khách được tìm hiểu về nguồn gốc nghề gốm, ghé thăm các xưởng chế tác truyền thống và tự tay nhào nặn đất, vẽ họa tiết — tạo nên sản phẩm gốm của riêng mình.</p>
-        <a href="about.html" style="color: var(--primary-green); font-weight: 600; font-size: 0.9rem;">Tìm hiểu thêm về Nét Việt &rarr;</a>
-      </div>
-      <div>
-        <img src="images/gate.jpg" alt="Cổng làng gốm Bát Tràng" style="border-radius: 8px; width: 100%;">
-      </div>
-    </div>
-  </section>
-
-  <!-- Related Experiences Section -->
-  <section class="section-padding">
-    <div class="container">
-      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+    <!-- Cultural Story Section -->
+    <section class="section-padding bg-light" id="bat-trang-story">
+      <div class="container grid-2">
         <div>
-          <span class="section-label">— TRẢI NGHIỆM LIÊN QUAN</span>
-          <h2 class="section-heading" style="margin-bottom: 0;">Có thể bạn cũng sẽ thích</h2>
+          <div class="img-arch" style="margin-bottom: 20px; max-width: 320px;">
+            <img src="images/pottery-story.jpg" alt="Hồn đất Việt">
+          </div>
+          <span class="section-label">— CÂU CHUYỆN VĂN HÓA</span>
+          <h2 class="section-heading">Làng gốm hơn 700 năm<br>giữ hồn đất Việt.</h2>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 12px;">Bát Tràng là làng nghề gốm sứ
+            truyền thống nổi tiếng bậc nhất Việt Nam, hình thành từ thế kỷ XIV. Nơi đây quy tụ nhiều nghệ nhân tài hoa,
+            giữ gìn và phát triển kỹ thuật chế tác gốm đỉnh cao, tạo nên những sản phẩm tinh xảo mang đậm đà bản sắc
+            Việt.</p>
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">Tham gia trải nghiệm, du khách
+            được tìm hiểu về nguồn gốc nghề gốm, ghé thăm các xưởng chế tác truyền thống và tự tay nhào nặn đất, vẽ họa
+            tiết — tạo nên sản phẩm gốm của riêng mình.</p>
+          <a href="about.html" style="color: var(--primary-green); font-weight: 600; font-size: 0.9rem;">Tìm hiểu thêm
+            về Nét Việt &rarr;</a>
         </div>
-        <a href="products.html" style="font-size: 0.85rem; color: var(--text-muted);">Xem tất cả &rarr;</a>
+        <div>
+          <img src="images/gate.jpg" alt="Cổng làng gốm Bát Tràng" style="border-radius: 8px; width: 100%;">
+        </div>
       </div>
-      <div class="cards-grid-4" id="related-experiences"></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- CTA Banner -->
-  <section class="cta-banner" style="background-image: url('images/footer-banner.jpg');">
-    <div class="cta-content">
-      <span class="section-label" style="color: #ffffff;">— HÀNH TRÌNH TIẾP THEO ĐANG CHỜ</span>
-      <h2 style="font-family: var(--font-heading); font-size: 2.2rem; margin-bottom: 12px;">Một chuyến đi. Nhiều điều để khám phá.</h2>
-      <p style="font-size: 0.9rem; opacity: 0.9;">Hãy để Nét Việt cùng bạn hướng về những vùng đất mới.</p>
-    </div>
-  </section>
+    <!-- Customer Reviews Section -->
+    <section class="section-padding" id="detail-reviews" style="border-top: 1px solid var(--border-light);">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px;">
+          <div>
+            <span class="section-label">— ĐÁNH GIÁ TỪ DU KHÁCH</span>
+            <h2 class="section-heading" style="margin-bottom: 0;">Cảm nhận sau trải nghiệm</h2>
+          </div>
+          <div id="review-summary" style="font-weight: 700; color: var(--accent-gold);">★ 4.8 / 5.0</div>
+        </div>
 
-  <!-- Lightbox Modal -->
-  <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true" aria-label="Thư viện ảnh gốm Bát Tràng" aria-hidden="true">
-    <div class="lightbox-content">
-      <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Đóng thư viện ảnh">&times;</button>
-      <button class="lightbox-btn prev" id="prevBtn" type="button" aria-label="Ảnh trước"><i class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
-      <img id="lightboxImg" src="images/pottery-main.jpg" alt="Nghệ nhân làm gốm Bát Tràng">
-      <button class="lightbox-btn next" id="nextBtn" type="button" aria-label="Ảnh tiếp theo"><i class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+        <div class="nv-reviews-grid" id="reviews-list"></div>
+
+        <form class="nv-review-form" id="detail-review-form">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
+            <strong style="font-size: 0.95rem;">Chia sẻ đánh giá của bạn</strong>
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <div class="nv-star-picker" id="review-star-picker" role="radiogroup" aria-label="Chọn số sao">
+                <button type="button" class="nv-star-btn is-active" data-star="1" aria-label="1 sao">★</button>
+                <button type="button" class="nv-star-btn is-active" data-star="2" aria-label="2 sao">★</button>
+                <button type="button" class="nv-star-btn is-active" data-star="3" aria-label="3 sao">★</button>
+                <button type="button" class="nv-star-btn is-active" data-star="4" aria-label="4 sao">★</button>
+                <button type="button" class="nv-star-btn is-active" data-star="5" aria-label="5 sao">★</button>
+              </div>
+              <span id="review-star-label"
+                style="font-size: 0.85rem; color: var(--text-muted); font-weight: 600;">5/5</span>
+            </div>
+          </div>
+          <textarea id="review-comment-input" rows="2" placeholder="Cảm nhận của bạn về trải nghiệm này..."
+            required></textarea>
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: 10px;">
+            <small id="review-form-msg" style="color: var(--text-muted);"></small>
+            <button type="submit" class="nv-review-submit">Gửi đánh giá &rarr;</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- Related Experiences Section -->
+    <section class="section-padding">
+      <div class="container">
+        <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 30px;">
+          <div>
+            <span class="section-label">— TRẢI NGHIỆM LIÊN QUAN</span>
+            <h2 class="section-heading" style="margin-bottom: 0;">Có thể bạn cũng sẽ thích</h2>
+          </div>
+          <a href="products.html" style="font-size: 0.85rem; color: var(--text-muted);">Xem tất cả &rarr;</a>
+        </div>
+        <div class="cards-grid-4" id="related-experiences"></div>
+      </div>
+    </section>
+
+    <!-- CTA Banner -->
+    <section class="cta-banner" style="background-image: url('images/footer-banner.jpg');">
+      <div class="cta-content">
+        <span class="section-label" style="color: #ffffff;">— HÀNH TRÌNH TIẾP THEO ĐANG CHỜ</span>
+        <h2 style="font-family: var(--font-heading); font-size: 2.2rem; margin-bottom: 12px;">Một chuyến đi. Nhiều điều
+          để khám phá.</h2>
+        <p style="font-size: 0.9rem; opacity: 0.9;">Hãy để Nét Việt cùng bạn hướng về những vùng đất mới.</p>
+      </div>
+    </section>
+
+    <!-- Lightbox Modal -->
+    <div class="lightbox-modal" id="lightboxModal" role="dialog" aria-modal="true"
+      aria-label="Thư viện ảnh gốm Bát Tràng" aria-hidden="true">
+      <div class="lightbox-content">
+        <button class="lightbox-close" id="closeLightbox" type="button" aria-label="Đóng thư viện ảnh">&times;</button>
+        <button class="lightbox-btn prev" id="prevBtn" type="button" aria-label="Ảnh trước"><i
+            class="fa-solid fa-chevron-left" aria-hidden="true"></i></button>
+        <img id="lightboxImg" src="images/pottery-main.jpg" alt="Nghệ nhân làm gốm Bát Tràng">
+        <button class="lightbox-btn next" id="nextBtn" type="button" aria-label="Ảnh tiếp theo"><i
+            class="fa-solid fa-chevron-right" aria-hidden="true"></i></button>
+      </div>
+      <div class="lightbox-counter" id="lightboxCounter">1 / 5</div>
     </div>
-    <div class="lightbox-counter" id="lightboxCounter">1 / 5</div>
-  </div>
 
   </main>
 
@@ -199,7 +425,8 @@
             <img src="images/logo-icon.jpg" alt="" class="logo-img">
             <span class="logo-text">Nét Việt</span>
           </a>
-          <p style="color: #a0b5ab; font-size: 0.85rem;">Tôn vinh và lan tỏa nét đẹp văn hóa địa phương qua từng trải nghiệm độc đáo, giàu bản sắc.</p>
+          <p style="color: #a0b5ab; font-size: 0.85rem;">Tôn vinh và lan tỏa nét đẹp văn hóa địa phương qua từng trải
+            nghiệm độc đáo, giàu bản sắc.</p>
         </div>
         <div class="footer-col">
           <h5>Khám phá</h5>
@@ -247,39 +474,52 @@
       const freshBtn = oldBtn.cloneNode(true);
       oldBtn.parentNode.replaceChild(freshBtn, oldBtn);
 
-freshBtn.addEventListener('click', function () {
-  const params = new URLSearchParams(window.location.search);
-  const id = params.get('id') || '2';
-  const visitDate = document.getElementById('visitDate')?.value || '';
-  const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
-  const scheduleSelect = document.getElementById('visitSchedule');
-  const scheduleId = scheduleSelect?.value || '';
+      freshBtn.addEventListener('click', function () {
+        if (!localStorage.getItem('netviet_token')) {
+          const msg = document.getElementById('bookingMessage');
+          if (msg) {
+            msg.style.color = '#b44332';
+            msg.innerHTML = 'Khách vãng lai chưa thể đặt trải nghiệm. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
+          } else {
+            alert('Vui lòng đăng nhập tài khoản Nét Việt để đặt trải nghiệm.');
+            window.location.href = 'account.html';
+          }
+          return;
+        }
 
-  if (!visitDate) {
-    alert('Vui lòng chọn ngày tham gia.');
-    return;
-  }
+        const params = new URLSearchParams(window.location.search);
+        const id = params.get('id') || '2';
+        const visitDate = document.getElementById('visitDate')?.value || '';
+        const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
+        const scheduleSelect = document.getElementById('visitSchedule');
+        const scheduleId = scheduleSelect?.value || '';
 
-  if (!scheduleId) {
-    alert('Vui lòng chọn khung giờ.');
-    return;
-  }
+        if (!visitDate) {
+          alert('Vui lòng chọn ngày tham gia.');
+          return;
+        }
 
-  const selectedTime =
-    scheduleSelect.selectedOptions[0]?.textContent?.split('|')[0].trim() || '';
+        if (!scheduleId) {
+          alert('Vui lòng chọn khung giờ.');
+          return;
+        }
 
-  const bookingUrl = new URL('booking-detail.html', window.location.href);
-  bookingUrl.searchParams.set('id', id);
-  bookingUrl.searchParams.set('date', visitDate);
-  bookingUrl.searchParams.set('guests', guests);
-  bookingUrl.searchParams.set('schedule_id', scheduleId);
-  bookingUrl.searchParams.set('time', selectedTime);
+        const selectedTime =
+          scheduleSelect.selectedOptions[0]?.textContent?.split('|')[0].trim() || '';
 
-  window.location.href = bookingUrl.toString();
-});
+        const bookingUrl = new URL('booking-detail.html', window.location.href);
+        bookingUrl.searchParams.set('id', id);
+        bookingUrl.searchParams.set('date', visitDate);
+        bookingUrl.searchParams.set('guests', guests);
+        bookingUrl.searchParams.set('schedule_id', scheduleId);
+        bookingUrl.searchParams.set('time', selectedTime);
+
+        window.location.href = bookingUrl.toString();
+      });
     });
   </script>
 
   <script src="js/layout.js"></script>
 </body>
+
 </html>
