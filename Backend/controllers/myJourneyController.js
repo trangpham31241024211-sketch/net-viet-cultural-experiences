@@ -4,6 +4,14 @@ function parsePositiveInt(value) {
    const num = Number(value);
    return Number.isSafeInteger(num) && num > 0 ? num : null;
 }
+function isValidIsoDate(value) {
+   if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
+   const [year, month, day] = value.split('-').map(Number);
+   const date = new Date(Date.UTC(year, month - 1, day));
+   return date.getUTCFullYear() === year &&
+       date.getUTCMonth() === month - 1 &&
+       date.getUTCDate() === day;
+}
 // 1. GET /api/my-journeys?status=all&page=1&limit=2
 exports.getMyJourneys = async (req, res) => {
    try {
@@ -50,10 +58,13 @@ exports.getMyJourneys = async (req, res) => {
        const pagedJourneys = filtered.slice(offset, offset + limit);
        // Lấy danh sách điểm dừng cho các hành trình ở trang hiện tại
        let stopsByJourney = {};
+       let latestBookingsByJourney = {};
        if (pagedJourneys.length > 0) {
            const ids = pagedJourneys.map((j) => j.journey_id);
            const [stops] = await pool.query(
-               `SELECT stop_id, journey_id, stop_order, stop_time, title, description, stop_status
+               `SELECT stop_id, journey_id, stop_order, experience_id, experience_date,
+                       estimated_unit_price,
+                       stop_time, title, description, stop_status
                 FROM user_journey_stops
                 WHERE journey_id IN (?)
                 ORDER BY stop_order ASC, stop_id ASC`,
@@ -65,12 +76,25 @@ exports.getMyJourneys = async (req, res) => {
                }
                stopsByJourney[stop.journey_id].push(stop);
            }
+           const [bookings] = await pool.query(
+               `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
+                FROM bookings
+                WHERE user_id = ? AND journey_id IN (?)
+                ORDER BY booking_id DESC`,
+               [userId, ids]
+           );
+           for (const booking of bookings) {
+               if (!latestBookingsByJourney[booking.journey_id]) {
+                   latestBookingsByJourney[booking.journey_id] = booking;
+               }
+           }
        }
        const items = pagedJourneys.map((j) => ({
            ...j,
            guests: Number(j.guests),
            price_per_person: Number(j.price_per_person),
-           stops: stopsByJourney[j.journey_id] || []
+           stops: stopsByJourney[j.journey_id] || [],
+           latest_booking: latestBookingsByJourney[j.journey_id] || null
        }));
        return res.status(200).json({
            success: true,
@@ -116,11 +140,20 @@ exports.getMyJourneyById = async (req, res) => {
            return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
        }
        const [stops] = await pool.query(
-           `SELECT stop_id, journey_id, stop_order, stop_time, title, description, stop_status
+           `SELECT stop_id, journey_id, stop_order, experience_id, experience_date,
+                   estimated_unit_price,
+                   stop_time, title, description, stop_status
             FROM user_journey_stops
             WHERE journey_id = ?
             ORDER BY stop_order ASC, stop_id ASC`,
            [journeyId]
+       );
+       const [bookings] = await pool.query(
+           `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
+            FROM bookings
+            WHERE journey_id = ? AND user_id = ?
+            ORDER BY booking_id DESC`,
+           [journeyId, req.user.user_id]
        );
        return res.status(200).json({
            success: true,
@@ -128,7 +161,8 @@ exports.getMyJourneyById = async (req, res) => {
                ...rows[0],
                guests: Number(rows[0].guests),
                price_per_person: Number(rows[0].price_per_person),
-               stops
+               stops,
+               latest_booking: bookings[0] || null
            }
        });
    } catch (error) {
@@ -164,6 +198,22 @@ exports.createMyJourney = async (req, res) => {
    if (!guestCount) {
        return res.status(400).json({ success: false, message: 'Số lượng người phải lớn hơn 0.' });
    }
+   if (Array.isArray(stops) && stops.some((stop) => {
+       const hasExperienceId = stop.experience_id !== undefined &&
+           stop.experience_id !== null && stop.experience_id !== '';
+       const hasExperienceDate = stop.experience_date !== undefined &&
+           stop.experience_date !== null && stop.experience_date !== '';
+       const estimatedPrice = stop.estimated_unit_price;
+       return (hasExperienceId && !parsePositiveInt(stop.experience_id)) ||
+           (hasExperienceDate && !isValidIsoDate(stop.experience_date)) ||
+           (estimatedPrice !== undefined && estimatedPrice !== null &&
+               (!Number.isFinite(Number(estimatedPrice)) || Number(estimatedPrice) < 0));
+   })) {
+       return res.status(400).json({
+           success: false,
+           message: 'Thông tin trải nghiệm, ngày hoặc giá ước tính của điểm dừng không hợp lệ.'
+       });
+   }
    const connection = await pool.getConnection();
    try {
        await connection.beginTransaction();
@@ -190,13 +240,20 @@ exports.createMyJourney = async (req, res) => {
            const stopValues = stops.map((s, idx) => [
                newJourneyId,
                parsePositiveInt(s.stop_order) || idx + 1,
+               parsePositiveInt(s.experience_id),
+               s.experience_date ? String(s.experience_date).trim() : null,
+               Number.isFinite(Number(s.estimated_unit_price))
+                   ? Number(s.estimated_unit_price)
+                   : null,
                s.stop_time ? String(s.stop_time).trim() : null,
                String(s.title || `Điểm dừng ${idx + 1}`).trim(),
                s.description ? String(s.description).trim() : null,
                s.stop_status ? String(s.stop_status).trim() : 'Đã lên lịch'
            ]);
            await connection.query(
-               `INSERT INTO user_journey_stops (journey_id, stop_order, stop_time, title, description, stop_status)
+               `INSERT INTO user_journey_stops
+                (journey_id, stop_order, experience_id, experience_date, estimated_unit_price,
+                 stop_time, title, description, stop_status)
                 VALUES ?`,
                [stopValues]
            );

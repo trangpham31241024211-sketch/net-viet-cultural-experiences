@@ -276,10 +276,19 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
 }
 
   
- async function createBookingInDb(connection, userId, items, couponCode, customerNote) {
+ async function createBookingInDb(connection, userId, items, couponCode, customerNote, journeyIdRaw = null) {
    if (!Array.isArray(items) || items.length === 0) {
      const err = new Error("Danh sách trải nghiệm thanh toán không được trống.");
      err.status = 400;
+     throw err;
+   }
+   const journeyId = journeyIdRaw === undefined || journeyIdRaw === null || journeyIdRaw === ""
+     ? null
+     : Number(journeyIdRaw);
+   if (journeyId !== null && (!Number.isSafeInteger(journeyId) || journeyId <= 0)) {
+     const err = new Error("Mã hành trình không hợp lệ.");
+     err.status = 400;
+     err.code = "INVALID_JOURNEY_ID";
      throw err;
    }
    const normalizedItems = [];
@@ -293,13 +302,16 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
      const qty = Number(item?.quantity);
      const expDate = String(item?.experience_date || "").trim();
      const scheduleId = item?.schedule_id ? Number(item.schedule_id) : null;
+     const journeyStopId = item?.journey_stop_id ? Number(item.journey_stop_id) : null;
      if (
        !Number.isSafeInteger(expId) ||
        expId <= 0 ||
        (requestedPriceId !== null && (!Number.isSafeInteger(requestedPriceId) || requestedPriceId <= 0)) ||
        !Number.isSafeInteger(qty) ||
        qty <= 0 ||
-       !/^\d{4}-\d{2}-\d{2}$/.test(expDate)
+       !/^\d{4}-\d{2}-\d{2}$/.test(expDate) ||
+       (journeyId !== null &&
+         (!Number.isSafeInteger(journeyStopId) || journeyStopId <= 0 || scheduleId === null))
      ) {
        const err = new Error("Thông tin trải nghiệm, số lượng hoặc ngày tham gia không hợp lệ.");
        err.status = 400;
@@ -392,11 +404,69 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        experience_id: expId,
        price_id: priceRows[0].price_id,
        schedule_id: scheduleId,
+       journey_stop_id: journeyStopId,
        experience_date: expDate,
        quantity: qty,
        unit_price: unitPrice,
        subtotal
      });
+   }
+
+   if (journeyId !== null) {
+     const [journeyRows] = await connection.query(
+       `SELECT journey_id,
+               DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+               DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+        FROM user_journeys
+        WHERE journey_id = ? AND user_id = ?
+        LIMIT 1
+        FOR UPDATE`,
+       [journeyId, userId]
+     );
+     if (!journeyRows.length) {
+       const err = new Error("Không tìm thấy hành trình của bạn.");
+       err.status = 404;
+       err.code = "JOURNEY_NOT_FOUND";
+       throw err;
+     }
+
+     const journeyStart = String(journeyRows[0].start_date).slice(0, 10);
+     const journeyEnd = String(journeyRows[0].end_date).slice(0, 10);
+     const [stops] = await connection.query(
+       `SELECT stop_id, experience_id
+        FROM user_journey_stops
+        WHERE journey_id = ?
+        FOR UPDATE`,
+       [journeyId]
+     );
+     const stopsById = new Map(stops.map((stop) => [Number(stop.stop_id), stop]));
+     const requestedStopIds = new Set(normalizedItems.map((item) => item.journey_stop_id));
+     if (
+       !stops.length ||
+       stops.length !== normalizedItems.length ||
+       requestedStopIds.size !== normalizedItems.length ||
+       stops.some((stop) => !Number(stop.stop_id) || !Number(stop.experience_id)) ||
+       normalizedItems.some((item) => {
+         const stop = stopsById.get(item.journey_stop_id);
+         return !stop ||
+           Number(stop.experience_id) !== item.experience_id ||
+           item.experience_date < journeyStart ||
+           item.experience_date > journeyEnd;
+       })
+     ) {
+       const err = new Error("Các trải nghiệm và ngày đặt phải khớp với hành trình đã lưu.");
+       err.status = 400;
+       err.code = "JOURNEY_ITEMS_MISMATCH";
+       throw err;
+     }
+     for (const item of normalizedItems) {
+       await connection.query(
+         `UPDATE user_journey_stops
+          SET experience_date = ?
+          WHERE stop_id = ? AND journey_id = ?`,
+         [item.experience_date, item.journey_stop_id, journeyId]
+       );
+     }
    }
 
    for (const slot of requestedSlots.values()) {
@@ -434,8 +504,8 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
    }
    const totalAmount = Math.max(0, subtotalAll - discountAmount);
    const [bookingRes] = await connection.query(
-     "INSERT INTO bookings (user_id, total_amount, booking_status, payment_status, customer_note) VALUES (?, ?, 'pending', 'unpaid', ?)",
-     [userId, totalAmount, customerNote ? String(customerNote).trim() : null]
+     "INSERT INTO bookings (user_id, journey_id, total_amount, booking_status, payment_status, customer_note) VALUES (?, ?, ?, 'pending', 'unpaid', ?)",
+     [userId, journeyId, totalAmount, customerNote ? String(customerNote).trim() : null]
    );
    const bookingId = bookingRes.insertId;
    for (const it of normalizedItems) {
@@ -460,7 +530,7 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        message: "Máy chủ chưa cấu hình VNP_TMNCODE hoặc VNP_HASHSECRET hợp lệ trong .env."
      });
    }
-   const { items, coupon_code = "", customer_note = "", bank_code = "" } = req.body || {};
+   const { items, coupon_code = "", customer_note = "", bank_code = "", journey_id = null } = req.body || {};
    const db = getDatabase(pool);
    const connection = await db.getConnection();
    try {
@@ -470,7 +540,8 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        req.user.user_id,
        items,
        coupon_code,
-       customer_note
+       customer_note,
+       journey_id
      );
      if (totalAmount < 5000) {
        await connection.rollback();
@@ -713,7 +784,7 @@ async function verifyAndProcessVnpayCallback(query) {
  }
  // 4. POST /api/payment/offline-booking
  async function createOfflineBooking(req, res) {
-   const { items, coupon_code = "", customer_note = "" } = req.body || {};
+   const { items, coupon_code = "", customer_note = "", journey_id = null } = req.body || {};
    const paymentMethods = {
      momo: "Ví điện tử MoMo",
      bank: "Chuyển khoản ngân hàng",
@@ -736,7 +807,8 @@ async function verifyAndProcessVnpayCallback(query) {
        req.user.user_id,
        items,
        coupon_code,
-       customer_note
+       customer_note,
+       journey_id
      );
      await connection.query(
        `INSERT INTO booking_admin_meta (booking_id, source, payment_method)
@@ -779,6 +851,7 @@ async function verifyAndProcessVnpayCallback(query) {
           b.booking_id,
           CONCAT('NV', LPAD(b.booking_id, 5, '0')) AS booking_code,
           b.user_id,
+          b.journey_id,
           b.total_amount,
           b.total_amount AS amount,
           b.booking_status,

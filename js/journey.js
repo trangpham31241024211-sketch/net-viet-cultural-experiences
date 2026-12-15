@@ -699,6 +699,9 @@
             status: 'planned',
             stops: result.items.map((item, index) => ({
               stop_order: index + 1,
+              experience_id: item.experienceId,
+              experience_date: getDateForOffset(criteria.startDate, item.dayIndex),
+              estimated_unit_price: item.price,
               stop_time: item.time,
               title: item.name,
               description: item.description || item.location || '',
@@ -707,25 +710,8 @@
           })
         });
 
-        const bookingUrl = new URL('booking-detail.html', window.location.href);
-        bookingUrl.searchParams.set('id', String(firstItem.experienceId));
-        bookingUrl.searchParams.set('title', `Hành trình ${destination}`);
-        bookingUrl.searchParams.set('date', criteria.startDate);
-        bookingUrl.searchParams.set('guests', String(criteria.travellers));
-        bookingUrl.searchParams.set('price', String(result.perPersonCost));
-        if (firstItem.time) bookingUrl.searchParams.set('time', firstItem.time);
+        const bookingUrl = new URL('itinerary-booking.html', window.location.href);
         bookingUrl.searchParams.set('journey_id', String(response.data.journey_id));
-
-        sessionStorage.setItem('netviet_journey_booking_context', JSON.stringify({
-          experienceId: firstItem.experienceId,
-          experienceName: firstItem.name,
-          title: `Hành trình ${destination}`,
-          date: criteria.startDate,
-          guests: criteria.travellers,
-          price: result.perPersonCost,
-          time: firstItem.time || '',
-          journeyId: response.data.journey_id
-        }));
 
         window.location.href = bookingUrl.toString();
       } catch (error) {

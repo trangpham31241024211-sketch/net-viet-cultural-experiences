@@ -3,6 +3,7 @@
 
     const CART_KEY = "netviet_cart";
     const BOOKING_KEY = "netviet_booking_draft";
+    const JOURNEY_BOOKING_KEY = "netviet_journey_booking_draft";
     const PROFILE_KEY = "netviet_account_profile_v1";
     let appliedCouponCode = "";
 let discountAmount = 0;
@@ -12,7 +13,11 @@ let applyingCoupon = false;
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
 
     const params = new URLSearchParams(window.location.search);
-    const source = params.get("source") === "booking" ? "booking" : "cart";
+    let source = params.get("source") === "booking"
+        ? "booking"
+        : params.get("source") === "journey"
+            ? "journey"
+            : "cart";
 
     let orderItems = [];
     let discountRate = 0;
@@ -32,6 +37,10 @@ let applyingCoupon = false;
             return fallback;
         }
     };
+
+    if (params.has("vnpay_status") && readJSON(JOURNEY_BOOKING_KEY, null)) {
+        source = "journey";
+    }
 
     const money = (value) => `${Math.max(0, Number(value) || 0).toLocaleString("vi-VN")}đ`;
 
@@ -122,8 +131,7 @@ let applyingCoupon = false;
         }];
     };
 
-    const getCartItems = () => {
-        const cart = readJSON(CART_KEY, []);
+    const getCartItems = (cart = readJSON(CART_KEY, [])) => {
         if (!Array.isArray(cart)) return [];
 
         return cart
@@ -140,6 +148,7 @@ let applyingCoupon = false;
                     date: meta.date || "",
                     scheduleId: meta.scheduleId || null,
                     timeSlot: meta.timeSlot || "",
+                    journeyStopId: meta.journeyStopId || null,
                     quantity,
                     price,
                     subtotal: price * quantity,
@@ -188,6 +197,17 @@ let applyingCoupon = false;
                 return lines.length ? lines : [{ ...common, priceId: item.priceId || null }];
             })
             .flat();
+    };
+
+    const getJourneyItems = () => {
+        const draft = readJSON(JOURNEY_BOOKING_KEY, null);
+        return Array.isArray(draft?.items) ? getCartItems(draft.items) : [];
+    };
+
+    const getJourneyId = () => {
+        const draft = readJSON(JOURNEY_BOOKING_KEY, null);
+        const id = Number(params.get("journey_id") || draft?.journeyId);
+        return Number.isSafeInteger(id) && id > 0 ? id : null;
     };
 
     const resolvePaymentPriceIds = async () => Promise.all(orderItems.map(async (item) => {
@@ -417,14 +437,20 @@ const applyCoupon = async () => {
 
         try {
             const pricedItems = await resolvePaymentPriceIds();
+            const journeyId = source === "journey" ? getJourneyId() : null;
+            if (source === "journey" && !journeyId) {
+                throw new Error("Không xác định được hành trình cần đặt.");
+            }
             const payload = {
                 items: pricedItems.map((it) => ({
                     experience_id: Number(it.id),
+                    journey_stop_id: it.journeyStopId ? Number(it.journeyStopId) : null,
                     price_id: Number(it.priceId),
                     schedule_id: it.scheduleId ? Number(it.scheduleId) : null,
                     experience_date: it.date || new Date().toISOString().slice(0, 10),
                     quantity: Number(it.quantity) || 1
                 })),
+                ...(journeyId ? { journey_id: journeyId } : {}),
                 coupon_code: couponCode,
                 customer_note: customerNote,
                 payment_method: method
@@ -451,6 +477,7 @@ const applyCoupon = async () => {
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
             if (source === "booking") localStorage.removeItem(BOOKING_KEY);
+            if (source === "journey") localStorage.removeItem(JOURNEY_BOOKING_KEY);
             updateCartBadge();
 
             showPaymentResultModal({
@@ -460,6 +487,7 @@ const applyCoupon = async () => {
                     <div><span>Mã đặt chỗ</span><strong>#NV${String(json.data.booking_id).padStart(5, "0")}</strong></div>
                     <div><span>Phương thức</span><strong>${escapeHtml(METHOD_LABELS[method] || method)}</strong></div>
                     <div><span>Tổng thanh toán</span><strong>${money(json.data.total_amount)}</strong></div>
+                    ${journeyId ? `<div><span>Hành trình</span><strong><a href="journey-detail.html?id=${journeyId}">Xem hành trình đã lưu</a></strong></div>` : ""}
                 `
             });
         } catch (err) {
@@ -477,8 +505,12 @@ const isOfflineSlotError =
 if (isOfflineSlotError && paymentError && paymentErrorMessage) {
   paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
   paymentError.hidden = false;
-  if (source === "booking" && returnBookingLink) {
+  if ((source === "booking" || source === "journey") && returnBookingLink) {
     returnBookingLink.hidden = false;
+    if (source === "journey") {
+      const journeyId = getJourneyId();
+      if (journeyId) returnBookingLink.href = `itinerary-booking.html?journey_id=${journeyId}`;
+    }
   }
   paymentError.focus?.();
 } else {
@@ -514,6 +546,7 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
             if (vnpayStatus === "success") {
                 localStorage.removeItem(CART_KEY);
                 localStorage.removeItem(BOOKING_KEY);
+                localStorage.removeItem(JOURNEY_BOOKING_KEY);
                 showPaymentResultModal({
                     title: "Thanh toán VNPay thành công!",
                     desc: "Giao dịch đã được xác thực chữ ký và cập nhật trạng thái đơn hàng.",
@@ -550,6 +583,9 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
                     const booking = result?.data?.booking;
                     if (!booking) return;
                     const paid = booking.payment_status === "paid";
+                    const journeyLink = Number(booking.journey_id) > 0
+                        ? `<div><span>Hành trình</span><strong><a href="journey-detail.html?id=${Number(booking.journey_id)}">Xem hành trình đã lưu</a></strong></div>`
+                        : "";
                     showPaymentResultModal({
                         title: paid ? "Thanh toán VNPay thành công!" : "Trạng thái thanh toán đã cập nhật",
                         desc: paid
@@ -561,6 +597,7 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
                             <div><span>Trạng thái đơn</span><strong>${escapeHtml(booking.booking_status || "-")}</strong></div>
                             <div><span>Thanh toán</span><strong>${escapeHtml(booking.payment_status || "-")}</strong></div>
                             <div><span>Mã giao dịch VNPay</span><strong>${escapeHtml(txnRef || "-")}</strong></div>
+                            ${journeyLink}
                         `
                     });
                 }).catch((error) => {
@@ -571,7 +608,11 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
             window.history.replaceState({}, document.title, window.location.pathname);
         }
 
-        orderItems = source === "booking" ? getBookingItem() : getCartItems();
+        orderItems = source === "booking"
+            ? getBookingItem()
+            : source === "journey"
+                ? getJourneyItems()
+                : getCartItems();
         updateCartBadge();
 
         if (!orderItems.length) {
@@ -587,6 +628,11 @@ if (isOfflineSlotError && paymentError && paymentErrorMessage) {
             if (draft.date) editParams.set("date", draft.date);
             if (draft.scheduleId) editParams.set("schedule_id", String(draft.scheduleId));
             $("#edit-order-link").href = `booking-detail.html?${editParams.toString()}`;
+        } else if (source === "journey") {
+            const journeyId = getJourneyId();
+            $("#edit-order-link").href = journeyId
+                ? `itinerary-booking.html?journey_id=${journeyId}`
+                : "profile.html#journeys";
         } else {
             $("#edit-order-link").href = "cart.html";
         }

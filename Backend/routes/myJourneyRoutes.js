@@ -114,6 +114,13 @@ router.get('/:journeyId', myJourneyController.getMyJourneyById);
 *                   properties:
 *                     stop_order:
 *                       type: integer
+*                     experience_id:
+*                       type: integer
+*                     experience_date:
+*                       type: string
+*                       format: date
+*                     estimated_unit_price:
+*                       type: number
 *                     stop_time:
 *                       type: string
 *                     title:

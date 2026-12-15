@@ -145,12 +145,16 @@ document.addEventListener('DOMContentLoaded', async () => {
         id: Number(stop.stop_id),
         code: String(index + 1).padStart(2, '0'),
         name: stop.title,
-                desc: '',
-        experienceId: products.find(item => item.name === stop.title)?.id
+        desc: '',
+        experienceId: Number(stop.experience_id) ||
+          products.find(item => item.name === stop.title)?.id
           || (index === 0 ? data.experience_id : null),
         time: stop.stop_time || 'Chưa xác định',
+        date: stop.experience_date || data.start_date,
         place: stop.description || data.destination,
-        price: '—',
+        price: stop.estimated_unit_price
+          ? `${formatMoney(stop.estimated_unit_price)}/người (ước tính)`
+          : '—',
         duration: 'Theo lịch trình',
         image: SAMPLE_JOURNEY.image,
         status: ['completed', 'done', 'đã hoàn thành'].includes(
@@ -176,6 +180,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         duration: data.duration_label,
         guests: `${data.guests} người`,
         image: SAMPLE_JOURNEY.image,
+        latestBooking: data.latest_booking || null,
         targetBudget: totalCost,
         budgets: [
           {
@@ -217,6 +222,27 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('jd-mini-meta').textContent = `${journey.location}  •  ${journey.dateRange}  •  ${journey.duration}  •  ${journey.guests}`;
 
   const allStops = journey.days.flatMap(d => d.stops);
+  const bookingBanner = document.getElementById('jd-booking-banner');
+  if (bookingBanner && rawJourneyId) {
+    const latestBooking = journey.latestBooking;
+    if (latestBooking) {
+      const bookingText = document.createElement('span');
+      bookingText.textContent =
+        `Booking chung #NV${String(latestBooking.booking_id).padStart(5, '0')} · ${latestBooking.booking_status} · ${latestBooking.payment_status} · ${formatMoney(latestBooking.total_amount)}`;
+      bookingBanner.appendChild(bookingText);
+    }
+
+    const hasOpenBooking = latestBooking &&
+      !['cancelled', 'failed'].includes(String(latestBooking.booking_status).toLowerCase());
+    if (!hasOpenBooking) {
+      const bookingLink = document.createElement('a');
+      bookingLink.href = `itinerary-booking.html?journey_id=${encodeURIComponent(journey.id)}`;
+      bookingLink.textContent = latestBooking ? 'Đặt lại cả hành trình' : 'Đặt cả hành trình';
+      bookingBanner.appendChild(bookingLink);
+    }
+    bookingBanner.hidden = false;
+  }
+
   const stopCountText = String(allStops.length).padStart(2, '0');
   document.getElementById('jd-stop-count-1').textContent = stopCountText;
   document.getElementById('jd-stop-count-2').textContent = stopCountText;

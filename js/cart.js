@@ -368,13 +368,13 @@ function renderCart() {
             </div>
             <div class="cart-field">
               <label>Khung giờ</label>
-             <div class="cart-input">${isScheduled ? item.bookingMeta.timeSlot : 'Chưa chọn'}</div>
+              <select class="cart-select" onchange="updateCartItemMeta(${item.id}, 'timeSlot', this.value)">
                 ${timeOptions}
               </select>
             </div>
             <div class="cart-field">
               <label>Số lượng</label>
-             <div class="cart-input">${item.quantity} khách</div>
+              <select class="cart-select" onchange="setCartQuantity(${item.id}, this.value)">
                 ${qtyOptions}
               </select>
             </div>

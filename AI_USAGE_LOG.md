@@ -1433,3 +1433,45 @@ Luồng giao diện đã được nối với API theo cấu trúc hiện có; g
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Cú pháp, Puzzle tests, trạng thái chưa đăng nhập và luồng trả lời sai qua API mock đã được kiểm tra; chưa xác minh API/MySQL thật.
 - Minh chứng liên quan: `puzzle.html`, `js/puzzle.js`, `Backend/controllers/puzzleController.js`, `Backend/test/puzzle.test.js`, `AI_USAGE_LOG.md`.
+
+## Nhật ký sử dụng AI 28
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-15
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Sửa luồng đặt booking từ Tour Planner để booking gồm tất cả trải nghiệm trong hành trình, tính lại lịch/giá và liên kết booking với hành trình đã lưu.
+
+### 2. Prompt chính
+Người dùng báo khi xác nhận hành trình, trang booking chỉ hiển thị trải nghiệm đầu tiên và tổng giá không đúng; yêu cầu booking chung cho các trải nghiệm. Người dùng xác nhận nhóm đã duyệt thay đổi phạm vi này.
+
+### 3. Kết quả nhận được
+- Chuyển xác nhận Tour Planner sang trang đặt hành trình, hiển thị từng điểm dừng và cho chọn ngày, khung giờ, số khách, mức giá thực tế.
+- Tạo một booking có nhiều dòng chi tiết, lưu journey_id và kiểm tra quyền sở hữu hành trình, lịch, giá, sức chứa, điểm dừng tương ứng và ngày chọn trong khoảng ngày hành trình; ngày đặt được cập nhật vào điểm dừng trong cùng transaction.
+- Bổ sung migration cho các cột liên kết, cập nhật giao diện chi tiết/lịch sử hành trình và tài liệu REQUIREMENTS.md, README.md.
+- Bổ sung kiểm thử cho booking nhiều điểm, hành trình không thuộc người dùng và dữ liệu booking không khớp điểm dừng đã lưu.
+
+### 4. Kiểm chứng
+- Phương pháp kiểm chứng: Chạy `node --check` cho JavaScript liên quan; chạy các test mới trong `Backend/test/payment.test.js`; chạy toàn bộ `npm test` trong Backend; rà soát schema backup và migration; kiểm tra whitespace.
+- Kết quả kiểm chứng: Kiểm tra cú pháp thành công; 4 test booking hành trình thành công; toàn bộ Backend có 175 test qua, 4 test thất bại và 1 test bị bỏ qua.
+- Các test thất bại: Diary private image trả 404 thay vì 200; hai test VNPay IPN trả mã 99 thay vì 04/00; test voucher có thêm bộ đếm `reserved`. Chưa xác nhận các lỗi này với baseline.
+- Nội dung chưa xác minh: Chưa áp dụng migration, chưa kiểm tra API/MySQL thật hoặc luồng browser end-to-end. Test symlink bị bỏ qua do môi trường không cho phép tạo symlink.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Luồng backend và test mock xác nhận việc tạo một booking nhiều dòng, kiểm tra chủ sở hữu và khớp điểm dừng. Migration chưa chạy nên tính tương thích với cơ sở dữ liệu đang dùng và trải nghiệm end-to-end chưa được xác nhận.
+
+### 7. Quyết định của nhóm
+- Nội dung giữ lại: Booking chung nhiều trải nghiệm, liên kết với hành trình bằng journey_id.
+- Nội dung điều chỉnh: Thêm bước người dùng xác nhận ngày, lịch, sức chứa và giá riêng cho từng điểm dừng; ngày chọn được lưu vào điểm dừng; không dùng chi phí ước tính của Tour Planner làm số tiền thanh toán.
+- Nội dung loại bỏ: Không tạo booking hoặc giữ chỗ chỉ từ chi phí ước tính của lịch trình.
+- Trạng thái: Người dùng xác nhận nhóm đã duyệt thay đổi phạm vi; phần triển khai đang chờ áp dụng migration và kiểm thử tích hợp.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Cú pháp và 3 test mock booking hành trình đã qua; chưa kiểm tra API/MySQL thật hoặc browser end-to-end.
+- Minh chứng liên quan: `REQUIREMENTS.md`, `README.md`, `itinerary-booking.html`, `js/itinerary-booking.js`, `js/payment.js`, `Backend/controllers/paymentController.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/payment.test.js`, `Backend/migrations/20261215_itinerary_booking.sql`.
