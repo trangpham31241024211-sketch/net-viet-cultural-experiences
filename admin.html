@@ -2850,7 +2850,7 @@
                   <input type="number" class="ad-input" id="vcf-min-order" step="0.01" min="0" required value="0">
                 </div>
                 <div class="ad-field">
-                  <label for="vcf-max-uses">Tổng lượt sử dụng tối đa</label>
+                  <label for="vcf-max-uses">Tổng lượt sử dụng tối đa (để trống = không giới hạn)</label>
                   <input type="number" class="ad-input" id="vcf-max-uses" min="1" placeholder="Không giới hạn">
                 </div>
               </div>
@@ -2882,7 +2882,12 @@
               </div>
               <div class="ad-field">
                 <label for="vcf-audience">Đối tượng áp dụng</label>
-                <input type="text" class="ad-input" id="vcf-audience" maxlength="150" required value="Tất cả khách hàng">
+                <input type="text" class="ad-input" id="vcf-audience" maxlength="150" required value="Tài khoản được chọn">
+              </div>
+              <div class="ad-field">
+                <label for="vcf-recipient-emails">Cấp voucher cho tài khoản (email)</label>
+                <textarea class="ad-textarea" id="vcf-recipient-emails" rows="3" placeholder="nhu@example.com&#10;an@example.com"></textarea>
+                <span class="ad-field-hint">Nhập email mỗi dòng hoặc cách nhau bằng dấu phẩy. Khi sửa voucher, email mới sẽ được cấp bổ sung; để trống nếu không cấp thêm.</span>
               </div>
               <div class="ad-field">
                 <label>Áp dụng cho</label>

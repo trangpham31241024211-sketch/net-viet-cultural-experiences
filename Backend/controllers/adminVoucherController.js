@@ -86,6 +86,82 @@ function mapVoucher(row) {
   };
 }
 
+function parseRecipientEmails(value, required = false) {
+  if (value === undefined || value === null || value === "") {
+    if (required) {
+      const error = new Error("Nhập ít nhất một email tài khoản cần nhận voucher.");
+      error.status = 400;
+      error.code = "VOUCHER_RECIPIENTS_REQUIRED";
+      throw error;
+    }
+    return [];
+  }
+
+  if (!Array.isArray(value)) {
+    const error = new Error("Danh sách email nhận voucher không hợp lệ.");
+    error.status = 400;
+    error.code = "INVALID_VOUCHER_RECIPIENTS";
+    throw error;
+  }
+
+  const emails = [...new Set(
+    value.map((email) => String(email).trim().toLowerCase()).filter(Boolean)
+  )];
+  if (
+    emails.some((email) =>
+      email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+    )
+  ) {
+    const error = new Error("Một hoặc nhiều email nhận voucher không hợp lệ.");
+    error.status = 400;
+    error.code = "INVALID_VOUCHER_RECIPIENTS";
+    throw error;
+  }
+  if (required && !emails.length) {
+    const error = new Error("Nhập ít nhất một email tài khoản cần nhận voucher.");
+    error.status = 400;
+    error.code = "VOUCHER_RECIPIENTS_REQUIRED";
+    throw error;
+  }
+  return emails;
+}
+
+async function findVoucherRecipientIds(connection, emails) {
+  if (!emails.length) return [];
+
+  const placeholders = emails.map(() => "?").join(", ");
+  const [rows] = await connection.execute(
+    `SELECT user_id, email
+     FROM users
+     WHERE LOWER(email) IN (${placeholders})`,
+    emails
+  );
+  const usersByEmail = new Map(
+    rows.map((row) => [String(row.email).trim().toLowerCase(), Number(row.user_id)])
+  );
+  const missingEmails = emails.filter((email) => !usersByEmail.has(email));
+  if (missingEmails.length) {
+    const error = new Error(`Không tìm thấy tài khoản với email: ${missingEmails.join(", ")}.`);
+    error.status = 400;
+    error.code = "VOUCHER_RECIPIENT_NOT_FOUND";
+    throw error;
+  }
+  return [...new Set(usersByEmail.values())];
+}
+
+async function assignVoucherRecipients(connection, voucherId, userIds) {
+  let assignedCount = 0;
+  for (const userId of userIds) {
+    const [result] = await connection.execute(
+      `INSERT IGNORE INTO user_vouchers (user_id, voucher_id, status)
+       VALUES (?, ?, 'available')`,
+      [userId, voucherId]
+    );
+    assignedCount += Number(result.affectedRows || 0);
+  }
+  return assignedCount;
+}
+
 function createAdminVoucherController(dependencies = {}) {
   const pool = dependencies.pool;
 
@@ -252,7 +328,7 @@ function createAdminVoucherController(dependencies = {}) {
 
     const status = String(body.status || "active").trim();
     const audience = String(
-      body.audience || "Tất cả khách hàng"
+      body.audience || "Tài khoản được chọn"
     ).trim();
 
     const applyExperiences = parseBoolean(body.apply_experiences, true);
@@ -389,6 +465,7 @@ function createAdminVoucherController(dependencies = {}) {
 
   // 3. POST /api/admin/vouchers
   async function createAdminVoucher(req, res) {
+    let connection;
     try {
       const db = getDatabase(pool);
       const { errors, data } = validateVoucherPayload(req.body || {});
@@ -401,12 +478,20 @@ function createAdminVoucherController(dependencies = {}) {
         });
       }
 
-      const [existing] = await db.execute(
+      const recipientEmails = parseRecipientEmails(
+        req.body?.recipient_emails,
+        true
+      );
+      connection = await db.getConnection();
+      await connection.beginTransaction();
+      const recipientIds = await findVoucherRecipientIds(connection, recipientEmails);
+      const [existing] = await connection.execute(
         "SELECT voucher_id FROM vouchers WHERE code = ? LIMIT 1",
         [data.code]
       );
 
       if (existing.length) {
+        await connection.rollback();
         return res.status(409).json({
           success: false,
           code: "VOUCHER_CODE_EXISTS",
@@ -414,7 +499,7 @@ function createAdminVoucherController(dependencies = {}) {
         });
       }
 
-      const [result] = await db.execute(
+      const [result] = await connection.execute(
         `INSERT INTO vouchers (
           code, eyebrow, title, description,
           discount_type, discount_value,
@@ -442,13 +527,26 @@ function createAdminVoucherController(dependencies = {}) {
           data.expiresAt,
         ]
       );
+      const assignedCount = await assignVoucherRecipients(
+        connection,
+        result.insertId,
+        recipientIds
+      );
+      await connection.commit();
 
       return res.status(201).json({
         success: true,
-        message: "Tạo voucher thành công.",
-        data: { voucher_id: result.insertId },
+        message: `Tạo voucher và cấp cho ${assignedCount} tài khoản thành công.`,
+        data: { voucher_id: result.insertId, assigned_count: assignedCount },
       });
     } catch (error) {
+      if (connection) {
+        try {
+          await connection.rollback();
+        } catch (rollbackError) {
+          console.error("ADMIN_VOUCHER_CREATE_ROLLBACK_FAILED", rollbackError.code || rollbackError.message);
+        }
+      }
       if (error.code === "ER_DUP_ENTRY") {
         return res.status(409).json({
           success: false,
@@ -456,13 +554,23 @@ function createAdminVoucherController(dependencies = {}) {
           message: "Mã voucher đã tồn tại.",
         });
       }
+      if (error.status) {
+        return res.status(error.status).json({
+          success: false,
+          code: error.code,
+          message: error.message,
+        });
+      }
 
       return handleError(res, error, "ADMIN_VOUCHER_CREATE_FAILED");
+    } finally {
+      if (connection) connection.release();
     }
   }
 
   // 4. PUT /api/admin/vouchers/:voucherId
   async function updateAdminVoucher(req, res) {
+    let connection;
     try {
       const db = getDatabase(pool);
       const voucherId = parsePositiveInt(req.params.voucherId);
@@ -475,6 +583,9 @@ function createAdminVoucherController(dependencies = {}) {
       }
 
       const { errors, data } = validateVoucherPayload(req.body || {}, true);
+      const recipientEmails = parseRecipientEmails(
+        req.body?.recipient_emails
+      );
 
       if (errors.length) {
         return res.status(400).json({
@@ -533,7 +644,10 @@ function createAdminVoucherController(dependencies = {}) {
         });
       }
 
-      await db.execute(
+      connection = await db.getConnection();
+      await connection.beginTransaction();
+      const recipientIds = await findVoucherRecipientIds(connection, recipientEmails);
+      await connection.execute(
         `UPDATE vouchers SET
           code = ?,
           eyebrow = ?,
@@ -574,13 +688,35 @@ function createAdminVoucherController(dependencies = {}) {
           voucherId,
         ]
       );
+      const assignedCount = await assignVoucherRecipients(
+        connection,
+        voucherId,
+        recipientIds
+      );
+      await connection.commit();
 
       return res.status(200).json({
         success: true,
-        message: "Cập nhật voucher thành công.",
+        message: `Cập nhật voucher thành công; đã cấp mới cho ${assignedCount} tài khoản.`,
       });
     } catch (error) {
+      if (connection) {
+        try {
+          await connection.rollback();
+        } catch (rollbackError) {
+          console.error("ADMIN_VOUCHER_UPDATE_ROLLBACK_FAILED", rollbackError.code || rollbackError.message);
+        }
+      }
+      if (error.status) {
+        return res.status(error.status).json({
+          success: false,
+          code: error.code,
+          message: error.message,
+        });
+      }
       return handleError(res, error, "ADMIN_VOUCHER_UPDATE_FAILED");
+    } finally {
+      if (connection) connection.release();
     }
   }
   // 5. PATCH /api/admin/vouchers/:voucherId/toggle

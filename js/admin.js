@@ -4685,7 +4685,7 @@ async function loadQuizzesFromApi() {
       formNotice.textContent = id ? 'Đang tải chi tiết…' : '';
       try {
         const v = id ? (await request('/' + id)).data : {
-          status:'active', eyebrow:'ƯU ĐÃI THÀNH VIÊN', audience:'Tất cả khách hàng',
+          status:'active', eyebrow:'ƯU ĐÃI THÀNH VIÊN', audience:'Tài khoản được chọn',
           discount_type:'percent', min_order_amount:0, apply_experiences:true, apply_journeys:true
         };
         if (version !== formVersion) return;
@@ -4694,6 +4694,7 @@ async function loadQuizzesFromApi() {
         form.reset();
         field('id').value = id || '';
         for (const [key,name] of Object.entries(fields)) field(name).value = v[key] ?? '';
+        field('recipient-emails').value = '';
         for (const r of radios) r.checked = r.value === v.discount_type;
         field('scope-exp').checked = v.apply_experiences;
         field('scope-journey').checked = v.apply_journeys;
@@ -4725,6 +4726,15 @@ async function loadQuizzesFromApi() {
     function payload() {
       const data = {};
       for (const [key,name] of Object.entries(fields)) data[key] = field(name).value.trim();
+      data.recipient_emails = [...new Set(
+        field('recipient-emails').value
+          .split(/[\s,;]+/)
+          .map(email => email.trim().toLowerCase())
+          .filter(Boolean)
+      )];
+      if (!current && !data.recipient_emails.length) {
+        throw new Error('Nhập ít nhất một email tài khoản cần nhận voucher.');
+      }
       data.code = data.code.toUpperCase();
       data.description = data.description || (current?.description === '' ? '' : null);
       data.discount_type = form.elements['vcf-discount-type'].value;

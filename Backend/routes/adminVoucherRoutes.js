@@ -19,6 +19,7 @@ const { createAuthMiddleware } = require("../middleware/authMiddleware");
  *         - discount_type
  *         - discount_value
  *         - expires_at
+ *         - recipient_emails
  *       properties:
  *         code:
  *           type: string
@@ -86,7 +87,7 @@ const { createAuthMiddleware } = require("../middleware/authMiddleware");
  *           description: active và upcoming đặt is_active thành true. paused và expired đặt thành false.
  *         audience:
  *           type: string
- *           default: Tất cả khách hàng
+ *           default: Tài khoản được chọn
  *           description: Đối tượng sau khi áp dụng mặc định và trim phải khác rỗng.
  *         apply_experiences:
  *           oneOf:
@@ -114,6 +115,14 @@ const { createAuthMiddleware } = require("../middleware/authMiddleware");
  *           type: string
  *           pattern: ^\d{4}-\d{2}-\d{2}
  *           description: Bắt buộc ngày hợp lệ có tiền tố YYYY-MM-DD, không trước start_at.
+ *         recipient_emails:
+ *           type: array
+ *           minItems: 1
+ *           uniqueItems: true
+ *           items:
+ *             type: string
+ *             format: email
+ *           description: Email tài khoản đã đăng ký nhận voucher; cấp cùng transaction tạo voucher.
  *     AdminVoucherUpdate:
  *       type: object
  *       required:
@@ -220,6 +229,13 @@ const { createAuthMiddleware } = require("../middleware/authMiddleware");
  *             đi.
  *           nullable: true
  *           default: null
+ *         recipient_emails:
+ *           type: array
+ *           uniqueItems: true
+ *           items:
+ *             type: string
+ *             format: email
+ *           description: Email tài khoản được cấp thêm voucher; có thể bỏ trống khi chỉ cập nhật cấu hình.
  *     AdminVoucherDetail:
  *       type: object
  *       required:
@@ -962,8 +978,8 @@ function createAdminVoucherRouter(dependencies = {}) {
    *     operationId: createAdminVoucher
    *     summary: Tạo voucher
    *     description: >-
-   *       Yêu cầu Bearer JWT của tài khoản đang hoạt động có quyền Admin. Mã phải duy nhất sau chuẩn hóa. Lượt
-   *       dùng ban đầu bằng 0.
+   *       Yêu cầu Bearer JWT của tài khoản đang hoạt động có quyền Admin. Mã phải duy nhất sau chuẩn hóa.
+   *       Voucher được cấp cho các email người nhận trong cùng transaction.
    *     security:
    *       - bearerAuth: []
    *     requestBody:
@@ -994,6 +1010,7 @@ function createAdminVoucherRouter(dependencies = {}) {
    *                 apply_journeys: true
    *                 start_at: null
    *                 expires_at: '2099-12-31 23:59:59'
+   *                 recipient_emails: [nhu@example.invalid, an@example.invalid]
    *             fixed:
    *               value:
    *                 code: DEMO50K
@@ -1002,6 +1019,7 @@ function createAdminVoucherRouter(dependencies = {}) {
    *                 discount_value: 50000
    *                 max_uses: 30
    *                 expires_at: '2099-12-31 23:59:59'
+   *                 recipient_emails: [nhu@example.invalid]
    *             unlimited:
    *               value:
    *                 code: DEMO10
@@ -1010,9 +1028,10 @@ function createAdminVoucherRouter(dependencies = {}) {
    *                 discount_value: 10
    *                 max_uses: null
    *                 expires_at: '2099-12-31 23:59:59'
+   *                 recipient_emails: [nhu@example.invalid]
    *     responses:
    *       '201':
-   *         description: Đã tạo voucher.
+   *         description: Đã tạo voucher và cấp cho các tài khoản được chọn.
    *         content:
    *           application/json:
    *             schema:
@@ -1032,16 +1051,21 @@ function createAdminVoucherRouter(dependencies = {}) {
    *                   type: object
    *                   required:
    *                     - voucher_id
+   *                     - assigned_count
    *                   properties:
    *                     voucher_id:
    *                       type: integer
+   *                     assigned_count:
+   *                       type: integer
+   *                       minimum: 0
    *             examples:
    *               created:
    *                 value:
    *                   success: true
-   *                   message: Tạo voucher thành công.
+   *                   message: Tạo voucher và cấp cho 2 tài khoản thành công.
    *                   data:
    *                     voucher_id: 12
+   *                     assigned_count: 2
    *       '400':
    *         description: Dữ liệu voucher không hợp lệ.
    *         content:
@@ -1078,9 +1102,9 @@ function createAdminVoucherRouter(dependencies = {}) {
    *     operationId: updateAdminVoucher
    *     summary: Cập nhật đầy đủ voucher
    *     description: >-
-   *       Yêu cầu Bearer JWT của tài khoản đang hoạt động có quyền Admin. Trường bỏ qua sẽ nhận mặc định hoặc
-   *       null. Thiếu expires_at qua được validation nhưng có thể gây lỗi ghi vì cột NOT NULL. Giới hạn hữu hạn
-   *       phải từ số lượt đã dùng tính lại trở lên. Mã không được trùng với voucher khác.
+   *       Yêu cầu Bearer JWT của tài khoản đang hoạt động có quyền Admin. Trường recipient_emails cấp voucher
+   *       bổ sung cho các tài khoản có email tương ứng; bỏ trống trường này sẽ không cấp thêm người nhận.
+   *       Giới hạn hữu hạn phải từ số lượt đã dùng tính lại trở lên. Mã không được trùng với voucher khác.
    *     security:
    *       - bearerAuth: []
    *     parameters:
@@ -1113,6 +1137,7 @@ function createAdminVoucherRouter(dependencies = {}) {
    *                 apply_journeys: true
    *                 start_at: null
    *                 expires_at: '2099-12-31 23:59:59'
+   *                 recipient_emails: [nhu@example.invalid]
    *     responses:
    *       '200':
    *         description: Cập nhật voucher thành công.
