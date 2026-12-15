@@ -213,8 +213,10 @@
   }
 
   function getCandidateExperiences(criteria) {
-    const useBatTrangStops = normalizeText(criteria.destination).includes('bat trang') &&
-      (criteria.region === 'Tất cả' || criteria.region === 'Miền Bắc');
+    const locations = [...new Set(result.items.map(item => item.location).filter(Boolean))];
+      const destination = locations.length > 1
+        ? `${locations[0]} và ${locations.length - 1} điểm khác`
+        : locations[0] || criteria.destination || criteria.region; 
     const source = getCatalogExperiences();
     const categoryValues = interestCategories[criteria.interest] || [];
 

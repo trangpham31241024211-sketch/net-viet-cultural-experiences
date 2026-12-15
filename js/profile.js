@@ -644,7 +644,55 @@
             ? value
             : date.toLocaleDateString("vi-VN");
     };
+    // Lấy các đánh giá mình đã gửi
+    const loadMyReviews = async () => {
+        try {
+            const { data } = await apiRequest("/reviews/me");
+            return new Map((data || []).map((review) => [Number(review.booking_detail_id), review]));
+        } catch (error) {
+            console.error("Không tải được đánh giá của tôi:", error);
+            return new Map();
+        }
+    };
 
+    // Tạo nút Đánh giá, hoặc chữ "Đã đánh giá"
+    const createReviewAction = (booking, item, reviews, from) => {
+        const review = reviews.get(Number(item.booking_detail_id));
+        if (review) {
+            return createEl("span", "fact-item", `Đã đánh giá ★ ${review.rating} · ${item.experience_name}`);
+        }
+        if (booking.booking_status !== "completed" || booking.payment_status !== "paid") return null;
+
+        const link = createEl("a", "secondary-button", `Đánh giá · ${item.experience_name}`);
+        link.href = `review.html?id=${item.experience_id}` +
+            `&booking_detail_id=${item.booking_detail_id}&from=${from}`;
+        return link;
+    };
+
+    // Gắn nút vào từng thẻ hành trình
+    const renderJourneyReviews = async (journeys) => {
+        const [bookings, reviews] = await Promise.all([
+            apiRequest("/my-experiences?status=all").then((result) => result.data || []),
+            loadMyReviews()
+        ]);
+
+        journeys.forEach((journey) => {
+            const box = journeyList.querySelector(`[data-journey-reviews="${journey.journey_id}"]`);
+            if (!box) return;
+            const names = (journey.stops || []).map((stop) => stop.title);
+
+            bookings.forEach((booking) => booking.items.forEach((item) => {
+                const belongs = item.experience_id === journey.experience_id ||
+                    names.includes(item.experience_name);
+                const inRange = item.experience_date >= journey.start_date &&
+                    item.experience_date <= journey.end_date;
+                if (!belongs || !inRange) return;
+
+                const action = createReviewAction(booking, item, reviews, "journeys");
+                if (action) box.append(action);
+            }));
+        });
+    };
     const renderJourneyCard = (journey, index) => {
         const status = Object.prototype.hasOwnProperty.call(
             JOURNEY_STATUS_LABELS,
@@ -706,6 +754,7 @@
                 <div class="stop-list">${stopsHtml}</div>
                 <div class="journey-card-footer">
                     <small>Mã hành trình: #${Number(journey.journey_id)}</small>
+                                        <div data-journey-reviews="${Number(journey.journey_id)}"></div>
                 </div>
             </div>
         </article>
@@ -771,7 +820,7 @@
             journeyList.innerHTML = data.items
                 .map(renderJourneyCard)
                 .join("");
-
+            renderJourneyReviews(data.items).catch(console.error);
             journeyEmpty.textContent = "Chưa có hành trình ở trạng thái này.";
             journeyEmpty.hidden = data.items.length > 0;
 
