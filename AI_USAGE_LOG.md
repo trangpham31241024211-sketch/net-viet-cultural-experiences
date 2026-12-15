@@ -2195,3 +2195,41 @@ Test xác nhận API giữ nguyên toàn bộ điểm dừng gốc đồng thờ
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Test liên quan đạt 6/6; trình duyệt với phiên người dùng chưa được kiểm chứng.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/journey-detail.js`, `js/profile.js`.
+
+## Nhật ký sử dụng AI 48
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Giải quyết marker còn sót sau khi merge nhánh `main` vào nhánh sửa hành trình.
+
+### 2. Prompt chính
+Người dùng báo `git diff --cached --check` phát hiện marker conflict trong nhật ký AI và controller, sau khi merge chỉ báo conflict ở `js/profile.js`.
+
+### 3. Kết quả nhận được
+- Kiểm tra thấy các file đã được stage khi marker `<<<<<<<`, `=======`, `>>>>>>>` vẫn còn, khiến Git không còn báo unmerged nhưng nội dung file vẫn chứa marker.
+- Giữ logic nhánh hiện tại cho các phần lọc trải nghiệm booking và test liên quan; bỏ các marker, giữ một dòng `journeysReady = true`.
+- Stage lại các file đã xử lý; xác nhận file CA được merge vào chỉ chứa certificate, không chứa private key.
+
+### 4. Kiểm chứng
+- Phương pháp: Tìm marker trong các file, chạy `node --test Backend/test/myJourney.test.js`, kiểm tra cú pháp JavaScript và `git diff --cached --check`.
+- Kết quả: Không còn marker; 6/6 test đạt; cú pháp và whitespace đạt.
+- Nội dung chưa xác minh: Chưa commit merge; cần người phụ trách xem lại file certificate được đưa vào từ nhánh đích.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Không nên stage file conflict trước khi gỡ marker và kết hợp logic hai phía.
+- Cách xử lý ý kiến: Gỡ marker, kiểm thử, rồi stage lại các file đã giải quyết.
+
+### 6. Đánh giá của thành viên
+Mã nguồn giữ các thay đổi cần thiết của nhánh hiện tại và không còn marker conflict; merge vẫn cần được hoàn tất bằng commit sau khi rà soát phần staged.
+
+### 7. Quyết định
+- Nội dung giữ lại: Logic lọc trải nghiệm đã booking, test tương ứng và cập nhật trạng thái tải mới của trang hồ sơ.
+- Trạng thái: Conflict markers đã được xử lý và stage; merge commit chưa tạo, chưa push cập nhật merge.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: 6/6 test đạt; marker không còn; merge commit chưa thực hiện.
+- Minh chứng liên quan: `AI_USAGE_LOG.md`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.

@@ -925,7 +925,6 @@
             });
 
             journeysReady = true;
-            journeysReady = true;
             loadJourneys();
             document.addEventListener("visibilitychange", () => {
                 if (document.visibilityState === "visible" && journeysReady) {
