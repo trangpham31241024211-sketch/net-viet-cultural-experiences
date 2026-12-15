@@ -5,7 +5,24 @@ let savedDraft = null;
 try {
   savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
 } catch (_) {}
+const cartItem = params.get('from') === 'cart' && typeof getCart === 'function'
+  ? getCart().find((item) => String(item.id) === String(idParam)) || null
+  : null;
 
+if (cartItem) {
+  const meta = cartItem.bookingMeta || {};
+  const isScheduled = hasValidSchedule(cartItem);
+  const cartChildQty = Math.max(0, Number(meta.childQty) || 0);
+  savedDraft = {
+    ...meta,
+    experienceId: cartItem.id,
+    date: isScheduled ? meta.date : '',
+    timeSlot: isScheduled ? meta.timeSlot : '',
+    scheduleId: isScheduled ? meta.scheduleId : '',
+    adultQty: Math.max(0, (Number(cartItem.quantity) || 1) - cartChildQty),
+    childQty: cartChildQty
+  };
+}
 const draftMatchesExperience =
   savedDraft &&
   String(savedDraft.experienceId || savedDraft.productId) === String(idParam);
@@ -552,7 +569,10 @@ let availabilityRequestId = 0;
       window.location.href = 'payment.html?source=booking';
     });
   }
-
+  if (cartItem) {
+    if (bookNowBtn) bookNowBtn.style.display = 'none';
+    if (addToCartBtn) addToCartBtn.textContent = 'Cập nhật giỏ trải nghiệm';
+  }
   if (addToCartBtn) {
     addToCartBtn.addEventListener('click', function () {
       if (!validateBeforeAction()) return;
@@ -571,7 +591,11 @@ let availabilityRequestId = 0;
         adultPriceLabel: draft.adultPriceLabel,
         childPriceLabel: draft.childPriceLabel
       };
-
+      if (cartItem) {
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta, replace: true, silent: true });
+        window.location.href = 'cart.html';
+        return;
+      }
       if (typeof addToCart === 'function' && selectedExp) {
         addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {

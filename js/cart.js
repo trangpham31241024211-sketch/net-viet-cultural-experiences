@@ -13,6 +13,18 @@ function getDefaultDate() {
   return d.toISOString().split('T')[0];
 }
 
+function hasValidSchedule(item) {
+  const meta = item.bookingMeta || {};
+  const now = new Date();
+  now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+  const today = now.toISOString().slice(0, 10);
+  return Boolean(meta.scheduleId && meta.date && meta.date >= today);
+}
+
+function getCartBookingUrl(productId) {
+  return `booking-detail.html?id=${encodeURIComponent(productId)}&from=cart`;
+}
+
 function formatVND(amount) {
   const num = Number(amount) || 0;
   return num.toLocaleString('vi-VN') + 'đ';
@@ -108,16 +120,21 @@ function addToCart(productId, quantity = 1, options = {}) {
   const pId = parseInt(productId, 10);
   const qty = parseInt(quantity, 10) || 1;
   const silent = Boolean(options && options.silent);
+  const replace = Boolean(options && options.replace);
   const bookingMeta = options && options.bookingMeta ? options.bookingMeta : null;
 
   let cart = getCart();
   const existingIndex = cart.findIndex(item => parseInt(item.id, 10) === pId);
 
   if (existingIndex !== -1) {
-    cart[existingIndex].quantity = (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
+    cart[existingIndex].quantity = replace
+  ? qty
+  : (parseInt(cart[existingIndex].quantity, 10) || 0) + qty;
     cart[existingIndex].selected = true;
     if (bookingMeta) {
-      const mergedMeta = mergeBookingMeta(cart[existingIndex].bookingMeta, bookingMeta);
+      const mergedMeta = replace
+  ? bookingMeta
+  : mergeBookingMeta(cart[existingIndex].bookingMeta, bookingMeta);
       cart[existingIndex].bookingMeta = mergedMeta;
       cart[existingIndex].price = getBookingUnitPrice(mergedMeta) ?? cart[existingIndex].price;
     }
@@ -237,7 +254,12 @@ function proceedToCheckout() {
     alert('Vui lòng tick chọn ít nhất 1 trải nghiệm để tiến hành thanh toán!');
     return;
   }
-
+  const unscheduled = selectedItems.find(item => !hasValidSchedule(item));
+  if (unscheduled) {
+    alert(`"${unscheduled.name}" chưa có lịch. Vui lòng chọn ngày và khung giờ.`);
+    window.location.href = getCartBookingUrl(unscheduled.id);
+    return;
+  }
   window.location.href = 'payment.html?source=cart';
 }
 
@@ -286,6 +308,7 @@ function renderCart() {
   container.innerHTML = cart.map(item => {
     const subtotal = item.price * item.quantity;
     const isSelected = item.selected !== false;
+    const isScheduled = hasValidSchedule(item);
     const slots = Number(item.bookingMeta.availableSlots) || 6;
     const isLowSlot = slots <= 5;
 
@@ -339,22 +362,17 @@ function renderCart() {
           <div class="cart-controls-row">
             <div class="cart-field">
               <label>Ngày tham gia</label>
-              <input
-                type="date"
-                class="cart-input"
-                value="${item.bookingMeta.date}"
-                onchange="updateCartItemMeta(${item.id}, 'date', this.value)"
-              >
+              <div class="cart-input">${isScheduled ? item.bookingMeta.date : 'Chưa chọn'}</div>
             </div>
             <div class="cart-field">
               <label>Khung giờ</label>
-              <select class="cart-select" onchange="updateCartItemMeta(${item.id}, 'timeSlot', this.value)">
+             <div class="cart-input">${isScheduled ? item.bookingMeta.timeSlot : 'Chưa chọn'}</div>
                 ${timeOptions}
               </select>
             </div>
             <div class="cart-field">
               <label>Số lượng</label>
-              <select class="cart-select" onchange="setCartQuantity(${item.id}, this.value)">
+             <div class="cart-input">${item.quantity} khách</div>
                 ${qtyOptions}
               </select>
             </div>
@@ -371,7 +389,7 @@ function renderCart() {
             </div>
 
             <div class="cart-item-actions">
-              <a href="product-detail.html?id=${item.id}" class="cart-action-link">
+              <a href="${getCartBookingUrl(item.id)}" class="cart-action-link">
                 <i class="fa-solid fa-pen"></i> Chỉnh sửa
               </a>
               <button type="button" class="cart-action-delete" onclick="removeFromCart(${item.id})">
