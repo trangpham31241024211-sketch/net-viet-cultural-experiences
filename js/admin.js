@@ -4,21 +4,81 @@
 * Nhiệm vụ: Render dữ liệu Dashboard quản trị, biểu đồ doanh thu SVG, biểu đồ Donut và điều hướng Sidebar
 */
 document.addEventListener('DOMContentLoaded', () => {
-  // Kiểm tra quyền Admin nếu đã đăng nhập tài khoản khác
+  const adminApp = document.getElementById('ad-admin-app');
+  const loginScreen = document.getElementById('ad-login-screen');
+  const loginForm = document.getElementById('ad-login-form');
+  const loginFeedback = document.getElementById('ad-login-feedback');
+  const loginEmail = document.getElementById('ad-login-email');
+  const loginPassword = document.getElementById('ad-login-password');
+  const loginPasswordToggle = document.getElementById('ad-login-password-toggle');
+  let savedUser = null;
+  let savedToken = '';
+
   try {
-    const savedUser = JSON.parse(localStorage.getItem('netviet_user') || 'null');
-    if (savedUser) {
-      if (savedUser.role && savedUser.role !== 'admin') {
-        alert('Bạn không có quyền truy cập trang Quản trị (Admin)!');
-        window.location.href = 'index.html';
+    savedToken = localStorage.getItem('netviet_token') || '';
+    savedUser = JSON.parse(localStorage.getItem('netviet_user') || 'null');
+  } catch {
+    savedToken = '';
+    savedUser = null;
+  }
+
+  if (!savedToken || savedUser?.role !== 'admin') {
+    adminApp.hidden = true;
+    loginScreen.hidden = false;
+    loginPasswordToggle.addEventListener('click', () => {
+      const shouldShow = loginPassword.type === 'password';
+      loginPassword.type = shouldShow ? 'text' : 'password';
+      loginPasswordToggle.textContent = shouldShow ? 'Ẩn' : 'Hiện';
+      loginPasswordToggle.setAttribute('aria-label', shouldShow ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+      loginPasswordToggle.setAttribute('aria-pressed', String(shouldShow));
+    });
+    loginForm.addEventListener('submit', async event => {
+      event.preventDefault();
+      loginFeedback.textContent = '';
+      if (!loginForm.reportValidity()) return;
+      if (typeof apiRequest !== 'function') {
+        loginFeedback.textContent = 'Chưa kết nối được với máy chủ. Vui lòng thử lại sau.';
         return;
       }
-      if (savedUser.full_name) {
-        document.getElementById('ad-admin-name').textContent = savedUser.full_name;
-        document.getElementById('ad-avatar-letter').textContent = savedUser.full_name.charAt(0).toUpperCase();
+
+      const submitButton = loginForm.querySelector('button[type="submit"]');
+      submitButton.disabled = true;
+      submitButton.setAttribute('aria-busy', 'true');
+      try {
+        const result = await apiRequest('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({
+            email: loginEmail.value.trim(),
+            password: loginPassword.value
+          })
+        });
+        if (result.data?.user?.role !== 'admin') {
+          loginFeedback.textContent = 'Tài khoản này không có quyền quản trị.';
+          return;
+        }
+        if (!result.data.token) {
+          throw new Error('Đăng nhập không thành công. Vui lòng thử lại.');
+        }
+
+        localStorage.setItem('netviet_token', result.data.token);
+        localStorage.setItem('netviet_user', JSON.stringify(result.data.user));
+        window.location.reload();
+      } catch (error) {
+        loginFeedback.textContent = error.message || 'Không thể đăng nhập. Vui lòng thử lại.';
+      } finally {
+        submitButton.disabled = false;
+        submitButton.removeAttribute('aria-busy');
       }
-    }
-  } catch (e) { }
+    });
+    return;
+  }
+
+  loginScreen.hidden = true;
+  adminApp.hidden = false;
+  if (savedUser.full_name) {
+    document.getElementById('ad-admin-name').textContent = savedUser.full_name;
+    document.getElementById('ad-avatar-letter').textContent = savedUser.full_name.charAt(0).toUpperCase();
+  }
   let currentDays = 30;
   let renderExperienceManager;
   function renderKPIs(data) {
@@ -591,7 +651,7 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     if (confirm('Bạn có chắc muốn đăng xuất khỏi trang Quản trị?')) {
       localStorage.removeItem('netviet_token');
       localStorage.removeItem('netviet_user');
-      window.location.href = 'account.html?mode=admin';
+      window.location.href = 'admin.html';
     }
   });
   renderDashboard(30);
@@ -618,7 +678,7 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
       localStorage.removeItem('netviet_token');
       localStorage.removeItem('netviet_user');
       alert('Phiên quản trị đã hết hạn. Vui lòng đăng nhập lại.');
-      window.location.href = 'account.html?mode=admin';
+      window.location.href = 'admin.html';
       return true;
     }
     return false;
@@ -2295,8 +2355,10 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
       adminPaymentLoading = false;
       adminPaymentError = error.message || 'Không thể tải giao dịch.';
       if (error.status === 401) {
+        localStorage.removeItem('netviet_token');
+        localStorage.removeItem('netviet_user');
         window.alert('Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.');
-        window.location.href = 'account.html?mode=admin';
+        window.location.href = 'admin.html';
         return;
       }
       if (notice) notice.textContent = adminPaymentError;
@@ -2492,8 +2554,10 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
         return;
       } catch (error) {
         if (error.status === 401) {
+          localStorage.removeItem('netviet_token');
+          localStorage.removeItem('netviet_user');
           window.alert('Phiên Admin đã hết hạn. Vui lòng đăng nhập lại.');
-          window.location.href = 'account.html?mode=admin';
+          window.location.href = 'admin.html';
           return;
         }
         window.alert(error.message || 'Không thể tải chi tiết giao dịch.');

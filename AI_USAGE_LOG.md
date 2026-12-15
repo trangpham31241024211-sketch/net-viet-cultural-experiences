@@ -2233,3 +2233,43 @@ Mã nguồn giữ các thay đổi cần thiết của nhánh hiện tại và k
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: 6/6 test đạt; marker không còn; merge commit chưa thực hiện.
 - Minh chứng liên quan: `AI_USAGE_LOG.md`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
+
+## Nhật ký sử dụng AI 49
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Tách đăng nhập quản trị khỏi trang đăng nhập/đăng ký khách hàng.
+
+### 2. Prompt chính
+Người dùng đề nghị giao diện đăng nhập admin nằm trên trang riêng, không dùng chung giao diện tài khoản khách hàng và không có menu hoặc footer.
+
+### 3. Kết quả nhận được
+- Đưa màn hình đăng nhập vào `admin.html`, dùng `css/admin.css` và `js/admin.js`; chỉ hiện sidebar/dashboard sau khi xác thực tài khoản admin.
+- Giữ xác thực qua API `/auth/login`, chỉ lưu phiên và tải dashboard khi tài khoản có role `admin`.
+- Xóa tab và form admin khỏi `account.html`; đường dẫn `account.html?mode=admin` cũ được chuyển tới `admin.html`.
+- Sau phản hồi của người dùng, bỏ phương án tạo trang đăng nhập riêng và chuyển toàn bộ giao diện/xử lý sang các file admin hiện có.
+- Sửa lưới tab đăng nhập/đăng ký trong `account.html` từ ba cột sang hai cột sau khi người dùng báo hai tab bị lệch.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --check` cho các script đã sửa, chạy `node --test Backend/test/adminAuth.test.js`, mô phỏng phản hồi đăng nhập customer/admin trong UI, kiểm tra HTTP các trang qua Live Server và rà soát bố cục tab.
+- Kết quả: Cú pháp JavaScript hợp lệ; 6/6 test xác thực admin đạt; mô phỏng xác nhận dashboard bị ẩn khi chưa đăng nhập, customer bị từ chối và admin được lưu phiên; `admin.html` và `account.html` trả HTTP 200; tab khách hàng dùng hai cột.
+- Nội dung chưa xác minh: Chưa kiểm tra trực quan vì công cụ trình duyệt bị timeout; chưa thử đăng nhập với tài khoản admin trong môi trường đang chạy.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Không thay đổi API hoặc quy tắc phân quyền khi chỉ yêu cầu tách giao diện.
+- Cách xử lý ý kiến: Giữ endpoint xác thực hiện tại và kiểm tra role `admin` trước khi lưu phiên.
+
+### 6. Đánh giá của thành viên
+Thay đổi tích hợp UI đăng nhập quản trị vào trang admin hiện có và giữ luồng xác thực. Cần người phụ trách kiểm tra giao diện thực tế và đăng nhập bằng tài khoản admin của nhóm.
+
+### 7. Quyết định
+- Nội dung giữ lại: Màn hình đăng nhập tích hợp trong `admin.html`, kiểm tra vai trò và chỉ mở dashboard khi có phiên admin.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Trang trả HTTP 200 và 6/6 test xác thực admin đạt; kiểm tra trực quan chưa thực hiện.
+- Minh chứng liên quan: `admin.html`, `css/admin.css`, `js/admin.js`, `account.html`, `js/account.js`.
