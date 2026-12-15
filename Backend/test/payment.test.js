@@ -277,7 +277,7 @@ function createJourneyBookingMock({ journeys, stops }) {
 
 test("offline journey booking creates one booking with every journey stop", async () => {
  const mock = createJourneyBookingMock({
-   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23" }],
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
    stops: [
      { stop_id: 1, experience_id: 34 },
      { stop_id: 2, experience_id: 35 }
@@ -335,7 +335,7 @@ test("offline journey booking rejects another user's journey and rolls back", as
 
 test("offline journey booking rejects items that do not match the saved stops", async () => {
  const mock = createJourneyBookingMock({
-   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23" }],
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
    stops: [{ stop_id: 1, experience_id: 34 }]
  });
  const controller = createPaymentController({
@@ -363,7 +363,7 @@ test("offline journey booking rejects items that do not match the saved stops", 
 
 test("offline journey booking rejects dates outside the saved journey range", async () => {
  const mock = createJourneyBookingMock({
-   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23" }],
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
    stops: [{ stop_id: 1, experience_id: 34 }]
  });
  const controller = createPaymentController({
@@ -387,5 +387,90 @@ test("offline journey booking rejects dates outside the saved journey range", as
  assert.equal(mock.bookings.length, 0);
  assert.equal(mock.stopDateUpdates.length, 0);
  assert.equal(mock.wasCommitted(), false);
+ assert.equal(mock.wasRolledBack(), true);
+});
+
+test("offline journey booking accepts a selected subset without deleting saved stops", async () => {
+ const mock = createJourneyBookingMock({
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
+   stops: [
+     { stop_id: 1, experience_id: 34 },
+     { stop_id: 2, experience_id: 35 }
+   ]
+ });
+ const controller = createPaymentController({
+   pool: { async getConnection() { return mock.connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     journey_id: 12,
+     items: [
+       { journey_stop_id: 1, experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 2 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 201);
+ assert.equal(mock.details.length, 1);
+ assert.deepEqual(mock.stopDateUpdates, [["2026-12-20", 1, 12]]);
+ assert.equal(mock.wasCommitted(), true);
+});
+
+test("offline journey booking accepts adult and child price lines for one stop", async () => {
+ const mock = createJourneyBookingMock({
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
+   stops: [{ stop_id: 1, experience_id: 34 }]
+ });
+ const controller = createPaymentController({
+   pool: { async getConnection() { return mock.connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     journey_id: 12,
+     items: [
+       { journey_stop_id: 1, experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 },
+       { journey_stop_id: 1, experience_id: 34, price_id: 102, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 201);
+ assert.equal(mock.details.length, 2);
+ assert.deepEqual(mock.stopDateUpdates, [["2026-12-20", 1, 12]]);
+ assert.equal(mock.wasCommitted(), true);
+});
+
+test("offline journey booking requires each selected stop to use the journey guest count", async () => {
+ const mock = createJourneyBookingMock({
+   journeys: [{ journey_id: 12, start_date: "2026-12-20", end_date: "2026-12-23", guests: 2 }],
+   stops: [{ stop_id: 1, experience_id: 34 }]
+ });
+ const controller = createPaymentController({
+   pool: { async getConnection() { return mock.connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     journey_id: 12,
+     items: [
+       { journey_stop_id: 1, experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
+     ]
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 400);
+ assert.equal(res.body.code, "JOURNEY_ITEMS_MISMATCH");
+ assert.equal(mock.details.length, 0);
  assert.equal(mock.wasRolledBack(), true);
 });

@@ -86,6 +86,26 @@
   margin-bottom: 18px;
 }
 
+.itinerary-card-heading-content {
+  min-width: 0;
+  flex: 1;
+}
+
+.itinerary-remove-button {
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border: 1px solid #e6c6c0;
+  border-radius: 8px;
+  background: #fff;
+  color: #a23324;
+  font: 700 0.78rem 'Manrope', sans-serif;
+  cursor: pointer;
+}
+
+.itinerary-remove-button:hover {
+  background: #fff5f3;
+}
+
 .itinerary-card-image {
   width: 92px;
   height: 72px;
@@ -120,6 +140,35 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 13px;
+}
+
+.itinerary-price-fields {
+  display: contents;
+}
+
+.itinerary-card-fields .itinerary-booking-fact {
+  display: grid;
+  gap: 5px;
+  align-content: center;
+  min-height: 42px;
+  color: #6b7b73;
+  font-size: 0.78rem;
+}
+
+.itinerary-booking-fact strong {
+  color: #143326;
+  font-size: 0.9rem;
+}
+
+.itinerary-age-price-note {
+  grid-column: 1 / -1;
+  margin: 0;
+  color: #6b7b73;
+  font-size: 0.78rem;
+}
+
+.itinerary-schedule-field {
+  grid-column: 1 / -1;
 }
 
 .itinerary-card-fields label {
@@ -250,7 +299,8 @@
 }
 
 .itinerary-booking-error,
-.itinerary-booking-loading {
+.itinerary-booking-loading,
+.itinerary-booking-empty {
   padding: 16px 18px;
   border: 1px solid #e1e8e1;
   border-radius: 12px;
@@ -261,6 +311,12 @@
 .itinerary-booking-error {
   border-color: #edc5bf;
   color: #a23324;
+}
+
+.itinerary-booking-empty {
+  margin: 0 0 16px;
+  border-color: #e6d6ad;
+  color: #745a1f;
 }
 
 @media (max-width: 860px) {
@@ -291,5 +347,13 @@
   .itinerary-card-image {
     width: 76px;
     height: 64px;
+  }
+
+  .itinerary-card-heading {
+    flex-wrap: wrap;
+  }
+
+  .itinerary-remove-button {
+    margin-left: auto;
   }
 }

@@ -62,7 +62,8 @@ exports.getMyJourneys = async (req, res) => {
        if (pagedJourneys.length > 0) {
            const ids = pagedJourneys.map((j) => j.journey_id);
            const [stops] = await pool.query(
-               `SELECT stop_id, journey_id, stop_order, experience_id, experience_date,
+               `SELECT stop_id, journey_id, stop_order, experience_id,
+                       DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
                        estimated_unit_price,
                        stop_time, title, description, stop_status
                 FROM user_journey_stops
@@ -140,7 +141,8 @@ exports.getMyJourneyById = async (req, res) => {
            return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
        }
        const [stops] = await pool.query(
-           `SELECT stop_id, journey_id, stop_order, experience_id, experience_date,
+           `SELECT stop_id, journey_id, stop_order, experience_id,
+                   DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
                    estimated_unit_price,
                    stop_time, title, description, stop_status
             FROM user_journey_stops
