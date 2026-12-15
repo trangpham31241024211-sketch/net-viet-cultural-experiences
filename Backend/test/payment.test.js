@@ -87,6 +87,7 @@ test("simulatePayment ghi nhận giao dịch thành công và xác nhận bookin
      }
      if (sql.includes("INSERT INTO payment_transactions")) return [{ insertId: 31 }];
      if (sql.includes("UPDATE bookings SET payment_status = 'paid'")) return [{ affectedRows: 1 }];
+     if (sql.includes("UPDATE user_vouchers")) return [{ affectedRows: 1 }];
      throw new Error(`Unexpected SQL query: ${sql}`);
    }
  };
@@ -107,6 +108,74 @@ test("simulatePayment ghi nhận giao dịch thành công và xác nhận bookin
  assert.equal(res.body.data.transaction_status, "success");
  assert.ok(executedSql.some((sql) => sql.includes("INSERT INTO payment_transactions")));
  assert.ok(executedSql.some((sql) => sql.includes("UPDATE bookings SET payment_status = 'paid'")));
+ assert.ok(executedSql.some((sql) => sql.includes("UPDATE user_vouchers")));
+});
+
+test("offline booking applies a configured fixed voucher and reserves it", async () => {
+ const executedSql = [];
+ const connection = {
+   async beginTransaction() {},
+   async commit() {},
+   async rollback() {},
+   release() {},
+   async query(sql) {
+     executedSql.push(sql);
+     if (sql.includes("FROM schedule_shifts")) return [[{ shift_id: 12, max_capacity: 5, is_closed: 0 }]];
+     if (sql.includes("FROM experience_pricing")) {
+       return [[{ price_id: 101, price_from: "1000000.00", price_to: "1000000.00" }]];
+     }
+     if (sql.includes("FROM booking_details bd")) return [[{ booked: 0 }]];
+     if (sql.includes("FROM user_vouchers uv")) {
+       return [[{
+         user_voucher_id: 4,
+         user_voucher_status: "available",
+         voucher_id: 8,
+         code: "CHAOMUNG100",
+         discount_type: "fixed",
+         discount_value: "100000.00",
+         max_discount_amount: null,
+         min_order_amount: "800000.00",
+         max_uses: null,
+         used_count: 0,
+         start_at: null,
+         expires_at: "2099-12-31 23:59:59",
+         status: "active",
+         is_active: 1,
+         apply_experiences: 1,
+         apply_journeys: 1
+       }]];
+     }
+     if (sql.includes("SELECT voucher_id, max_uses, used_count")) {
+       return [[{ voucher_id: 8, max_uses: null, used_count: 0 }]];
+     }
+     if (sql.includes("INSERT INTO bookings")) return [{ insertId: 78 }];
+     if (sql.includes("UPDATE user_vouchers")) return [{ affectedRows: 1 }];
+     if (sql.includes("INSERT INTO booking_details")) return [{ insertId: 1 }];
+     if (sql.includes("INSERT INTO booking_admin_meta")) return [{ affectedRows: 1 }];
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const controller = createPaymentController({
+   pool: { async getConnection() { return connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.createOfflineBooking({
+   user: { user_id: 5 },
+   body: {
+     items: [
+       { experience_id: 34, price_id: 101, schedule_id: 9, experience_date: "2026-12-20", quantity: 1 }
+     ],
+     coupon_code: "CHAOMUNG100",
+     payment_method: "bank"
+   }
+ }, res);
+
+ assert.equal(res.statusCode, 201);
+ assert.equal(res.body.data.total_amount, 900000);
+ assert.ok(executedSql.some((sql) => sql.includes("SET status = 'reserved'")));
+ assert.ok(executedSql.some((sql) => sql.includes("discount_code, discount_amount")));
 });
 
 test("offline booking tính riêng từng price_id và lưu từng dòng giá", async () => {

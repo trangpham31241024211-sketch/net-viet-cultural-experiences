@@ -69,6 +69,16 @@ function makePool(executeHandler) {
 
       throw new Error(`Unexpected SQL: ${sql}`);
     },
+
+    async getConnection() {
+      return {
+        beginTransaction: async () => {},
+        commit: async () => {},
+        rollback: async () => {},
+        release: () => {},
+        execute: this.execute.bind(this),
+      };
+    },
   };
 }
 
@@ -154,6 +164,10 @@ test("POST create voucher - rejects invalid payload", async () => {
 // 3. POST phát hiện mã voucher trùng
 test("POST create voucher - rejects duplicate code", async () => {
   const pool = makePool((sql) => {
+    if (sql.includes("FROM users")) {
+      return [[{ user_id: 7, email: "customer@example.invalid" }]];
+    }
+
     if (sql.includes("SELECT voucher_id FROM vouchers WHERE code")) {
       return [[{ voucher_id: 1 }]];
     }
@@ -164,13 +178,65 @@ test("POST create voucher - rejects duplicate code", async () => {
   const controller = createAdminVoucherController({ pool });
 
   const res = await invoke(controller.createAdminVoucher, {
-    body: validVoucherPayload,
+    body: {
+      ...validVoucherPayload,
+      recipient_emails: ["customer@example.invalid"],
+    },
   });
 
   assert.equal(res.statusCode, 409);
   assert.equal(res.body.success, false);
   assert.equal(res.body.code, "VOUCHER_CODE_EXISTS");
-  assert.equal(pool.calls.length, 1);
+  assert.equal(pool.calls.length, 2);
+});
+
+test("POST create voucher - assigns it to the selected email addresses", async () => {
+  const pool = makePool((sql, params) => {
+    if (sql.includes("FROM users")) {
+      assert.deepEqual(params, ["customer@example.invalid", "second@example.invalid"]);
+      return [[
+        { user_id: 7, email: "customer@example.invalid" },
+        { user_id: 8, email: "second@example.invalid" },
+      ]];
+    }
+    if (sql.includes("SELECT voucher_id FROM vouchers WHERE code")) return [[]];
+    if (sql.includes("INSERT INTO vouchers")) return [{ insertId: 25 }];
+    if (sql.includes("INSERT IGNORE INTO user_vouchers")) return [{ affectedRows: 1 }];
+    throw new Error(`Unexpected SQL: ${sql}`);
+  });
+  const controller = createAdminVoucherController({ pool });
+
+  const res = await invoke(controller.createAdminVoucher, {
+    body: {
+      ...validVoucherPayload,
+      max_uses: null,
+      recipient_emails: ["customer@example.invalid", "second@example.invalid"],
+    },
+  });
+
+  assert.equal(res.statusCode, 201);
+  assert.equal(res.body.data.voucher_id, 25);
+  assert.equal(res.body.data.assigned_count, 2);
+  assert.equal(pool.calls.filter((call) => call.sql.includes("INSERT IGNORE INTO user_vouchers")).length, 2);
+});
+
+test("POST create voucher - rejects an email that is not a registered account", async () => {
+  const pool = makePool((sql) => {
+    if (sql.includes("FROM users")) return [[]];
+    throw new Error(`Unexpected SQL: ${sql}`);
+  });
+  const controller = createAdminVoucherController({ pool });
+
+  const res = await invoke(controller.createAdminVoucher, {
+    body: {
+      ...validVoucherPayload,
+      recipient_emails: ["missing@example.invalid"],
+    },
+  });
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, "VOUCHER_RECIPIENT_NOT_FOUND");
+  assert.equal(pool.calls.some((call) => call.sql.includes("INSERT INTO vouchers")), false);
 });
 
 // 4. PUT không cho giảm max_uses dưới số lượt đã sử dụng
@@ -201,6 +267,35 @@ test("PUT update voucher - rejects max uses below actual used count", async () =
   assert.equal(res.body.success, false);
   assert.equal(res.body.code, "MAX_USES_BELOW_USED_COUNT");
   assert.equal(pool.calls.length, 1);
+});
+
+test("PUT update voucher - assigns it to additional selected accounts", async () => {
+  const pool = makePool((sql) => {
+    if (sql.includes("actual_used_count")) {
+      return [[{ voucher_id: 1, used_count: 0, actual_used_count: 0 }]];
+    }
+    if (sql.includes("voucher_id <> ?")) return [[]];
+    if (sql.includes("FROM users")) {
+      return [[{ user_id: 9, email: "new-recipient@example.invalid" }]];
+    }
+    if (sql.includes("UPDATE vouchers SET")) return [{ affectedRows: 1 }];
+    if (sql.includes("INSERT IGNORE INTO user_vouchers")) return [{ affectedRows: 1 }];
+    throw new Error(`Unexpected SQL: ${sql}`);
+  });
+  const controller = createAdminVoucherController({ pool });
+
+  const res = await invoke(controller.updateAdminVoucher, {
+    params: { voucherId: "1" },
+    body: {
+      ...validVoucherPayload,
+      max_uses: null,
+      recipient_emails: ["new-recipient@example.invalid"],
+    },
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.match(res.body.message, /cấp mới cho 1 tài khoản/);
+  assert.equal(pool.calls.filter((call) => call.sql.includes("INSERT IGNORE INTO user_vouchers")).length, 1);
 });
 
 // 5. PATCH bật/tắt voucher

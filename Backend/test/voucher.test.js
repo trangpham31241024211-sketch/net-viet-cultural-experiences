@@ -84,6 +84,10 @@ function makeVoucher(overrides = {}) {
     discount_value: 20,
     max_discount_amount: 200000,
     min_order_amount: 500000,
+    max_uses: null,
+    used_count: 0,
+    apply_experiences: 1,
+    apply_journeys: 1,
     start_at: null,
     expires_at: futureDate,
     is_active: 1,
@@ -138,6 +142,7 @@ test("GET vouchers - returns wallet and status counts", async () => {
   assert.deepEqual(res.body.counts, {
     all: 3,
     available: 1,
+    reserved: 0,
     used: 1,
     expired: 1,
   });
@@ -209,6 +214,46 @@ test("GET validate voucher - calculates percentage discount", async () => {
   assert.equal(res.body.success, true);
   assert.equal(res.body.data.discount_amount, 200000);
   assert.equal(res.body.data.final_amount, 800000);
+});
+
+test("GET validate voucher - rejects a voucher outside the requested scope", async () => {
+  const controller = createVoucherController({
+    pool: makePool(async () => [[makeVoucher({ apply_experiences: 0 })]]),
+    now: fixedNow,
+  });
+
+  const { res } = await invoke(controller.validateVoucherCode, {
+    query: {
+      code: "NETVIET20",
+      order_amount: "1000000",
+      apply_to: "experience",
+    },
+  });
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, "VOUCHER_SCOPE_NOT_APPLICABLE");
+});
+
+test("GET validate voucher - rejects a voucher after its global usage limit", async () => {
+  const controller = createVoucherController({
+    pool: makePool(async (sql) => {
+      if (sql.includes("COUNT(*) AS reserved_or_used")) {
+        return [[{ reserved_or_used: 1 }]];
+      }
+      return [[makeVoucher({ max_uses: 1 })]];
+    }),
+    now: fixedNow,
+  });
+
+  const { res } = await invoke(controller.validateVoucherCode, {
+    query: {
+      code: "NETVIET20",
+      order_amount: "1000000",
+    },
+  });
+
+  assert.equal(res.statusCode, 400);
+  assert.equal(res.body.code, "VOUCHER_USAGE_LIMIT_REACHED");
 });
 
 test("GET validate voucher - rejects order below minimum", async () => {

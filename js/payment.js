@@ -316,7 +316,8 @@ const applyCoupon = async () => {
     try {
         const query = new URLSearchParams({
             code,
-            order_amount: String(getSubtotal())
+            order_amount: String(getSubtotal()),
+            apply_to: source === "journey" ? "journey" : "experience"
         });
 
         const json = await apiRequest(

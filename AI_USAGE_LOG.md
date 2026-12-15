@@ -2360,3 +2360,43 @@ Luồng demo cập nhật trạng thái booking qua simulator backend hiện có
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Test mô phỏng controller và browser mock đạt; toàn bộ test file còn 2 lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
 - Minh chứng liên quan: `js/payment.js`, `payment.html`, `Backend/test/payment.test.js`, `Backend/controllers/paymentController.js`.
+
+## Nhật ký sử dụng AI 52
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Cấp voucher do admin tạo cho tài khoản được chọn và áp dụng đúng cấu hình voucher khi đặt chỗ, không thêm API route.
+
+### 2. Prompt chính
+Người dùng yêu cầu sửa để voucher mới có thể cấp cho tài khoản khách hàng đã chọn và được sử dụng theo cấu hình; xác nhận nhóm đã thống nhất phạm vi và muốn dùng API hiện có.
+
+### 3. Kết quả nhận được
+- Mở rộng API tạo/cập nhật voucher hiện có để nhận `recipient_emails`, kiểm tra email tài khoản đã đăng ký và cấp voucher vào ví người dùng trong cùng transaction; không tạo route mới.
+- Thêm ô nhập email người nhận ở giao diện admin; hỗ trợ nhập nhiều email, tạo voucher bắt buộc có ít nhất một email và khi cập nhật chỉ cấp bổ sung cho người nhận mới.
+- Thay cơ chế áp mã cứng trong luồng booking bằng kiểm tra voucher được cấp, trạng thái, thời hạn, phạm vi trải nghiệm/hành trình, giá trị đơn tối thiểu và giới hạn lượt sử dụng; tính giảm giá theo cấu hình phần trăm/cố định và giới hạn mức giảm.
+- Giữ voucher ở trạng thái reserved trong lúc chờ thanh toán; chuyển sang used khi thanh toán mô phỏng thành công và trả lại available khi mô phỏng thất bại/hủy. Ô giới hạn lượt dùng để trống biểu thị không giới hạn.
+- Cập nhật kiểm tra voucher hiện có ở API validate và ghi rõ phạm vi demo voucher trong `REQUIREMENTS.md`.
+
+### 4. Kiểm chứng
+- Phương pháp: chạy `node --test Backend/test/adminVoucher.test.js Backend/test/voucher.test.js`, `node --test Backend/test/payment.test.js`, kiểm tra cú pháp JavaScript và `git diff --check`.
+- Kết quả: 26/26 test admin-voucher và voucher đạt; trong `payment.test.js`, 14/16 test đạt, bao gồm kiểm thử voucher cố định trong booking và thanh toán mô phỏng thành công. `git diff --check` đạt.
+- Giới hạn: Hai test VNPay IPN trong `payment.test.js` vẫn lỗi do mock không có `db.getConnection` và trả RspCode `99` thay vì mong đợi `04`/`00`; lỗi nằm ở mock của các test VNPay, không phải phần voucher. Chưa kiểm thử đầu-cuối với MySQL thật hoặc giao diện admin trên trình duyệt.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Thay đổi dùng lại API và luồng thanh toán hiện có, không tích hợp thanh toán thật. Việc cấp voucher yêu cầu email đã đăng ký; kiểm thử hiện dùng test doubles nên cần nhóm xác nhận lại trên môi trường Backend/MySQL của dự án, đặc biệt là thao tác cấp voucher từ giao diện admin và áp dụng ở checkout.
+
+### 7. Quyết định
+- Nội dung giữ lại: Cấp voucher cho các email admin nhập; áp dụng mức giảm theo dữ liệu voucher; để trống giới hạn lượt dùng nghĩa là không giới hạn; không thêm route.
+- Trạng thái: Người dùng xác nhận nhóm đã thống nhất phạm vi; thay đổi đang ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Test admin-voucher/voucher đạt; payment suite còn hai lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
+- Minh chứng liên quan: `admin.html`, `js/admin.js`, `Backend/controllers/adminVoucherController.js`, `Backend/controllers/voucherController.js`, `Backend/controllers/paymentController.js`, `Backend/routes/adminVoucherRoutes.js`, các test voucher và `REQUIREMENTS.md`.

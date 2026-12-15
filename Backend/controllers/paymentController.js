@@ -522,8 +522,109 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
    }
 
    let discountAmount = 0;
-   if (typeof couponCode === "string" && couponCode.trim().toUpperCase() === "NETVIET10") {
-     discountAmount = Math.round(subtotalAll * 0.1);
+   let voucher = null;
+   const normalizedCode = String(couponCode || "").trim().toUpperCase();
+   if (normalizedCode) {
+     const [voucherRows] = await connection.query(
+       `SELECT
+          uv.user_voucher_id,
+          uv.status AS user_voucher_status,
+          v.*
+        FROM user_vouchers uv
+        JOIN vouchers v ON v.voucher_id = uv.voucher_id
+        WHERE uv.user_id = ? AND UPPER(v.code) = ?
+        LIMIT 1
+        FOR UPDATE`,
+       [userId, normalizedCode]
+     );
+     if (!voucherRows.length) {
+       const err = new Error("Bạn chưa được cấp voucher này.");
+       err.status = 400;
+       err.code = "VOUCHER_NOT_FOUND";
+       throw err;
+     }
+     voucher = voucherRows[0];
+     if (voucher.user_voucher_status !== "available") {
+       const err = new Error(
+         voucher.user_voucher_status === "used"
+           ? "Voucher này đã được sử dụng."
+           : voucher.user_voucher_status === "reserved"
+             ? "Voucher đang được giữ cho một đơn hàng khác."
+             : "Voucher không còn khả dụng."
+       );
+       err.status = 400;
+       err.code = "VOUCHER_NOT_AVAILABLE";
+       throw err;
+     }
+
+     const now = new Date();
+     const startsAt = voucher.start_at ? new Date(voucher.start_at) : null;
+     const expiresAt = voucher.expires_at ? new Date(voucher.expires_at) : null;
+     if (
+       !voucher.is_active ||
+       voucher.status !== "active" ||
+       (startsAt && now < startsAt) ||
+       (expiresAt && now > expiresAt)
+     ) {
+       const err = new Error("Voucher chưa đến thời gian sử dụng hoặc đã hết hạn.");
+       err.status = 400;
+       err.code = "VOUCHER_EXPIRED";
+       throw err;
+     }
+     if (journeyId !== null ? !voucher.apply_journeys : !voucher.apply_experiences) {
+       const err = new Error("Voucher không áp dụng cho loại đặt chỗ này.");
+       err.status = 400;
+       err.code = "VOUCHER_SCOPE_NOT_APPLICABLE";
+       throw err;
+     }
+     if (subtotalAll < Number(voucher.min_order_amount || 0)) {
+       const err = new Error("Đơn hàng chưa đạt giá trị tối thiểu để sử dụng voucher.");
+       err.status = 400;
+       err.code = "MIN_ORDER_NOT_MET";
+       throw err;
+     }
+
+     const [lockedVoucherRows] = await connection.query(
+       "SELECT voucher_id, max_uses, used_count FROM vouchers WHERE voucher_id = ? LIMIT 1 FOR UPDATE",
+       [voucher.voucher_id]
+     );
+     if (!lockedVoucherRows.length) {
+       const err = new Error("Không tìm thấy voucher.");
+       err.status = 404;
+       err.code = "VOUCHER_NOT_FOUND";
+       throw err;
+     }
+     const maxUses = lockedVoucherRows[0].max_uses === null
+       ? null
+       : Number(lockedVoucherRows[0].max_uses);
+     if (maxUses !== null) {
+       const [usageRows] = await connection.query(
+         `SELECT COUNT(*) AS reserved_or_used
+          FROM user_vouchers
+          WHERE voucher_id = ? AND status IN ('reserved', 'used')`,
+         [voucher.voucher_id]
+       );
+       const reservedOrUsed = Math.max(
+         Number(lockedVoucherRows[0].used_count || 0),
+         Number(usageRows[0]?.reserved_or_used || 0)
+       );
+       if (reservedOrUsed >= maxUses) {
+         const err = new Error("Voucher đã hết lượt sử dụng.");
+         err.status = 400;
+         err.code = "VOUCHER_USAGE_LIMIT_REACHED";
+         throw err;
+       }
+     }
+
+     if (voucher.discount_type === "percent") {
+       discountAmount = subtotalAll * Number(voucher.discount_value) / 100;
+       if (voucher.max_discount_amount !== null) {
+         discountAmount = Math.min(discountAmount, Number(voucher.max_discount_amount));
+       }
+     } else if (voucher.discount_type === "fixed") {
+       discountAmount = Number(voucher.discount_value);
+     }
+     discountAmount = Math.max(0, Math.min(subtotalAll, Math.round(discountAmount)));
    }
    const totalAmount = Math.max(0, subtotalAll - discountAmount);
    const [bookingRes] = await connection.query(
@@ -536,6 +637,29 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        `INSERT INTO booking_details (booking_id, experience_id, price_id, schedule_id, experience_date, quantity, unit_price, subtotal)
         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
        [bookingId, it.experience_id, it.price_id, it.schedule_id, it.experience_date, it.quantity, it.unit_price, it.subtotal]
+     );
+   }
+   if (voucher) {
+     const [reserveResult] = await connection.query(
+       `UPDATE user_vouchers
+        SET status = 'reserved', booking_id = ?
+        WHERE user_voucher_id = ? AND status = 'available'`,
+       [bookingId, voucher.user_voucher_id]
+     );
+     if (reserveResult.affectedRows !== 1) {
+       const err = new Error("Không thể giữ voucher. Vui lòng thử lại.");
+       err.status = 409;
+       err.code = "VOUCHER_RESERVATION_FAILED";
+       throw err;
+     }
+     await connection.query(
+       `INSERT INTO booking_admin_meta
+          (booking_id, discount_code, discount_amount)
+        VALUES (?, ?, ?)
+        ON DUPLICATE KEY UPDATE
+          discount_code = VALUES(discount_code),
+          discount_amount = VALUES(discount_amount)`,
+       [bookingId, voucher.code, discountAmount]
      );
    }
    return { bookingId, subtotalAll, discountAmount, totalAmount };
@@ -835,7 +959,10 @@ async function verifyAndProcessVnpayCallback(query) {
      );
      await connection.query(
        `INSERT INTO booking_admin_meta (booking_id, source, payment_method)
-        VALUES (?, 'Website Nét Việt', ?)`,
+        VALUES (?, 'Website Nét Việt', ?)
+        ON DUPLICATE KEY UPDATE
+          source = VALUES(source),
+          payment_method = VALUES(payment_method)`,
        [bookingId, paymentMethods[paymentMethodKey]]
      );
      await connection.commit();
@@ -1175,6 +1302,19 @@ async function verifyAndProcessVnpayCallback(query) {
      if (outcome === "success") {
        await connection.query(
          "UPDATE bookings SET payment_status = 'paid', booking_status = CASE WHEN booking_status = 'pending' THEN 'confirmed' ELSE booking_status END WHERE booking_id = ?",
+         [bookingId]
+       );
+       await connection.query(
+         `UPDATE user_vouchers
+          SET status = 'used', used_at = NOW()
+          WHERE booking_id = ? AND status = 'reserved'`,
+         [bookingId]
+       );
+     } else {
+       await connection.query(
+         `UPDATE user_vouchers
+          SET status = 'available', used_at = NULL, booking_id = NULL
+          WHERE booking_id = ? AND status = 'reserved'`,
          [bookingId]
        );
      }

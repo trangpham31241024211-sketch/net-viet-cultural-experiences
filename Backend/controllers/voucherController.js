@@ -1,8 +1,7 @@
 
-const pool = require('../config/database');
-
 function createVoucherController(dependencies = {}) {
-    const db = dependencies.pool || pool;
+    const db = dependencies.pool;
+    const getDatabase = () => db || require('../config/database');
     const now = dependencies.now || (() => new Date());
 
     function getUserId(req) {
@@ -126,7 +125,7 @@ function createVoucherController(dependencies = {}) {
         }
 
         try {
-            const [rows] = await db.query(
+            const [rows] = await getDatabase().query(
                 `SELECT
                     uv.user_voucher_id,
                     uv.user_id,
@@ -216,7 +215,7 @@ function createVoucherController(dependencies = {}) {
                 });
             }
 
-            const [rows] = await db.query(
+            const [rows] = await getDatabase().query(
                 `SELECT
                     uv.user_voucher_id,
                     uv.status AS user_voucher_status,
@@ -241,12 +240,32 @@ function createVoucherController(dependencies = {}) {
                 voucher,
                 voucher.user_voucher_status
             );
+            const applyTo = String(req.query.apply_to || "").trim();
+
+            if (
+                (applyTo === "experience" && !voucher.apply_experiences) ||
+                (applyTo === "journey" && !voucher.apply_journeys)
+            ) {
+                return res.status(400).json({
+                    success: false,
+                    code: "VOUCHER_SCOPE_NOT_APPLICABLE",
+                    message: "Voucher không áp dụng cho loại đặt chỗ này."
+                });
+            }
 
             if (status === 'used') {
                 return res.status(400).json({
                     success: false,
                     code: 'VOUCHER_ALREADY_USED',
                     message: 'Voucher này đã được sử dụng.'
+                });
+            }
+
+            if (status === 'reserved') {
+                return res.status(400).json({
+                    success: false,
+                    code: 'VOUCHER_RESERVED',
+                    message: 'Voucher đang được giữ cho một đơn hàng khác.'
                 });
             }
 
@@ -265,6 +284,27 @@ function createVoucherController(dependencies = {}) {
                     message: 'Đơn hàng chưa đạt giá trị tối thiểu.',
                     min_order_amount: Number(voucher.min_order_amount)
                 });
+            }
+
+            const maxUses = voucher.max_uses == null ? null : Number(voucher.max_uses);
+            if (Number.isSafeInteger(maxUses) && maxUses > 0) {
+                const [usageRows] = await getDatabase().query(
+                    `SELECT COUNT(*) AS reserved_or_used
+                     FROM user_vouchers
+                     WHERE voucher_id = ? AND status IN ('reserved', 'used')`,
+                    [voucher.voucher_id]
+                );
+                const reservedOrUsed = Math.max(
+                    Number(voucher.used_count || 0),
+                    Number(usageRows[0]?.reserved_or_used || 0)
+                );
+                if (reservedOrUsed >= maxUses) {
+                    return res.status(400).json({
+                        success: false,
+                        code: 'VOUCHER_USAGE_LIMIT_REACHED',
+                        message: 'Voucher đã hết lượt sử dụng.'
+                    });
+                }
             }
 
             const discountAmount = calculateDiscount(voucher, orderAmount);
@@ -338,7 +378,7 @@ function createVoucherController(dependencies = {}) {
             });
         }
 
-        const connection = await db.getConnection();
+        const connection = await getDatabase().getConnection();
 
         try {
             const journeyKey = String(req.body?.journey_key || '').trim();
@@ -549,7 +589,7 @@ function createVoucherController(dependencies = {}) {
             });
         }
 
-        const connection = await db.getConnection();
+        const connection = await getDatabase().getConnection();
 
         try {
             const bookingId = Number(req.body?.booking_id);
