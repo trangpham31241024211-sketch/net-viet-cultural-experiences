@@ -67,6 +67,48 @@ test("vnpayIpn xác thực thành công và cập nhật đơn paid (RspCode 00)
  assert.ok(executedSql.some((s) => s.includes("UPDATE bookings SET payment_status = 'paid'")));
 });
 
+test("simulatePayment ghi nhận giao dịch thành công và xác nhận booking", async () => {
+ const executedSql = [];
+ const connection = {
+   async beginTransaction() {},
+   async commit() {},
+   async rollback() {},
+   release() {},
+   async query(sql) {
+     executedSql.push(sql);
+     if (sql.includes("FROM bookings")) {
+       return [[{
+         booking_id: 77,
+         user_id: 5,
+         total_amount: "150000.00",
+         booking_status: "pending",
+         payment_status: "unpaid"
+       }]];
+     }
+     if (sql.includes("INSERT INTO payment_transactions")) return [{ insertId: 31 }];
+     if (sql.includes("UPDATE bookings SET payment_status = 'paid'")) return [{ affectedRows: 1 }];
+     throw new Error(`Unexpected SQL query: ${sql}`);
+   }
+ };
+ const controller = createPaymentController({
+   pool: { async getConnection() { return connection; } },
+   env: TEST_ENV
+ });
+ const res = createMockRes();
+
+ await controller.simulatePayment({
+   user: { user_id: 5, role: "user" },
+   body: { booking_id: 77, outcome: "success" }
+ }, res);
+
+ assert.equal(res.statusCode, 201);
+ assert.equal(res.body.data.booking_id, 77);
+ assert.equal(res.body.data.payment_status, "paid");
+ assert.equal(res.body.data.transaction_status, "success");
+ assert.ok(executedSql.some((sql) => sql.includes("INSERT INTO payment_transactions")));
+ assert.ok(executedSql.some((sql) => sql.includes("UPDATE bookings SET payment_status = 'paid'")));
+});
+
 test("offline booking tính riêng từng price_id và lưu từng dòng giá", async () => {
  const details = [];
  const connection = {

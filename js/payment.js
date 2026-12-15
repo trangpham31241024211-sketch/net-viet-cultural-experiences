@@ -430,6 +430,7 @@ const applyCoupon = async () => {
         if (paymentError) paymentError.hidden = true;
         if (paymentErrorMessage) paymentErrorMessage.textContent = "";
         if (returnBookingLink) returnBookingLink.hidden = true;
+        let savedBooking = null;
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.textContent = "Đang chuyển sang cổng thanh toán...";
@@ -474,52 +475,133 @@ const applyCoupon = async () => {
                 method: "POST",
                 body: JSON.stringify({ ...payload, payment_method: method })
             });
+            if (json.success !== true || !json.data || typeof json.data !== "object") {
+                throw new Error(json.message || "Không nhận được xác nhận tạo booking từ Backend.");
+            }
+            savedBooking = json.data;
+            const bookingId = Number(savedBooking?.booking_id);
+            if (!Number.isSafeInteger(bookingId) || bookingId <= 0) {
+                throw new Error("Booking đã được gửi nhưng không nhận được mã booking hợp lệ.");
+            }
 
             if (source === "cart") localStorage.removeItem(CART_KEY);
             if (source === "booking") localStorage.removeItem(BOOKING_KEY);
             if (source === "journey") localStorage.removeItem(JOURNEY_BOOKING_KEY);
             updateCartBadge();
 
+            const isAutoSimulation = method === "momo" || method === "bank";
+            let simulatedPayment = null;
+            if (isAutoSimulation) {
+                try {
+                    const simulation = await apiRequest("/payment/simulate", {
+                        method: "POST",
+                        body: JSON.stringify({ booking_id: bookingId, outcome: "success" })
+                    });
+                    if (
+                        simulation.success !== true ||
+                        Number(simulation.data?.booking_id) !== bookingId ||
+                        simulation.data?.payment_status !== "paid" ||
+                        simulation.data?.transaction_status !== "success" ||
+                        Number(simulation.data?.amount) !== Number(savedBooking.total_amount)
+                    ) {
+                        throw new Error("Backend chưa xác nhận thanh toán mô phỏng thành công.");
+                    }
+                    simulatedPayment = simulation.data;
+                } catch {
+                    let verification;
+                    try {
+                        verification = await apiRequest(`/payment/transactions/${bookingId}`);
+                    } catch {
+                        throw new Error(
+                            `Booking #NV${String(bookingId).padStart(5, "0")} đã được lưu, nhưng không xác minh được kết quả mô phỏng. Vui lòng kiểm tra trạng thái booking trước khi thử lại để tránh tạo đơn trùng.`
+                        );
+                    }
+
+                    const verificationData = verification.data || {};
+                    const transactions = Array.isArray(verificationData.transactions)
+                        ? verificationData.transactions
+                        : [];
+                    const successfulTransaction = transactions.find(
+                        (transaction) =>
+                            transaction.transaction_status === "success" &&
+                            Number(transaction.amount) === Number(savedBooking.total_amount)
+                    );
+                    if (
+                        verification.success !== true ||
+                        Number(verificationData.booking?.booking_id) !== bookingId ||
+                        Number(verificationData.booking?.total_amount) !== Number(savedBooking.total_amount) ||
+                        verificationData.booking?.payment_status !== "paid" ||
+                        !successfulTransaction
+                    ) {
+                        throw new Error(
+                            `Booking #NV${String(bookingId).padStart(5, "0")} đã được lưu nhưng vẫn chưa xác nhận thanh toán. Vui lòng kiểm tra booking trước khi thử lại để tránh tạo đơn trùng.`
+                        );
+                    }
+                    simulatedPayment = {
+                        payment_status: "paid",
+                        transaction_status: "success",
+                        transaction_code: successfulTransaction.transaction_code || successfulTransaction.txn_ref
+                    };
+                }
+            }
+
             showPaymentResultModal({
-                title: "Đã ghi nhận đặt chỗ",
-                desc: "Đơn đặt chỗ của bạn đã được lưu trên hệ thống (chờ thanh toán).",
+                title: isAutoSimulation ? "Thanh toán mô phỏng thành công" : "Đã ghi nhận đặt chỗ",
+                desc: isAutoSimulation
+                    ? "Backend đã ghi nhận thanh toán mô phỏng thành công. Đây không phải giao dịch MoMo hoặc chuyển khoản thật."
+                    : "Đặt chỗ đã được lưu. Bạn sẽ thanh toán tại địa điểm.",
                 rowsHtml: `
-                    <div><span>Mã đặt chỗ</span><strong>#NV${String(json.data.booking_id).padStart(5, "0")}</strong></div>
+                    <div><span>Mã đặt chỗ</span><strong>#NV${String(bookingId).padStart(5, "0")}</strong></div>
                     <div><span>Phương thức</span><strong>${escapeHtml(METHOD_LABELS[method] || method)}</strong></div>
-                    <div><span>Tổng thanh toán</span><strong>${money(json.data.total_amount)}</strong></div>
+                    ${simulatedPayment?.transaction_code ? `<div><span>Mã giao dịch mô phỏng</span><strong>${escapeHtml(simulatedPayment.transaction_code)}</strong></div>` : ""}
+                    <div><span>Tổng thanh toán</span><strong>${money(savedBooking.total_amount)}</strong></div>
                     ${journeyId ? `<div><span>Hành trình</span><strong><a href="journey-detail.html?id=${journeyId}">Xem hành trình đã lưu</a></strong></div>` : ""}
                 `
             });
         } catch (err) {
-if (err.status === 401) {
-  alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
-  window.location.href = "account.html";
-  return;
-}
+            if (savedBooking) {
+                showPaymentResultModal({
+                    title: "Booking đã được lưu",
+                    desc: err.message || "Booking đã được tạo nhưng chưa xác nhận được thanh toán. Vui lòng kiểm tra trạng thái trước khi thử lại để tránh tạo đơn trùng.",
+                    rowsHtml: `
+                        <div><span>Mã đặt chỗ</span><strong>${savedBooking.booking_id ? `#NV${String(savedBooking.booking_id).padStart(5, "0")}` : "Chưa xác định"}</strong></div>
+                        <div><span>Phương thức</span><strong>${escapeHtml(METHOD_LABELS[method] || method)}</strong></div>
+                        <div><span>Tổng thanh toán</span><strong>${money(savedBooking.total_amount)}</strong></div>
+                    `,
+                    isError: true
+                });
+                return;
+            }
 
-const isOfflineSlotError =
-  method !== "vnpay" &&
-  err.status === 409 &&
-  ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
+            if (err.status === 401) {
+                alert("Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.");
+                window.location.href = "account.html";
+                return;
+            }
 
-if (isOfflineSlotError && paymentError && paymentErrorMessage) {
-  paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
-  paymentError.hidden = false;
-  if ((source === "booking" || source === "journey") && returnBookingLink) {
-    returnBookingLink.hidden = false;
-    if (source === "journey") {
-      const journeyId = getJourneyId();
-      if (journeyId) returnBookingLink.href = `itinerary-booking.html?journey_id=${journeyId}`;
-    }
-  }
-  paymentError.focus?.();
-} else {
-  alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
-}
+            const isOfflineSlotError =
+                method !== "vnpay" &&
+                err.status === 409 &&
+                ["SLOT_CAPACITY_EXCEEDED", "SLOT_CLOSED"].includes(err.code);
+
+            if (isOfflineSlotError && paymentError && paymentErrorMessage) {
+                paymentErrorMessage.textContent = err.message || "Khung giờ đã thay đổi. Vui lòng chọn lại lịch.";
+                paymentError.hidden = false;
+                if ((source === "booking" || source === "journey") && returnBookingLink) {
+                    returnBookingLink.hidden = false;
+                    if (source === "journey") {
+                        const journeyId = getJourneyId();
+                        if (journeyId) returnBookingLink.href = `itinerary-booking.html?journey_id=${journeyId}`;
+                    }
+                }
+                paymentError.focus?.();
+            } else {
+                alert(err.message || "Có lỗi xảy ra khi xử lý thanh toán.");
+            }
         } finally {
             if (submitBtn) {
-                submitBtn.disabled = false;
-                submitBtn.textContent = "Xác nhận đặt chỗ";
+                submitBtn.disabled = Boolean(savedBooking);
+                submitBtn.textContent = savedBooking ? "Booking đã được ghi nhận" : "Xác nhận đặt chỗ";
             }
         }
     };

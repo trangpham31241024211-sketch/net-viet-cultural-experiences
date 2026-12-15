@@ -2319,3 +2319,44 @@ Tích hợp sử dụng endpoint công khai đã tồn tại và giữ bộ lọ
 - Bổ sung trạng thái nguồn dữ liệu trên trang: hiện “Đã kết nối Backend · N trải nghiệm” khi API trả hợp lệ và trạng thái chưa kết nối khi lỗi.
 - Kiểm chứng lần này: API thật và trình duyệt xác nhận dữ liệu đã tải; cần tải mới trang người dùng để thấy trạng thái nguồn.
 - Theo yêu cầu tiếp theo, đã bỏ dòng trạng thái kết nối khỏi giao diện và JS; thông báo lỗi tải dữ liệu cùng nút thử lại vẫn được giữ.
+
+## Nhật ký sử dụng AI 51
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Làm rõ trạng thái thanh toán booking MoMo/chuyển khoản trong luồng demo.
+
+### 2. Prompt chính
+Người dùng hỏi vì sao booking MoMo/chuyển khoản trong trang Admin còn chờ thanh toán dù website mô phỏng thanh toán thành công; người dùng chọn phương án tự động mô phỏng thành công cho hai phương thức này.
+
+### 3. Kết quả nhận được
+- Sau khi API tạo booking trả về mã hợp lệ, frontend gọi endpoint hiện có `POST /api/payment/simulate` với `outcome: "success"` cho MoMo và chuyển khoản.
+- Chỉ hiện thành công khi response xác nhận booking, trạng thái thanh toán và tổng tiền đúng; khi request bị gián đoạn, frontend kiểm tra lại lịch sử giao dịch trước khi kết luận.
+- Nếu không xác minh được hoặc booking vẫn chưa thanh toán, hiển thị rõ booking đã được lưu, không báo thành công, đồng thời khóa nút gửi lại để tránh tạo booking trùng.
+- Giữ nguyên VNPay và thanh toán tại địa điểm; cập nhật nhãn để nêu rõ MoMo/chuyển khoản là mô phỏng, không phát sinh giao dịch thật.
+- Thêm kiểm thử controller cho kết quả mô phỏng thành công và cập nhật trạng thái booking.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/payment.js`, chạy test mô phỏng mới bằng `node --test --test-name-pattern="simulatePayment ghi nhận giao dịch thành công" Backend/test/payment.test.js`, kiểm tra giao diện bằng browser với API giả lập, và `git diff --check`.
+- Kết quả: Cú pháp và test mô phỏng mới đạt. Browser mock xác nhận MoMo/chuyển khoản gọi simulator, response bị mất được đối soát theo giao dịch thành công, trạng thái unpaid được báo rõ và không gọi simulator cho thanh toán tại địa điểm; `git diff --check` không báo lỗi.
+- Giới hạn: Chưa kiểm thử đầu-cuối với Backend/MySQL đang chạy. Chạy toàn bộ `Backend/test/payment.test.js` có 2 test VNPay IPN thất bại: mock DB báo `db.getConnection is not a function` và nhận RspCode `99` thay vì mong đợi; chưa xử lý vì không thuộc thay đổi mô phỏng này.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Luồng demo cập nhật trạng thái booking qua simulator backend hiện có, không tích hợp MoMo/bank thật. Endpoint mô phỏng hiện bị tắt khi `NODE_ENV=production`; trong môi trường đó frontend sẽ không báo thành công nếu backend không xác nhận.
+
+### 7. Quyết định
+- Nội dung giữ lại: Tự động mô phỏng thành công cho MoMo/chuyển khoản theo lựa chọn của người dùng; giữ nguyên VNPay và thanh toán tại địa điểm.
+- Nội dung điều chỉnh: Nêu rõ mô phỏng, xác minh response và xử lý booking đã tạo nhưng chưa xác nhận thanh toán.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Test mô phỏng controller và browser mock đạt; toàn bộ test file còn 2 lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
+- Minh chứng liên quan: `js/payment.js`, `payment.html`, `Backend/test/payment.test.js`, `Backend/controllers/paymentController.js`.
