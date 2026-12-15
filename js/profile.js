@@ -103,6 +103,7 @@
        2. Tabs & Mobile Navigation
     ------------------------------------------------------------ */
     let bookingsReady = false;
+    let journeysReady = false;
     const activateTab = (name, { focus = false, updateHash = true } = {}) => {
         const targetTab = tabs.find((t) => t.dataset.tab === name);
         const targetPanel = panels.find((p) => p.dataset.panel === name);
@@ -118,6 +119,7 @@
         });
 
         if (bookingsReady && name === "experiences") void loadBookings();
+        if (journeysReady && name === "journeys") void loadJourneys();
         if (focus) targetTab.focus();
         if (updateHash && window.location.hash !== `#${name}`) {
             window.history.replaceState(null, "", `#${name}`);
@@ -482,14 +484,13 @@
     });
 
     /* ------------------------------------------------------------
-       5. Journeys Filter, Search, Sort, Pagination & Detail Link
+       5. Journeys Filter, Search, Pagination & Detail Link
     ------------------------------------------------------------ */
     const journeyListView = $("#journey-list-view");
     const journeyDetailView = $("#journey-detail-view");
     const journeyList = $("#journey-list");
     const journeyFilters = $$("[data-journey-filter]");
     const journeySearchInput = $("#journey-search");
-    const journeySortSelect = $("#journey-sort");
     const journeyPagination = $("#journey-pagination");
     const journeyEmpty = $("#journey-empty");
 
@@ -616,7 +617,8 @@
     const JOURNEY_STATUS_LABELS = {
         planned: "Sắp diễn ra",
         ongoing: "Đang trải nghiệm",
-        completed: "Đã hoàn thành"
+        completed: "Đã hoàn thành",
+        cancelled: "Đã hủy"
     };
     const JOURNEY_FILTER_LABELS = {
         all: "Tất cả",
@@ -625,8 +627,8 @@
 
     let journeyFilter = "all";
     let journeySearch = "";
-    let journeySort = "newest";
     let journeyPage = 1;
+    const cancellingJourneys = new Set();
 
     const escapeJourneyHtml = (value) =>
         String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -703,14 +705,37 @@
         const route = journey.route_summary ||
             stops.map((stop) => stop.title).filter(Boolean).join(" → ");
         const latestBooking = journey.latest_booking;
+        const bookingStatus = String(latestBooking?.booking_status || "").toLowerCase();
+        const bookingStatusLabel = bookingStatus === "cancelled"
+            ? "Đã hủy"
+            : latestBooking?.booking_status || "";
         const bookingSummaryHtml = latestBooking ? `
             <div class="journey-route">
                 <strong>Booking chung:</strong>
                 #NV${String(latestBooking.booking_id).padStart(5, "0")} ·
-                ${escapeJourneyHtml(latestBooking.booking_status)} ·
+                ${escapeJourneyHtml(bookingStatusLabel)} ·
                 ${escapeJourneyHtml(latestBooking.payment_status)} ·
                 ${Number(latestBooking.total_amount || 0).toLocaleString("vi-VN")}đ
             </div>
+        ` : "";
+        const today = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: "Asia/Ho_Chi_Minh",
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit"
+        }).format(new Date());
+        const journeyHasNotStarted =
+            typeof journey.start_date === "string" && journey.start_date >= today;
+        const hasTerminalBooking = latestBooking &&
+            ["cancelled", "completed", "failed"].includes(bookingStatus);
+        const canCancelBooking = journeyHasNotStarted && latestBooking && !hasTerminalBooking;
+        const cancelButtonHtml = canCancelBooking ? `
+            <button type="button" class="quiet-button danger-button"
+                data-cancel-journey="${Number(journey.journey_id)}"
+                aria-label="Hủy booking hành trình ${Number(journey.journey_id)}"
+                ${cancellingJourneys.has(Number(journey.journey_id)) ? "disabled" : ""}>
+                Hủy booking
+            </button>
         ` : "";
 
         const stopsHtml = stops.map((stop, stopIndex) => `
@@ -748,6 +773,7 @@
                         ${JOURNEY_STATUS_LABELS[status]}
                     </span>
                     <a class="journey-view-button" href="journey-detail.html?id=${Number(journey.journey_id)}">Xem hành trình</a>
+                    ${cancelButtonHtml}
                 </div>
             </div>
             <div class="journey-card-body">
@@ -854,6 +880,37 @@
         }
     };
 
+    const cancelJourneyBooking = async (journeyId, button) => {
+        if (!journeyId || cancellingJourneys.has(journeyId)) return;
+        cancellingJourneys.add(journeyId);
+        button.disabled = true;
+        try {
+            await apiRequest(`/my-journeys/${encodeURIComponent(journeyId)}/cancel`, {
+                method: "PATCH"
+            });
+            showToast("Đã hủy booking hành trình.");
+        } catch (error) {
+            showToast(errorText(error));
+        } finally {
+            cancellingJourneys.delete(journeyId);
+            await loadJourneys();
+        }
+    };
+
+    journeyList?.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-cancel-journey]");
+        if (!button || button.disabled) return;
+        const journeyId = Number(button.dataset.cancelJourney);
+        if (!Number.isSafeInteger(journeyId) || journeyId <= 0) return;
+
+        openModal({
+            title: "Hủy booking hành trình?",
+            description: "Bạn muốn hủy booking của hành trình này? Có thể hủy trước giờ bắt đầu tối thiểu 48 giờ. Trạng thái hoàn tiền (nếu có) chỉ được ghi nhận mô phỏng, không hoàn tiền thật.",
+            confirmLabel: "Hủy booking",
+            onConfirm: () => void cancelJourneyBooking(journeyId, button)
+        });
+    });
+
     journeyFilters.forEach((button) => {
         button.addEventListener("click", () => {
             journeyFilter = button.dataset.journeyFilter || "all";
@@ -866,6 +923,7 @@
                 );
             });
 
+            journeysReady = true;
             loadJourneys();
         });
     });

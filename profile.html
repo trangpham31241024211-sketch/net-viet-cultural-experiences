@@ -2599,16 +2599,6 @@
             box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
         }
 
-        .journey-sort-select {
-            min-height: 40px;
-            padding: 8px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            font-size: 13.5px;
-        }
-
         .journey-header-actions {
             display: flex;
             align-items: center;
@@ -2734,16 +2724,6 @@
             box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
         }
 
-        .journey-sort-select {
-            min-height: 40px;
-            padding: 8px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            font-size: 13.5px;
-        }
-
         .journey-header-actions {
             display: flex;
             align-items: center;
@@ -2867,16 +2847,6 @@
         .account-page .journey-search-input:focus {
             border-color: var(--nv-green);
             box-shadow: 0 0 0 3px rgba(15, 61, 46, 0.08);
-        }
-
-        .account-page .journey-sort-select {
-            min-height: 40px;
-            padding: 8px 12px;
-            border: 1px solid var(--nv-line-strong);
-            border-radius: var(--nv-radius-sm);
-            background: var(--nv-surface);
-            color: var(--nv-ink);
-            font-size: 13.5px;
         }
 
         .account-page .journey-header-actions {
@@ -3755,7 +3725,7 @@
                             <div>
                                 <span class="panel-eyebrow">Lịch trình cá nhân</span>
                                 <h1>Hành trình của tôi</h1>
-                                <p>Lưu giữ kế hoạch, điểm dừng và dấu ấn trên mỗi chuyến đi.</p>
+                                <p>Theo dõi trạng thái các booking hành trình đã đặt.</p>
                             </div>
                         </div>
 
@@ -3764,6 +3734,7 @@
                         <button class="filter-chip" type="button" data-journey-filter="planned">Sắp diễn ra</button>
                         <button class="filter-chip" type="button" data-journey-filter="ongoing">Đang trải nghiệm</button>
                         <button class="filter-chip" type="button" data-journey-filter="completed">Đã hoàn thành</button>
+                        <button class="filter-chip" type="button" data-journey-filter="cancelled">Đã hủy</button>
                     </div>
 
                     <template>
@@ -3880,15 +3851,6 @@
                             </div>
                         </article>
                     </template>
-                        <div>
-                            <select class="journey-sort-select" id="journey-sort" aria-label="Sắp xếp hành trình">
-                                <option value="newest">Mới nhất</option>
-                                <option value="oldest">Cũ nhất</option>
-                                <option value="price-asc">Giá: Thấp → Cao</option>
-                                <option value="price-desc">Giá: Cao → Thấp</option>
-                            </select>
-                        </div>
-
                         <div class="journey-list" id="journey-list"></div>
                         <p class="empty-results" id="journey-empty" hidden>Chưa có hành trình phù hợp.</p>
                         <nav class="pagination" id="journey-pagination" aria-label="Phân trang hành trình"></nav>

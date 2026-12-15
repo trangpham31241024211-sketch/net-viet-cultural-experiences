@@ -90,15 +90,108 @@ function compressImageFile(file, maxWidth = 900, quality = 0.82) {
   });
 }
 
-document.addEventListener('DOMContentLoaded', () => {
+document.addEventListener('DOMContentLoaded', async () => {
   let diaryData = JSON.parse(JSON.stringify(DEFAULT_DIARY));
+  const params = new URLSearchParams(window.location.search);
+  const rawJourneyId = params.get('journeyId');
+  let storageKey = DIARY_STORAGE_KEY;
+
+  if (rawJourneyId) {
+    const journeyId = Number(rawJourneyId);
+    if (!Number.isSafeInteger(journeyId) || journeyId <= 0) {
+      alert('Mã hành trình không hợp lệ.');
+      return;
+    }
+
+    try {
+      const response = await apiRequest(`/my-journeys/${encodeURIComponent(journeyId)}`);
+      const journey = response?.data;
+      if (!journey || Number(journey.journey_id) !== journeyId) {
+        throw new Error('Dữ liệu hành trình trả về không hợp lệ.');
+      }
+
+      const formatDate = (value) => {
+        if (!value) return 'Chưa chọn';
+        const date = new Date(`${value}T00:00:00`);
+        return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('vi-VN');
+      };
+      const journeyStops = Array.isArray(journey.stops) ? journey.stops : [];
+      const firstImage = journeyStops.find((stop) => stop.image_url)?.image_url ||
+        'images/about-landscape.jpg';
+
+      diaryData = {
+        journeyId,
+        title: journey.title,
+        titleMain: journey.title,
+        titleItalic: '',
+        location: journey.destination,
+        duration: journey.duration_label,
+        dateRange: `${formatDate(journey.start_date)} – ${formatDate(journey.end_date)}`,
+        coverImage: firstImage,
+        coverQuote: 'Một chuyến đi. Nhiều điều để nhớ.',
+        stops: journeyStops.map((stop, index) => ({
+          id: Number(stop.stop_order) || index + 1,
+          code: String(stop.stop_order || index + 1).padStart(2, '0'),
+          date: formatDate(stop.experience_date || journey.start_date),
+          caption: stop.title || `Điểm dừng ${index + 1}`,
+          place: stop.description || journey.destination,
+          image: stop.image_url || '',
+          story: '',
+          checkedIn: ['completed', 'done', 'đã hoàn thành'].includes(
+            String(stop.stop_status || '').toLowerCase()
+          )
+        }))
+      };
+      storageKey = `${DIARY_STORAGE_KEY}:${journeyId}`;
+    } catch (error) {
+      alert(error.message || 'Không thể tải dữ liệu hành trình.');
+      return;
+    }
+  }
+
   try {
-    const saved = localStorage.getItem(DIARY_STORAGE_KEY);
+    const saved = localStorage.getItem(storageKey);
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (parsed && Array.isArray(parsed.stops)) diaryData = parsed;
+      if (parsed && Array.isArray(parsed.stops)) {
+        const savedStops = new Map(parsed.stops.map((stop) => [Number(stop.id), stop]));
+        diaryData = {
+          ...parsed,
+          ...diaryData,
+          stops: diaryData.stops.map((stop) => {
+            const savedStop = savedStops.get(Number(stop.id));
+            return savedStop ? {
+              ...stop,
+              image: savedStop.image || stop.image,
+              story: savedStop.story || '',
+              caption: savedStop.caption || stop.caption,
+              checkedIn: Boolean(savedStop.checkedIn)
+            } : stop;
+          })
+        };
+      }
     }
-  } catch (e) {}
+  } catch (error) {
+    console.error('Không thể đọc dữ liệu nhật ký đã lưu:', error);
+    alert('Không thể đọc nhật ký đã lưu trên trình duyệt.');
+  }
+
+  const heroPhoto = document.getElementById('diary-hero-photo');
+  const progressThumb = document.getElementById('diary-progress-thumb');
+  const coverImage = diaryData.coverImage || 'images/about-landscape.jpg';
+  const meta = [
+    `📍 ${diaryData.location}`,
+    `📅 ${diaryData.dateRange}`,
+    diaryData.duration
+  ].filter(Boolean).join('  •  ');
+  document.getElementById('diary-journey-title').textContent = diaryData.title;
+  document.getElementById('diary-journey-meta').textContent = meta;
+  document.getElementById('diary-hero-note').textContent = diaryData.title;
+  document.getElementById('diary-hero-location').textContent = diaryData.location.toUpperCase();
+  heroPhoto.src = coverImage;
+  heroPhoto.alt = `Nhật ký hành trình ${diaryData.title}`;
+  progressThumb.src = coverImage;
+  progressThumb.alt = `Ảnh bìa ${diaryData.title}`;
 
   let currentSpread = 0; // 0: Trang 01-02 (Bìa + Điểm 01), 1: Trang 03-04 (Điểm 02 + 03), 2: Trang 05-06 (Điểm 04 + Tổng kết)
   let pendingUploadStopId = null;
@@ -122,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function saveDiary(showAlert = false) {
     try {
-      localStorage.setItem(DIARY_STORAGE_KEY, JSON.stringify(diaryData));
+      localStorage.setItem(storageKey, JSON.stringify(diaryData));
       if (showAlert) alert('Đã lưu toàn bộ ảnh và kỷ niệm vào Sổ nhật ký!');
     } catch (e) {
       alert('Ảnh hơi nặng vượt dung lượng trình duyệt, vui lòng chọn ảnh nhỏ hơn!');

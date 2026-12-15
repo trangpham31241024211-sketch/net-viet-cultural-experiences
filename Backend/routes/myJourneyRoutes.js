@@ -14,6 +14,7 @@ router.use(authenticateToken);
 * /api/my-journeys:
 *   get:
 *     summary: Lấy danh sách hành trình của tôi (có lọc & phân trang)
+*     description: Chỉ trả về hành trình có booking được liên kết bằng journey_id; hành trình đã lưu nhưng chưa đặt không xuất hiện.
 *     tags: [My Journeys]
 *     security:
 *       - bearerAuth: []
@@ -22,7 +23,7 @@ router.use(authenticateToken);
 *         name: status
 *         schema:
 *           type: string
-*           enum: [all, planned, ongoing, completed]
+*           enum: [all, planned, ongoing, completed, cancelled]
 *           default: all
 *       - in: query
 *         name: page
@@ -199,6 +200,29 @@ router.patch('/:journeyId/status', myJourneyController.updateMyJourneyStatus);
 *         description: Cập nhật thành công
 */
 router.patch('/:journeyId/stops/:stopId', myJourneyController.updateJourneyStopStatus);
+/**
+* @swagger
+* /api/my-journeys/{journeyId}/cancel:
+*   patch:
+*     summary: Hủy booking của hành trình trước giờ khởi hành tối thiểu 48 giờ
+*     tags: [My Journeys]
+*     security:
+*       - bearerAuth: []
+*     parameters:
+*       - in: path
+*         name: journeyId
+*         required: true
+*         schema:
+*           type: integer
+*     responses:
+*       200:
+*         description: Booking hành trình đã được hủy
+*       404:
+*         description: Không tìm thấy booking của hành trình
+*       409:
+*         description: Booking không đủ điều kiện hủy
+*/
+router.patch('/:journeyId/cancel', myJourneyController.cancelMyJourneyBooking);
 /**
 * @swagger
 * /api/my-journeys/{journeyId}:
