@@ -145,6 +145,9 @@ document.addEventListener('DOMContentLoaded', async () => {
         id: Number(stop.stop_id),
         code: String(index + 1).padStart(2, '0'),
         name: stop.title,
+                desc: '',
+        experienceId: products.find(item => item.name === stop.title)?.id
+          || (index === 0 ? data.experience_id : null),
         time: stop.stop_time || 'Chưa xác định',
         place: stop.description || data.destination,
         price: '—',
@@ -273,9 +276,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <button type="button" class="jd-btn-outline" onclick="alert('Mở Nhật ký hành trình tại: ${stop.name}')">
                         <i class="fa-regular fa-image"></i> Nhật ký hành trình
                       </button>
-                      <button type="button" class="jd-btn-warm" onclick="alert('Mở Câu đố giải mã văn hóa tại: ${stop.name}')">
+                                            <a class="jd-btn-warm" href="puzzle.html${stop.experienceId ? `?experienceId=${stop.experienceId}` : ''}">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Giải mã văn hóa
-                      </button>
+                      </a>
                     </div>
                   </div>
                 </article>
