@@ -672,7 +672,7 @@
     // Gắn nút vào từng thẻ hành trình
     const renderJourneyReviews = async (journeys) => {
         const [bookings, reviews] = await Promise.all([
-            apiRequest("/my-experiences?status=all").then((result) => result.data || []),
+            apiRequest("/my-experiences?status=all&include_journey_bookings=true").then((result) => result.data || []),
             loadMyReviews()
         ]);
 
@@ -885,6 +885,8 @@
        6. Trải nghiệm của tôi
     ------------------------------------------------------------ */
     const experienceList = $("#experience-list");
+    const experienceListView = $("#experience-list-view");
+    const experienceDetailView = $("#experience-detail-view");
     const experienceFilters = $$("[data-experience-filter]");
     const experienceEmpty = $("#experience-empty");
 
@@ -979,15 +981,10 @@
             topGroup.append(topline, meta, loc);
 
             const actions = createEl("div", "experience-actions");
-            const experiences = [...new Map(items.map(entry => [entry.experience_id, entry])).values()];
-            const detailLinks = experiences.map(entry => {
-                const link = createEl(
-                    "a",
-                    "secondary-button",
-                    experiences.length > 1 ? "Xem chi tiết · " + entry.experience_name : "Xem chi tiết"
-                );
-                link.href = "product-detail.html?id=" + encodeURIComponent(entry.experience_id);
-                return link;
+            const bookingDetailButton = createEl("button", "secondary-button", "Chi tiết đơn");
+            bookingDetailButton.type = "button";
+            bookingDetailButton.addEventListener("click", () => {
+                void showBooking(id, bookingDetailButton, status);
             });
 
             const upcoming = status === "upcoming";
@@ -1006,7 +1003,7 @@
                     onConfirm: () => cancelBooking(booking, action)
                 });
             });
-            actions.append(...detailLinks);
+            actions.append(bookingDetailButton);
 
             for (const entry of items) {
                 const reviewAction = createReviewAction(booking, entry, reviews, "experiences");
@@ -1055,102 +1052,364 @@ actions.append(action);
         }
     }
 
-        async function showBooking(id, button) {
+    function renderBookingDetail(booking, experienceDetails, reviews, status, missingDetails) {
+        const items = Array.isArray(booking.items) ? booking.items : [];
+        const groupedItems = new Map();
+        for (const item of items) {
+            const key = [item.experience_id, item.experience_date, item.schedule_id].join("|");
+            if (!groupedItems.has(key)) {
+                groupedItems.set(key, {
+                    experience_id: Number(item.experience_id),
+                    experience_name: item.experience_name,
+                    experience_date: item.experience_date,
+                    schedule_id: item.schedule_id,
+                    start_time: item.start_time,
+                    end_time: item.end_time,
+                    schedule_note: item.schedule_note,
+                    location_name: item.location_name,
+                    province: item.province,
+                    district: item.district,
+                    duration_text: item.duration_text,
+                    main_image: item.main_image,
+                    description: item.description,
+                    quantity: 0,
+                    items: []
+                });
+            }
+            const group = groupedItems.get(key);
+            group.quantity += Number(item.quantity) || 0;
+            group.items.push(item);
+        }
+
+        const experiences = [...groupedItems.values()];
+        const first = experiences[0];
+        const firstItem = first?.items[0];
+        if (!firstItem) throw new Error("Đơn đặt chỗ chưa có thông tin trải nghiệm.");
+
+        const firstDetail = experienceDetails.get(first.experience_id) || {};
+        const today = new Intl.DateTimeFormat("sv-SE", {
+            timeZone: "Asia/Ho_Chi_Minh"
+        }).format(new Date());
+        const dateStatus = (date) => date < today ? "completed" : date === today ? "ongoing" : "upcoming";
+        const displayStatus = status || (
+            booking.booking_status === "cancelled"
+                ? "cancelled"
+                : booking.booking_status === "completed"
+                    ? "completed"
+                    : dateStatus(first.experience_date)
+        );
+        const statusLabel = STATUS_LABELS[displayStatus] || bookingLabels[booking.booking_status] || "Chưa xác định";
+        const totalGuests = experiences.reduce((sum, experience) => sum + experience.quantity, 0);
+        const unitPrices = [...new Set(items.map((item) => Number(item.unit_price)).filter(Number.isFinite))];
+        const unitPriceLabel = unitPrices.length === 1 ? `${money(unitPrices[0])}/người` : "Theo hạng vé";
+        const experienceLocation = (experience, detail) =>
+            [detail.location_name || experience.location_name, detail.district || experience.district, detail.province || experience.province]
+                .filter(Boolean)
+                .join(", ") || "Chưa cập nhật";
+        const dateLabel = (value) => {
+            const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(value || ""));
+            return match ? `${match[3]}/${match[2]}/${match[1]}` : String(value || "Chưa chọn");
+        };
+        const timeLabel = (value) => value ? String(value).slice(0, 5) : "";
+        const imageSource = (path) => /^\/?uploads\//.test(path || "") ? apiAssetUrl(path) : path;
+        const addInfoTile = (grid, label, value) => {
+            const tile = createEl("div", "exp-info-tile");
+            tile.append(createEl("small", "", label), createEl("strong", "", value || "Chưa cập nhật"));
+            grid.append(tile);
+        };
+        const createPanel = (number, title) => {
+            const section = createEl("section", "panel-card");
+            const heading = createEl("div", "card-heading");
+            const titleWrap = createEl("div", "exp-card-title");
+            titleWrap.append(createEl("span", "exp-card-icon", number), createEl("h3", "", title));
+            heading.append(titleWrap);
+            section.append(heading);
+            return section;
+        };
+        const addBackButton = (className, label) => {
+            const button = createEl("button", className, label);
+            button.type = "button";
+            button.addEventListener("click", () => {
+                experienceDetailView.hidden = true;
+                experienceListView.hidden = false;
+                experienceListView.scrollIntoView({ behavior: "smooth", block: "start" });
+            });
+            return button;
+        };
+
+        const fragment = document.createDocumentFragment();
+        if (missingDetails.length) {
+            fragment.append(createEl(
+                "p",
+                "form-note",
+                "Một số ảnh hoặc thông tin giới thiệu chưa tải được. Thông tin booking vẫn được hiển thị."
+            ));
+        }
+
+        const hero = createEl("div", "exp-detail-hero");
+        const cover = createEl("div", "exp-detail-cover");
+        const coverImage = createEl("img");
+        const mainImages = Array.isArray(firstDetail.images) ? firstDetail.images : [];
+        const mainImage = mainImages.find((image) => Number(image.is_main) === 1) || mainImages[0];
+        coverImage.src = imageSource(mainImage?.image_url || first.main_image || "");
+        coverImage.alt = first.experience_name;
+        coverImage.loading = "lazy";
+        coverImage.onerror = () => coverImage.remove();
+        cover.append(coverImage, addBackButton("exp-back-btn", "← Quay lại danh sách"));
+
+        const heroBody = createEl("div", "exp-detail-hero-body");
+        const heroTopContent = createEl("div");
+        const heroTop = createEl("div", "exp-hero-top");
+        heroTop.append(
+            createEl("span", `status-badge ${displayStatus}`, statusLabel),
+            createEl("span", "exp-booking-code", `Mã đặt chỗ: ${booking.booking_code || `NV${booking.booking_id}`}`)
+        );
+        const title = createEl("h2", "", first.experience_name || "Trải nghiệm đã đặt");
+        const description = firstDetail.detail || firstDetail.description || first.description;
+        const categoryAndLocation = [
+            firstDetail.category_name || firstItem.category_name,
+            experienceLocation(first, firstDetail)
+        ].filter(Boolean).join(" · ");
+        heroTopContent.append(
+            heroTop,
+            createEl("span", "exp-related-cat", categoryAndLocation),
+            title
+        );
+        if (description) heroTopContent.append(createEl("p", "exp-hero-desc", description));
+
+        const rating = Number(firstDetail.rating_avg);
+        const reviewCount = Number(firstDetail.review_count) || 0;
+        if (rating > 0) {
+            const ratingRow = createEl("div", "exp-hero-rating");
+            ratingRow.append(
+                createEl("span", "star", "★"),
+                createEl("span", "", rating.toFixed(1)),
+                createEl("span", "muted", `· ${reviewCount} đánh giá`)
+            );
+            heroTopContent.append(ratingRow);
+        }
+
+        const heroFacts = createEl("div", "exp-hero-facts");
+        [
+            ["Ngày tham gia", dateLabel(first.experience_date)],
+            ["Số lượng khách", `${totalGuests} người`],
+            ["Thời lượng", firstDetail.duration_text || first.duration_text || "Theo chương trình"],
+            ["Giá mỗi người", unitPriceLabel]
+        ].forEach(([label, value]) => {
+            const fact = createEl("div", "exp-hero-fact");
+            fact.append(createEl("small", "", label), createEl("strong", "", value));
+            heroFacts.append(fact);
+        });
+        heroBody.append(heroTopContent, heroFacts);
+        hero.append(cover, heroBody);
+        fragment.append(hero);
+
+        const detailGrid = createEl("div", "exp-detail-grid");
+        const detailMain = createEl("div", "exp-detail-main");
+
+        const bookingPanel = createPanel("01", "Thông tin đặt chỗ");
+        const bookingTiles = createEl("div", "exp-info-grid");
+        const firstTime = [timeLabel(first.start_time), timeLabel(first.end_time)].filter(Boolean).join(" – ");
+        [
+            ["Ngày tham gia", experiences.map((experience) => dateLabel(experience.experience_date)).join(", ")],
+            ["Khung giờ", firstTime || "Theo lịch của đơn vị tổ chức"],
+            ["Số lượng khách", `${totalGuests} người`],
+            ["Trạng thái", statusLabel]
+        ].forEach(([label, value]) => addInfoTile(bookingTiles, label, value));
+        bookingPanel.append(bookingTiles);
+        const itemRows = createEl("div", "exp-summary-rows");
+        for (const item of items) {
+            const ageGroup = ({ adult: "Người lớn", child: "Trẻ em" })[item.age_group] || item.price_label || "Khách";
+            const row = createEl("div", "exp-summary-row");
+            row.append(
+                createEl("span", "", `${item.experience_name} · ${ageGroup} (${item.quantity} × ${money(item.unit_price)})`),
+                createEl("strong", "", money(item.subtotal))
+            );
+            itemRows.append(row);
+        }
+        bookingPanel.append(itemRows);
+        const totalBar = createEl("div", "exp-total-bar");
+        totalBar.append(createEl("span", "", "Tổng thanh toán"), createEl("strong", "", money(booking.total_amount)));
+        bookingPanel.append(totalBar);
+        detailMain.append(bookingPanel);
+
+        const introPanel = createPanel("02", "Giới thiệu trải nghiệm");
+        for (const experience of experiences) {
+            const detail = experienceDetails.get(experience.experience_id) || {};
+            const intro = detail.detail || detail.description || experience.description;
+            if (experiences.length > 1) {
+                introPanel.append(createEl("h4", "", experience.experience_name));
+            }
+            if (intro) {
+                const paragraph = createEl("p");
+                paragraph.textContent = intro;
+                const introText = createEl("div", "exp-intro-text");
+                introText.append(paragraph);
+                introPanel.append(introText);
+            }
+            const images = Array.isArray(detail.images) ? detail.images : [];
+            const galleryImages = images
+                .filter((image) => image.image_url && Number(image.is_main) !== 1)
+                .slice(0, 2);
+            if (galleryImages.length) {
+                const gallery = createEl("div", "exp-gallery-2");
+                galleryImages.forEach((image) => {
+                    const img = createEl("img");
+                    img.src = imageSource(image.image_url);
+                    img.alt = experience.experience_name;
+                    img.loading = "lazy";
+                    img.onerror = () => img.remove();
+                    gallery.append(img);
+                });
+                introPanel.append(gallery);
+            }
+        }
+        detailMain.append(introPanel);
+
+        const timelinePanel = createPanel("03", "Lịch trình trải nghiệm");
+        const timeline = createEl("div", "exp-timeline");
+        experiences.forEach((experience) => {
+            const row = createEl("div", "exp-timeline-row");
+            const start = createEl("span", "exp-time-badge", timeLabel(experience.start_time) || "—");
+            const content = createEl("div");
+            content.append(createEl("strong", "", experience.experience_name));
+            const note = [
+                experience.schedule_note,
+                experience.end_time ? `Kết thúc ${timeLabel(experience.end_time)}` : ""
+            ].filter(Boolean).join(" · ");
+            if (note) content.append(createEl("small", "", note));
+            row.append(start, content);
+            timeline.append(row);
+        });
+        timelinePanel.append(timeline);
+        detailMain.append(timelinePanel);
+
+        const preparationRows = [];
+        for (const experience of experiences) {
+            const detail = experienceDetails.get(experience.experience_id) || {};
+            const place = [detail.address, detail.location_name || experience.location_name, detail.district || experience.district, detail.province || experience.province]
+                .filter(Boolean)
+                .join(", ");
+            [
+                ["Địa điểm tập trung", place],
+                ["Đối tượng tham gia", detail.target_audience],
+                ["Sức chứa", detail.capacity_note]
+            ].forEach(([label, value]) => {
+                if (value && !preparationRows.some((entry) => entry.label === label && entry.value === value)) {
+                    preparationRows.push({ label, value });
+                }
+            });
+        }
+        if (preparationRows.length) {
+            const prepPanel = createPanel("04", "Thông tin trước khi tham gia");
+            const prepList = createEl("div", "exp-prep-list");
+            preparationRows.forEach((entry, index) => {
+                const row = createEl("div", "exp-prep-row");
+                row.append(
+                    createEl("span", "exp-prep-dot", String(index + 1).padStart(2, "0")),
+                    createEl("div")
+                );
+                const content = row.lastElementChild;
+                content.append(createEl("strong", "", entry.label), createEl("small", "", entry.value));
+                prepList.append(row);
+            });
+            prepPanel.append(prepList);
+            detailMain.append(prepPanel);
+        }
+
+        const reviewPanel = createPanel("05", "Đánh giá trải nghiệm");
+        const reviewBox = createEl("div", "exp-review-box");
+        const reviewCopy = createEl("div");
+        reviewCopy.append(
+            createEl("strong", "", "Chia sẻ cảm nhận của bạn"),
+            createEl("small", "", "Đánh giá chỉ mở sau khi trải nghiệm hoàn tất và thanh toán đã được xác nhận.")
+        );
+        reviewBox.append(reviewCopy);
+        const reviewActions = experiences
+            .map((experience) => experience.items[0])
+            .map((item) => createReviewAction(booking, item, reviews, "experiences"))
+            .filter(Boolean);
+        if (reviewActions.length) reviewActions.forEach((action) => reviewBox.append(action));
+        reviewPanel.append(reviewBox);
+        detailMain.append(reviewPanel);
+
+        const aside = createEl("aside", "exp-detail-aside");
+        const summaryPanel = createEl("section", "panel-card");
+        summaryPanel.append(createEl("h3", "", "Thông tin đặt chỗ"));
+        const summaryMini = createEl("div", "exp-summary-mini");
+        const summaryImage = createEl("img");
+        summaryImage.src = coverImage.src;
+        summaryImage.alt = first.experience_name;
+        summaryMini.append(summaryImage);
+        const summaryTitle = createEl("div");
+        summaryTitle.append(
+            createEl("span", "exp-related-cat", firstDetail.category_name || firstItem.category_name || "Trải nghiệm"),
+            createEl("h4", "", first.experience_name)
+        );
+        summaryMini.append(summaryTitle);
+        summaryPanel.append(summaryMini);
+
+        const summaryRows = createEl("div", "exp-summary-rows");
+        [
+            ["Trạng thái", statusLabel],
+            ["Mã đặt chỗ", booking.booking_code || `NV${booking.booking_id}`],
+            ["Ngày tham gia", dateLabel(first.experience_date)],
+            ["Khung giờ", firstTime || "Chưa cập nhật"],
+            ["Số lượng khách", `${totalGuests} người`],
+            ["Thanh toán", bookingLabels[booking.payment_status] || booking.payment_status || "Chưa cập nhật"]
+        ].forEach(([label, value]) => {
+            const row = createEl("div", "exp-summary-row");
+            row.append(createEl("span", "", label), createEl("strong", "", value));
+            summaryRows.append(row);
+        });
+        summaryPanel.append(summaryRows);
+        const summaryTotal = createEl("div", "exp-summary-total");
+        summaryTotal.append(createEl("span", "", "Tổng thanh toán"), createEl("strong", "", money(booking.total_amount)));
+        summaryPanel.append(summaryTotal);
+        const summaryActions = createEl("div", "exp-summary-actions");
+        reviewActions.forEach((action) => summaryActions.append(action.cloneNode(true)));
+        summaryActions.append(addBackButton("secondary-button", "Quay lại danh sách"));
+        summaryPanel.append(summaryActions);
+        aside.append(summaryPanel);
+        detailGrid.append(detailMain, aside);
+        fragment.append(detailGrid);
+        experienceDetailView.replaceChildren(fragment);
+    }
+
+    async function showBooking(id, button, status) {
         button.disabled = true;
+        if (!experienceListView || !experienceDetailView) {
+            button.disabled = false;
+            showToast("Không tìm thấy vùng hiển thị chi tiết đơn.");
+            return;
+        }
+
+        experienceListView.hidden = true;
+        experienceDetailView.hidden = false;
+        experienceDetailView.replaceChildren(createEl("p", "empty-results", "Đang tải chi tiết đơn…"));
+        experienceDetailView.scrollIntoView({ behavior: "smooth", block: "start" });
+
         try {
             const { data } = await apiRequest("/my-experiences/" + encodeURIComponent(id));
-            if (!button.isConnected || !modal.hidden || $("#experiences").hidden) return;
-
-            openModal({
-                title: "Chi tiết đơn " + (data.booking_code || "#" + id),
-                description: "",
-                confirmLabel: "Đóng"
-            });
-            modalDesc.style.cssText = "max-height:60vh;overflow:auto;text-align:left";
-            modalCancel.hidden = true;
-
-            const addHeading = (text) => {
-                const heading = createEl("h4", "", text);
-                heading.style.cssText = "margin:16px 0 8px;padding-bottom:6px;border-bottom:2px solid #123c2e;color:#123c2e";
-                modalDesc.append(heading);
-            };
-            const addLine = (label, value) => {
-                if (!value) return;
-                const row = createEl("div");
-                row.append(createEl("strong", "", label + ": "), document.createTextNode(value));
-                modalDesc.append(row);
-            };
-            const addPrice = (label, value, bold) => {
-                const row = createEl("div");
-                row.style.cssText = "display:flex;justify-content:space-between;gap:16px;padding:5px 0" +
-                    (bold ? ";font-weight:700;border-top:1px solid #dfe6e1;margin-top:4px" : "");
-                const price = createEl("span", "", value);
-                price.style.whiteSpace = "nowrap";
-                row.append(createEl("span", "", label), price);
-                modalDesc.append(row);
-            };
-            const groupName = (item) => ({ adult: "Người lớn", child: "Trẻ em" }[item.age_group] || "Khách");
-
-            // PHẦN 1: HÓA ĐƠN
-            addHeading("Chi tiết hóa đơn");
-            const bookedAt = new Date(data.booking_date);
-            addLine("Ngày đặt", Number.isNaN(bookedAt.getTime()) ? "" : bookedAt.toLocaleString("vi-VN"));
-            addLine("Khách hàng", data.customer?.full_name);
-            addLine("Email", data.customer?.email);
-            addLine("Điện thoại", data.customer?.phone);
-            addLine("Trạng thái đơn", bookingLabels[data.booking_status] || data.booking_status);
-            addLine("Thanh toán", bookingLabels[data.payment_status] || data.payment_status);
-            addLine("Ghi chú", data.customer_note);
-
-            for (const item of data.items) {
-                addPrice(
-                    item.experience_name + " · " + groupName(item) + " (" + item.quantity + " × " + money(item.unit_price) + ")",
-                    money(item.subtotal)
-                );
-            }
-            const subtotal = data.items.reduce((sum, item) => sum + Number(item.subtotal || 0), 0);
-            const discount = subtotal - Number(data.total_amount || 0);
-            if (discount > 0) {
-                addPrice("Tạm tính", money(subtotal));
-                addPrice("Giảm giá", "-" + money(discount));
-            }
-            addPrice("Tổng tiền", money(data.total_amount), true);
-
-            // PHẦN 2: TRẢI NGHIỆM
-            addHeading("Chi tiết trải nghiệm");
-            const shown = new Set();
-            for (const item of data.items) {
-                // Người lớn và trẻ em của cùng một lượt chỉ hiện một lần
-                const key = [item.experience_id, item.experience_date, item.schedule_id].join("|");
-                if (shown.has(key)) continue;
-                shown.add(key);
-
-                const name = createEl("strong", "", item.experience_name);
-                name.style.cssText = "display:block;margin:10px 0 6px;font-size:16px";
-                modalDesc.append(name);
-
-                const path = item.main_image || "";
-                if (path) {
-                    const img = createEl("img");
-                    img.src = /^\/?uploads\//.test(path) ? apiAssetUrl(path) : path;
-                    img.alt = item.experience_name;
-                    img.style.cssText = "width:100%;height:170px;object-fit:cover;border-radius:8px;margin-bottom:8px";
-                    img.onerror = () => img.remove();
-                    modalDesc.append(img);
+            const ids = [...new Set((data.items || []).map((item) => Number(item.experience_id)).filter(Boolean))];
+            const missingDetails = [];
+            const experienceDetails = new Map();
+            await Promise.all(ids.map(async (experienceId) => {
+                try {
+                    const result = await apiRequest(`/experiences/${encodeURIComponent(experienceId)}`);
+                    if (!result?.data) throw new Error("API không trả về thông tin trải nghiệm.");
+                    experienceDetails.set(experienceId, result.data);
+                } catch (error) {
+                    console.error(`Không tải được thông tin mở rộng cho trải nghiệm ${experienceId}:`, error);
+                    missingDetails.push(experienceId);
                 }
-
-                addLine("Danh mục", item.category_name);
-                addLine("Địa điểm", [...new Set([item.location_name, item.district, item.province].filter(Boolean))].join(", "));
-                addLine("Thời gian", dateText(item) + (item.end_time ? " - " + item.end_time.slice(0, 5) : ""));
-                addLine("Thời lượng", item.duration_text);
-                addLine("Giới thiệu", item.description);
-
-                const link = createEl("a", "", "Xem trang trải nghiệm →");
-                link.href = "product-detail.html?id=" + encodeURIComponent(item.experience_id);
-                link.style.cssText = "display:inline-block;margin:6px 0;font-weight:600;text-decoration:underline";
-                modalDesc.append(link);
-            }
+            }));
+            const reviews = await loadMyReviews();
+            renderBookingDetail(data, experienceDetails, reviews, status, missingDetails);
         } catch (error) {
+            experienceDetailView.hidden = true;
+            experienceListView.hidden = false;
+            experienceDetailView.replaceChildren();
             showToast(errorText(error));
         } finally {
             button.disabled = false;

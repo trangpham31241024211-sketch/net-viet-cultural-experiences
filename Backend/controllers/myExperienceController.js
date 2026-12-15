@@ -90,6 +90,7 @@ function createMyExperienceController(dependencies = {}) {
     }
 
     const status = req.query?.status || "all";
+    const includeJourneyBookings = req.query?.include_journey_bookings === "true";
 
     if (!VALID_STATUSES.has(status)) {
       return res.status(400).json({
@@ -101,6 +102,9 @@ function createMyExperienceController(dependencies = {}) {
 
     try {
       const db = getDatabase(pool);
+      const journeyBookingFilter = includeJourneyBookings
+        ? ""
+        : "AND b.journey_id IS NULL";
 
       const [rows] = await db.execute(
         `SELECT
@@ -155,6 +159,7 @@ function createMyExperienceController(dependencies = {}) {
         LEFT JOIN experience_pricing ep ON ep.price_id = bd.price_id
         LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
         WHERE b.user_id = ?
+        ${journeyBookingFilter}
         ORDER BY bd.experience_date DESC, b.booking_date DESC, b.booking_id DESC`,
         [userId]
       );
@@ -291,7 +296,7 @@ function createMyExperienceController(dependencies = {}) {
           u.phone AS customer_phone
         FROM bookings b
         INNER JOIN users u ON u.user_id = b.user_id
-        WHERE b.booking_id = ? AND b.user_id = ?
+        WHERE b.booking_id = ? AND b.user_id = ? AND b.journey_id IS NULL
         LIMIT 1`,
         [bookingId, userId]
       );

@@ -3080,9 +3080,10 @@
 
         .account-page .exp-detail-grid {
             display: grid;
-            grid-template-columns: minmax(0, 1.65fr) minmax(270px, 0.85fr);
+            grid-template-columns: minmax(0, 1fr);
             gap: 20px;
             align-items: start;
+            min-width: 0;
         }
 
         .account-page .exp-detail-main {
@@ -3301,8 +3302,8 @@
         }
 
         .account-page .exp-detail-aside {
-            position: sticky;
-            top: 96px;
+            position: static;
+            min-width: 0;
         }
 
         .account-page .exp-summary-mini {
@@ -3695,7 +3696,6 @@
                                             aria-label="Chọn ảnh đại diện">
                                     </label>
                                 </div>
-                                <p>API hiện hỗ trợ thay ảnh, chưa hỗ trợ gỡ ảnh khỏi tài khoản.</p>
                             </div>
                         </div>
 
@@ -3732,8 +3732,6 @@
                                 <label for="profile-city">Tỉnh / Thành phố</label>
                                 <input id="profile-city" name="city" autocomplete="address-level2" maxlength="80"
                                     placeholder="Ví dụ: Hà Nội">
-                                <small class="form-note">Trường này hiện chỉ lưu trên trình duyệt, chưa đồng bộ với tài
-                                    khoản.</small>
                             </div>
                             <div class="form-field full-width">
                                 <label for="profile-address">Địa chỉ</label>
@@ -3903,30 +3901,33 @@
                 <!-- TAB 3: EXPERIENCES -->
                 <section class="account-panel" id="experiences" role="tabpanel" aria-labelledby="tab-experiences"
                     tabindex="0" data-panel="experiences" hidden>
-                    <div class="panel-heading">
-                        <div>
-                            <span class="panel-eyebrow">Đặt chỗ & Lưu trữ</span>
-                            <h1>Trải nghiệm của tôi</h1>
-                            <p>Theo dõi lịch đặt chỗ và xem lại những trải nghiệm văn hóa bạn đã tham gia.</p>
+                    <div id="experience-list-view">
+                        <div class="panel-heading">
+                            <div>
+                                <span class="panel-eyebrow">Đặt chỗ & Lưu trữ</span>
+                                <h1>Trải nghiệm của tôi</h1>
+                                <p>Theo dõi lịch đặt chỗ và xem lại những trải nghiệm văn hóa bạn đã tham gia.</p>
+                            </div>
                         </div>
-                    </div>
 
-                    <div class="filter-row" role="group" aria-label="Lọc trải nghiệm">
-                        <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất
-                            cả</button>
-                        <button class="filter-chip" type="button" data-experience-filter="upcoming"
-                            aria-pressed="false">Sắp diễn ra</button>
-                        <button class="filter-chip" type="button" data-experience-filter="ongoing"
-                            aria-pressed="false">Đang trải nghiệm</button>
-                        <button class="filter-chip" type="button" data-experience-filter="completed"
-                            aria-pressed="false">Đã hoàn thành</button>
-                        <button class="filter-chip" type="button" data-experience-filter="cancelled"
-                            aria-pressed="false">Đã hủy</button>
-                    </div>
+                        <div class="filter-row" role="group" aria-label="Lọc trải nghiệm">
+                            <button class="filter-chip" type="button" data-experience-filter="all" aria-pressed="true">Tất
+                                cả</button>
+                            <button class="filter-chip" type="button" data-experience-filter="upcoming"
+                                aria-pressed="false">Sắp diễn ra</button>
+                            <button class="filter-chip" type="button" data-experience-filter="ongoing"
+                                aria-pressed="false">Đang trải nghiệm</button>
+                            <button class="filter-chip" type="button" data-experience-filter="completed"
+                                aria-pressed="false">Đã hoàn thành</button>
+                            <button class="filter-chip" type="button" data-experience-filter="cancelled"
+                                aria-pressed="false">Đã hủy</button>
+                        </div>
 
-                    <div class="experience-list" id="experience-list"></div>
-                    <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
-                    </p>
+                        <div class="experience-list" id="experience-list"></div>
+                        <p class="empty-results" id="experience-empty" hidden>Không có trải nghiệm phù hợp với bộ lọc này.
+                        </p>
+                    </div>
+                    <div id="experience-detail-view" hidden></div>
                 </section>
 <!-- TAB 4: FAVORITES (TRẢI NGHIỆM YÊU THÍCH) -->
 <section class="account-panel" id="favorites" role="tabpanel" aria-labelledby="tab-favorites" tabindex="0" data-panel="favorites" hidden>

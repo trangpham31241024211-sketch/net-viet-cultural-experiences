@@ -1553,3 +1553,192 @@ Nguyên nhân giới hạn 5 lựa chọn được đối chiếu trực tiếp 
 ### 8. Người kiểm tra
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/admin.js`, `admin.html`, `Backend/controllers/adminExperienceController.js`.
+
+## Nhật ký sử dụng AI 31
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-15
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Kết nối nút chi tiết đơn đặt trải nghiệm trong hồ sơ khách hàng.
+
+### 2. Prompt chính
+Người dùng yêu cầu booking hành trình xuất hiện trong “Hành trình của tôi”, liên kết chi tiết mở `journey-detail.html`, và nút xem chi tiết trong “Trải nghiệm của tôi” mở chi tiết trải nghiệm đã đặt.
+
+### 3. Kết quả nhận được
+- Rà soát thấy danh sách hành trình đã tải từ API `/my-journeys` và các liên kết chi tiết đã trỏ tới `journey-detail.html?id=...`.
+- Nút “Xem chi tiết” trong “Trải nghiệm của tôi” mở trang trải nghiệm theo sản phẩm; hàm tải chi tiết booking đã có nhưng chưa được gọi.
+- Thêm nút “Chi tiết đơn” để gọi API chi tiết booking và hiển thị thông tin đơn cùng các trải nghiệm trong hộp thoại hồ sơ; giữ nguyên các liên kết “Xem chi tiết” tới trang sản phẩm.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/profile.js`, `git diff --check` và `node --test Backend/test/myExperience.test.js`.
+- Kết quả: Kiểm tra cú pháp và whitespace đạt; 12 test API trải nghiệm đạt.
+- Chưa xác minh: Chưa kiểm thử thao tác giao diện trên trình duyệt hoặc dữ liệu API/database thật; việc danh sách hành trình hiển thị được rà soát từ mã hiện có.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Thay đổi nối lại chức năng chi tiết booking đã có với nút trên từng đơn. Cần người phụ trách xác nhận giao diện và dữ liệu booking thật trong môi trường chạy dự án.
+
+### 7. Quyết định
+- Nội dung giữ lại: Các nút “Xem chi tiết” tiếp tục mở trang sản phẩm đã đặt; nút “Chi tiết đơn” mở thông tin booking và trải nghiệm trong booking.
+- Nội dung chưa xác nhận: Kiểm thử end-to-end trên trình duyệt và database thật.
+- Trạng thái: Chờ người phụ trách kiểm tra.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
+
+## Nhật ký sử dụng AI 32
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Khôi phục màn hình chi tiết đơn đặt trải nghiệm trong hồ sơ theo giao diện người dùng cung cấp.
+
+### 2. Prompt chính
+Người dùng cung cấp ảnh giao diện chi tiết đơn và yêu cầu kiểm tra phần giao diện cũ; mục tiêu là nút “Chi tiết đơn” mở trang chi tiết đầy đủ, không mở hộp thông tin, đồng thời bỏ nút “Xem chi tiết” riêng trên từng trải nghiệm đã đặt.
+
+### 3. Kết quả nhận được
+- Thay hộp thoại chi tiết booking bằng màn hình chi tiết trong tab “Trải nghiệm của tôi”, gồm trạng thái/mã đơn, thông tin trải nghiệm, lịch trình, thông tin trước khi tham gia, đánh giá và tóm tắt đặt chỗ.
+- Dùng dữ liệu từ API booking và API trải nghiệm; nếu dữ liệu mở rộng không tải được thì vẫn giữ thông tin booking và hiển thị cảnh báo.
+- Thêm thao tác quay lại danh sách và bỏ liên kết “Xem chi tiết” riêng trên từng trải nghiệm trong thẻ booking.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/profile.js`, `git diff --check` và `node --test Backend/test/myExperience.test.js`.
+- Kết quả: Kiểm tra cú pháp và whitespace đạt; 12/12 test booking đạt.
+- Chưa xác minh: Browser smoke test không tải được dữ liệu booking mẫu và giữ ở trạng thái “Đang tải lịch đặt”; chưa xác nhận trực quan bố cục với tài khoản/API thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Mã chi tiết sử dụng các trường hiện có từ API booking và API trải nghiệm. Cần người phụ trách kiểm tra trên trình duyệt với dữ liệu thật, đặc biệt ảnh, lịch trình và nhiều trải nghiệm trong cùng đơn.
+
+### 7. Quyết định
+- Nội dung giữ lại: Chi tiết đơn hiển thị trong tab hồ sơ; nút “Quay lại danh sách” đưa người dùng về danh sách booking.
+- Nội dung chưa xác nhận: Độ khớp giao diện với ảnh và dữ liệu booking thật.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/profile.js`, `profile.html`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
+
+## Nhật ký sử dụng AI 33
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Sửa bố cục chi tiết booking bị chồng lấn và tách booking hành trình khỏi danh sách trải nghiệm đã đặt.
+
+### 2. Prompt chính
+Người dùng gửi ảnh cho thấy ô tóm tắt đặt chỗ bên phải đè lên nội dung chi tiết và phản ánh booking Địa đạo Củ Chi được đặt qua hành trình nhưng lại xuất hiện trong “Trải nghiệm của tôi”.
+
+### 3. Kết quả nhận được
+- Ở màn hình rộng dưới 1100px, chuyển phần tóm tắt booking xuống dưới nội dung chính và bỏ sticky để tránh chồng lấn trong vùng hồ sơ hẹp.
+- Mặc định API `/my-experiences` chỉ trả booking không gắn `journey_id`; API chi tiết booking cũng không nhận booking của hành trình.
+- Giữ khả năng tải booking hành trình cho việc gắn nút đánh giá trong tab “Hành trình của tôi” bằng tham số `include_journey_bookings=true`.
+- Cập nhật mô tả tham số API và bổ sung test cho lọc booking.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript, `git diff --check` và `node --test Backend/test/myExperience.test.js`.
+- Kết quả: Các kiểm tra cú pháp/whitespace đạt; 13/13 test đạt.
+- Chưa xác minh: Chưa kiểm thử trực quan hoàn chỉnh với booking thật trên trình duyệt; chưa xác nhận bản ghi Địa đạo Củ Chi cụ thể có `journey_id` trong database hiện tại.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Phân loại booking dựa trên `bookings.journey_id`, trường được thêm bởi migration hành trình. Người phụ trách cần xác nhận migration đã chạy và kiểm tra booking cụ thể có liên kết đúng với hành trình.
+
+### 7. Quyết định
+- Nội dung giữ lại: Booking có `journey_id` không xuất hiện trong danh sách trải nghiệm độc lập; tab hành trình vẫn có thể lấy dữ liệu booking để đánh giá.
+- Nội dung chưa xác nhận: Bố cục trên trình duyệt với dữ liệu thật và liên kết của bản ghi booking cụ thể.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/routes/myExperienceRoutes.js`, `Backend/test/myExperience.test.js`.
+
+## Nhật ký sử dụng AI 34
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Khắc phục tiếp tình trạng ô tóm tắt booking vẫn đè lên nội dung chi tiết.
+
+### 2. Prompt chính
+Người dùng gửi ảnh mới và báo ô thông tin bên phải vẫn chồng lên phần chi tiết sau lần điều chỉnh breakpoint.
+
+### 3. Kết quả nhận được
+- Chuyển layout chi tiết booking trong trang hồ sơ sang một cột ở mọi kích thước.
+- Bỏ vị trí sticky của phần tóm tắt; phần này hiển thị sau nội dung chính thay vì nằm cạnh và có thể phủ lên.
+
+### 4. Kiểm chứng
+- Phương pháp: Rà soát CSS và chạy `git diff --check`.
+- Kết quả: Whitespace/diff check đạt.
+- Chưa xác minh: Chưa kiểm thử trực quan hoàn chỉnh trong trình duyệt sau thay đổi.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Layout một cột không phụ thuộc breakpoint hoặc mức zoom, tránh sidebar che phần nội dung trong tab hồ sơ.
+
+### 7. Quyết định
+- Nội dung giữ lại: Phần tóm tắt booking nằm dưới nội dung chi tiết.
+- Nội dung chưa xác nhận: Giao diện thực tế sau khi tải lại trang.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `profile.html`.
+
+## Nhật ký sử dụng AI 35
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Kiểm tra cấu hình database trước khi hướng dẫn đưa các thay đổi lên remote.
+
+### 2. Prompt chính
+Người dùng yêu cầu hướng dẫn push các cập nhật và hỏi liệu file cấu hình database có phần bị trùng cần bỏ hay không.
+
+### 3. Kết quả nhận được
+- Phát hiện object pool khai báo `ssl` hai lần; bỏ khối lặp, giữ cấu hình sử dụng CA đã đọc vào biến `ca`.
+- Đặt việc tạo đường dẫn CA sau kiểm tra biến môi trường bắt buộc để lỗi thiếu cấu hình được báo đúng.
+- Xác định nhánh hiện tại là `feature/itinerary-booking-20261215`, đang chậm hơn `origin` 2 commit; chưa tạo commit hoặc push.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check Backend/config/database.js` và `git diff --check`.
+- Kết quả: Cả hai lệnh hoàn tất không báo lỗi.
+- Chưa xác minh: Chưa kết nối thử database thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Khối `ssl` trùng được gộp thành một cấu hình; cần người phụ trách xác nhận kết nối database trong môi trường phát triển trước khi merge.
+
+### 7. Quyết định
+- Nội dung giữ lại: Một cấu hình SSL dùng CA và một đường dẫn CA được tính sau bước kiểm tra env.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `Backend/config/database.js`.
