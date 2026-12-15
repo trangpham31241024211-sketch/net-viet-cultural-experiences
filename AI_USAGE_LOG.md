@@ -1516,3 +1516,40 @@ Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điể
 ### 8. Người kiểm tra
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `REQUIREMENTS.md`, `itinerary-booking.html`, `css/itinerary-booking.css`, `js/itinerary-booking.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.
+
+## Nhật ký sử dụng AI 30
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-15
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Khắc phục danh sách trải nghiệm trong form thêm lịch Admin chỉ hiện một phần.
+
+### 2. Prompt chính
+Người dùng cho biết Admin chỉ chọn được vài trải nghiệm để lên lịch dù website có khoảng 40 trải nghiệm.
+
+### 3. Kết quả nhận được
+- Xác định nguyên nhân: form lịch lấy dữ liệu từ `adminExps`, vốn chỉ chứa 5 trải nghiệm của trang hiện tại vì danh sách quản lý trải nghiệm phân trang 5 mục.
+- Form thêm lịch hiện tải độc lập danh sách trải nghiệm qua API với `limit=50` và tiếp tục phân trang nếu tổng số vượt giới hạn; không còn phụ thuộc trang/bộ lọc ở danh sách quản lý trải nghiệm.
+- Tạo option bằng DOM API để giữ tên, địa điểm và ảnh đúng cho từng trải nghiệm.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --check js/admin.js` và `git diff --check`.
+- Kết quả: Cả hai lệnh hoàn tất không báo lỗi.
+- Chưa xác minh: Browser smoke test với API giả không hoàn tất; danh sách 40 lựa chọn chưa được xác nhận trực quan trên trình duyệt hoặc API/database thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Nguyên nhân giới hạn 5 lựa chọn được đối chiếu trực tiếp với mã phân trang; endpoint Admin hỗ trợ tối đa 50 mục mỗi trang. Cần kiểm tra trong môi trường chạy thật rằng 40 trải nghiệm được tải đủ và có thể chọn.
+
+### 7. Quyết định
+- Nội dung giữ lại: Tải danh sách riêng cho form lịch, bỏ phụ thuộc vào danh sách 5 mục của trang quản lý.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/admin.js`, `admin.html`, `Backend/controllers/adminExperienceController.js`.
