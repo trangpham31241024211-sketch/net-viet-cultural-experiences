@@ -100,12 +100,13 @@
   const timeSlots = ['08:30', '10:30', '13:30', '15:30'];
   let backendExperiences = [];
 
-async function loadBackendExperiences() {
-  const response = await apiRequest('/experiences');
-  backendExperiences = (response.data || []).filter(
-    item => item.status === 'active'
-  );
-}
+  async function loadBackendExperiences() {
+    const response = await apiRequest('/experiences');
+    backendExperiences = (response.data || []).filter(
+      item => item.status === 'active'
+    );
+  }
+
   function byId(id) {
     return document.getElementById(id);
   }
@@ -151,31 +152,31 @@ async function loadBackendExperiences() {
   }
 
   function getCatalogExperiences() {
-  return backendExperiences.map(item => {
-    const region = String(item.region_name || '');
-    const category = String(item.category_name || '');
+    return backendExperiences.map(item => {
+      const region = String(item.region_name || '');
+      const category = String(item.category_name || '');
 
-    return {
-      id: `experience-${item.experience_id}`,
-      experienceId: Number(item.experience_id),
-      name: item.experience_name,
-      description: item.description || '',
-      category:
-        category.includes('Làng nghề') ? 'craft' :
-        category.includes('Ẩm thực') ? 'food' :
-        category.includes('Thiên nhiên') ? 'nature' : 'culture',
-      categoryName: category || 'Trải nghiệm văn hóa',
-      region:
-        region.includes('Bắc') ? 'north' :
-        region.includes('Trung') ? 'central' : 'south',
-      location: [item.location_name, item.province].filter(Boolean).join(', '),
-      duration: item.duration_text || 'Theo chương trình',
-      price: Number(item.price) || 0,
-      image: item.main_image || 'images/about-hero.jpg',
-      productId: null
-    };
-  });
-}
+      return {
+        id: `experience-${item.experience_id}`,
+        experienceId: Number(item.experience_id),
+        name: item.experience_name,
+        description: item.description || '',
+        category:
+          category.includes('Làng nghề') ? 'craft' :
+          category.includes('Ẩm thực') ? 'food' :
+          category.includes('Thiên nhiên') ? 'nature' : 'culture',
+        categoryName: category || 'Trải nghiệm văn hóa',
+        region:
+          region.includes('Bắc') ? 'north' :
+          region.includes('Trung') ? 'central' : 'south',
+        location: [item.location_name, item.province].filter(Boolean).join(', '),
+        duration: item.duration_text || 'Theo chương trình',
+        price: Number(item.price) || 0,
+        image: item.main_image || 'images/about-hero.jpg',
+        productId: null
+      };
+    });
+  }
 
   function getStyleScore(item, style) {
     const keywords = styleKeywords[style] || styleKeywords['Khám phá'];
@@ -186,22 +187,22 @@ async function loadBackendExperiences() {
   }
 
   function matchesDestination(item, destination) {
-  const query = normalizeText(destination);
-  if (!query) return true;
+    const query = normalizeText(destination);
+    if (!query) return true;
 
-  const searchable = normalizeText([
-    item.name,
-    item.location,
-    item.description
-  ].join(' '));
+    const searchable = normalizeText([
+      item.name,
+      item.location,
+      item.description
+    ].join(' '));
 
-  const terms = query
-    .split(/[,;]+/)
-    .map(normalizeText)
-    .filter(Boolean);
+    const terms = query
+      .split(/[,;]+/)
+      .map(normalizeText)
+      .filter(Boolean);
 
-  return terms.some(term => searchable.includes(term));
-}
+    return terms.some(term => searchable.includes(term));
+  }
 
   function matchesNotes(item, notes) {
     const query = normalizeText(notes);
@@ -219,9 +220,9 @@ async function loadBackendExperiences() {
 
     return source.filter((item) => {
       if (
-  criteria.region !== 'Tất cả' &&
-  regionNames[item.region] !== criteria.region
-) return false;
+        criteria.region !== 'Tất cả' &&
+        regionNames[item.region] !== criteria.region
+      ) return false;
       if (categoryValues.length && !categoryValues.includes(item.category)) return false;
       if (!matchesDestination(item, criteria.destination)) return false;
       if (!matchesNotes(item, criteria.notes)) return false;
@@ -264,10 +265,10 @@ async function loadBackendExperiences() {
     const dayStartMinutes = 8 * 60 + 30;
     const breakMinutes = 30;
     const sorted = [...candidates].sort((a, b) => {
-  if (a.price !== b.price) return a.price - b.price;
-  if (b.styleScore !== a.styleScore) return b.styleScore - a.styleScore;
-  return a.name.localeCompare(b.name, 'vi');
-});
+      if (a.price !== b.price) return a.price - b.price;
+      if (b.styleScore !== a.styleScore) return b.styleScore - a.styleScore;
+      return a.name.localeCompare(b.name, 'vi');
+    });
 
     const selected = [];
     let runningCost = 0;
@@ -322,6 +323,7 @@ async function loadBackendExperiences() {
       travellers: Math.max(1, Number(byId('travellers').value) || 1)
     };
   }
+
   function buildSuggestionPayload(criteria) {
     return {
       region: criteria.region,
@@ -638,8 +640,10 @@ async function loadBackendExperiences() {
     byId('confirmJourney').addEventListener('click', async () => {
       const message = byId('confirmMessage');
       const button = byId('confirmJourney');
-      if (!getAuthToken()) {
-        message.textContent = 'Vui lòng đăng nhập để lưu hành trình.';
+      const token = (typeof getAuthToken === 'function' ? getAuthToken() : null) || localStorage.getItem('netviet_token');
+      if (!token) {
+        message.style.color = '#b44332';
+        message.innerHTML = 'Khách vãng lai chưa thể đặt hành trình. <a href="account.html" style="text-decoration:underline;font-weight:700;">Đăng nhập ngay →</a>';
         return;
       }
 
@@ -671,6 +675,7 @@ async function loadBackendExperiences() {
         criteria.destination || firstItem.location || criteria.region;
 
       button.disabled = true;
+      message.style.color = '';
       message.textContent = 'Đang lưu hành trình...';
       try {
         const response = await apiRequest('/my-journeys', {
@@ -695,8 +700,27 @@ async function loadBackendExperiences() {
             }))
           })
         });
-        message.textContent =
-          `Đã lưu hành trình thành công! Mã hành trình: ${response.data.journey_id}.`;
+
+        const bookingUrl = new URL('booking-detail.html', window.location.href);
+        bookingUrl.searchParams.set('id', String(firstItem.experienceId));
+        bookingUrl.searchParams.set('title', `Hành trình ${destination}`);
+        bookingUrl.searchParams.set('date', criteria.startDate);
+        bookingUrl.searchParams.set('guests', String(criteria.travellers));
+        bookingUrl.searchParams.set('price', String(result.perPersonCost));
+        if (firstItem.time) bookingUrl.searchParams.set('time', firstItem.time);
+        bookingUrl.searchParams.set('journey_id', String(response.data.journey_id));
+
+        sessionStorage.setItem('netviet_journey_booking_context', JSON.stringify({
+          experienceId: firstItem.experienceId,
+          experienceName: firstItem.name,
+          title: `Hành trình ${destination}`,
+          date: criteria.startDate,
+          guests: criteria.travellers,
+          price: result.perPersonCost,
+          time: firstItem.time || '',
+          journeyId: response.data.journey_id
+        }));
+        window.location.href = bookingUrl.toString();
       } catch (error) {
         message.textContent =
           error.message || 'Không thể lưu hành trình.';
