@@ -345,6 +345,9 @@ if (form) {
       }
 
       showFeedback('Cảm ơn bạn! Đánh giá đã được gửi thành công.', false);
+            reviewIsEligible = false;
+      const tab = params.get('from') === 'journeys' ? 'journeys' : 'experiences';
+      window.setTimeout(function () { window.location.href = `profile.html#${tab}`; }, 1500);
       uploadedPhotos = [];
       renderUploadedPhotos();
 
@@ -367,7 +370,7 @@ if (form) {
       showFeedback(error.message || 'Có lỗi khi gửi đánh giá. Vui lòng thử lại.', true);
     } finally {
       if (submitBtn) {
-        submitBtn.disabled = false;
+                submitBtn.disabled = !reviewIsEligible;
         submitBtn.textContent = originalText;
       }
     }
