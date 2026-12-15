@@ -954,6 +954,31 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     element.textContent = message;
     element.hidden = !message;
   };
+  async function loadScheduleExperienceOptions() {
+    const experiences = new Map();
+    const pageSize = 50;
+    for (let page = 1; ; page += 1) {
+      const result = await apiRequest(`/admin/experiences?limit=${pageSize}&page=${page}`);
+      const rows = result?.data;
+      const limit = Number(result?.pagination?.limit);
+      const totalItems = Number(result?.pagination?.total_items);
+      if (!Array.isArray(rows) || !Number.isSafeInteger(limit) || limit <= 0 ||
+          !Number.isSafeInteger(totalItems) || totalItems < 0) {
+        throw new Error('Dữ liệu danh sách trải nghiệm không đúng định dạng.');
+      }
+      rows.forEach(row => {
+        const experience = mapAdminExperience(row);
+        if (Number.isSafeInteger(experience.id) && experience.id > 0) {
+          experiences.set(experience.id, experience);
+        }
+      });
+      if (page * limit >= totalItems) break;
+      if (!rows.length) {
+        throw new Error('Không tải đủ danh sách trải nghiệm để tạo lịch.');
+      }
+    }
+    return [...experiences.values()];
+  }
   async function loadAdminSchedules() {
     showScheduleError('sched-api-error');
     try {
@@ -1241,13 +1266,41 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     </div>`).join('');
     updateSchedPreview();
   }
-  document.getElementById('btn-open-create-sched')?.addEventListener('click', () => {
+  document.getElementById('btn-open-create-sched')?.addEventListener('click', async event => {
+    const button = event.currentTarget;
     const expSelect = document.getElementById('sched-form-exp');
-    expSelect.innerHTML = adminExps.map(x =>
-      `<option value="${x.id}" data-location="${x.location}" data-cat="${x.category}" data-duration="${x.duration}" data-img="${x.image}">${x.name}</option>`
-    ).join('');
+    button.disabled = true;
+    expSelect.replaceChildren(new Option('Đang tải danh sách trải nghiệm...', ''));
+    showScheduleError('sched-create-error');
     renderCreateSlots();
     openSection('schedule-create');
+    try {
+      const experiences = await loadScheduleExperienceOptions();
+      expSelect.replaceChildren(new Option(
+        experiences.length ? 'Chọn trải nghiệm' : 'Chưa có trải nghiệm để lên lịch',
+        ''
+      ));
+      experiences.forEach(experience => {
+        const option = new Option(experience.name, String(experience.id));
+        option.dataset.location = experience.location;
+        option.dataset.cat = experience.category;
+        option.dataset.duration = experience.duration;
+        option.dataset.img = experience.image;
+        expSelect.add(option);
+      });
+      if (!experiences.length) {
+        showScheduleError('sched-create-error', 'Không tìm thấy trải nghiệm nào để tạo lịch.');
+      }
+      updateSchedPreview();
+    } catch (error) {
+      expSelect.replaceChildren(new Option('Không tải được danh sách trải nghiệm', ''));
+      showScheduleError(
+        'sched-create-error',
+        error.message || 'Không thể tải danh sách trải nghiệm để tạo lịch.'
+      );
+    } finally {
+      button.disabled = false;
+    }
   });
   document.getElementById('btn-back-sched-list')?.addEventListener('click', () => openSection('schedules'));
   document.getElementById('btn-cancel-create-sched')?.addEventListener('click', () => openSection('schedules'));
