@@ -238,9 +238,10 @@ function proceedToCheckout() {
     return;
   }
 
+  localStorage.setItem('netviet_cart', JSON.stringify(selectedItems));
+  window.location.href = 'payment.html';
   window.location.href = 'payment.html?source=cart';
 }
-
 function addSelectedToJourney() {
   const selectedItems = getCart()
     .map(enrichProductInfo)
