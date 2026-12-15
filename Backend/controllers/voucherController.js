@@ -21,6 +21,24 @@ function createVoucherController(dependencies = {}) {
     }
 
     function resolveVoucherStatus(voucher, userVoucherStatus = 'available') {
+    if (userVoucherStatus === 'used') return 'used';
+    if (userVoucherStatus === 'reserved') return 'reserved';
+
+    const currentTime = now();
+    const startAt = voucher.start_at ? new Date(voucher.start_at) : null;
+    const expiresAt = new Date(voucher.expires_at);
+
+    if (
+        !voucher.is_active ||
+        (startAt && currentTime < startAt) ||
+        currentTime > expiresAt ||
+        userVoucherStatus === 'expired'
+    ) {
+        return 'expired';
+    }
+
+    return 'available';
+}
         if (userVoucherStatus === 'used') return 'used';
 
         const currentTime = now();
@@ -155,6 +173,28 @@ function createVoucherController(dependencies = {}) {
             const vouchers = rows.map(mapVoucherRow);
 
             const counts = {
+    all: vouchers.length,
+    available: vouchers.filter(v => v.status === 'available').length,
+    used: vouchers.filter(v => v.status === 'used').length,
+    expired: vouchers.filter(v => v.status === 'expired').length,
+    reserved: vouchers.filter(v => v.status === 'reserved').length
+};
+
+const requestedStatus = String(req.query.status || '').toLowerCase();
+
+if (
+    requestedStatus &&
+    !['all', 'available', 'used', 'expired', 'reserved'].includes(requestedStatus)
+) {
+    return res.status(400).json({
+        success: false,
+        message: 'Trạng thái voucher không hợp lệ.'
+    });
+}
+
+const filtered = requestedStatus && requestedStatus !== 'all'
+    ? vouchers.filter(v => v.status === requestedStatus)
+    : vouchers;
                 all: vouchers.length,
                 available: vouchers.filter(v => v.status === 'available').length,
                 used: vouchers.filter(v => v.status === 'used').length,

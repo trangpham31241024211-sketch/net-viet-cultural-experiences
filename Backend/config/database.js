@@ -4,6 +4,7 @@ const fs = require('fs');
 const path = require('path');
 require('dotenv').config();
 
+const caPath = path.resolve(__dirname, '..', process.env.DB_SSL_CA_PATH);
 // Kiểm tra các thông tin kết nối bắt buộc
 const requiredEnv = [
     'DB_HOST',
@@ -39,6 +40,10 @@ const pool = mysql.createPool({
     password: process.env.DB_PASSWORD,
     database: process.env.DB_NAME,
     port: Number(process.env.DB_PORT),
+    ssl: {
+        ca: fs.readFileSync(caPath),
+        rejectUnauthorized: true
+    },
 
     ssl: {
         ca,

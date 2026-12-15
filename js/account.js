@@ -1,6 +1,34 @@
 (() => {
     "use strict";
 
+    const readActiveSession = () => {
+        if (typeof window.getNetVietAuthSession === "function") {
+            return window.getNetVietAuthSession();
+        }
+        try {
+            const token = window.localStorage.getItem("netviet_token") || "";
+            if (!token) return null;
+            const rawUser = window.localStorage.getItem("netviet_user");
+            return { token, user: rawUser ? JSON.parse(rawUser) : null };
+        } catch {
+            return null;
+        }
+    };
+
+    // Duy trì phiên đăng nhập: khách hàng đã đăng nhập không bị quay lại form đăng nhập/đăng ký
+    const activeSession = readActiveSession();
+    if (activeSession?.token) {
+        const requestedMode = new URLSearchParams(window.location.search).get("mode");
+        if (activeSession.user?.role === "admin") {
+            window.location.replace("admin.html");
+            return;
+        }
+        if (requestedMode !== "admin") {
+            window.location.replace("profile.html");
+            return;
+        }
+    }
+
     const REMEMBERED_EMAIL_KEY = "netviet_account_remembered_email_v1";
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];

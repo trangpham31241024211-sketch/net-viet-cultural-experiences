@@ -77,6 +77,50 @@ if (!productId) {
     const lightboxCounter = document.getElementById('lightboxCounter');
     if (lightboxCounter) lightboxCounter.textContent = `1 / ${thumbnails.length + 1}`;
 
+    // Bấm ảnh con để đổi ảnh chính + Lightbox
+    const allImages = [product.image, ...thumbnails];
+    let currentImgIndex = 0;
+
+    const showImageAt = (index) => {
+      currentImgIndex = (index + allImages.length) % allImages.length;
+      if (imgElem) imgElem.src = allImages[currentImgIndex];
+      if (lightboxImage) lightboxImage.src = allImages[currentImgIndex];
+      if (lightboxCounter) lightboxCounter.textContent = `${currentImgIndex + 1} / ${allImages.length}`;
+      thumbnailsElem?.querySelectorAll('.thumb-item').forEach((btn, i) => {
+        btn.setAttribute('aria-pressed', String(i + 1 === currentImgIndex));
+      });
+    };
+
+    const toggleLightbox = (open) => {
+      if (!lightbox) return;
+      lightbox.classList.toggle('is-open', open);
+      lightbox.classList.toggle('active', open);
+      lightbox.setAttribute('aria-hidden', String(!open));
+    };
+
+    thumbnailsElem?.addEventListener('click', (e) => {
+      const btn = e.target.closest('.thumb-item');
+      if (!btn) return;
+      const idx = [...thumbnailsElem.children].indexOf(btn);
+      if (idx >= 0) {
+        showImageAt(idx + 1);
+        toggleLightbox(true);
+      }
+    });
+
+    document.getElementById('openGalleryBtn')?.addEventListener('click', () => toggleLightbox(true));
+    imgElem?.addEventListener('click', () => { showImageAt(0); toggleLightbox(true); });
+    document.getElementById('closeLightbox')?.addEventListener('click', () => toggleLightbox(false));
+    lightbox?.addEventListener('click', (e) => { if (e.target === lightbox) toggleLightbox(false); });
+    document.getElementById('prevBtn')?.addEventListener('click', () => showImageAt(currentImgIndex - 1));
+    document.getElementById('nextBtn')?.addEventListener('click', () => showImageAt(currentImgIndex + 1));
+    document.addEventListener('keydown', (e) => {
+      if (!lightbox?.classList.contains('is-open')) return;
+      if (e.key === 'Escape') toggleLightbox(false);
+      if (e.key === 'ArrowLeft') showImageAt(currentImgIndex - 1);
+      if (e.key === 'ArrowRight') showImageAt(currentImgIndex + 1);
+    });
+
     const storySection = document.getElementById('bat-trang-story');
     if (storySection) {
       storySection.hidden = !/bát tràng/i.test(`${product.name} ${product.location}`);
@@ -153,6 +197,16 @@ if (!productId) {
     if (btnAddToCart) {
       btnAddToCart.addEventListener('click', (event) => {
         event.preventDefault();
+        if (!localStorage.getItem('netviet_token')) {
+          const msg = document.getElementById('bookingMessage');
+          if (msg) {
+            msg.style.color = '#b44332';
+            msg.innerHTML = 'Vui lòng <a href="account.html" style="text-decoration:underline;font-weight:700;">đăng nhập</a> để thêm vào giỏ và đặt chỗ.';
+          } else {
+            window.location.href = 'account.html';
+          }
+          return;
+        }
         const quantity = getSelectedQuantity();
         if (typeof addToCart === 'function') {
           addToCart(product.id, quantity);
@@ -166,6 +220,10 @@ if (!productId) {
     if (btnBookNow) {
       btnBookNow.addEventListener('click', (event) => {
         event.preventDefault();
+        if (!localStorage.getItem('netviet_token')) {
+          window.location.href = 'account.html';
+          return;
+        }
         const quantity = getSelectedQuantity();
         if (typeof addToCart === 'function') {
           addToCart(product.id, quantity);
@@ -175,21 +233,20 @@ if (!productId) {
     }
   }
 }
+
 (async () => {
   try {
     const id = new URLSearchParams(window.location.search).get("id");
     const { data: exp } = await apiRequest(`/experiences/${id}`);
 
     const defaultPrice =
-  exp.pricing?.find((item) => Number(item.is_default) === 1)
-  || exp.pricing?.[0];
+      exp.pricing?.find((item) => Number(item.is_default) === 1)
+      || exp.pricing?.[0];
 
-const priceElement = document.getElementById("detail-price");
-
-if (defaultPrice?.price_from != null && priceElement) {
-  priceElement.textContent =
-    `${Number(defaultPrice.price_from).toLocaleString("vi-VN")}đ`;
-}
+    const priceElement = document.getElementById("detail-price");
+    if (defaultPrice?.price_from != null && priceElement) {
+      priceElement.textContent = `${Number(defaultPrice.price_from).toLocaleString("vi-VN")}đ`;
+    }
 
     document.getElementById("detail-title").textContent = exp.experience_name;
     document.getElementById("detail-description").textContent = exp.description;
@@ -197,54 +254,41 @@ if (defaultPrice?.price_from != null && priceElement) {
       [exp.location_name, exp.district, exp.province].filter(Boolean).join(", ");
     document.getElementById("detail-duration").textContent = exp.duration_text;
 
-    const image = exp.images?.find((item) => Number(item.is_main) === 1)
-      || exp.images?.[0];
-
+    const image = exp.images?.find((item) => Number(item.is_main) === 1) || exp.images?.[0];
     if (image?.image_url) {
       const path = image.image_url.startsWith("/uploads/")
         ? apiAssetUrl(image.image_url)
         : image.image_url;
       document.getElementById("detail-image").src = path;
     }
-
-    console.log("Đã cập nhật trang từ API:", exp.experience_name);
   } catch (error) {
     console.error("Không cập nhật được trang:", error);
   }
 })();
+
 (() => {
   const id = new URLSearchParams(window.location.search).get("id");
   const dateInput = document.getElementById("visitDate");
   const scheduleSelect = document.getElementById("visitSchedule");
-
   if (!id || !dateInput || !scheduleSelect) return;
 
   const loadAvailability = async () => {
     const date = dateInput.value;
-
     if (!date) {
       scheduleSelect.replaceChildren(new Option("Chọn ngày trước", ""));
       return;
     }
-
     scheduleSelect.replaceChildren(new Option("Đang tải lịch...", ""));
-
     try {
       const result = await apiRequest(
         `/availability/experiences/${encodeURIComponent(id)}?date=${encodeURIComponent(date)}`
       );
-
-      if (!Array.isArray(result.data)) {
-        throw new Error("Dữ liệu lịch không đúng định dạng.");
-      }
-
+      if (!Array.isArray(result.data)) throw new Error("Dữ liệu lịch không đúng định dạng.");
       if (result.data.length === 0) {
         scheduleSelect.replaceChildren(new Option("Ngày này chưa có lịch", ""));
         return;
       }
-
       scheduleSelect.replaceChildren(new Option("Chọn khung giờ", ""));
-
       result.data.forEach((slot) => {
         const option = new Option(
           `${String(slot.start_time).slice(0, 5)} - ${String(slot.end_time).slice(0, 5)} | Còn ${slot.remaining}/${slot.max_capacity} chỗ`,
@@ -261,6 +305,89 @@ if (defaultPrice?.price_from != null && priceElement) {
 
   dateInput.addEventListener("change", loadAvailability);
 })();
+
+(() => {
+  const listEl = document.getElementById('reviews-list');
+  const formEl = document.getElementById('detail-review-form');
+  const summaryEl = document.getElementById('review-summary');
+  if (!listEl || !productId) return;
+
+  const STORAGE_KEY = `netviet_reviews_${productId}`;
+  const defaultReviews = [
+    { author: 'Minh Anh', stars: 5, date: '10/11/2026', comment: 'Trải nghiệm rất chân thực, hướng dẫn viên nhiệt tình và am hiểu văn hóa.' },
+    { author: 'Quốc Bảo', stars: 5, date: '02/11/2026', comment: 'Không gian bản địa tuyệt vời, rất đáng để tham gia cùng gia đình.' }
+  ];
+
+  const getReviews = () => {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      return Array.isArray(saved) ? [...saved, ...defaultReviews] : defaultReviews;
+    } catch {
+      return defaultReviews;
+    }
+  };
+
+  const renderReviews = () => {
+    const items = getReviews();
+    const avg = (items.reduce((s, r) => s + Number(r.stars || 5), 0) / items.length).toFixed(1);
+    if (summaryEl) summaryEl.textContent = `★ ${avg} / 5.0 (${items.length} đánh giá)`;
+    listEl.innerHTML = items.map((r) => `
+      <article class="nv-review-card">
+        <div class="nv-review-head">
+          <strong>${r.author}</strong>
+          <span class="nv-review-stars">${'★'.repeat(r.stars)}</span>
+        </div>
+        <p style="margin:0 0 6px;font-size:0.88rem;color:var(--text-muted);">${r.comment}</p>
+        <small style="color:#888;">${r.date}</small>
+      </article>
+    `).join('');
+  };
+
+  let selectedStars = 5;
+  const starPicker = document.getElementById('review-star-picker');
+  const starLabel = document.getElementById('review-star-label');
+  const starBtns = starPicker ? [...starPicker.querySelectorAll('.nv-star-btn')] : [];
+
+  const paintStars = (count, cls = 'is-active') => {
+    starBtns.forEach((b) => b.classList.toggle(cls, Number(b.dataset.star) <= count));
+  };
+
+  starBtns.forEach((btn) => {
+    const val = Number(btn.dataset.star);
+    btn.addEventListener('mouseenter', () => paintStars(val, 'is-hover'));
+    btn.addEventListener('mouseleave', () => paintStars(0, 'is-hover'));
+    btn.addEventListener('click', () => {
+      selectedStars = val;
+      paintStars(selectedStars, 'is-active');
+      if (starLabel) starLabel.textContent = `${selectedStars}/5`;
+    });
+  });
+
+  formEl?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById('review-form-msg');
+    if (!localStorage.getItem('netviet_token')) {
+      if (msgEl) msgEl.innerHTML = 'Vui lòng <a href="account.html" style="text-decoration:underline;color:#b44332;">đăng nhập</a> để gửi đánh giá.';
+      return;
+    }
+    const comment = document.getElementById('review-comment-input')?.value.trim();
+    if (!comment) return;
+
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    const user = JSON.parse(localStorage.getItem('netviet_user') || '{}');
+    saved.unshift({ author: user.full_name || 'Thành viên Nét Việt', stars: selectedStars, date: new Date().toLocaleDateString('vi-VN'), comment });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+    formEl.reset();
+    selectedStars = 5;
+    paintStars(5, 'is-active');
+    if (starLabel) starLabel.textContent = '5/5';
+    if (msgEl) msgEl.textContent = 'Đã gửi đánh giá của bạn!';
+    renderReviews();
+  });
+
+  renderReviews();
+})();
+
 function showNotFound(container) {
   if (!container) return;
   container.innerHTML = `
