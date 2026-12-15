@@ -1,4 +1,7 @@
-const API_BASE_URL = 'http://localhost:3000/api';
+const isLocalDevelopment = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+const API_BASE_URL = isLocalDevelopment
+  ? 'http://localhost:3000/api'
+  : 'https://net-viet-cultural-experiences.onrender.com/api';
 
 function apiAssetUrl(path) {
   return new URL(path, new URL(API_BASE_URL).origin).href;
