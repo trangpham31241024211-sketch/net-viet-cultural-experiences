@@ -1742,3 +1742,264 @@ Khối `ssl` trùng được gộp thành một cấu hình; cần người ph�
 ### 8. Người kiểm tra
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `Backend/config/database.js`.
+
+## Nhật ký sử dụng AI 36
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Khắc phục việc tab “Hành trình của tôi” chưa cập nhật hành trình vừa đặt qua luồng itinerary.
+
+### 2. Prompt chính
+Người dùng cho biết hành trình có trải nghiệm Dinh Độc Lập vừa đặt chưa hiển thị dữ liệu thật; người dùng xác nhận đã đặt bằng cách chọn trong hành trình rồi checkout.
+
+### 3. Kết quả nhận được
+- Khi mở tab “Hành trình của tôi”, tải lại danh sách từ API thay vì chỉ dùng dữ liệu tải lúc mở trang.
+- Sắp xếp hành trình được lưu gần nhất lên trước để tránh hành trình mới nằm ở trang sau.
+- Không tạo dữ liệu hành trình giả; dữ liệu tiếp tục lấy từ `user_journeys` và các điểm dừng đã lưu.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript và `git diff --check`; chạy các test offline journey booking.
+- Kết quả: Kiểm tra cú pháp/whitespace đạt; 7/7 test itinerary booking đạt.
+- Giới hạn: Chạy toàn bộ `Backend/test/payment.test.js` có 2/14 test VNPay IPN lỗi do mock không có `db.getConnection`; chưa xác định lỗi có liên quan hoặc thuộc baseline. Chưa kiểm tra bản ghi hành trình thật trong database.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Luồng checkout itinerary lưu `journey_id` vào booking và kiểm tra điểm dừng; danh sách hồ sơ lấy hành trình/điểm dừng từ API. Cần xác minh booking cụ thể gắn đúng `journey_id` trong database nếu dữ liệu vẫn không xuất hiện.
+
+### 7. Quyết định
+- Nội dung giữ lại: Tải mới danh sách khi mở tab và ưu tiên hành trình được tạo gần đây.
+- Nội dung chưa xác nhận: Dữ liệu Dinh Độc Lập trong tài khoản thật.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.
+
+## Nhật ký sử dụng AI 37
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Bổ sung hủy booking hành trình sắp diễn ra, ảnh trải nghiệm thật ở chi tiết hành trình và liên kết nhật ký.
+
+### 2. Prompt chính
+Người dùng phản ánh tab “Hành trình của tôi” chưa có chức năng hủy trước khi diễn ra, ảnh ở trang chi tiết bị lặp/sai, và nút Nhật ký chưa mở trang nhật ký.
+
+### 3. Kết quả nhận được
+- Thêm API hủy booking hành trình; kiểm tra quyền sở hữu, trạng thái và yêu cầu hủy trước giờ bắt đầu tối thiểu 48 giờ theo luồng hủy trải nghiệm hiện có.
+- Hiển thị nút hủy booking cho hành trình đã lên lịch có booking còn hiệu lực.
+- API chi tiết hành trình trả ảnh đại diện theo từng trải nghiệm; trang chi tiết dùng ảnh đó thay cho ảnh mẫu Sapa dùng chung.
+- Nút Nhật ký mở `journey-diary.html` với mã hành trình và điểm dừng; trang nhật ký tải tiêu đề, lịch trình, ngày đi và ảnh từ API, đồng thời tách dữ liệu lưu trên trình duyệt theo từng hành trình.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript/Node, `git diff --check`, chạy test hủy hành trình và trải nghiệm; mở trang chi tiết và trang nhật ký mẫu trong browser.
+- Kết quả: 17/17 test liên quan đạt; trang mẫu hiển thị và liên kết nhật ký mở đúng trang, đúng điểm.
+- Giới hạn: Không kiểm tra booking, ảnh hay nhật ký của tài khoản thật trong database; môi trường hiện tại thiếu biến cấu hình database nên xác minh live backend chưa thực hiện.
+- Ghi chú xử lý: Lần chạy test đầu tiên nạp cấu hình database ngay khi import controller và thất bại do thiếu biến môi trường; chuyển sang khởi tạo kết nối theo yêu cầu để test controller bằng pool giả. Lần chạy sau đạt.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Chính sách hủy 48 giờ và trạng thái hoàn tiền mô phỏng được kế thừa từ luồng trải nghiệm; hệ thống không thực hiện hoàn tiền thật. Dữ liệu ảnh dựa trên ảnh đại diện có `is_main` của trải nghiệm. Nhật ký hiện lấy thông tin hành trình thật nhưng ảnh/lời kể cá nhân tiếp tục lưu trong localStorage của trình duyệt.
+
+### 7. Quyết định
+- Nội dung giữ lại: API hủy, nút hủy, lấy ảnh từ dữ liệu trải nghiệm, liên kết nhật ký có mã hành trình.
+- Nội dung chưa xác nhận: Hành vi với booking và ảnh thật trên database của tài khoản người dùng.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/profile.js`, `js/journey-detail.js`, `js/journey-diary.js`, `journey-diary.html`.
+
+## Nhật ký sử dụng AI 38
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Sửa điều kiện hiển thị nút hủy booking sau khi người dùng báo không thấy nút.
+
+### 2. Prompt chính
+Người dùng phản ánh nút hủy không xuất hiện trong “Hành trình của tôi”.
+
+### 3. Kết quả nhận được
+Gỡ điều kiện phụ thuộc trạng thái hành trình `planned`; nút hủy hiện dựa trên booking mới nhất còn hiệu lực. API vẫn kiểm tra quyền sở hữu, trạng thái booking và thời hạn hủy.
+
+### 4. Kiểm chứng
+- Phương pháp: Rà soát điều kiện render, kiểm tra cú pháp và chạy lại test liên quan.
+- Giới hạn: Chưa kiểm tra với phiên đăng nhập thật. Phiên browser kiểm thử không có token hợp lệ nên không tải được dữ liệu tài khoản.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Nếu API không trả booking liên kết hoặc booking mới nhất đã hủy/hoàn tất/thất bại thì nút vẫn không hiển thị; cần xác minh dữ liệu của tài khoản nếu sau khi tải lại vẫn chưa thấy.
+
+### 7. Quyết định
+- Nội dung giữ lại: Hiển thị nút cho booking còn hiệu lực, không dựa vào trạng thái tổng hợp có thể cũ của hành trình.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
+
+## Nhật ký sử dụng AI 39
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Làm rõ nút hủy trong tab hành trình và bỏ bộ chọn sắp xếp.
+
+### 2. Prompt chính
+Người dùng tiếp tục báo không thấy nút hủy trong “Hành trình của tôi” và yêu cầu bỏ ô lọc/sắp xếp “Mới nhất”.
+
+### 3. Kết quả nhận được
+- Nút hủy hiện với hành trình có ngày bắt đầu hôm nay hoặc trong tương lai, trừ khi booking mới nhất đã hủy/hoàn tất/thất bại. API vẫn kiểm tra quyền sở hữu và điều kiện hủy thực tế; nếu không có booking liên kết, API trả lỗi rõ ràng thay vì xóa hành trình.
+- Xóa dropdown sắp xếp cùng CSS và biến frontend không còn dùng.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript và rà soát mã render/điều kiện.
+- Giới hạn: Chưa thể kiểm tra dữ liệu hành trình và booking của tài khoản người dùng trong phiên đăng nhập thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Hành trình được lưu nhưng booking không có `journey_id` liên kết vẫn không thể hủy booking thông qua hành trình; API trả 404 để không hủy nhầm booking khác hoặc xóa dữ liệu.
+
+### 7. Quyết định
+- Nội dung giữ lại: Nút hủy hiển thị rõ trên các hành trình tương lai; loại bỏ ô chọn “Mới nhất”.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`.
+
+## Nhật ký sử dụng AI 40
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Chỉ hiển thị thao tác hủy khi hành trình có booking còn hiệu lực.
+
+### 2. Prompt chính
+Người dùng làm rõ rằng chỉ hành trình đã booking mới có thể có thao tác hủy; hành trình chưa booking không nên hiện nút.
+
+### 3. Kết quả nhận được
+Khôi phục điều kiện `latest_booking` phải tồn tại và chưa hủy/hoàn tất/thất bại, đồng thời hành trình chưa bắt đầu. Hành trình chưa booking không render nút và không gọi API hủy.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript và chạy test API hủy hành trình/trải nghiệm.
+- Kết quả: 17/17 test liên quan đạt.
+- Giới hạn: Chưa xác minh dữ liệu booking thật của tài khoản trong database.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Nếu người dùng đã thanh toán/đặt nhưng nút không xuất hiện, cần kiểm tra booking có được lưu với `journey_id` của hành trình hay không.
+
+### 7. Quyết định
+- Nội dung giữ lại: Chỉ hiện nút hủy khi tồn tại booking liên kết còn hiệu lực.
+- Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
+
+## Nhật ký sử dụng AI 41
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Ẩn các hành trình lưu cũ chưa liên kết booking khỏi danh sách “Hành trình của tôi”, không xóa dữ liệu.
+
+### 2. Prompt chính
+Người dùng cho biết danh sách có khoảng 22 hành trình cũ chưa liên kết booking thật và xác nhận muốn chỉ ẩn các mục chưa có booking liên kết, giữ nguyên dữ liệu trong database.
+
+### 3. Kết quả nhận được
+- API danh sách chỉ trả hành trình khi tồn tại booking có cùng `user_id` và `journey_id`.
+- Phân trang, tổng số và bộ đếm trạng thái được tính trên các hành trình đã liên kết booking.
+- Cập nhật mô tả Swagger cho biết hành trình đã lưu nhưng chưa đặt không xuất hiện trong danh sách.
+- Không xóa hoặc tự gán các hành trình cũ vào booking.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --test` cho `myJourney.test.js` và `myExperience.test.js`, kiểm tra cú pháp JavaScript và `git diff --check`.
+- Kết quả: 18/18 test đạt; kiểm tra cú pháp và whitespace không báo lỗi.
+- Nội dung chưa xác minh: Chưa kiểm thử với database thật. Thử tải lại trang hồ sơ qua browser tool nhưng thao tác timeout; chưa xác nhận giao diện và số booking liên kết của tài khoản người dùng.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Không tự động ghép booking cũ theo tên trải nghiệm hoặc ngày vì có thể nối nhầm đơn.
+- Cách xử lý ý kiến: Giữ dữ liệu chưa liên kết nhưng loại khỏi danh sách booking.
+
+### 6. Đánh giá của thành viên
+Điều kiện lọc dựa trên quan hệ `bookings.journey_id` và chủ sở hữu tài khoản. Test dùng database mock; cần người phụ trách xác nhận migration và dữ liệu thật trước khi kết luận danh sách trên môi trường tích hợp.
+
+### 7. Quyết định
+- Nội dung giữ lại: Chỉ hiển thị hành trình có booking liên kết; giữ nguyên các bản ghi cũ chưa liên kết.
+- Nội dung loại bỏ: Không xóa dữ liệu và không tự suy đoán quan hệ booking.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: 18/18 test hành trình/trải nghiệm liên quan đạt; chưa kiểm tra database hoặc giao diện thật.
+- Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
+
+## Nhật ký sử dụng AI 42
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Hiển thị trạng thái đã hủy cho booking hành trình trong bộ lọc, bộ đếm và thẻ hành trình.
+
+### 2. Prompt chính
+Người dùng gửi ảnh bộ lọc “Hành trình của tôi” và hỏi vì sao booking đã hủy không hiển thị trạng thái đã hủy.
+
+### 3. Kết quả nhận được
+- Trạng thái hiển thị của hành trình lấy trạng thái `cancelled` từ booking mới nhất; không sửa trạng thái lịch trình lưu trong `user_journeys`.
+- Thêm bộ lọc “Đã hủy”, bộ đếm trạng thái tương ứng và nhãn tiếng Việt trên thẻ booking.
+- Cập nhật mô tả API và câu giới thiệu để phản ánh danh sách booking hành trình.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --test` cho `myJourney.test.js` và `myExperience.test.js`, kiểm tra cú pháp JavaScript và `git diff --check`.
+- Kết quả: 18/18 test đạt; kiểm tra cú pháp và whitespace không báo lỗi.
+- Nội dung chưa xác minh: Chưa kiểm thử trên database hoặc trình duyệt thật; chưa xác nhận trạng thái của booking cụ thể trong tài khoản người dùng.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Trạng thái vòng đời hành trình và trạng thái booking là hai dữ liệu khác nhau; không cập nhật `user_journeys.status` chỉ để phản ánh việc hủy booking.
+- Cách xử lý ý kiến: Giữ trạng thái lịch trình, suy ra nhãn/bộ lọc “Đã hủy” từ booking mới nhất.
+
+### 6. Đánh giá của thành viên
+Test mock xác nhận trạng thái cancelled được đưa vào bộ đếm và bộ lọc riêng. Cần xác nhận trên tài khoản thật sau khi backend và trang hồ sơ nạp mã mới.
+
+### 7. Quyết định
+- Nội dung giữ lại: Trạng thái hủy booking được hiển thị riêng trong lịch sử hành trình.
+- Nội dung loại bỏ: Không đổi trạng thái gốc của lịch trình hoặc schema database.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: 18/18 test liên quan đạt; chưa kiểm tra giao diện/database thật.
+- Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`.

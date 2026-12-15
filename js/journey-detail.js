@@ -156,7 +156,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           ? `${formatMoney(stop.estimated_unit_price)}/người (ước tính)`
           : '—',
         duration: 'Theo lịch trình',
-        image: SAMPLE_JOURNEY.image,
+        image: stop.image_url || SAMPLE_JOURNEY.image,
         status: ['completed', 'done', 'đã hoàn thành'].includes(
           String(stop.stop_status || '').toLowerCase()
         ) ? 'done' : 'next',
@@ -179,7 +179,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         dateRange,
         duration: data.duration_label,
         guests: `${data.guests} người`,
-        image: SAMPLE_JOURNEY.image,
+        image: stops.find(stop => stop.image)?.image || SAMPLE_JOURNEY.image,
         latestBooking: data.latest_booking || null,
         targetBudget: totalCost,
         budgets: [
@@ -299,9 +299,9 @@ document.addEventListener('DOMContentLoaded', async () => {
                     </div>
                     <p class="jd-stop-desc">${stop.desc}</p>
                     <div class="jd-stop-actions">
-                      <button type="button" class="jd-btn-outline" onclick="alert('Mở Nhật ký hành trình tại: ${stop.name}')">
+                      <a class="jd-btn-outline" href="journey-diary.html${rawJourneyId ? `?journeyId=${encodeURIComponent(journey.id)}&stop=${Number(stop.code)}` : `?stop=${Number(stop.code)}`}">
                         <i class="fa-regular fa-image"></i> Nhật ký hành trình
-                      </button>
+                      </a>
                                             <a class="jd-btn-warm" href="puzzle.html${stop.experienceId ? `?experienceId=${stop.experienceId}` : ''}">
                         <i class="fa-solid fa-wand-magic-sparkles"></i> Giải mã văn hóa
                       </a>

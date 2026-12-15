@@ -1,9 +1,201 @@
-const pool = require('../config/database');
 const VALID_STATUSES = new Set(['planned', 'ongoing', 'completed']);
+const JOURNEY_FILTER_STATUSES = new Set([...VALID_STATUSES, 'cancelled']);
+const MIN_CANCEL_LEAD_HOURS = 48;
+let defaultPool;
+
+function getPool() {
+   if (!defaultPool) defaultPool = require('../config/database');
+   return defaultPool;
+}
+
 function parsePositiveInt(value) {
    const num = Number(value);
    return Number.isSafeInteger(num) && num > 0 ? num : null;
 }
+
+function getNowVNMs(nowDate = new Date()) {
+   const parts = new Intl.DateTimeFormat('sv-SE', {
+       timeZone: 'Asia/Ho_Chi_Minh',
+       year: 'numeric',
+       month: '2-digit',
+       day: '2-digit',
+       hour: '2-digit',
+       minute: '2-digit',
+       second: '2-digit',
+       hour12: false
+   }).format(nowDate);
+   return Date.parse(parts.replace(' ', 'T') + 'Z');
+}
+
+function createMyJourneyCancellationController(dependencies = {}) {
+   const dbPool = dependencies.pool;
+   const now = dependencies.now || (() => new Date());
+
+   return async (req, res) => {
+       const userId = parsePositiveInt(req.user?.user_id);
+       const journeyId = parsePositiveInt(req.params.journeyId);
+       if (!userId) {
+           return res.status(401).json({
+               success: false,
+               code: 'UNAUTHORIZED',
+               message: 'Vui lòng đăng nhập để hủy hành trình.'
+           });
+       }
+       if (!journeyId) {
+           return res.status(400).json({
+               success: false,
+               code: 'INVALID_JOURNEY_ID',
+               message: 'Mã hành trình không hợp lệ.'
+           });
+       }
+
+       let connection;
+       let transactionStarted = false;
+       try {
+           connection = await (dbPool || getPool()).getConnection();
+           await connection.beginTransaction();
+           transactionStarted = true;
+
+           const [bookingRows] = await connection.execute(
+               `SELECT booking_id, booking_status, payment_status
+                FROM bookings
+                WHERE journey_id = ? AND user_id = ?
+                ORDER BY booking_id DESC
+                LIMIT 1
+                FOR UPDATE`,
+               [journeyId, userId]
+           );
+           if (!bookingRows.length) {
+               await connection.rollback();
+               transactionStarted = false;
+               return res.status(404).json({
+                   success: false,
+                   code: 'JOURNEY_BOOKING_NOT_FOUND',
+                   message: 'Hành trình này chưa có booking để hủy.'
+               });
+           }
+
+           const booking = bookingRows[0];
+           if (booking.booking_status === 'cancelled') {
+               await connection.rollback();
+               transactionStarted = false;
+               return res.status(409).json({
+                   success: false,
+                   code: 'BOOKING_ALREADY_CANCELLED',
+                   message: 'Booking hành trình này đã được hủy.'
+               });
+           }
+           if (['completed', 'failed'].includes(String(booking.booking_status).toLowerCase())) {
+               await connection.rollback();
+               transactionStarted = false;
+               return res.status(409).json({
+                   success: false,
+                   code: 'BOOKING_NOT_CANCELLABLE',
+                   message: 'Không thể hủy booking đã hoàn tất hoặc thất bại.'
+               });
+           }
+
+           const [itemRows] = await connection.execute(
+               `SELECT
+                   bd.booking_detail_id,
+                   DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
+                   TIME_FORMAT(es.start_time, '%H:%i:%s') AS start_time
+                FROM booking_details bd
+                LEFT JOIN experience_schedules es ON es.schedule_id = bd.schedule_id
+                WHERE bd.booking_id = ?`,
+               [booking.booking_id]
+           );
+           if (!itemRows.length) {
+               await connection.rollback();
+               transactionStarted = false;
+               return res.status(409).json({
+                   success: false,
+                   code: 'BOOKING_NOT_CANCELLABLE',
+                   message: 'Booking không có chi tiết lịch để xác minh điều kiện hủy.'
+               });
+           }
+
+           const nowVNMs = getNowVNMs(now());
+           const minLeadMs = MIN_CANCEL_LEAD_HOURS * 60 * 60 * 1000;
+           for (const item of itemRows) {
+               if (!item.experience_date || !item.start_time) {
+                   await connection.rollback();
+                   transactionStarted = false;
+                   return res.status(409).json({
+                       success: false,
+                       code: 'BOOKING_NOT_CANCELLABLE',
+                       message: 'Thiếu ngày hoặc giờ bắt đầu để xác minh điều kiện hủy.'
+                   });
+               }
+
+               const startVNMs = Date.parse(`${item.experience_date}T${item.start_time}Z`);
+               if (!Number.isFinite(startVNMs) || startVNMs - nowVNMs < minLeadMs) {
+                   await connection.rollback();
+                   transactionStarted = false;
+                   return res.status(409).json({
+                       success: false,
+                       code: 'BOOKING_NOT_CANCELLABLE',
+                       message: `Chỉ có thể hủy booking trước giờ bắt đầu tối thiểu ${MIN_CANCEL_LEAD_HOURS} giờ.`
+                   });
+               }
+           }
+
+           const paymentStatus = booking.payment_status === 'paid'
+               ? 'refunded'
+               : booking.payment_status;
+           await connection.execute(
+               `UPDATE bookings
+                SET booking_status = 'cancelled', payment_status = ?
+                WHERE booking_id = ? AND user_id = ?`,
+               [paymentStatus, booking.booking_id, userId]
+           );
+
+           if (booking.payment_status === 'unpaid') {
+               try {
+                   await connection.execute(
+                       `UPDATE payment_transactions
+                        SET transaction_status = 'cancelled'
+                        WHERE booking_id = ? AND transaction_status = 'pending'`,
+                       [booking.booking_id]
+                   );
+               } catch (error) {
+                   if (error.code !== 'ER_NO_SUCH_TABLE') throw error;
+               }
+           }
+
+           await connection.commit();
+           transactionStarted = false;
+           return res.status(200).json({
+               success: true,
+               message: 'Đã hủy booking hành trình thành công.',
+               data: {
+                   journey_id: journeyId,
+                   booking_id: booking.booking_id,
+                   booking_code: `NV${String(booking.booking_id).padStart(5, '0')}`,
+                   booking_status: 'cancelled',
+                   payment_status: paymentStatus
+               }
+           });
+       } catch (error) {
+           if (connection && transactionStarted) {
+               try {
+                   await connection.rollback();
+               } catch (rollbackError) {
+                   console.error('CANCEL_MY_JOURNEY_ROLLBACK_ERROR:', rollbackError.message);
+               }
+           }
+           console.error('CANCEL_MY_JOURNEY_BOOKING_ERROR:', error.message);
+           return res.status(500).json({
+               success: false,
+               code: 'CANCEL_MY_JOURNEY_BOOKING_FAILED',
+               message: 'Không thể hủy booking hành trình.'
+           });
+       } finally {
+           if (connection) connection.release();
+       }
+   };
+}
+
 function isValidIsoDate(value) {
    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
    const [year, month, day] = value.split('-').map(Number);
@@ -12,113 +204,139 @@ function isValidIsoDate(value) {
        date.getUTCMonth() === month - 1 &&
        date.getUTCDate() === day;
 }
+function createMyJourneyListController(dependencies = {}) {
+   const dbPool = dependencies.pool;
+
+   return async (req, res) => {
+       try {
+           const db = dbPool || getPool();
+           const userId = req.user.user_id;
+           const rawStatus = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'all';
+           const statusFilter = rawStatus === 'all' || JOURNEY_FILTER_STATUSES.has(rawStatus) ? rawStatus : 'all';
+           const page = parsePositiveInt(req.query.page) || 1;
+           const limit = Math.min(parsePositiveInt(req.query.limit) || 2, 20);
+           const [journeys] = await db.query(
+               `SELECT
+                   journey_id,
+                   user_id,
+                   experience_id,
+                   title,
+                   destination,
+                   duration_label,
+                   DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+                   DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
+                   guests,
+                   price_per_person,
+                   route_summary,
+                   status,
+                   created_at,
+                   updated_at
+                FROM user_journeys
+                WHERE user_id = ?
+                  AND EXISTS (
+                      SELECT 1
+                      FROM bookings b
+                      WHERE b.user_id = user_journeys.user_id
+                        AND b.journey_id = user_journeys.journey_id
+                  )
+                ORDER BY created_at DESC, journey_id DESC`,
+               [userId]
+           );
+           let latestBookingsByJourney = {};
+           const journeyIds = journeys.map((journey) => journey.journey_id);
+           if (journeyIds.length > 0) {
+               const [bookings] = await db.query(
+                   `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
+                    FROM bookings
+                    WHERE user_id = ? AND journey_id IN (?)
+                    ORDER BY booking_id DESC`,
+                   [userId, journeyIds]
+               );
+               for (const booking of bookings) {
+                   if (!latestBookingsByJourney[booking.journey_id]) {
+                       latestBookingsByJourney[booking.journey_id] = booking;
+                   }
+               }
+           }
+           const getJourneyStatus = (journey) =>
+               String(latestBookingsByJourney[journey.journey_id]?.booking_status || '').toLowerCase() === 'cancelled'
+                   ? 'cancelled'
+                   : journey.status;
+           const counts = { all: journeys.length, planned: 0, ongoing: 0, completed: 0, cancelled: 0 };
+           for (const j of journeys) {
+               const status = getJourneyStatus(j);
+               if (Object.prototype.hasOwnProperty.call(counts, status)) {
+                   counts[status] += 1;
+               }
+           }
+           const filtered = statusFilter === 'all'
+               ? journeys
+               : journeys.filter((j) => getJourneyStatus(j) === statusFilter);
+           const total = filtered.length;
+           const totalPages = Math.max(1, Math.ceil(total / limit));
+           const safePage = Math.min(page, totalPages);
+           const offset = (safePage - 1) * limit;
+           const pagedJourneys = filtered.slice(offset, offset + limit);
+           let stopsByJourney = {};
+           if (pagedJourneys.length > 0) {
+               const ids = pagedJourneys.map((j) => j.journey_id);
+               const [stops] = await db.query(
+                   `SELECT stop_id, journey_id, stop_order, experience_id,
+                           DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
+                           estimated_unit_price,
+                           (SELECT ei.image_url
+                            FROM experience_images ei
+                            WHERE ei.experience_id = user_journey_stops.experience_id
+                            ORDER BY ei.is_main DESC
+                            LIMIT 1) AS image_url,
+                           stop_time, title, description, stop_status
+                    FROM user_journey_stops
+                    WHERE journey_id IN (?)
+                    ORDER BY stop_order ASC, stop_id ASC`,
+                   [ids]
+               );
+               for (const stop of stops) {
+                   if (!stopsByJourney[stop.journey_id]) {
+                       stopsByJourney[stop.journey_id] = [];
+                   }
+                   stopsByJourney[stop.journey_id].push(stop);
+               }
+           }
+           const items = pagedJourneys.map((j) => ({
+               ...j,
+               status: getJourneyStatus(j),
+               guests: Number(j.guests),
+               price_per_person: Number(j.price_per_person),
+               stops: stopsByJourney[j.journey_id] || [],
+               latest_booking: latestBookingsByJourney[j.journey_id] || null
+           }));
+           return res.status(200).json({
+               success: true,
+               data: {
+                   counts,
+                   pagination: {
+                       page: safePage,
+                       limit,
+                       total,
+                       total_pages: totalPages
+                   },
+                   items
+               }
+           });
+       } catch (error) {
+           console.error('GET_MY_JOURNEYS_ERROR:', error.message);
+           return res.status(500).json({
+               success: false,
+               message: 'Không thể tải danh sách hành trình của bạn.',
+               debug: error.message
+           });
+       }
+   };
+}
+
 // 1. GET /api/my-journeys?status=all&page=1&limit=2
-exports.getMyJourneys = async (req, res) => {
-   try {
-       const userId = req.user.user_id;
-       const rawStatus = typeof req.query.status === 'string' ? req.query.status.trim().toLowerCase() : 'all';
-       const statusFilter = rawStatus === 'all' || VALID_STATUSES.has(rawStatus) ? rawStatus : 'all';
-       const page = parsePositiveInt(req.query.page) || 1;
-       const limit = Math.min(parsePositiveInt(req.query.limit) || 2, 20);
-       // Lấy toàn bộ hành trình của user
-       const [journeys] = await pool.query(
-           `SELECT
-               journey_id,
-               user_id,
-               experience_id,
-               title,
-               destination,
-               duration_label,
-               DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
-               DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
-               guests,
-               price_per_person,
-               route_summary,
-               status,
-               created_at,
-               updated_at
-            FROM user_journeys
-            WHERE user_id = ?
-            ORDER BY start_date ASC, journey_id ASC`,
-           [userId]
-       );
-       const counts = { all: journeys.length, planned: 0, ongoing: 0, completed: 0 };
-       for (const j of journeys) {
-           if (Object.prototype.hasOwnProperty.call(counts, j.status)) {
-               counts[j.status] += 1;
-           }
-       }
-       const filtered = statusFilter === 'all'
-           ? journeys
-           : journeys.filter((j) => j.status === statusFilter);
-       const total = filtered.length;
-       const totalPages = Math.max(1, Math.ceil(total / limit));
-       const safePage = Math.min(page, totalPages);
-       const offset = (safePage - 1) * limit;
-       const pagedJourneys = filtered.slice(offset, offset + limit);
-       // Lấy danh sách điểm dừng cho các hành trình ở trang hiện tại
-       let stopsByJourney = {};
-       let latestBookingsByJourney = {};
-       if (pagedJourneys.length > 0) {
-           const ids = pagedJourneys.map((j) => j.journey_id);
-           const [stops] = await pool.query(
-               `SELECT stop_id, journey_id, stop_order, experience_id,
-                       DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
-                       estimated_unit_price,
-                       stop_time, title, description, stop_status
-                FROM user_journey_stops
-                WHERE journey_id IN (?)
-                ORDER BY stop_order ASC, stop_id ASC`,
-               [ids]
-           );
-           for (const stop of stops) {
-               if (!stopsByJourney[stop.journey_id]) {
-                   stopsByJourney[stop.journey_id] = [];
-               }
-               stopsByJourney[stop.journey_id].push(stop);
-           }
-           const [bookings] = await pool.query(
-               `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
-                FROM bookings
-                WHERE user_id = ? AND journey_id IN (?)
-                ORDER BY booking_id DESC`,
-               [userId, ids]
-           );
-           for (const booking of bookings) {
-               if (!latestBookingsByJourney[booking.journey_id]) {
-                   latestBookingsByJourney[booking.journey_id] = booking;
-               }
-           }
-       }
-       const items = pagedJourneys.map((j) => ({
-           ...j,
-           guests: Number(j.guests),
-           price_per_person: Number(j.price_per_person),
-           stops: stopsByJourney[j.journey_id] || [],
-           latest_booking: latestBookingsByJourney[j.journey_id] || null
-       }));
-       return res.status(200).json({
-           success: true,
-           data: {
-               counts,
-               pagination: {
-                   page: safePage,
-                   limit,
-                   total,
-                   total_pages: totalPages
-               },
-               items
-           }
-       });
-   } catch (error) {
-       console.error('GET_MY_JOURNEYS_ERROR:', error.message);
-       return res.status(500).json({
-           success: false,
-           message: 'Không thể tải danh sách hành trình của bạn.',
-           debug: error.message
-       });
-   }
-};
+exports.getMyJourneys = createMyJourneyListController();
+exports.createMyJourneyListController = createMyJourneyListController;
 // 2. GET /api/my-journeys/:journeyId
 exports.getMyJourneyById = async (req, res) => {
    const journeyId = parsePositiveInt(req.params.journeyId);
@@ -126,7 +344,8 @@ exports.getMyJourneyById = async (req, res) => {
        return res.status(400).json({ success: false, message: 'Mã hành trình không hợp lệ.' });
    }
    try {
-       const [rows] = await pool.query(
+       const db = getPool();
+       const [rows] = await db.query(
            `SELECT
                journey_id, user_id, experience_id, title, destination, duration_label,
                DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
@@ -140,17 +359,22 @@ exports.getMyJourneyById = async (req, res) => {
        if (rows.length === 0) {
            return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
        }
-       const [stops] = await pool.query(
+       const [stops] = await db.query(
            `SELECT stop_id, journey_id, stop_order, experience_id,
                    DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
                    estimated_unit_price,
+                   (SELECT ei.image_url
+                    FROM experience_images ei
+                    WHERE ei.experience_id = user_journey_stops.experience_id
+                    ORDER BY ei.is_main DESC
+                    LIMIT 1) AS image_url,
                    stop_time, title, description, stop_status
             FROM user_journey_stops
             WHERE journey_id = ?
             ORDER BY stop_order ASC, stop_id ASC`,
            [journeyId]
        );
-       const [bookings] = await pool.query(
+       const [bookings] = await db.query(
            `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
             FROM bookings
             WHERE journey_id = ? AND user_id = ?
@@ -216,7 +440,7 @@ exports.createMyJourney = async (req, res) => {
            message: 'Thông tin trải nghiệm, ngày hoặc giá ước tính của điểm dừng không hợp lệ.'
        });
    }
-   const connection = await pool.getConnection();
+   const connection = await getPool().getConnection();
    try {
        await connection.beginTransaction();
        const [result] = await connection.query(
@@ -286,7 +510,8 @@ exports.updateMyJourneyStatus = async (req, res) => {
        return res.status(400).json({ success: false, message: 'Mã hành trình hoặc trạng thái không hợp lệ.' });
    }
    try {
-       const [result] = await pool.query(
+       const db = getPool();
+       const [result] = await db.query(
            `UPDATE user_journeys SET status = ? WHERE journey_id = ? AND user_id = ?`,
            [status, journeyId, req.user.user_id]
        );
@@ -312,14 +537,15 @@ exports.updateJourneyStopStatus = async (req, res) => {
        return res.status(400).json({ success: false, message: 'Thông tin điểm dừng không hợp lệ.' });
    }
    try {
-       const [ownerRows] = await pool.query(
+       const db = getPool();
+       const [ownerRows] = await db.query(
            `SELECT journey_id FROM user_journeys WHERE journey_id = ? AND user_id = ? LIMIT 1`,
            [journeyId, req.user.user_id]
        );
        if (ownerRows.length === 0) {
            return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
        }
-       const [result] = await pool.query(
+       const [result] = await db.query(
            `UPDATE user_journey_stops SET stop_status = ? WHERE stop_id = ? AND journey_id = ?`,
            [stopStatus, stopId, journeyId]
        );
@@ -327,7 +553,7 @@ exports.updateJourneyStopStatus = async (req, res) => {
            return res.status(404).json({ success: false, message: 'Không tìm thấy điểm dừng.' });
        }
        // Cập nhật lại thời gian updated_at trên thẻ hành trình
-       await pool.query(`UPDATE user_journeys SET updated_at = NOW() WHERE journey_id = ?`, [journeyId]);
+       await db.query(`UPDATE user_journeys SET updated_at = NOW() WHERE journey_id = ?`, [journeyId]);
        return res.status(200).json({
            success: true,
            message: 'Cập nhật trạng thái điểm dừng thành công.',
@@ -345,7 +571,8 @@ exports.deleteMyJourney = async (req, res) => {
        return res.status(400).json({ success: false, message: 'Mã hành trình không hợp lệ.' });
    }
    try {
-       const [result] = await pool.query(
+       const db = getPool();
+       const [result] = await db.query(
            `DELETE FROM user_journeys WHERE journey_id = ? AND user_id = ?`,
            [journeyId, req.user.user_id]
        );
@@ -358,3 +585,6 @@ exports.deleteMyJourney = async (req, res) => {
        return res.status(500).json({ success: false, message: 'Không thể xóa hành trình.' });
    }
 };
+
+exports.cancelMyJourneyBooking = createMyJourneyCancellationController();
+exports.createMyJourneyCancellationController = createMyJourneyCancellationController;
