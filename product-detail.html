@@ -249,7 +249,12 @@
 
 freshBtn.addEventListener('click', function () {
   const params = new URLSearchParams(window.location.search);
-  const id = params.get('id') || '2';
+  const id = params.get('id');
+  if (!id) {
+    const message = document.getElementById('bookingMessage');
+    if (message) message.textContent = 'Không xác định được trải nghiệm. Vui lòng quay lại danh sách.';
+    return;
+  }
   const visitDate = document.getElementById('visitDate')?.value || '';
   const guests = document.getElementById('peopleCount')?.textContent?.trim() || '1';
   const scheduleSelect = document.getElementById('visitSchedule');
