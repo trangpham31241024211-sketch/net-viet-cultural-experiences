@@ -345,6 +345,45 @@
         </div>
     </footer>
 
+    <canvas class="home-snowfall" id="home-snowfall" aria-hidden="true"></canvas>
+    <aside class="home-santa" aria-label="Ông già Noel">
+        <p class="home-santa__speech" id="home-santa-speech" role="status" aria-live="polite" hidden>
+            Tôi yêu PTUD! ❤️
+        </p>
+        <button class="home-santa__button" id="home-santa-button" type="button"
+                aria-label="Bấm để nghe Ông già Noel nói">
+            <svg class="home-santa__illustration" viewBox="0 0 120 140" aria-hidden="true" focusable="false">
+                <ellipse cx="60" cy="133" rx="34" ry="5" fill="#102a20" opacity=".16" />
+                <g stroke="#633b32" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5">
+                    <path d="M15 68q-7-8-9 0m99 0q7-8 9 0" fill="none" stroke="#8e4b3b" stroke-width="2" />
+                    <path d="M43 99v20h13l5-19m1 0 5 19h13l-2-20" fill="#c63737" />
+                    <path d="M42 116h14v8H42zm30 0h14v8H72z" fill="#fff3dc" />
+                    <path d="M42 123h14q2 8-5 10H38q-5-2 4-10zm30 0h14q8 8 2 10H73q-7-3-1-10z" fill="#654239" />
+                    <path d="M39 73 23 60m58 13 16-13" fill="none" stroke="#d83c3c" stroke-width="14" />
+                    <path d="m18 57 9 8m64-8-9 8" fill="none" stroke="#fff4e3" stroke-width="6" />
+                    <path d="M16 59c-8 1-12-5-9-10 2-3 5-2 7 0-1-5 3-7 6-4 4 4 4 9-4 14zm88 0c8 1 12-5 9-10-2-3-5-2-7 0 1-5-3-7-6-4-4 4-4 9 4 14z" fill="#75483b" />
+                    <path d="M38 69q22-13 44 0l8 34q-30 13-60 0z" fill="#d83c3c" />
+                    <path d="M43 70q17 15 34 0" fill="none" stroke="#fff4e3" stroke-width="7" />
+                    <path d="M32 98q28 7 56 0l2 9q-30 10-60 0z" fill="#75483b" />
+                    <path d="M54 98h12v11H54z" fill="#f2bc4c" />
+                    <path d="M60 100v7m-3-3h6" fill="none" stroke="#fff0bd" stroke-width="1.5" />
+                    <ellipse cx="60" cy="48" rx="25" ry="24" fill="#f4c9a7" />
+                    <path d="M48 44q4-4 8 0m8 0q4-4 8 0" fill="none" />
+                    <path d="M50 49v2m20-2v2" fill="none" stroke="#3b302b" stroke-width="3" />
+                    <path d="M47 61q13 10 26 0 4 14-13 20-17-6-13-20z" fill="#fff" />
+                    <path d="M59 55q-8-7-14-1 1 7 14 6 8 1 15-6-5-6-15 1z" fill="#fff" />
+                    <path d="M54 56q6 4 12 0" fill="none" stroke="#e89983" stroke-width="1.5" />
+                    <circle cx="43" cy="55" r="3" fill="#ec8e7c" stroke="none" />
+                    <circle cx="77" cy="55" r="3" fill="#ec8e7c" stroke="none" />
+                    <path d="M36 40q0-26 24-28 23 0 27 24-24-9-51 4z" fill="#d83c3c" />
+                    <path d="M37 35q24-9 49 0-1 8-8 8H44q-7 0-7-8z" fill="#fff4e3" />
+                    <circle cx="91" cy="31" r="8" fill="#fff4e3" />
+                    <path d="M47 31q9-8 20-7" fill="none" stroke="#f46a59" stroke-width="2" />
+                </g>
+            </svg>
+        </button>
+    </aside>
+
     <div class="home-toast" id="home-toast" role="status" aria-live="polite"></div>
 
     <script src="js/products.js"></script>
@@ -533,5 +572,6 @@ const loadFeatured = async (category = "all") => {
     </script>
 
   <script src="js/layout.js"></script>
+  <script src="js/christmas-home.js"></script>
 </body>
 </html>

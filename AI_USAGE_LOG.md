@@ -2400,3 +2400,41 @@ Thay đổi dùng lại API và luồng thanh toán hiện có, không tích h�
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Test admin-voucher/voucher đạt; payment suite còn hai lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
 - Minh chứng liên quan: `admin.html`, `js/admin.js`, `Backend/controllers/adminVoucherController.js`, `Backend/controllers/voucherController.js`, `Backend/controllers/paymentController.js`, `Backend/routes/adminVoucherRoutes.js`, các test voucher và `REQUIREMENTS.md`.
+
+## Nhật ký sử dụng AI 53
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Thêm hiệu ứng tuyết rơi và Ông già Noel tương tác trên trang chủ theo yêu cầu người dùng.
+
+### 2. Prompt chính
+Người dùng đề xuất thêm tuyết rơi trên trang chủ, Ông già Noel nhảy ở góc phải và khi bấm sẽ nói “Tôi yêu PTUD á”.
+
+### 3. Kết quả nhận được
+- Thêm canvas tuyết rơi có số hạt giới hạn, không bắt sự kiện chuột và dừng khi tab ẩn hoặc người dùng bật giảm chuyển động.
+- Thêm nút Ông già Noel với hình vector hoạt hình tự tạo (áo đỏ, râu trắng, giơ tay), có hiệu ứng nhảy và lời thoại “Tôi yêu PTUD á! ❤️” xuất hiện sau thao tác bấm.
+- Giữ thay đổi chỉ trên trang chủ; hỗ trợ kích hoạt bằng bàn phím và tắt hoạt ảnh nhảy khi bật reduced motion.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/christmas-home.js`, kiểm tra diff có nhận biết CRLF, mở trang `http://127.0.0.1:5500/index.html` và kiểm tra thao tác bấm bằng browser.
+- Kết quả: Cú pháp JavaScript và kiểm tra diff đạt; browser xác nhận hình vector hiển thị, bấm nút hiện lời thoại, và chế độ giảm chuyển động ẩn tuyết/tắt nhảy.
+- Giới hạn: Chưa kiểm tra trên nhiều trình duyệt/thiết bị hoặc đánh giá hiệu năng trên điện thoại.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Đây là hiệu ứng trang trí theo mùa, không thay đổi nghiệp vụ đặt chỗ. Tuyết sử dụng canvas nhẹ; Ông già Noel là vector nội tuyến tự tạo, không phụ thuộc ảnh bên ngoài.
+
+### 7. Quyết định
+- Nội dung giữ lại: Tuyết rơi, Santa nhảy và lời thoại khi bấm theo yêu cầu người dùng.
+- Trạng thái: Đã triển khai theo yêu cầu trong phiên; chưa có xác nhận riêng khác từ nhóm.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Cú pháp, thao tác trong browser và chế độ giảm chuyển động đạt; chưa kiểm tra đa trình duyệt/thiết bị.
+- Minh chứng liên quan: `index.html`, `css/style.css`, `js/christmas-home.js`.
