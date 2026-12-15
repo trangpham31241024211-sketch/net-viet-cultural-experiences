@@ -4,8 +4,9 @@
     const CART_KEY = "netviet_cart";
     const BOOKING_KEY = "netviet_booking_draft";
     const PROFILE_KEY = "netviet_account_profile_v1";
-    const COUPON_CODE = "NETVIET10";
-    const COUPON_RATE = 0.1;
+    let appliedCouponCode = "";
+let discountAmount = 0;
+let applyingCoupon = false;
 
     const $ = (selector, scope = document) => scope.querySelector(selector);
     const $$ = (selector, scope = document) => [...scope.querySelectorAll(selector)];
@@ -215,7 +216,7 @@
     };
 
     const getSubtotal = () => orderItems.reduce((sum, item) => sum + item.subtotal, 0);
-    const getDiscount = () => Math.round(getSubtotal() * discountRate);
+const getDiscount = () => discountAmount;
 
     const updateSummary = () => {
         const subtotal = getSubtotal();
@@ -249,38 +250,99 @@
         updateSummary();
     };
 
-    const applyCoupon = () => {
-        const input = $("#coupon-input");
-        const message = $("#coupon-message");
-        const btn = $("#apply-coupon");
-        const code = input.value.trim().toUpperCase();
+    
+const applyCoupon = async () => {
+    const input = $("#coupon-input");
+    const message = $("#coupon-message");
+    const btn = $("#apply-coupon");
 
-        if (discountRate > 0 && btn.dataset.applied === "true") {
-            discountRate = 0;
-            input.value = "";
-            input.disabled = false;
-            btn.textContent = "Áp dụng";
-            btn.dataset.applied = "false";
-            message.textContent = "Đã gỡ mã giảm giá.";
-            message.className = "coupon-message";
-            updateSummary();
-            return;
-        }
+    if (applyingCoupon) return;
 
-        if (code === COUPON_CODE) {
-            discountRate = COUPON_RATE;
-            input.disabled = true;
-            btn.textContent = "Gỡ mã";
-            btn.dataset.applied = "true";
-            message.textContent = "Áp dụng thành công mã NETVIET10 (giảm 10%).";
-            message.className = "coupon-message success";
-        } else {
-            discountRate = 0;
-            message.textContent = code ? "Mã ưu đãi không hợp lệ hoặc đã hết hạn." : "Vui lòng nhập mã ưu đãi.";
-            message.className = "coupon-message error";
-        }
+    // Gỡ voucher
+    if (appliedCouponCode) {
+        appliedCouponCode = "";
+        discountAmount = 0;
+
+        input.value = "";
+        input.disabled = false;
+        btn.textContent = "Áp dụng";
+        btn.dataset.applied = "false";
+
+        message.textContent = "Đã gỡ mã giảm giá.";
+        message.className = "coupon-message";
+
         updateSummary();
-    };
+        return;
+    }
+
+    const code = input.value.trim().toUpperCase();
+
+    if (!code) {
+        message.textContent = "Vui lòng nhập mã ưu đãi.";
+        message.className = "coupon-message error";
+        return;
+    }
+
+    if (getSubtotal() <= 0) {
+        message.textContent = "Đơn hàng không hợp lệ.";
+        message.className = "coupon-message error";
+        return;
+    }
+
+    applyingCoupon = true;
+    btn.disabled = true;
+    btn.textContent = "Đang kiểm tra...";
+
+    try {
+        const query = new URLSearchParams({
+            code,
+            order_amount: String(getSubtotal())
+        });
+
+        const json = await apiRequest(
+            `/vouchers/validate?${query.toString()}`
+        );
+
+        if (!json.success || !json.data) {
+            throw new Error(json.message || "Không thể áp dụng voucher.");
+        }
+
+        appliedCouponCode = json.data.code;
+        discountAmount = Number(json.data.discount_amount) || 0;
+
+        input.value = appliedCouponCode;
+        input.disabled = true;
+
+        btn.textContent = "Gỡ mã";
+        btn.dataset.applied = "true";
+
+        message.textContent =
+            `Áp dụng thành công ${appliedCouponCode}, giảm ${money(discountAmount)}.`;
+        message.className = "coupon-message success";
+
+        updateSummary();
+    } catch (error) {
+        appliedCouponCode = "";
+        discountAmount = 0;
+
+        btn.dataset.applied = "false";
+        btn.textContent = "Áp dụng";
+
+        message.textContent =
+            error.message || "Voucher không hợp lệ hoặc đã hết hạn.";
+        message.className = "coupon-message error";
+
+        updateSummary();
+    } finally {
+        applyingCoupon = false;
+        btn.disabled = false;
+
+        if (!appliedCouponCode) {
+            btn.textContent = "Áp dụng";
+        }
+    }
+};
+
 
     const setFieldError = (input, message = "") => {
         if (!input) return;
@@ -338,9 +400,7 @@
         }
 
         const method = $('input[name="payment-method"]:checked')?.value || "vnpay";
-        const couponCode = $("#apply-coupon")?.dataset.applied === "true"
-            ? $("#coupon-input").value.trim().toUpperCase()
-            : "";
+        const couponCode = appliedCouponCode;
         const customerNote = $("#customer-note")?.value.trim() || "";
 
         const submitBtn = $("#confirm-payment");
