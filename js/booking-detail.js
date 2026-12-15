@@ -13,25 +13,53 @@ document.addEventListener('DOMContentLoaded', function () {
     savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
   } catch (_) {}
 
+  const isCartBooking = params.get('from') === 'cart';
   const draftExperienceId = savedDraft?.experienceId ?? savedDraft?.productId;
   const idParam =
     params.get('id') ||
-    journeyBookingContext?.experienceId ||
-    (draftExperienceId == null ? '' : String(draftExperienceId));
+    (!isCartBooking ? journeyBookingContext?.experienceId : '') ||
+    (!isCartBooking && draftExperienceId != null
+      ? String(draftExperienceId)
+      : '');
 
+  const cartItem =
+    isCartBooking && idParam && typeof getCart === 'function'
+      ? getCart().find((item) => String(item.id) === String(idParam)) || null
+      : null;
+
+  if (cartItem) {
+    const meta = cartItem.bookingMeta || {};
+    const isScheduled = hasValidSchedule(cartItem);
+    const cartChildQty = Math.max(0, Number(meta.childQty) || 0);
+
+    savedDraft = {
+      ...meta,
+      experienceId: cartItem.id,
+      date: isScheduled ? meta.date : '',
+      timeSlot: isScheduled ? meta.timeSlot : '',
+      scheduleId: isScheduled ? meta.scheduleId : '',
+      adultQty: Math.max(0, (Number(cartItem.quantity) || 1) - cartChildQty),
+      childQty: cartChildQty
+    };
+  }
+
+  const effectiveDraftExperienceId =
+    savedDraft?.experienceId ?? savedDraft?.productId;
   const draftMatchesExperience =
-    Boolean(savedDraft && draftExperienceId != null && idParam) &&
-    String(draftExperienceId) === String(idParam);
+    Boolean(savedDraft && effectiveDraftExperienceId != null && idParam) &&
+    String(effectiveDraftExperienceId) === String(idParam);
 
   const scheduleIdParam =
     params.get('schedule_id') ||
     (draftMatchesExperience ? String(savedDraft.scheduleId || '') : '');
   const dateParam =
     params.get('date') ||
+    (cartItem && draftMatchesExperience ? String(savedDraft.date || '') : '') ||
     journeyBookingContext?.date ||
     (draftMatchesExperience ? String(savedDraft.date || '') : '');
   const timeParam =
     params.get('time') ||
+    (cartItem && draftMatchesExperience ? String(savedDraft.timeSlot || '') : '') ||
     journeyBookingContext?.time ||
     (draftMatchesExperience ? String(savedDraft.timeSlot || '') : '');
   const paymentBookingId = params.get('booking_id');
@@ -683,7 +711,10 @@ document.addEventListener('DOMContentLoaded', function () {
       window.location.href = 'payment.html?source=booking';
     });
   }
-
+  if (cartItem) {
+    if (bookNowBtn) bookNowBtn.style.display = 'none';
+    if (addToCartBtn) addToCartBtn.textContent = 'Cập nhật giỏ trải nghiệm';
+  }
   if (addToCartBtn) {
     addToCartBtn.addEventListener('click', function () {
       if (!validateBeforeAction()) return;
@@ -702,7 +733,11 @@ document.addEventListener('DOMContentLoaded', function () {
         adultPriceLabel: draft.adultPriceLabel,
         childPriceLabel: draft.childPriceLabel
       };
-
+      if (cartItem) {
+        addToCart(selectedExp.id, qtyToAdd, { bookingMeta, replace: true, silent: true });
+        window.location.href = 'cart.html';
+        return;
+      }
       if (typeof addToCart === 'function' && selectedExp) {
         addToCart(selectedExp.id, qtyToAdd, { bookingMeta });
       } else {

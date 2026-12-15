@@ -986,7 +986,6 @@ let result = deduplicateProducts(products);
 // ==============================================================
 document.addEventListener('DOMContentLoaded', () => {
   if (!document.getElementById('product-grid')) return;
-
   const keywordInput = document.getElementById('keyword');
   const regionSelect = document.getElementById('region');
   const categorySelect = document.getElementById('experience-type');
