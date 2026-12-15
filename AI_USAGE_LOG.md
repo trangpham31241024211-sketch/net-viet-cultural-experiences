@@ -2273,3 +2273,49 @@ Thay đổi tích hợp UI đăng nhập quản trị vào trang admin hiện c�
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Trang trả HTTP 200 và 6/6 test xác thực admin đạt; kiểm tra trực quan chưa thực hiện.
 - Minh chứng liên quan: `admin.html`, `css/admin.css`, `js/admin.js`, `account.html`, `js/account.js`.
+
+## Nhật ký sử dụng AI 50
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Kết nối trang khám phá trải nghiệm với API danh sách công khai của Backend.
+
+### 2. Prompt chính
+Người dùng yêu cầu tích hợp API Backend với trang khám phá (`products`).
+
+### 3. Kết quả nhận được
+- Dùng `GET /api/experiences` đã có để lấy danh sách trải nghiệm đang công khai, bỏ dữ liệu HTML mẫu khỏi trạng thái hiển thị và ánh xạ bản ghi API vào thẻ sản phẩm.
+- Giữ tìm kiếm, lọc vùng miền/danh mục, sắp xếp giá, phân trang “Xem thêm” và yêu thích; ánh xạ giá trị vùng/danh mục tiếng Việt của API sang các bộ lọc hiện có.
+- Thêm trạng thái đang tải, lỗi tải có nút thử lại; không thay dữ liệu thật bằng dữ liệu mẫu khi API lỗi.
+- Escape nội dung động trước khi đưa vào HTML; chỉ dùng URL ảnh HTTP(S) hoặc đường dẫn tương đối hợp lệ, và chuyển ảnh `/uploads/` sang máy chủ API.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/products.js`, `git diff --check`, kiểm tra trang qua Live Server; chạy mô phỏng trình duyệt bằng Node VM cho bản ghi API mẫu và lỗi API.
+- Kết quả: Cú pháp/whitespace đạt; trang trả HTTP 200; mô phỏng xác nhận ánh xạ danh mục/ID/giá, escape HTML, và trạng thái lỗi + thử lại.
+- Giới hạn: API thật tại `http://localhost:3000/api/experiences` không kết nối được vì Backend không chạy/không lắng nghe ở cổng 3000 tại thời điểm kiểm tra; chưa xác nhận dữ liệu thật hoặc ảnh thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Tránh hiển thị lại mảng dữ liệu tĩnh như thành công khi API lỗi.
+- Cách xử lý ý kiến: Hiển thị lỗi rõ ràng, có thao tác thử lại và không render dữ liệu tĩnh trên trang khám phá.
+
+### 6. Đánh giá của thành viên
+Tích hợp sử dụng endpoint công khai đã tồn tại và giữ bộ lọc/phân trang phía giao diện. Cần chạy Backend cùng MySQL và kiểm tra thực tế các ảnh, nội dung, bộ lọc trước khi xác nhận hoàn tất tích hợp.
+
+### 7. Quyết định
+- Nội dung giữ lại: Tải danh sách qua API, ánh xạ dữ liệu, trạng thái tải/lỗi và các thao tác khám phá hiện có.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Kiểm tra cú pháp và mô phỏng đạt; API Backend thật chưa chạy nên chưa xác nhận đầu-cuối.
+- Minh chứng liên quan: `products.html`, `js/products.js`, `css/style.css`, `Backend/routes/experienceRoutes.js`, `Backend/controllers/experienceController.js`.
+
+### Theo dõi sau triển khai
+- Người dùng cho biết chạy Backend nhưng chưa thấy khác biệt. Kiểm tra trực tiếp `GET http://localhost:3000/api/experiences` trả HTTP 200 và 32 bản ghi; trang Live Server hiển thị 8 thẻ đầu tiên từ dữ liệu đó (ví dụ experience ID 9, “Tự tay làm gốm tại làng Thanh Hà”), tổng 32 và không hiện lỗi API.
+- Giải thích: Giao diện thẻ giữ nguyên thiết kế; nội dung API và dữ liệu mẫu có cùng loại trải nghiệm nên khác biệt trực quan không rõ nếu không so tên/ID.
+- Bổ sung trạng thái nguồn dữ liệu trên trang: hiện “Đã kết nối Backend · N trải nghiệm” khi API trả hợp lệ và trạng thái chưa kết nối khi lỗi.
+- Kiểm chứng lần này: API thật và trình duyệt xác nhận dữ liệu đã tải; cần tải mới trang người dùng để thấy trạng thái nguồn.
+- Theo yêu cầu tiếp theo, đã bỏ dòng trạng thái kết nối khỏi giao diện và JS; thông báo lỗi tải dữ liệu cùng nút thử lại vẫn được giữ.

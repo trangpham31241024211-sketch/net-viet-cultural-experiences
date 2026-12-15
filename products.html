@@ -101,7 +101,7 @@
                     <button class="filter-pill" type="button" data-filter="nature" aria-pressed="false">Thiên nhiên</button>
                 </div>
 
-                <div class="product-grid" id="product-grid" aria-live="polite">
+                <div class="product-grid" id="product-grid" aria-live="polite" hidden style="display: none;">
                     <article class="product-card" data-category="craft" data-region="north" data-search="làm tranh đông hồ bắc ninh làng nghề thủ công">
                         <div class="product-visual visual-dong-ho">
                             <span class="product-badge">LÀNG NGHỀ</span>
@@ -188,6 +188,8 @@
                     </article>
                 </div>
                 <p class="empty-state" id="empty-state" hidden>Chưa tìm thấy trải nghiệm phù hợp. Hãy thử từ khóa hoặc bộ lọc khác nhé.</p>
+                <p class="empty-state" id="products-error" role="alert" hidden>Không thể tải danh sách trải nghiệm. Vui lòng kiểm tra Backend rồi thử lại.</p>
+                <button class="button button-dark load-more" id="retry-products" type="button" hidden>Thử tải lại</button>
                 <div class="listing-footer">
                     <p class="result-count" id="result-count" aria-live="polite"></p>
                     <button class="button button-dark load-more" id="load-more" type="button">Xem thêm trải nghiệm <span aria-hidden="true">↓</span></button>
@@ -238,7 +240,7 @@
         <p class="dialog-note" id="dialog-note">Giao diện minh họa: yêu cầu chưa được gửi đến hệ thống đặt chỗ.</p>
     </dialog>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-     <!-- Nạp file dữ liệu sản phẩm dùng chung -->
+   <script src="js/api.js"></script>
    <script src="js/products.js"></script>
 
   <script src="js/layout.js"></script>
