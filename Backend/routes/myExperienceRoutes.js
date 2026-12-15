@@ -28,6 +28,12 @@ const router = express.Router();
  *           enum: [all, upcoming, ongoing, completed, cancelled]
  *           default: all
  *         description: Lọc theo trạng thái trải nghiệm
+ *       - in: query
+ *         name: include_journey_bookings
+ *         schema:
+ *           type: boolean
+ *           default: false
+ *         description: Bao gồm booking gắn với hành trình; dùng để hiển thị đánh giá trong tab hành trình
  *     responses:
  *       200:
  *         description: Danh sách booking và số lượng theo từng tab

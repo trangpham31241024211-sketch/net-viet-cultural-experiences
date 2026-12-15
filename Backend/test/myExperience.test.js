@@ -99,8 +99,12 @@ test("GET my experiences - rejects invalid status", async () => {
 });
 
 test("GET my experiences - returns empty list and counts", async () => {
+  let query;
   const controller = createMyExperienceController({
-    pool: makePool(async () => [[]]),
+    pool: makePool(async (sql) => {
+      query = sql;
+      return [[]];
+    }),
   });
 
   const { res } = await invoke(controller.getMyExperiences, {
@@ -110,6 +114,7 @@ test("GET my experiences - returns empty list and counts", async () => {
   assert.equal(res.statusCode, 200);
   assert.equal(res.body.success, true);
   assert.deepEqual(res.body.data, []);
+  assert.match(query, /b\.journey_id IS NULL/);
   assert.deepEqual(res.body.counts, {
     all: 0,
     upcoming: 0,
@@ -119,9 +124,30 @@ test("GET my experiences - returns empty list and counts", async () => {
   });
 });
 
-test("GET my experience detail - returns 404 when booking does not belong to user", async () => {
+test("GET my experiences - can include itinerary bookings for journey review links", async () => {
+  let query;
   const controller = createMyExperienceController({
-    pool: makePool(async () => [[]]),
+    pool: makePool(async (sql) => {
+      query = sql;
+      return [[]];
+    }),
+  });
+
+  const { res } = await invoke(controller.getMyExperiences, {
+    query: { status: "all", include_journey_bookings: "true" },
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.doesNotMatch(query, /b\.journey_id IS NULL/);
+});
+
+test("GET my experience detail - returns 404 when booking does not belong to user", async () => {
+  let query;
+  const controller = createMyExperienceController({
+    pool: makePool(async (sql) => {
+      query = sql;
+      return [[]];
+    }),
   });
 
   const { res } = await invoke(controller.getMyExperienceDetail, {
@@ -130,6 +156,7 @@ test("GET my experience detail - returns 404 when booking does not belong to use
   });
 
   assert.equal(res.statusCode, 404);
+  assert.match(query, /b\.journey_id IS NULL/);
 });
 
 test("GET my experience detail - returns customer info and booking_code", async () => {
