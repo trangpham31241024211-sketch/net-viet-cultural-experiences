@@ -2438,3 +2438,42 @@ Người dùng đề xuất thêm tuyết rơi trên trang chủ, Ông già Noel
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Cú pháp, thao tác trong browser và chế độ giảm chuyển động đạt; chưa kiểm tra đa trình duyệt/thiết bị.
 - Minh chứng liên quan: `index.html`, `css/style.css`, `js/christmas-home.js`.
+
+## Nhật ký sử dụng AI 54
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Chuyển Frontend sang Render API trên môi trường public trong khi giữ API local cho localhost.
+
+### 2. Prompt chính
+Người dùng yêu cầu hoàn tất cấu hình Frontend cho GitHub Pages theo hướng localhost dùng Backend local, còn website public gọi Render; cung cấp URL `https://net-viet-cultural-experiences.onrender.com/`.
+
+### 3. Kết quả nhận được
+- Cập nhật cấu hình API tập trung trong `js/api.js`: `localhost` và `127.0.0.1` dùng `http://localhost:3000/api`; các hostname khác dùng `https://net-viet-cultural-experiences.onrender.com/api`.
+- Giữ nguyên các hàm `apiRequest` và `apiAssetUrl`, nên API endpoint và URL ảnh tiếp tục dùng chung base URL đã chọn.
+- Kiểm tra Backend đã mount các route dưới `/api` và đã bật CORS bằng `cors()`; không phát hiện URL Render nào khác trong repository.
+- Tạo nhánh `feat/fe-connect-render-api`.
+
+### 4. Kiểm chứng
+- Phương pháp: `node --check js/api.js`, kiểm tra chọn URL bằng Node VM cho localhost, 127.0.0.1 và GitHub Pages; gửi GET tới `https://net-viet-cultural-experiences.onrender.com/api/experiences?limit=1` với Origin GitHub Pages.
+- Kết quả: Cú pháp đạt; ba hostname ánh xạ đúng, bao gồm URL ảnh; Render trả HTTP 200 và header `access-control-allow-origin: *`.
+- Giới hạn: Chưa kiểm tra website GitHub Pages sau deploy vì thay đổi chưa merge vào `main`; các luồng đăng nhập và dữ liệu có xác thực trên môi trường public chưa được kiểm thử.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Base URL được chọn theo hostname trình duyệt; local development tiếp tục gọi Backend cổng 3000, còn các hostname public gọi Render. Cần kiểm tra trực tiếp trên GitHub Pages sau khi PR được merge và Pages hoàn tất deploy.
+
+### 7. Quyết định
+- Nội dung giữ lại: Dùng endpoint Render do người dùng cung cấp cho bản public, giữ localhost cho hai hostname local.
+- Trạng thái: Đã triển khai trên nhánh `feat/fe-connect-render-api`; chưa merge vào `main`.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Render endpoint công khai trả HTTP 200; GitHub Pages chưa kiểm tra sau deploy.
+- Minh chứng liên quan: `js/api.js`, `Backend/server.js`, URL API Render do người dùng cung cấp.
