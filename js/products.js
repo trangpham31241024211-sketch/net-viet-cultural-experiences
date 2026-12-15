@@ -8,7 +8,7 @@
 // 1. DỮ LIỆU 8 TRẢI NGHIỆM
 // ======================================================
 
-const products = [
+let products = [
   {
     id: 1,
     name: "Làm tranh dân gian Đông Hồ",
@@ -791,6 +791,18 @@ const PRODUCTS_PER_PAGE = 8;
 let currentProductList = [];
 let visibleCount = 0;
 const renderedIds = new Set();
+let productsLoaded = false;
+let productsLoadFailed = false;
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  })[char]);
+}
 
 function updateResultSummary(shownCount, totalCount) {
   const resultCount = document.getElementById('result-count');
@@ -810,6 +822,7 @@ function updateResultSummary(shownCount, totalCount) {
 function renderProducts(productList, showNextPage = false) {
   const container = document.getElementById('product-grid');
   const emptyMessage = document.getElementById('empty-state');
+  const errorMessage = document.getElementById('products-error');
 
   if (!container) return;
 
@@ -820,12 +833,14 @@ function renderProducts(productList, showNextPage = false) {
     visibleCount = 0;
     renderedIds.clear();
     container.innerHTML = '';
-    if (emptyMessage) emptyMessage.style.display = 'block';
+    if (emptyMessage) emptyMessage.hidden = false;
+    if (errorMessage) errorMessage.hidden = true;
     updateResultSummary(0, 0);
     return;
   }
 
-  if (emptyMessage) emptyMessage.style.display = 'none';
+  if (emptyMessage) emptyMessage.hidden = true;
+  if (errorMessage) errorMessage.hidden = true;
 
   if (!showNextPage) {
     currentProductList = cleanList;
@@ -840,36 +855,35 @@ function renderProducts(productList, showNextPage = false) {
     const displayName = item.displayName || item.name;
     const isFav = favIds.has(Number(item.id));
     return `
-    <article class="product-card" data-id="${item.id}" data-category="${item.category}">
+    <article class="product-card" data-id="${escapeHtml(item.id)}" data-category="${escapeHtml(item.category)}">
       <div class="product-visual" style="position: relative; overflow: hidden;">
-        <a href="product-detail.html?id=${item.id}" aria-label="Xem chi tiết ${item.name}" style="display: block;">
-          <img src="${item.image}" alt="${item.name}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">
+        <a href="product-detail.html?id=${encodeURIComponent(item.id)}" aria-label="Xem chi tiết ${escapeHtml(displayName)}" style="display: block;">
+          ${item.image ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(displayName)}" loading="lazy" style="width: 100%; height: 220px; object-fit: cover; display: block;">` : ''}
         </a>
-        <span class="product-badge" style="position: absolute; top: 12px; left: 12px; z-index: 2;">${item.categoryName ? item.categoryName.toUpperCase() : 'TRẢI NGHIỆM'}</span>
+        <span class="product-badge" style="position: absolute; top: 12px; left: 12px; z-index: 2;">${escapeHtml(item.categoryName ? item.categoryName.toUpperCase() : 'TRẢI NGHIỆM')}</span>
         <button
           type="button"
           class="favorite-button ${isFav ? 'is-active' : ''}"
-          data-fav-toggle="${item.id}"
-          aria-label="${isFav ? 'Bỏ lưu' : 'Lưu'} ${displayName}"
+          data-fav-toggle="${escapeHtml(item.id)}"
+          aria-label="${isFav ? 'Bỏ lưu' : 'Lưu'} ${escapeHtml(displayName)}"
           aria-pressed="${isFav ? 'true' : 'false'}"
         >${isFav ? '♥' : '♡'}</button>
       </div>
       <div class="product-info" style="padding: 16px; display: flex; flex-direction: column; flex-grow: 1;">
-        <small style="color: #666; font-size: 0.8rem; margin-bottom: 6px;">📍 ${item.location} • <span style="white-space: nowrap;">⏱️ ${item.duration}</span></small>
+        <small style="color: #666; font-size: 0.8rem; margin-bottom: 6px;">${item.location ? `📍 ${escapeHtml(item.location)}` : ''}${item.location && item.duration ? ' • ' : ''}<span style="white-space: nowrap;">${item.duration ? `⏱️ ${escapeHtml(item.duration)}` : ''}</span></small>
         <h3 style="margin: 0 0 8px 0; font-size: 1.1rem; line-height: 1.4;">
-          <a href="product-detail.html?id=${item.id}" title="${item.name}" style="color: inherit; text-decoration: none;">
-            ${displayName}
+          <a href="product-detail.html?id=${encodeURIComponent(item.id)}" title="${escapeHtml(displayName)}" style="color: inherit; text-decoration: none;">
+            ${escapeHtml(displayName)}
           </a>
         </h3>
-        <p style="font-size: 0.88rem; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; line-height: 1.5;">
-          ${item.description}
-        </p>
+        ${item.rating > 0 ? `<div class="product-details"><span>★ ${escapeHtml(item.rating.toFixed(1))}</span></div>` : ''}
+        ${item.description ? `<p style="font-size: 0.88rem; color: #555; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 14px; line-height: 1.5;">${escapeHtml(item.description)}</p>` : ''}
         <div class="product-bottom" style="display: flex; justify-content: space-between; align-items: center; margin-top: auto; padding-top: 10px; border-top: 1px solid #eee;">
           <span class="product-price">
             <small style="display: block; font-size: 0.75rem; color: #888;">Giá từ</small>
             <strong style="color: #b35e27; font-size: 1.15rem;">${formatCurrency(item.price)}</strong>
           </span>
-          <a href="product-detail.html?id=${item.id}" class="button button-gold" style="padding: 6px 14px; font-size: 0.85rem; text-decoration: none; border-radius: 4px;">
+          <a href="product-detail.html?id=${encodeURIComponent(item.id)}" class="button button-gold" style="padding: 6px 14px; font-size: 0.85rem; text-decoration: none; border-radius: 4px;">
             Xem chi tiết &rarr;
           </a>
         </div>
@@ -937,6 +951,8 @@ function syncFiltersToUrl() {
   window.history.replaceState(null, '', nextUrl);
 }
 function applyFilterAndSort() {
+  if (!productsLoaded || productsLoadFailed) return;
+
   const keywordInput = document.getElementById('keyword');
   const regionSelect = document.getElementById('region');
   const categorySelect = document.getElementById('experience-type');
@@ -1013,9 +1029,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // Chạy lọc ngay lập tức (nếu có URL params thì lọc theo params, nếu không thì hiển thị 8 món)
-  applyFilterAndSort();
-
   // 2. LẮNG NGHE SỰ KIỆN GÕ PHÍM VÀ THAY ĐỔI TRÊN GIAO DIỆN
   if (keywordInput) {
     keywordInput.addEventListener('input', applyFilterAndSort);
@@ -1076,6 +1089,104 @@ document.addEventListener('DOMContentLoaded', () => {
       renderProducts(currentProductList, true);
     });
   }
+
+  const productGrid = document.getElementById('product-grid');
+  const resultCount = document.getElementById('result-count');
+  const emptyMessage = document.getElementById('empty-state');
+  const errorMessage = document.getElementById('products-error');
+  const retryButton = document.getElementById('retry-products');
+
+  const mapCategory = (categoryName) => {
+    const category = normalizeVietnamese(categoryName);
+    if (category.includes('lang nghe') || category.includes('thu cong')) return 'craft';
+    if (category.includes('am thuc')) return 'food';
+    if (category.includes('van hoa') || category.includes('di san')) return 'culture';
+    if (category.includes('thien nhien')) return 'nature';
+    return 'other';
+  };
+
+  const mapRegion = (regionName) => {
+    const region = normalizeVietnamese(regionName);
+    if (region.includes('mien bac')) return 'north';
+    if (region.includes('mien trung')) return 'central';
+    if (region.includes('mien nam')) return 'south';
+    return '';
+  };
+
+  const mapExperience = (experience) => {
+    const categoryName = experience.category_name || '';
+    const imagePath = typeof experience.main_image === 'string' ? experience.main_image.trim() : '';
+    let image = '';
+    if (imagePath.startsWith('/uploads/')) {
+      image = apiAssetUrl(imagePath);
+    } else if (!imagePath.startsWith('//') && !/^[a-z][a-z\d+.-]*:/i.test(imagePath)) {
+      image = imagePath;
+    } else if (/^https?:\/\//i.test(imagePath)) {
+      image = imagePath;
+    }
+
+    return {
+      id: Number(experience.experience_id),
+      name: experience.experience_name || '',
+      price: Number(experience.price) || 0,
+      category: mapCategory(categoryName),
+      categoryName,
+      region: mapRegion(experience.region_name),
+      location: [experience.location_name, experience.province].filter(Boolean).join(', '),
+      duration: experience.duration_text || '',
+      rating: Number(experience.rating_avg) || 0,
+      image,
+      thumbnails: [],
+      description: experience.description || ''
+    };
+  };
+
+  const loadProducts = async () => {
+    if (productGrid) productGrid.replaceChildren();
+    if (productGrid) productGrid.hidden = true;
+    if (emptyMessage) emptyMessage.hidden = true;
+    if (errorMessage) errorMessage.hidden = true;
+    if (retryButton) retryButton.hidden = true;
+    if (resultCount) resultCount.textContent = 'Đang tải trải nghiệm...';
+    if (loadMoreButton) loadMoreButton.hidden = true;
+    productsLoaded = false;
+    productsLoadFailed = false;
+
+    try {
+      if (typeof apiRequest !== 'function') {
+        throw new Error('Không tải được API client.');
+      }
+
+      const response = await apiRequest('/experiences');
+      if (!Array.isArray(response.data)) {
+        throw new Error('API danh sách trải nghiệm trả về dữ liệu không hợp lệ.');
+      }
+
+      products = response.data.map(mapExperience).filter(item => item.id > 0 && item.name);
+      productsLoaded = true;
+      if (productGrid) {
+        productGrid.hidden = false;
+        productGrid.style.display = '';
+      }
+      applyFilterAndSort();
+    } catch (error) {
+      products = [];
+      productsLoaded = true;
+      productsLoadFailed = true;
+      if (productGrid) productGrid.replaceChildren();
+      if (productGrid) productGrid.hidden = true;
+      if (emptyMessage) emptyMessage.hidden = true;
+      if (resultCount) resultCount.textContent = '';
+      if (errorMessage) errorMessage.hidden = false;
+      if (retryButton) retryButton.hidden = false;
+      if (loadMoreButton) loadMoreButton.hidden = true;
+      console.error('Không thể tải danh sách trải nghiệm từ API:', error);
+    }
+  };
+
+  if (retryButton) retryButton.addEventListener('click', loadProducts);
+  if (productGrid) productGrid.replaceChildren();
+  loadProducts();
 });
 const FAVORITES_STORAGE_KEY = 'netviet_favorite_experiences';
 
