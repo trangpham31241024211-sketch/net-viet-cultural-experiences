@@ -1,49 +1,118 @@
 document.addEventListener('DOMContentLoaded', function () {
   const params = new URLSearchParams(window.location.search);
-  const idParam = params.get('id') || '2';
-let savedDraft = null;
-try {
-  savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
-} catch (_) {}
-const cartItem = params.get('from') === 'cart' && typeof getCart === 'function'
-  ? getCart().find((item) => String(item.id) === String(idParam)) || null
-  : null;
+  let journeyBookingContext = null;
+  try {
+    journeyBookingContext = JSON.parse(
+      sessionStorage.getItem('netviet_journey_booking_context') || 'null'
+    );
+    sessionStorage.removeItem('netviet_journey_booking_context');
+  } catch (_) {}
 
-if (cartItem) {
-  const meta = cartItem.bookingMeta || {};
-  const isScheduled = hasValidSchedule(cartItem);
-  const cartChildQty = Math.max(0, Number(meta.childQty) || 0);
-  savedDraft = {
-    ...meta,
-    experienceId: cartItem.id,
-    date: isScheduled ? meta.date : '',
-    timeSlot: isScheduled ? meta.timeSlot : '',
-    scheduleId: isScheduled ? meta.scheduleId : '',
-    adultQty: Math.max(0, (Number(cartItem.quantity) || 1) - cartChildQty),
-    childQty: cartChildQty
-  };
-}
-const draftMatchesExperience =
-  savedDraft &&
-  String(savedDraft.experienceId || savedDraft.productId) === String(idParam);
+  let savedDraft = null;
+  try {
+    savedDraft = JSON.parse(localStorage.getItem('netviet_booking_draft') || 'null');
+  } catch (_) {}
 
-const scheduleIdParam =
-  params.get('schedule_id') ||
-  (draftMatchesExperience ? String(savedDraft.scheduleId || '') : '');
-const dateParam =
-  params.get('date') ||
-  (draftMatchesExperience ? String(savedDraft.date || '') : '');
-const timeParam =
-  params.get('time') ||
-  (draftMatchesExperience ? String(savedDraft.timeSlot || '') : '');
-const paymentBookingId = params.get('booking_id');
-  const selectedExp =
-    (typeof getProductById === 'function' && getProductById(idParam)) ||
-    (typeof products !== 'undefined'
-      ? products.find(function (item) { return String(item.id) === String(idParam); }) ||
-      products.find(function (item) { return item.id === 2; }) ||
-      products[0]
-      : null);
+  const isCartBooking = params.get('from') === 'cart';
+  const draftExperienceId = savedDraft?.experienceId ?? savedDraft?.productId;
+  const idParam =
+    params.get('id') ||
+    (!isCartBooking ? journeyBookingContext?.experienceId : '') ||
+    (!isCartBooking && draftExperienceId != null
+      ? String(draftExperienceId)
+      : '');
+
+  const cartItem =
+    isCartBooking && idParam && typeof getCart === 'function'
+      ? getCart().find((item) => String(item.id) === String(idParam)) || null
+      : null;
+
+  if (cartItem) {
+    const meta = cartItem.bookingMeta || {};
+    const isScheduled = hasValidSchedule(cartItem);
+    const cartChildQty = Math.max(0, Number(meta.childQty) || 0);
+
+    savedDraft = {
+      ...meta,
+      experienceId: cartItem.id,
+      date: isScheduled ? meta.date : '',
+      timeSlot: isScheduled ? meta.timeSlot : '',
+      scheduleId: isScheduled ? meta.scheduleId : '',
+      adultQty: Math.max(0, (Number(cartItem.quantity) || 1) - cartChildQty),
+      childQty: cartChildQty
+    };
+  }
+
+  const effectiveDraftExperienceId =
+    savedDraft?.experienceId ?? savedDraft?.productId;
+  const draftMatchesExperience =
+    Boolean(savedDraft && effectiveDraftExperienceId != null && idParam) &&
+    String(effectiveDraftExperienceId) === String(idParam);
+
+  const scheduleIdParam =
+    params.get('schedule_id') ||
+    (draftMatchesExperience ? String(savedDraft.scheduleId || '') : '');
+  const dateParam =
+    params.get('date') ||
+    (cartItem && draftMatchesExperience ? String(savedDraft.date || '') : '') ||
+    journeyBookingContext?.date ||
+    (draftMatchesExperience ? String(savedDraft.date || '') : '');
+  const timeParam =
+    params.get('time') ||
+    (cartItem && draftMatchesExperience ? String(savedDraft.timeSlot || '') : '') ||
+    journeyBookingContext?.time ||
+    (draftMatchesExperience ? String(savedDraft.timeSlot || '') : '');
+  const paymentBookingId = params.get('booking_id');
+  const titleParam = params.get('title') || journeyBookingContext?.title;
+  const journeyIdParam =
+    params.get('journey_id') || journeyBookingContext?.journeyId;
+
+  let selectedExp =
+    (idParam && typeof getProductById === 'function' && getProductById(idParam)) ||
+    (idParam && typeof products !== 'undefined'
+      ? products.find(function (item) { return String(item.id) === String(idParam); })
+      : null) ||
+    null;
+
+  if (!paymentBookingId && (!idParam || !selectedExp)) {
+    const pageTitle = document.getElementById('booking-page-title');
+    const pageSubtitle = document.querySelector('.booking-page-subtitle');
+    const bookingGrid = document.querySelector('.booking-grid');
+    const breadcrumbLink = document.getElementById('breadcrumbExpLink');
+    const main = document.querySelector('.booking-main-wrap');
+
+    if (pageTitle) pageTitle.textContent = 'Không xác định được trải nghiệm';
+    if (pageSubtitle) {
+      pageSubtitle.textContent = 'Vui lòng quay lại danh sách và chọn trải nghiệm cần đặt.';
+    }
+    if (bookingGrid) {
+      bookingGrid.hidden = true;
+      bookingGrid.style.display = 'none';
+    }
+    if (breadcrumbLink) {
+      breadcrumbLink.textContent = 'Đặt trải nghiệm';
+      breadcrumbLink.href = 'products.html';
+    }
+
+    if (main) {
+      const errorCard = document.createElement('div');
+      errorCard.className = 'booking-card';
+      errorCard.setAttribute('role', 'alert');
+
+      const message = document.createElement('p');
+      message.textContent = idParam
+        ? 'Trải nghiệm không tồn tại hoặc không có trong danh sách đặt chỗ.'
+        : 'Thiếu mã trải nghiệm. Không thể tải thông tin đặt chỗ.';
+
+      const backLink = document.createElement('a');
+      backLink.href = 'products.html';
+      backLink.textContent = 'Quay lại danh sách trải nghiệm';
+
+      errorCard.append(message, backLink);
+      main.prepend(errorCard);
+    }
+    return;
+  }
   let adultPrice = 0;
   let childPrice = 0;
   let adultPriceId = null;
@@ -52,16 +121,18 @@ const paymentBookingId = params.get('booking_id');
   let selectedChildPricing = null;
   let pricingRowsCache = [];
   let pricingLoaded = false;
-let maxGuestsPerSlot = 0;
-let baseAvailableSeats = 0;
-let availabilityLoaded = false;
-let availabilityLoading = false;
-let availableSlots = [];
-let selectedSlot = null;
-let availabilityRequestId = 0;
+  let maxGuestsPerSlot = 0;
+  let baseAvailableSeats = 0;
+  let availabilityLoaded = false;
+  let availabilityLoading = false;
+  let availableSlots = [];
+  let selectedSlot = null;
+  let availabilityRequestId = 0;
 
   let adultQty = params.has('guests')
     ? Math.max(1, Number(params.get('guests')) || 1)
+    : journeyBookingContext?.guests
+      ? Math.max(1, Number(journeyBookingContext.guests) || 1)
     : draftMatchesExperience ? Math.max(0, Number(savedDraft.adultQty) || 0) : 1;
   let childQty = draftMatchesExperience ? Math.max(0, Number(savedDraft.childQty) || 0) : 0;
 
@@ -96,6 +167,18 @@ let availabilityRequestId = 0;
     return `${Number(amount || 0).toLocaleString('vi-VN')}đ`;
   }
 
+  function escapeHtml(value) {
+    return String(value ?? '').replace(/[&<>"']/g, function (char) {
+      return {
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[char];
+    });
+  }
+
   function formatDisplayDate(isoDate) {
     if (!isoDate) return '--/--/----';
     const parts = isoDate.split('-');
@@ -117,6 +200,39 @@ let availabilityRequestId = 0;
     const from = Number(row.price_from);
     const to = Number(row.price_to);
     return from === to ? formatVnd(from) : `${formatVnd(from)}–${formatVnd(to)}`;
+  }
+
+  async function loadExperienceDetails() {
+    try {
+      const result = await apiRequest(`/experiences/${encodeURIComponent(idParam)}`);
+      const exp = result?.data;
+      if (!exp) throw new Error('API không trả về chi tiết trải nghiệm.');
+
+      const mainImage =
+        exp.images?.find((item) => Number(item.is_main) === 1) ||
+        exp.images?.[0];
+      const image = mainImage?.image_url
+        ? (mainImage.image_url.startsWith('/uploads/')
+          ? apiAssetUrl(mainImage.image_url)
+          : mainImage.image_url)
+        : selectedExp?.image || 'images/about-hero.jpg';
+
+      selectedExp = {
+        id: Number(exp.experience_id) || Number(idParam),
+        name: exp.experience_name || selectedExp?.name || 'Trải nghiệm văn hóa',
+        categoryName: exp.category_name || selectedExp?.categoryName || 'Trải nghiệm văn hóa',
+        location: [exp.location_name, exp.district, exp.province]
+          .filter(Boolean)
+          .join(', ') || selectedExp?.location || 'Việt Nam',
+        duration: exp.duration_text || selectedExp?.duration || 'Theo chương trình',
+        rating: exp.rating_avg || selectedExp?.rating || '4.8',
+        targetAudience: exp.target_audience || '',
+        capacityNote: exp.capacity_note || '',
+        image
+      };
+    } catch (error) {
+      console.error('Không tải được chi tiết trải nghiệm:', error);
+    }
   }
 
   function setPricingOptions(select, rows, group) {
@@ -207,47 +323,72 @@ let availabilityRequestId = 0;
   }
 
   function populateExperienceDetails() {
-    if (!selectedExp) return;
+    if (!selectedExp && !titleParam) return;
+    const displayTitle = selectedExp?.name || titleParam;
 
-    document.title = `Đặt trải nghiệm - ${selectedExp.name} - Nét Việt`;
+    document.title = `Đặt trải nghiệm - ${displayTitle} - Nét Việt`;
 
     const breadcrumbLink = document.getElementById('breadcrumbExpLink');
     if (breadcrumbLink) {
-      breadcrumbLink.textContent = selectedExp.name;
-      breadcrumbLink.href = `product-detail.html?id=${selectedExp.id}`;
+      breadcrumbLink.textContent = displayTitle;
+      breadcrumbLink.href = journeyIdParam
+        ? 'journey.html#hanh-trinh-goi-y'
+        : `product-detail.html?id=${selectedExp?.id || idParam}`;
     }
 
     const expMainImg = document.getElementById('expMainImg');
-    if (expMainImg) {
+    if (expMainImg && selectedExp) {
       expMainImg.src = selectedExp.image;
-      expMainImg.alt = selectedExp.name;
+      expMainImg.alt = displayTitle;
     }
 
     const summaryThumbImg = document.getElementById('summaryThumbImg');
-    if (summaryThumbImg) {
+    if (summaryThumbImg && selectedExp) {
       summaryThumbImg.src = selectedExp.image;
-      summaryThumbImg.alt = selectedExp.name;
+      summaryThumbImg.alt = displayTitle;
     }
 
-    const catUpper = (selectedExp.categoryName || 'TRẢI NGHIỆM').toUpperCase();
+    const catUpper = journeyIdParam
+      ? 'HÀNH TRÌNH ĐỀ XUẤT'
+      : ((selectedExp?.categoryName || 'TRẢI NGHIỆM').toUpperCase());
     setText('expCategoryBadge', catUpper);
     setText('summaryCatLabel', catUpper);
-    setText('expTitleHeading', selectedExp.name);
-    setText('summaryExpTitle', selectedExp.name);
-    setText('summaryExpLoc', selectedExp.location || 'Việt Nam');
-    setText('meetingPointText', selectedExp.location || 'Điểm hẹn theo hướng dẫn ban tổ chức');
+    setText('expTitleHeading', displayTitle);
+    setText('summaryExpTitle', displayTitle);
+    setText('summaryExpLoc', selectedExp?.location || 'Việt Nam');
+    setText('meetingPointText', selectedExp?.location || 'Điểm hẹn theo hướng dẫn ban tổ chức');
 
     setHtml(
       'expLocationText',
-      `<i class="fa-solid fa-location-dot"></i> ${selectedExp.location || 'Việt Nam'}`
+      `<i class="fa-solid fa-location-dot"></i> ${selectedExp?.location || 'Việt Nam'}`
     );
     setHtml(
       'expDurationText',
-      `<i class="fa-regular fa-clock"></i> ${selectedExp.duration || '2 giờ'}`
+      `<i class="fa-regular fa-clock"></i> ${selectedExp?.duration || '2 giờ'}`
     );
     setHtml(
       'expRatingText',
-      `<i class="fa-solid fa-star"></i> ${selectedExp.rating || '4.8'}/5`
+      `<i class="fa-solid fa-star"></i> ${selectedExp?.rating || '4.8'}/5`
+    );
+    setHtml(
+      'bookingIncludedList',
+      '<li>Hướng dẫn trực tiếp theo chương trình trải nghiệm</li>' +
+      '<li>Nguyên liệu hoặc dụng cụ theo đơn vị tổ chức</li>'
+    );
+    setHtml(
+      'bookingExcludedList',
+      '<li>Chi phí di chuyển đến địa điểm</li>' +
+      '<li>Các dịch vụ cá nhân hoặc sản phẩm mua thêm</li>'
+    );
+    setHtml(
+      'bookingPrepareList',
+      '<li>Trang phục phù hợp với hoạt động</li>' +
+      '<li>Thực hiện theo hướng dẫn của đơn vị tổ chức</li>'
+    );
+    setHtml(
+      'bookingConditionsList',
+      `<li>${escapeHtml(selectedExp?.targetAudience || 'Theo điều kiện của đơn vị tổ chức')}</li>` +
+      `<li>${escapeHtml(selectedExp?.capacityNote || 'Vui lòng kiểm tra khả năng tham gia trước khi đặt')}</li>`
     );
   }
 
@@ -345,6 +486,7 @@ let availabilityRequestId = 0;
         totalGuests > baseAvailableSeats || !pricingLoaded || !hasFixedPrices;
     }
   }
+
   async function loadSelectedAvailability(preferredScheduleId = '') {
     const requestId = ++availabilityRequestId;
     availabilityLoaded = false;
@@ -419,7 +561,7 @@ let availabilityRequestId = 0;
     const draft = {
       productId: selectedExp ? selectedExp.id : 2,
       experienceId: selectedExp ? selectedExp.id : 2,
-      name: selectedExp ? selectedExp.name : 'Trải nghiệm làm gốm Bát Tràng',
+      name: titleParam || (selectedExp ? selectedExp.name : 'Trải nghiệm Nét Việt'),
       image: selectedExp ? selectedExp.image : 'images/pottery-main.jpg',
       location: selectedExp ? selectedExp.location : 'Bát Tràng, Gia Lâm, Hà Nội',
       date: dateInput ? dateInput.value : '',
@@ -605,10 +747,13 @@ let availabilityRequestId = 0;
       alert(`Đã thêm "${draft.name}" (${draft.totalGuests} khách) vào giỏ hàng.`);
     });
   }
-if (!paymentBookingId) {
-  populateExperienceDetails();
-  updateSummary();
-  loadExperiencePricing();
-  loadSelectedAvailability(scheduleIdParam);
-}
+
+  if (!paymentBookingId) {
+    void loadExperienceDetails().then(function () {
+      populateExperienceDetails();
+    });
+    updateSummary();
+    loadExperiencePricing();
+    loadSelectedAvailability(scheduleIdParam);
+  }
 });

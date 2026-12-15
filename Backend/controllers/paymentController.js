@@ -61,6 +61,221 @@ function parsePositiveInteger(value) {
 function createPaymentController(dependencies = {}) {
  const pool = dependencies.pool;
  const env = dependencies.env || process.env;
+
+async function createBookingInDb(connection, userId, items, couponCode, customerNote) {
+  if (!Array.isArray(items) || items.length === 0) {
+    const err = new Error("Danh sách trải nghiệm thanh toán không được trống.");
+    err.status = 400;
+    throw err;
+  }
+
+  const normalizedItems = [];
+  let subtotalAll = 0;
+
+  for (const item of items) {
+    const expId = Number(item?.experience_id);
+    const qty = Number(item?.quantity);
+    const expDate = String(item?.experience_date || "").trim();
+    const scheduleId = item?.schedule_id ? Number(item.schedule_id) : null;
+
+    if (
+      !Number.isSafeInteger(expId) || expId <= 0 ||
+      !Number.isSafeInteger(qty) || qty <= 0 ||
+      !/^\d{4}-\d{2}-\d{2}$/.test(expDate)
+    ) {
+      const err = new Error("Thông tin trải nghiệm, số lượng hoặc ngày tham gia không hợp lệ.");
+      err.status = 400;
+      throw err;
+    }
+
+    if (scheduleId !== null) {
+  if (!Number.isSafeInteger(scheduleId) || scheduleId <= 0) {
+    const err = new Error("Mã khung giờ không hợp lệ.");
+    err.status = 400;
+    throw err;
+  }
+
+  const [schedRows] = await connection.query(
+    "SELECT schedule_id FROM experience_schedules WHERE schedule_id = ? AND experience_id = ? LIMIT 1",
+    [scheduleId, expId]
+  );
+
+  if (!schedRows.length) {
+    const err = new Error("Khung giờ không thuộc trải nghiệm đã chọn.");
+    err.status = 400;
+    throw err;
+  }
+}
+
+    const [priceRows] = await connection.query(
+      `SELECT price_id, price_from
+       FROM experience_pricing
+       WHERE experience_id = ?
+       ORDER BY is_default DESC, price_id ASC
+       LIMIT 1`,
+      [expId]
+    );
+
+    if (!priceRows.length) {
+      const err = new Error(`Không tìm thấy bảng giá cho trải nghiệm #${expId}.`);
+      err.status = 404;
+      throw err;
+    }
+
+    const unitPrice = Number(priceRows[0].price_from || 0);
+    const subtotal = unitPrice * qty;
+
+    subtotalAll += subtotal;
+
+    normalizedItems.push({
+      experience_id: expId,
+      price_id: priceRows[0].price_id,
+      schedule_id: scheduleId,
+      experience_date: expDate,
+      quantity: qty,
+      unit_price: unitPrice,
+      subtotal
+    });
+  }
+
+  let discountAmount = 0;
+  let voucher = null;
+  const normalizedCode = String(couponCode || "").trim().toUpperCase();
+
+  // Kiểm tra và khóa voucher trong transaction.
+  if (normalizedCode) {
+    const [voucherRows] = await connection.query(
+      `SELECT
+          uv.user_voucher_id,
+          uv.status AS user_voucher_status,
+          v.*
+       FROM user_vouchers uv
+       JOIN vouchers v ON v.voucher_id = uv.voucher_id
+       WHERE uv.user_id = ?
+         AND UPPER(v.code) = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [userId, normalizedCode]
+    );
+
+    if (!voucherRows.length) {
+      const err = new Error("Bạn không sở hữu voucher này.");
+      err.status = 400;
+      throw err;
+    }
+
+    voucher = voucherRows[0];
+
+    if (voucher.user_voucher_status !== "available") {
+      const err = new Error(
+        voucher.user_voucher_status === "used"
+          ? "Voucher này đã được sử dụng."
+          : voucher.user_voucher_status === "reserved"
+            ? "Voucher đang được giữ cho một đơn hàng khác."
+            : "Voucher không còn khả dụng."
+      );
+      err.status = 400;
+      throw err;
+    }
+
+    const now = new Date();
+    const startAt = voucher.start_at ? new Date(voucher.start_at) : null;
+    const expiresAt = new Date(voucher.expires_at);
+
+    if (
+      !voucher.is_active ||
+      (startAt && now < startAt) ||
+      now > expiresAt
+    ) {
+      const err = new Error("Voucher đã hết hạn hoặc chưa đến thời gian sử dụng.");
+      err.status = 400;
+      throw err;
+    }
+
+    if (subtotalAll < Number(voucher.min_order_amount || 0)) {
+      const err = new Error("Đơn hàng chưa đạt giá trị tối thiểu để sử dụng voucher.");
+      err.status = 400;
+      throw err;
+    }
+
+    if (voucher.discount_type === "percent") {
+      discountAmount = subtotalAll * Number(voucher.discount_value) / 100;
+
+      if (voucher.max_discount_amount !== null) {
+        discountAmount = Math.min(
+          discountAmount,
+          Number(voucher.max_discount_amount)
+        );
+      }
+    } else if (voucher.discount_type === "fixed") {
+      discountAmount = Number(voucher.discount_value);
+    }
+
+    discountAmount = Math.max(
+      0,
+      Math.min(subtotalAll, Math.round(discountAmount))
+    );
+  }
+
+  const totalAmount = Math.max(0, subtotalAll - discountAmount);
+
+  const [bookingRes] = await connection.query(
+    `INSERT INTO bookings
+      (user_id, total_amount, booking_status, payment_status, customer_note)
+     VALUES (?, ?, 'pending', 'unpaid', ?)`,
+    [userId, totalAmount, customerNote ? String(customerNote).trim() : null]
+  );
+
+  const bookingId = bookingRes.insertId;
+
+  for (const it of normalizedItems) {
+    await connection.query(
+      `INSERT INTO booking_details
+        (booking_id, experience_id, price_id, schedule_id,
+         experience_date, quantity, unit_price, subtotal)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        bookingId,
+        it.experience_id,
+        it.price_id,
+        it.schedule_id,
+        it.experience_date,
+        it.quantity,
+        it.unit_price,
+        it.subtotal
+      ]
+    );
+  }
+
+  if (voucher) {
+    const [reserveResult] = await connection.query(
+      `UPDATE user_vouchers
+       SET status = 'reserved', booking_id = ?
+       WHERE user_voucher_id = ? AND status = 'available'`,
+      [bookingId, voucher.user_voucher_id]
+    );
+
+    if (reserveResult.affectedRows !== 1) {
+      const err = new Error("Không thể giữ voucher. Vui lòng thử lại.");
+      err.status = 409;
+      throw err;
+    }
+
+    await connection.query(
+      `INSERT INTO booking_admin_meta
+        (booking_id, discount_code, discount_amount)
+       VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE
+         discount_code = VALUES(discount_code),
+         discount_amount = VALUES(discount_amount)`,
+      [bookingId, voucher.code, discountAmount]
+    );
+  }
+
+  return { bookingId, subtotalAll, discountAmount, totalAmount };
+}
+
+  
  async function createBookingInDb(connection, userId, items, couponCode, customerNote) {
    if (!Array.isArray(items) || items.length === 0) {
      const err = new Error("Danh sách trải nghiệm thanh toán không được trống.");
@@ -313,76 +528,161 @@ function createPaymentController(dependencies = {}) {
      connection.release();
    }
  }
- async function verifyAndProcessVnpayCallback(query) {
-   const hashSecret = env.VNP_HASHSECRET || "";
-   const receivedParams = { ...(query || {}) };
-   const secureHash = receivedParams.vnp_SecureHash;
-   delete receivedParams.vnp_SecureHash;
-   delete receivedParams.vnp_SecureHashType;
-   const { secureHash: expectedHash } = signVnpayParams(receivedParams, hashSecret);
-   if (!safeEqualHex(secureHash, expectedHash)) {
-     return { rspCode: "97", status: "invalid_signature", message: "Checksum failed" };
-   }
-   const txnRef = receivedParams.vnp_TxnRef;
-   const responseCode = receivedParams.vnp_ResponseCode || "";
-   const txnStatus = receivedParams.vnp_TransactionStatus || "";
-   const amountFromVnp = Number(receivedParams.vnp_Amount || 0) / 100;
-   const db = getDatabase(pool);
-   const [txRows] = await db.query(
-     "SELECT transaction_id, booking_id, amount, transaction_status FROM payment_transactions WHERE txn_ref = ? LIMIT 1",
-     [txnRef]
-   );
-   if (!txRows.length) {
-     return { rspCode: "01", status: "not_found", message: "Order not found" };
-   }
-   const tx = txRows[0];
-   if (Math.round(Number(tx.amount)) !== Math.round(amountFromVnp)) {
-     return { rspCode: "04", status: "invalid_amount", message: "Invalid amount" };
-   }
-   // Chống xử lý trùng lặp nếu Return URL & IPN gọi 2 lần
-   if (tx.transaction_status !== "pending") {
-     return {
-       rspCode: "02",
-       status: tx.transaction_status,
-       booking_id: tx.booking_id,
-       txn_ref: txnRef,
-       amount: Number(tx.amount),
-       response_code: responseCode,
-       message: "Order already confirmed"
-     };
-   }
-   const isSuccess = responseCode === "00" && txnStatus === "00";
-   const isCancelled = responseCode === "24";
-   const nextTxStatus = isSuccess ? "success" : isCancelled ? "cancelled" : "failed";
-   await db.query(
-     `UPDATE payment_transactions
-      SET transaction_status = ?, response_code = ?, gateway_txn_no = ?, bank_code = ?, raw_response = ?
-      WHERE transaction_id = ?`,
-     [
-       nextTxStatus,
-       responseCode || null,
-       receivedParams.vnp_TransactionNo || null,
-       receivedParams.vnp_BankCode || null,
-       JSON.stringify(query),
-       tx.transaction_id
-     ]
-   );
-   if (isSuccess) {
-     await db.query(
-       "UPDATE bookings SET payment_status = 'paid', booking_status = 'confirmed' WHERE booking_id = ?",
-       [tx.booking_id]
-     );
-   }
-   return {
-     rspCode: "00",
-     status: nextTxStatus,
-     booking_id: tx.booking_id,
-     txn_ref: txnRef,
-     amount: Number(tx.amount),
-     response_code: responseCode,
-     message: "Confirm Success"
-   };
- }
+
+async function verifyAndProcessVnpayCallback(query) {
+  const hashSecret = env.VNP_HASHSECRET || "";
+  const receivedParams = { ...(query || {}) };
+  const secureHash = receivedParams.vnp_SecureHash;
+
+  delete receivedParams.vnp_SecureHash;
+  delete receivedParams.vnp_SecureHashType;
+
+  const { secureHash: expectedHash } = signVnpayParams(
+    receivedParams,
+    hashSecret
+  );
+
+  if (!safeEqualHex(secureHash, expectedHash)) {
+    return {
+      rspCode: "97",
+      status: "invalid_signature",
+      message: "Checksum failed"
+    };
+  }
+
+  const txnRef = receivedParams.vnp_TxnRef;
+  const responseCode = receivedParams.vnp_ResponseCode || "";
+  const txnStatus = receivedParams.vnp_TransactionStatus || "";
+  const amountFromVnp = Number(receivedParams.vnp_Amount || 0) / 100;
+
+  const db = getDatabase(pool);
+  const connection = await db.getConnection();
+
+  try {
+    await connection.beginTransaction();
+
+    // Khóa giao dịch để tránh Return URL và IPN xử lý đồng thời.
+    const [txRows] = await connection.query(
+      `SELECT transaction_id, booking_id, amount, transaction_status
+       FROM payment_transactions
+       WHERE txn_ref = ?
+       LIMIT 1
+       FOR UPDATE`,
+      [txnRef]
+    );
+
+    if (!txRows.length) {
+      await connection.rollback();
+      return {
+        rspCode: "01",
+        status: "not_found",
+        message: "Order not found"
+      };
+    }
+
+    const tx = txRows[0];
+
+    if (Math.round(Number(tx.amount)) !== Math.round(amountFromVnp)) {
+      await connection.rollback();
+      return {
+        rspCode: "04",
+        status: "invalid_amount",
+        message: "Invalid amount"
+      };
+    }
+
+    // Callback đã được xử lý trước đó.
+    if (tx.transaction_status !== "pending") {
+      await connection.commit();
+
+      return {
+        rspCode: "02",
+        status: tx.transaction_status,
+        booking_id: tx.booking_id,
+        txn_ref: txnRef,
+        amount: Number(tx.amount),
+        response_code: responseCode,
+        message: "Order already confirmed"
+      };
+    }
+
+    const isSuccess = responseCode === "00" && txnStatus === "00";
+    const isCancelled = responseCode === "24";
+
+    const nextTxStatus = isSuccess
+      ? "success"
+      : isCancelled
+        ? "cancelled"
+        : "failed";
+
+    await connection.query(
+      `UPDATE payment_transactions
+       SET transaction_status = ?,
+           response_code = ?,
+           gateway_txn_no = ?,
+           bank_code = ?,
+           raw_response = ?
+       WHERE transaction_id = ?`,
+      [
+        nextTxStatus,
+        responseCode || null,
+        receivedParams.vnp_TransactionNo || null,
+        receivedParams.vnp_BankCode || null,
+        JSON.stringify(query),
+        tx.transaction_id
+      ]
+    );
+
+    if (isSuccess) {
+      await connection.query(
+        `UPDATE bookings
+         SET payment_status = 'paid',
+             booking_status = 'confirmed'
+         WHERE booking_id = ?`,
+        [tx.booking_id]
+      );
+
+      // Thanh toán thành công: voucher chuyển sang đã sử dụng.
+      await connection.query(
+        `UPDATE user_vouchers
+         SET status = 'used',
+             used_at = NOW()
+         WHERE booking_id = ?
+           AND status = 'reserved'`,
+        [tx.booking_id]
+      );
+    } else {
+      // Thanh toán thất bại hoặc bị hủy: trả voucher về kho người dùng.
+      await connection.query(
+        `UPDATE user_vouchers
+         SET status = 'available',
+             used_at = NULL,
+             booking_id = NULL
+         WHERE booking_id = ?
+           AND status = 'reserved'`,
+        [tx.booking_id]
+      );
+    }
+
+    await connection.commit();
+
+    return {
+      rspCode: "00",
+      status: nextTxStatus,
+      booking_id: tx.booking_id,
+      txn_ref: txnRef,
+      amount: Number(tx.amount),
+      response_code: responseCode,
+      message: "Confirm Success"
+    };
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
  // 2. GET /api/payment/vnpay-return
  async function vnpayReturn(req, res) {
    const frontendBase = (env.FRONTEND_URL || "http://127.0.0.1:5500").replace(/\/$/, "");
