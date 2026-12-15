@@ -416,7 +416,8 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
      const [journeyRows] = await connection.query(
        `SELECT journey_id,
                DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
-               DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date
+               DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
+               guests
         FROM user_journeys
         WHERE journey_id = ? AND user_id = ?
         LIMIT 1
@@ -440,18 +441,40 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        [journeyId]
      );
      const stopsById = new Map(stops.map((stop) => [Number(stop.stop_id), stop]));
-     const requestedStopIds = new Set(normalizedItems.map((item) => item.journey_stop_id));
+     const selectedStops = new Map();
+     for (const item of normalizedItems) {
+       const selected = selectedStops.get(item.journey_stop_id);
+       if (!selected) {
+         selectedStops.set(item.journey_stop_id, {
+           experience_id: item.experience_id,
+           experience_date: item.experience_date,
+           schedule_id: item.schedule_id,
+           quantity: item.quantity,
+           valid: true
+         });
+         continue;
+       }
+       if (
+         selected.experience_id !== item.experience_id ||
+         selected.experience_date !== item.experience_date ||
+         selected.schedule_id !== item.schedule_id
+       ) {
+         selected.valid = false;
+       } else {
+         selected.quantity += item.quantity;
+       }
+     }
      if (
        !stops.length ||
-       stops.length !== normalizedItems.length ||
-       requestedStopIds.size !== normalizedItems.length ||
        stops.some((stop) => !Number(stop.stop_id) || !Number(stop.experience_id)) ||
-       normalizedItems.some((item) => {
-         const stop = stopsById.get(item.journey_stop_id);
+       [...selectedStops].some(([stopId, selected]) => {
+         const stop = stopsById.get(stopId);
          return !stop ||
-           Number(stop.experience_id) !== item.experience_id ||
-           item.experience_date < journeyStart ||
-           item.experience_date > journeyEnd;
+           !selected.valid ||
+           Number(stop.experience_id) !== selected.experience_id ||
+           selected.experience_date < journeyStart ||
+           selected.experience_date > journeyEnd ||
+           selected.quantity !== Number(journeyRows[0].guests);
        })
      ) {
        const err = new Error("Các trải nghiệm và ngày đặt phải khớp với hành trình đã lưu.");
@@ -459,12 +482,12 @@ async function createBookingInDb(connection, userId, items, couponCode, customer
        err.code = "JOURNEY_ITEMS_MISMATCH";
        throw err;
      }
-     for (const item of normalizedItems) {
+     for (const [stopId, selected] of selectedStops) {
        await connection.query(
          `UPDATE user_journey_stops
           SET experience_date = ?
           WHERE stop_id = ? AND journey_id = ?`,
-         [item.experience_date, item.journey_stop_id, journeyId]
+         [selected.experience_date, stopId, journeyId]
        );
      }
    }

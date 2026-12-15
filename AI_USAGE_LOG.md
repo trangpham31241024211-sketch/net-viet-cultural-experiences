@@ -1475,3 +1475,44 @@ Luồng backend và test mock xác nhận việc tạo một booking nhiều dò
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: Cú pháp và 3 test mock booking hành trình đã qua; chưa kiểm tra API/MySQL thật hoặc browser end-to-end.
 - Minh chứng liên quan: `REQUIREMENTS.md`, `README.md`, `itinerary-booking.html`, `js/itinerary-booking.js`, `js/payment.js`, `Backend/controllers/paymentController.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/payment.test.js`, `Backend/migrations/20261215_itinerary_booking.sql`.
+
+## Nhật ký sử dụng AI 29
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-15
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Sửa trang xác nhận booking hành trình để lấy ngày và tổng khách từ hành trình đã lưu, tránh nhãn giá bị lặp, cho phép bỏ trải nghiệm khỏi booking hiện tại và giải thích rõ khi ngày không có ca nhận đặt.
+
+### 2. Prompt chính
+Người dùng báo ngày/số khách ở trang booking chưa đồng bộ với lựa chọn trong hành trình, giá người lớn/trẻ em hiển thị lặp, lịch của Dinh Độc Lập không tải dù đã cấu hình trong Admin, và thiếu thao tác bỏ trải nghiệm khách không muốn đặt.
+
+### 3. Kết quả nhận được
+- Trang xác nhận hiển thị ngày và tổng số khách lấy từ hành trình; nếu một điểm dừng chưa có ngày riêng thì dùng ngày bắt đầu hành trình, còn ngày không hợp lệ hoặc ngoài khoảng hành trình sẽ báo lỗi.
+- Giá chung được hiển thị một lần; chỉ yêu cầu phân bổ người lớn/trẻ em khi API có cả hai nhóm giá riêng, và tổng phân bổ phải bằng số khách của hành trình.
+- Bổ sung thao tác bỏ trải nghiệm khỏi booking nháp; không xóa điểm dừng khỏi hành trình đã lưu.
+- Backend cho phép booking một phần hành trình và nhiều dòng giá cùng gắn một điểm dừng; máy chủ kiểm tra tổng số khách trên từng điểm dừng theo hành trình.
+- Chuẩn hóa ngày điểm dừng từ API và cập nhật mô tả FR-44.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --check` cho JavaScript liên quan, bảy test booking hành trình riêng và toàn bộ `npm --prefix Backend test`.
+- Kết quả: Bảy test booking hành trình đạt; toàn bộ suite có 178 test đạt, 4 thất bại và 1 bị bỏ qua.
+- Các test thất bại: Diary private image trả 404 thay vì 200; hai test VNPay IPN trả `99` thay vì `04`/`00`; test voucher có thêm bộ đếm `reserved: 0`. Đây là các lỗi đã xuất hiện trong lần chạy trước được ghi ở Nhật ký sử dụng AI 28; chưa xác nhận baseline độc lập.
+- Chưa xác minh: Không truy cập database/API thật để kiểm tra dữ liệu lịch cụ thể của Dinh Độc Lập. Browser smoke test không hoàn thành do trang điều hướng sang profile; không coi giao diện end-to-end đã được xác nhận.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Chưa có.
+- Cách xử lý ý kiến: Không áp dụng.
+
+### 6. Đánh giá của thành viên
+Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điểm dừng và giới hạn tổng khách. Việc Dinh Độc Lập không có ca vào ngày cụ thể vẫn cần đối chiếu ngày, trạng thái và ca `schedule_shifts` thực tế trong Admin/database; thông báo giao diện chỉ giúp nêu rõ tình trạng, chưa chứng minh đã xử lý nguyên nhân dữ liệu.
+
+### 7. Quyết định
+- Nội dung giữ lại: Ngày/tổng khách lấy từ hành trình; bỏ khỏi booking không xóa hành trình; kiểm tra tổng khách ở backend.
+- Nội dung chưa xác nhận: Lịch thực tế của Dinh Độc Lập và kiểm thử browser/API/MySQL end-to-end.
+- Trạng thái: Chưa hợp nhất vào main; cần người phụ trách kiểm tra và quyết định bước tiếp theo.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Minh chứng liên quan: `REQUIREMENTS.md`, `itinerary-booking.html`, `css/itinerary-booking.css`, `js/itinerary-booking.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.

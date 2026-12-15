@@ -21,7 +21,7 @@
     <header class="itinerary-booking-heading">
       <span class="itinerary-booking-eyebrow">ĐẶT CHỖ THEO LỊCH TRÌNH</span>
       <h1 id="itinerary-title">Đặt cả hành trình</h1>
-      <p>Chọn ngày, khung giờ và mức giá thực tế cho từng trải nghiệm. Các mục sẽ được tạo thành một booking chung.</p>
+      <p>Ngày đi và số khách được lấy từ hành trình đã lưu. Chọn khung giờ, mức giá thực tế và bỏ những trải nghiệm bạn không muốn đặt; các mục còn lại sẽ được tạo thành một booking chung.</p>
     </header>
 
     <div id="itinerary-booking-error" class="itinerary-booking-error" role="alert" hidden></div>
@@ -30,6 +30,9 @@
     <form id="itinerary-booking-form" hidden>
       <div class="itinerary-booking-layout">
         <section>
+          <p id="itinerary-booking-empty" class="itinerary-booking-empty" role="status" hidden>
+            Bạn đã bỏ tất cả trải nghiệm khỏi booking. Hành trình đã lưu không bị thay đổi.
+          </p>
           <div id="itinerary-booking-items" class="itinerary-booking-items"></div>
         </section>
 
