@@ -140,8 +140,11 @@ document.addEventListener('DOMContentLoaded', async () => {
       const startDate = new Date(`${data.start_date}T00:00:00`);
       const endDate = new Date(`${data.end_date}T00:00:00`);
       const dateRange = `${data.start_date} – ${data.end_date}`;
+      const sourceStops = data.latest_booking
+        ? (Array.isArray(data.booked_stops) ? data.booked_stops : [])
+        : (data.stops || []);
 
-      const stops = (data.stops || []).map((stop, index) => ({
+      const stops = sourceStops.map((stop, index) => ({
         id: Number(stop.stop_id),
         code: String(index + 1).padStart(2, '0'),
         name: stop.title,
@@ -168,13 +171,16 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const totalCost = Number(data.price_per_person || 0) *
         Number(data.guests || 1);
+      const routeSummary = data.latest_booking
+        ? (stops.map((stop) => stop.name).filter(Boolean).join(' → ') || data.destination)
+        : (data.route_summary || data.destination);
 
       journey = {
         id: Number(data.journey_id),
         title: data.title,
         titleMain: data.title,
         titleHighlight: '',
-        noteTitle: data.route_summary || data.destination,
+        noteTitle: routeSummary,
         location: data.destination,
         dateRange,
         duration: data.duration_label,
@@ -192,7 +198,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         tips: SAMPLE_JOURNEY.tips,
         days: [{
           dayLabel: 'Lịch trình',
-          dayTitle: data.route_summary || data.destination,
+          dayTitle: routeSummary,
           dayDate: dateRange,
           stops
         }]

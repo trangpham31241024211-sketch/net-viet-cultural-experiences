@@ -44,7 +44,7 @@ router.get('/', myJourneyController.getMyJourneys);
 * @swagger
 * /api/my-journeys/{journeyId}:
 *   get:
-*     summary: Lấy chi tiết 1 hành trình kèm các điểm dừng
+*     summary: Lấy chi tiết hành trình, điểm dừng đã lưu và điểm dừng đã booking
 *     tags: [My Journeys]
 *     security:
 *       - bearerAuth: []
@@ -56,7 +56,7 @@ router.get('/', myJourneyController.getMyJourneys);
 *           type: integer
 *     responses:
 *       200:
-*         description: Thành công
+*         description: Trả về `stops` cho lịch trình gốc và `booked_stops` theo booking mới nhất (nếu có)
 *       404:
 *         description: Không tìm thấy hành trình
 */
