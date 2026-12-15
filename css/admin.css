@@ -29,6 +29,219 @@ body.admin-body {
   display: none !important;
 }
 
+.ad-admin-app {
+  display: flex;
+  width: 100%;
+  min-height: 100vh;
+}
+
+.ad-login-screen {
+  display: grid;
+  width: 100%;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 20px;
+  background:
+    radial-gradient(ellipse at 12% 12%, rgba(198, 141, 44, 0.13), transparent 28rem),
+    radial-gradient(ellipse at 88% 90%, rgba(20, 69, 48, 0.1), transparent 32rem),
+    var(--ad-bg);
+}
+
+.ad-login-card {
+  width: min(100%, 460px);
+  padding: 42px 44px 32px;
+  border: 1px solid rgba(227, 233, 228, 0.9);
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 0 24px 70px rgba(17, 45, 32, 0.12);
+}
+
+.ad-login-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  text-decoration: none;
+}
+
+.ad-login-brand img {
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
+  object-fit: cover;
+}
+
+.ad-login-brand span {
+  display: grid;
+  gap: 2px;
+}
+
+.ad-login-brand strong {
+  color: var(--ad-green);
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
+}
+
+.ad-login-brand small {
+  color: #8a7652;
+  font-size: 0.56rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+}
+
+.ad-login-heading {
+  margin: 38px 0 28px;
+}
+
+.ad-login-heading p {
+  margin: 0 0 10px;
+  color: #9a7436;
+  font-size: 0.62rem;
+  font-weight: 800;
+  letter-spacing: 0.17em;
+}
+
+.ad-login-heading h1 {
+  margin: 0;
+  color: var(--ad-ink);
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.8rem, 7vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.ad-login-heading h1 em {
+  color: var(--ad-green);
+  font-weight: 600;
+}
+
+.ad-login-heading > span {
+  display: block;
+  margin-top: 12px;
+  color: var(--ad-muted);
+  font-size: 0.82rem;
+  line-height: 1.7;
+}
+
+.ad-login-form {
+  display: grid;
+  gap: 19px;
+}
+
+.ad-login-field {
+  display: grid;
+  gap: 8px;
+}
+
+.ad-login-field label {
+  color: #35443c;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.ad-login-field input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 14px;
+  border: 1px solid #dce4dd;
+  border-radius: 9px;
+  outline: none;
+  background: #fff;
+  color: var(--ad-ink);
+  font: inherit;
+  font-size: 0.8rem;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.ad-login-field input::placeholder {
+  color: #a0aaa4;
+}
+
+.ad-login-field input:focus {
+  border-color: #46735a;
+  box-shadow: 0 0 0 3px rgba(20, 69, 48, 0.1);
+}
+
+.ad-login-password {
+  position: relative;
+}
+
+.ad-login-password input {
+  padding-right: 68px;
+}
+
+.ad-login-password button {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  padding: 5px;
+  transform: translateY(-50%);
+  border: 0;
+  background: transparent;
+  color: var(--ad-green);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.7rem;
+  font-weight: 800;
+}
+
+.ad-login-feedback {
+  min-height: 18px;
+  margin: -4px 0 -7px;
+  color: #a53d32;
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.ad-login-submit {
+  display: flex;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--ad-green);
+  color: #fff;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  transition: background 160ms ease, transform 160ms ease;
+}
+
+.ad-login-submit:hover {
+  background: var(--ad-green-dark);
+}
+
+.ad-login-submit:active {
+  transform: translateY(1px);
+}
+
+.ad-login-submit:disabled {
+  cursor: wait;
+  opacity: 0.72;
+}
+
+.ad-login-security {
+  margin: 22px 0 0;
+  color: #87938c;
+  font-size: 0.68rem;
+  text-align: center;
+}
+
+.ad-login-back {
+  display: block;
+  width: fit-content;
+  margin: 20px auto 0;
+  color: var(--ad-green);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ad-login-back:hover {
+  text-decoration: underline;
+}
+
 /* ===== SIDEBAR ===== */
 .ad-sidebar {
   width: 256px;
@@ -798,6 +1011,16 @@ body.admin-body {
 
   .ad-menu-btn {
     display: inline-flex;
+  }
+}
+
+@media (max-width: 520px) {
+  .ad-login-card {
+    padding: 32px 24px 26px;
+  }
+
+  .ad-login-heading {
+    margin-top: 32px;
   }
 }
 
