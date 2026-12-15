@@ -702,8 +702,7 @@
         ) ? journey.status : "planned";
 
         const stops = Array.isArray(journey.stops) ? journey.stops : [];
-        const route = journey.route_summary ||
-            stops.map((stop) => stop.title).filter(Boolean).join(" → ");
+        const route = stops.map((stop) => stop.title).filter(Boolean).join(" → ");
         const latestBooking = journey.latest_booking;
         const bookingStatus = String(latestBooking?.booking_status || "").toLowerCase();
         const bookingStatusLabel = bookingStatus === "cancelled"
@@ -850,7 +849,9 @@
         });
 
         try {
-            const response = await apiRequest(`/my-journeys?${query.toString()}`);
+            const response = await apiRequest(`/my-journeys?${query.toString()}`, {
+                cache: "no-store"
+            });
             const data = response?.data;
 
             if (!Array.isArray(data?.items) || !data?.pagination) {
@@ -924,7 +925,13 @@
             });
 
             journeysReady = true;
+            journeysReady = true;
             loadJourneys();
+            document.addEventListener("visibilitychange", () => {
+                if (document.visibilityState === "visible" && journeysReady) {
+                    void loadJourneys();
+                }
+            });
         });
     });
 

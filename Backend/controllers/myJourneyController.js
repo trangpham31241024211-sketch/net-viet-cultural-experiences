@@ -204,6 +204,11 @@ function isValidIsoDate(value) {
        date.getUTCMonth() === month - 1 &&
        date.getUTCDate() === day;
 }
+
+function filterStopsByExperienceIds(stops, experienceIds) {
+   return stops.filter((stop) => experienceIds.has(String(stop.experience_id)));
+}
+
 function createMyJourneyListController(dependencies = {}) {
    const dbPool = dependencies.pool;
 
@@ -258,6 +263,31 @@ function createMyJourneyListController(dependencies = {}) {
                    }
                }
            }
+           const latestBookingIds = Object.values(latestBookingsByJourney)
+               .map((booking) => booking.booking_id);
+           const journeyIdByBookingId = new Map(
+               Object.values(latestBookingsByJourney).map((booking) => [
+                   String(booking.booking_id),
+                   String(booking.journey_id)
+               ])
+           );
+           const bookedExperienceIdsByJourney = new Map();
+           if (latestBookingIds.length > 0) {
+               const [bookingDetails] = await db.query(
+                   `SELECT booking_id, experience_id
+                    FROM booking_details
+                    WHERE booking_id IN (?)`,
+                   [latestBookingIds]
+               );
+               for (const detail of bookingDetails) {
+                   const journeyId = journeyIdByBookingId.get(String(detail.booking_id));
+                   if (!journeyId) continue;
+                   if (!bookedExperienceIdsByJourney.has(journeyId)) {
+                       bookedExperienceIdsByJourney.set(journeyId, new Set());
+                   }
+                   bookedExperienceIdsByJourney.get(journeyId).add(String(detail.experience_id));
+               }
+           }
            const getJourneyStatus = (journey) =>
                String(latestBookingsByJourney[journey.journey_id]?.booking_status || '').toLowerCase() === 'cancelled'
                    ? 'cancelled'
@@ -302,14 +332,21 @@ function createMyJourneyListController(dependencies = {}) {
                    stopsByJourney[stop.journey_id].push(stop);
                }
            }
-           const items = pagedJourneys.map((j) => ({
-               ...j,
-               status: getJourneyStatus(j),
-               guests: Number(j.guests),
-               price_per_person: Number(j.price_per_person),
-               stops: stopsByJourney[j.journey_id] || [],
-               latest_booking: latestBookingsByJourney[j.journey_id] || null
-           }));
+           const items = pagedJourneys.map((j) => {
+               const bookedExperienceIds = bookedExperienceIdsByJourney.get(String(j.journey_id)) || new Set();
+               const stops = filterStopsByExperienceIds(
+                   stopsByJourney[j.journey_id] || [],
+                   bookedExperienceIds
+               );
+               return {
+                   ...j,
+                   status: getJourneyStatus(j),
+                   guests: Number(j.guests),
+                   price_per_person: Number(j.price_per_person),
+                   stops,
+                   latest_booking: latestBookingsByJourney[j.journey_id] || null
+               };
+           });
            return res.status(200).json({
                success: true,
                data: {
@@ -338,64 +375,84 @@ function createMyJourneyListController(dependencies = {}) {
 exports.getMyJourneys = createMyJourneyListController();
 exports.createMyJourneyListController = createMyJourneyListController;
 // 2. GET /api/my-journeys/:journeyId
-exports.getMyJourneyById = async (req, res) => {
-   const journeyId = parsePositiveInt(req.params.journeyId);
-   if (!journeyId) {
-       return res.status(400).json({ success: false, message: 'Mã hành trình không hợp lệ.' });
-   }
-   try {
-       const db = getPool();
-       const [rows] = await db.query(
-           `SELECT
-               journey_id, user_id, experience_id, title, destination, duration_label,
-               DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
-               DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
-               guests, price_per_person, route_summary, status, created_at, updated_at
-            FROM user_journeys
-            WHERE journey_id = ? AND user_id = ?
-            LIMIT 1`,
-           [journeyId, req.user.user_id]
-       );
-       if (rows.length === 0) {
-           return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
+function createMyJourneyDetailController(dependencies = {}) {
+   const dbPool = dependencies.pool;
+
+   return async (req, res) => {
+       const journeyId = parsePositiveInt(req.params.journeyId);
+       if (!journeyId) {
+           return res.status(400).json({ success: false, message: 'Mã hành trình không hợp lệ.' });
        }
-       const [stops] = await db.query(
-           `SELECT stop_id, journey_id, stop_order, experience_id,
-                   DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
-                   estimated_unit_price,
-                   (SELECT ei.image_url
-                    FROM experience_images ei
-                    WHERE ei.experience_id = user_journey_stops.experience_id
-                    ORDER BY ei.is_main DESC
-                    LIMIT 1) AS image_url,
-                   stop_time, title, description, stop_status
-            FROM user_journey_stops
-            WHERE journey_id = ?
-            ORDER BY stop_order ASC, stop_id ASC`,
-           [journeyId]
-       );
-       const [bookings] = await db.query(
-           `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
-            FROM bookings
-            WHERE journey_id = ? AND user_id = ?
-            ORDER BY booking_id DESC`,
-           [journeyId, req.user.user_id]
-       );
-       return res.status(200).json({
-           success: true,
-           data: {
-               ...rows[0],
-               guests: Number(rows[0].guests),
-               price_per_person: Number(rows[0].price_per_person),
-               stops,
-               latest_booking: bookings[0] || null
+       try {
+           const db = dbPool || getPool();
+           const [rows] = await db.query(
+               `SELECT
+                   journey_id, user_id, experience_id, title, destination, duration_label,
+                   DATE_FORMAT(start_date, '%Y-%m-%d') AS start_date,
+                   DATE_FORMAT(end_date, '%Y-%m-%d') AS end_date,
+                   guests, price_per_person, route_summary, status, created_at, updated_at
+                FROM user_journeys
+                WHERE journey_id = ? AND user_id = ?
+                LIMIT 1`,
+               [journeyId, req.user.user_id]
+           );
+           if (rows.length === 0) {
+               return res.status(404).json({ success: false, message: 'Không tìm thấy hành trình.' });
            }
-       });
-   } catch (error) {
-       console.error('GET_MY_JOURNEY_DETAIL_ERROR:', error.message);
-       return res.status(500).json({ success: false, message: 'Không thể tải chi tiết hành trình.' });
-   }
-};
+           const [stops] = await db.query(
+               `SELECT stop_id, journey_id, stop_order, experience_id,
+                       DATE_FORMAT(experience_date, '%Y-%m-%d') AS experience_date,
+                       estimated_unit_price,
+                       (SELECT ei.image_url
+                        FROM experience_images ei
+                        WHERE ei.experience_id = user_journey_stops.experience_id
+                        ORDER BY ei.is_main DESC
+                        LIMIT 1) AS image_url,
+                       stop_time, title, description, stop_status
+                FROM user_journey_stops
+                WHERE journey_id = ?
+                ORDER BY stop_order ASC, stop_id ASC`,
+               [journeyId]
+           );
+           const [bookings] = await db.query(
+               `SELECT journey_id, booking_id, total_amount, booking_status, payment_status
+                FROM bookings
+                WHERE journey_id = ? AND user_id = ?
+                ORDER BY booking_id DESC`,
+               [journeyId, req.user.user_id]
+           );
+           let bookedStops = [];
+           if (bookings[0]) {
+               const [bookingDetails] = await db.query(
+                   `SELECT experience_id
+                    FROM booking_details
+                    WHERE booking_id = ?`,
+                   [bookings[0].booking_id]
+               );
+               const bookedExperienceIds = new Set(
+                   bookingDetails.map((detail) => String(detail.experience_id))
+               );
+               bookedStops = filterStopsByExperienceIds(stops, bookedExperienceIds);
+           }
+           return res.status(200).json({
+               success: true,
+               data: {
+                   ...rows[0],
+                   guests: Number(rows[0].guests),
+                   price_per_person: Number(rows[0].price_per_person),
+                   stops,
+                   booked_stops: bookedStops,
+                   latest_booking: bookings[0] || null
+               }
+           });
+       } catch (error) {
+           console.error('GET_MY_JOURNEY_DETAIL_ERROR:', error.message);
+           return res.status(500).json({ success: false, message: 'Không thể tải chi tiết hành trình.' });
+       }
+   };
+}
+exports.getMyJourneyById = createMyJourneyDetailController();
+exports.createMyJourneyDetailController = createMyJourneyDetailController;
 // 3. POST /api/my-journeys — Tạo hành trình mới kèm danh sách điểm dừng
 exports.createMyJourney = async (req, res) => {
    const {

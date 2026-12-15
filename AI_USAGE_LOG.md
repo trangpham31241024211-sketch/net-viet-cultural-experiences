@@ -2003,3 +2003,195 @@ Test mock xác nhận trạng thái cancelled được đưa vào bộ đếm v�
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Kết quả kiểm tra: 18/18 test liên quan đạt; chưa kiểm tra giao diện/database thật.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`.
+
+## Nhật ký sử dụng AI 43
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Gộp CSS riêng của trang đặt hành trình vào stylesheet chung, giữ lại hai file CSS trong thư mục `css` và căn bố cục với layout chung.
+
+### 2. Prompt chính
+Người dùng hỏi có thể bỏ `css/itinerary-booking.css` không vì trang booking hành trình có layout/footer khác các trang khác, đồng thời muốn chỉ giữ hai file CSS.
+
+### 3. Kết quả nhận được
+- Chuyển các selector riêng `.itinerary-booking-*` vào `css/style.css`, thay font Manrope riêng bằng font biến dùng chung.
+- Xóa stylesheet riêng và bỏ liên kết/font riêng khỏi `itinerary-booking.html`; cập nhật trạng thái điều hướng Hành trình trong `js/layout.js`.
+- Giữ footer dùng chung do `js/layout.js` chèn; đặt body/main dạng flex để footer nằm cuối khung nhìn khi nội dung ngắn.
+- Thư mục `css` còn `style.css` và `admin.css`.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp JavaScript, cân bằng ngoặc CSS, số lượng file CSS, liên kết stylesheet và `git diff --check`.
+- Kết quả: Cú pháp JS đạt; ngoặc CSS cân bằng; còn đúng hai stylesheet; trang không còn tham chiếu tới file đã xóa; `git diff --check` đạt.
+- Nội dung chưa xác minh: Chưa kiểm thử trực quan vì trang file:// chuyển hướng đăng nhập và browser localhost timeout.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: `itinerary-booking.css` không chứa selector footer; footer được cung cấp bởi layout dùng chung. Khác biệt có thể đến từ font riêng và cách bố trí footer trên trang ngắn.
+- Cách xử lý ý kiến: Dùng font chung, giữ footer chung và cho phần main giãn trong layout trang.
+
+### 6. Đánh giá của thành viên
+Việc gộp giữ nguyên selector riêng của form booking và không thay đổi nội dung nghiệp vụ. Cần xác nhận trực quan sau khi backend/frontend được nạp lại trong trình duyệt có phiên đăng nhập.
+
+### 7. Quyết định
+- Nội dung giữ lại: Hai stylesheet `style.css` và `admin.css`; quy tắc form booking được scope theo lớp riêng.
+- Nội dung loại bỏ: File `css/itinerary-booking.css` và font riêng của trang.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Kiểm tra cú pháp, cấu trúc CSS và whitespace đạt; chưa xác nhận giao diện trực quan.
+- Minh chứng liên quan: `itinerary-booking.html`, `css/style.css`, `js/layout.js`.
+
+## Nhật ký sử dụng AI 44
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Khôi phục banner CTA và nút điều hướng nằm ngay phía trên footer của trang đặt hành trình.
+
+### 2. Prompt chính
+Người dùng cho biết footer trang booking hành trình vẫn thiếu nút tìm hiểu/khám phá như các trang khác.
+
+### 3. Kết quả nhận được
+Thêm placeholder `section.cta-banner` vào `itinerary-booking.html` để `js/layout.js` thay bằng CTA dùng chung, gồm nút “Tìm trải nghiệm của bạn” dẫn tới trang trải nghiệm.
+
+### 4. Kiểm chứng
+- Phương pháp: Kiểm tra cú pháp `js/layout.js`, `git diff --check` và đối chiếu selector CTA trong HTML với logic thay thế của layout.
+- Kết quả: Cú pháp và whitespace đạt; selector CTA hiện diện và khớp logic dùng chung.
+- Nội dung chưa xác minh: Chưa xác nhận trực quan trên trình duyệt; browser tool không kết nối được phiên trang đang mở.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: CTA được thay bởi script layout dùng chung, nên trang phải nạp `js/layout.js`.
+- Cách xử lý ý kiến: Giữ script layout hiện có và thêm placeholder theo đúng selector được hỗ trợ.
+
+### 6. Đánh giá của thành viên
+HTML chứa nội dung thay thế hữu ích nếu script chưa chạy; khi `layout.js` chạy, banner được đổi sang CTA thống nhất với các trang khác.
+
+### 7. Quyết định
+- Nội dung giữ lại: Banner CTA chung và nút dẫn tới trang trải nghiệm trước footer.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Cú pháp và selector đã kiểm tra; giao diện trình duyệt chưa xác nhận.
+- Minh chứng liên quan: `itinerary-booking.html`, `js/layout.js`.
+
+## Nhật ký sử dụng AI 45
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Đồng bộ phần kết trang chi tiết hành trình và nhật ký hành trình với layout dùng chung.
+
+### 2. Prompt chính
+Người dùng cho biết menu và footer ở trang chi tiết hành trình, nhật ký hành trình chưa thống nhất với các trang khác.
+
+### 3. Kết quả nhận được
+- Xác nhận cả hai trang đã nạp `js/layout.js`, nơi thay menu/footer cũ bằng thành phần chung và đánh dấu mục Hành trình.
+- Thêm placeholder CTA vào hai trang để layout chèn banner/nút dùng chung trước footer.
+- Căn body/main thành flex để footer nằm cuối trang khi nội dung ngắn; không thêm stylesheet mới.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --check js/layout.js`, `git diff --check`, kiểm tra placeholder CTA/script layout và đếm stylesheet trong `css`.
+- Kết quả: Cú pháp và whitespace đạt; hai trang có CTA placeholder và script layout; thư mục `css` vẫn có hai file.
+- Nội dung chưa xác minh: Mở trang local bằng browser tool bị timeout, nên chưa xác nhận trực quan giao diện.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Không cần viết lại menu/footer riêng vì `js/layout.js` đã thay chúng bằng layout chung.
+- Cách xử lý ý kiến: Giữ cơ chế layout hiện tại, chỉ thêm CTA placeholder và quy tắc bố cục cho hai trang.
+
+### 6. Đánh giá của thành viên
+Kiểm tra mã nguồn xác nhận hai trang sử dụng cùng layout script; việc hiển thị thực tế cần được người phụ trách kiểm tra lại trong trình duyệt.
+
+### 7. Quyết định
+- Nội dung giữ lại: CTA dùng chung trên trang chi tiết và nhật ký; bố cục flex để footer không lửng trên trang ngắn.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Kiểm tra cú pháp, selector, số stylesheet và whitespace đạt; chưa kiểm tra trực quan.
+- Minh chứng liên quan: `journey-detail.html`, `journey-diary.html`, `css/style.css`, `js/layout.js`.
+
+## Nhật ký sử dụng AI 46
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Chỉ hiển thị các trải nghiệm thuộc booking hành trình trong tab “Hành trình của tôi”.
+
+### 2. Prompt chính
+Người dùng cho biết hành trình có bốn trải nghiệm gợi ý nhưng chỉ đặt được hai trải nghiệm vì hai trải nghiệm còn lại không có lịch; trang “Hành trình của tôi” vẫn hiển thị cả bốn.
+
+### 3. Kết quả nhận được
+- Xác định API danh sách trả về mọi điểm dừng đã lưu trong `user_journey_stops`, chưa đối chiếu với `booking_details`.
+- Lọc điểm dừng theo các trải nghiệm trong booking mới nhất của từng hành trình.
+- Cập nhật phần lộ trình trên thẻ hồ sơ để dựng từ các điểm dừng đã lọc, không dùng chuỗi gợi ý cũ.
+- Bổ sung test trường hợp chỉ hai trong bốn trải nghiệm được booking.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --test Backend/test/myJourney.test.js`, kiểm tra cú pháp hai file JavaScript đã sửa và `git diff --check`.
+- Kết quả: 5/5 test đạt; cú pháp và whitespace đạt. Lần chạy đầu phát hiện assertion đếm truy vấn cũ không còn phù hợp sau khi thêm truy vấn chi tiết booking; đã cập nhật assertion và chạy lại thành công.
+- Nội dung chưa xác minh: Không truy cập được trang hồ sơ qua browser tool do timeout; chưa xác nhận trực quan với dữ liệu thật.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Booking bị hủy vẫn cần giữ các dòng trải nghiệm của booking để thể hiện lịch sử; dùng booking mới nhất để khớp với trạng thái booking đang hiển thị.
+- Cách xử lý ý kiến: Lọc theo chi tiết của booking mới nhất, không loại bỏ chi tiết chỉ vì booking đã hủy.
+
+### 6. Đánh giá của thành viên
+Test xác nhận hành trình có bốn điểm dừng chỉ trả về hai điểm có trong booking mới nhất. Cần kiểm tra lại trên tài khoản thật sau khi tải phiên bản mới.
+
+### 7. Quyết định
+- Nội dung giữ lại: Danh sách trải nghiệm và chuỗi lộ trình của thẻ hồ sơ chỉ dựa trên trải nghiệm có trong booking mới nhất.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Test liên quan đạt 5/5; giao diện và dữ liệu booking thật chưa được xác nhận.
+- Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
+
+## Nhật ký sử dụng AI 47
+
+### 1. Thông tin chung
+- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Ngày sử dụng: 2026-12-16
+- Công cụ AI: Copilot SDK trong VS Code
+- Mục đích: Xử lý phản hồi rằng trang vẫn hiển thị trải nghiệm gợi ý sau khi đã lọc booking ở danh sách.
+
+### 2. Prompt chính
+Người dùng cho biết kiểm tra lại nhưng trang vẫn hiện trải nghiệm theo gợi ý thay vì các trải nghiệm thực sự đã booking.
+
+### 3. Kết quả nhận được
+- Truy vết thấy trang chi tiết gọi `GET /my-journeys/:journeyId`, endpoint này vẫn trả toàn bộ `stops`; `journey-detail.js` cũng dùng toàn bộ danh sách và `route_summary` gốc.
+- Thêm `booked_stops` theo booking mới nhất mà không thay đổi `stops` gốc để luồng checkout vẫn có đủ điểm gợi ý.
+- Cập nhật trang chi tiết để dùng `booked_stops` khi hành trình đã có booking; trang hồ sơ yêu cầu dữ liệu mới và tải lại khi quay lại tab.
+- Cập nhật mô tả API và bổ sung test cho cả danh sách lẫn chi tiết.
+
+### 4. Kiểm chứng
+- Phương pháp: Chạy `node --test Backend/test/myJourney.test.js`, kiểm tra cú pháp JavaScript, `git diff --check`, kiểm tra Live Server đang phục vụ script mới và gọi endpoint gốc của backend.
+- Kết quả: 6/6 test đạt; cú pháp và whitespace đạt; backend và Live Server phản hồi, script mới được phục vụ.
+- Nội dung chưa xác minh: Browser page snapshot bị timeout; chưa xác nhận trực quan sau đăng nhập bằng tài khoản người dùng.
+
+### 5. Phản biện
+- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Ý kiến phản biện: Không lọc `stops` gốc trong API chi tiết vì trang checkout cần toàn bộ các điểm dừng đã lưu; cần trả thêm danh sách riêng cho các điểm đã booking.
+- Cách xử lý ý kiến: Dùng `booked_stops` cho trang chi tiết có booking, giữ nguyên `stops` cho checkout và hành trình chưa booking.
+
+### 6. Đánh giá của thành viên
+Test xác nhận API giữ nguyên toàn bộ điểm dừng gốc đồng thời chỉ trả các điểm trong booking mới nhất ở `booked_stops`. Cần kiểm tra trực tiếp bằng phiên đăng nhập của người phụ trách.
+
+### 7. Quyết định
+- Nội dung giữ lại: Hai danh sách riêng cho lịch trình gốc và các trải nghiệm đã booking; cập nhật mới khi quay lại trang hồ sơ.
+- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
+
+### 8. Người kiểm tra
+- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Kết quả kiểm tra: Test liên quan đạt 6/6; trình duyệt với phiên người dùng chưa được kiểm chứng.
+- Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/journey-detail.js`, `js/profile.js`.

@@ -21,7 +21,7 @@
         {
             href: "journey.html",
             label: "Hành trình",
-            matches: ["journey.html", "journey-detail.html", "journey-diary.html", "puzzle.html"]
+            matches: ["journey.html", "journey-detail.html", "itinerary-booking.html", "journey-diary.html", "puzzle.html"]
         },
         {
             href: "guide.html",

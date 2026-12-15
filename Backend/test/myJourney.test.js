@@ -3,6 +3,7 @@ const assert = require("node:assert/strict");
 
 const {
   createMyJourneyCancellationController,
+  createMyJourneyDetailController,
   createMyJourneyListController,
 } = require("../controllers/myJourneyController");
 
@@ -95,7 +96,18 @@ test("GET my journeys filters unbooked plans and exposes cancelled booking statu
             ? [bookedJourney, cancelledJourney]
             : [oldJourney, bookedJourney, cancelledJourney]];
         }
-        if (sql.includes("FROM user_journey_stops")) return [[]];
+        if (sql.includes("FROM user_journey_stops")) return [[
+          { stop_id: 1, journey_id: 12, stop_order: 1, experience_id: 91, title: "Đã đặt 1" },
+          { stop_id: 2, journey_id: 12, stop_order: 2, experience_id: 92, title: "Không có lịch 1" },
+          { stop_id: 3, journey_id: 12, stop_order: 3, experience_id: 93, title: "Đã đặt 2" },
+          { stop_id: 4, journey_id: 12, stop_order: 4, experience_id: 94, title: "Không có lịch 2" },
+          { stop_id: 5, journey_id: 13, stop_order: 1, experience_id: 101, title: "Đã hủy" },
+        ]];
+        if (sql.includes("FROM booking_details")) return [[
+          { booking_id: 101, experience_id: 91 },
+          { booking_id: 101, experience_id: 93 },
+          { booking_id: 102, experience_id: 101 },
+        ]];
         if (sql.includes("FROM bookings")) {
           return [[{
             journey_id: 12,
@@ -126,6 +138,10 @@ test("GET my journeys filters unbooked plans and exposes cancelled booking statu
   assert.deepEqual(res.body.data.items.map((journey) => journey.journey_id), [12, 13]);
   assert.deepEqual(res.body.data.items.map((journey) => journey.status), ["planned", "cancelled"]);
   assert.equal(res.body.data.items[0].latest_booking.booking_id, 101);
+  assert.deepEqual(
+    res.body.data.items[0].stops.map((stop) => stop.experience_id),
+    [91, 93]
+  );
   assert.equal(res.body.data.pagination.total, 2);
   assert.equal(res.body.data.counts.cancelled, 1);
 
@@ -139,7 +155,49 @@ test("GET my journeys filters unbooked plans and exposes cancelled booking statu
   assert.deepEqual(cancelledRes.body.data.items.map((journey) => journey.journey_id), [13]);
   assert.equal(cancelledRes.body.data.counts.planned, 1);
   assert.equal(cancelledRes.body.data.counts.cancelled, 1);
-  assert.equal(calls.length, 6);
+  assert.equal(calls.length, 8);
+});
+
+test("GET my journey detail preserves saved stops and separates the latest booking stops", async () => {
+  const controller = createMyJourneyDetailController({
+    pool: {
+      async query(sql) {
+        if (sql.includes("FROM user_journeys")) {
+          return [[{
+            journey_id: 12,
+            guests: 2,
+            price_per_person: 100000,
+          }]];
+        }
+        if (sql.includes("FROM user_journey_stops")) {
+          return [[
+            { stop_id: 1, experience_id: 91, title: "Đã đặt 1" },
+            { stop_id: 2, experience_id: 92, title: "Gợi ý chưa đặt 1" },
+            { stop_id: 3, experience_id: 93, title: "Đã đặt 2" },
+            { stop_id: 4, experience_id: 94, title: "Gợi ý chưa đặt 2" },
+          ]];
+        }
+        if (sql.includes("FROM bookings")) {
+          return [[{
+            journey_id: 12,
+            booking_id: 101,
+            booking_status: "confirmed",
+            payment_status: "paid",
+          }]];
+        }
+        if (sql.includes("FROM booking_details")) {
+          return [[{ experience_id: 91 }, { experience_id: 93 }]];
+        }
+        throw new Error("Unexpected SQL: " + sql);
+      },
+    },
+  });
+
+  const res = await invoke(controller);
+
+  assert.equal(res.statusCode, 200);
+  assert.deepEqual(res.body.data.stops.map((stop) => stop.experience_id), [91, 92, 93, 94]);
+  assert.deepEqual(res.body.data.booked_stops.map((stop) => stop.experience_id), [91, 93]);
 });
 
 test("PATCH cancel journey - cancels paid booking at the 48-hour boundary", async () => {
