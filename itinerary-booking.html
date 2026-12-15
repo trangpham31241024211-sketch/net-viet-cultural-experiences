@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đặt cả hành trình | Nét Việt</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/itinerary-booking.css">
+</head>
+<body class="itinerary-booking-page">
+  <main class="itinerary-booking-main">
+    <nav class="itinerary-booking-breadcrumb" aria-label="Điều hướng">
+      <a href="journey.html">Hành trình</a>
+      <span aria-hidden="true">›</span>
+      <span>Đặt cả hành trình</span>
+    </nav>
+
+    <header class="itinerary-booking-heading">
+      <span class="itinerary-booking-eyebrow">ĐẶT CHỖ THEO LỊCH TRÌNH</span>
+      <h1 id="itinerary-title">Đặt cả hành trình</h1>
+      <p>Chọn ngày, khung giờ và mức giá thực tế cho từng trải nghiệm. Các mục sẽ được tạo thành một booking chung.</p>
+    </header>
+
+    <div id="itinerary-booking-error" class="itinerary-booking-error" role="alert" hidden></div>
+    <div id="itinerary-booking-loading" class="itinerary-booking-loading" role="status">Đang tải hành trình...</div>
+
+    <form id="itinerary-booking-form" hidden>
+      <div class="itinerary-booking-layout">
+        <section>
+          <div id="itinerary-booking-items" class="itinerary-booking-items"></div>
+        </section>
+
+        <aside class="itinerary-booking-summary">
+          <h2>Tóm tắt booking</h2>
+          <p id="itinerary-summary-title"></p>
+          <div class="itinerary-summary-row">
+            <span>Số trải nghiệm</span>
+            <strong id="itinerary-summary-count">0</strong>
+          </div>
+          <div class="itinerary-summary-row">
+            <span>Tổng lượt khách</span>
+            <strong id="itinerary-summary-guests">0</strong>
+          </div>
+          <div class="itinerary-summary-row itinerary-summary-total">
+            <span>Tạm tính</span>
+            <strong id="itinerary-summary-total">0đ</strong>
+          </div>
+          <p class="itinerary-summary-note">Giá và chỗ được máy chủ kiểm tra lại khi tạo booking. Các trải nghiệm trong hành trình được lưu chung dưới một mã booking.</p>
+          <button id="itinerary-continue-button" class="itinerary-continue-button" type="submit">Tiếp tục thanh toán</button>
+          <a class="itinerary-back-link" href="profile.html#journeys">Quay lại Hành trình của tôi</a>
+        </aside>
+      </div>
+    </form>
+  </main>
+
+  <script src="js/api.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/itinerary-booking.js"></script>
+  <script src="js/layout.js"></script>
+</body>
+</html>

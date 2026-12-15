@@ -115,7 +115,6 @@ Bảng này xác định các giới hạn để nhóm kiểm soát phạm vi. C
 | Hoàn tiền tự động qua cổng thanh toán | Không gọi API hoàn tiền và không xử lý giao dịch tài chính thật. | Không có thanh toán thật để hoàn tiền; phát sinh nghiệp vụ tài chính ngoài phạm vi. | Lưu trạng thái xử lý theo chính sách đã công bố nếu cần minh họa. |
 | Điều hướng bản đồ thời gian thực, định vị GPS, giao thông trực tiếp và tối ưu tuyến như ứng dụng dẫn đường | Tour Planner chỉ tạo lịch trình gợi ý dựa trên dữ liệu địa điểm, khoảng cách/thời lượng ước tính và quy tắc đơn giản; bản đồ có thể dùng dữ liệu tĩnh hoặc thư viện bản đồ nếu nhóm thống nhất. | Tránh phụ thuộc API trả phí, khóa API, dữ liệu giao thông và dịch vụ định tuyến bên ngoài. | Hiển thị thứ tự điểm đến, khoảng cách/thời lượng ước tính và tổng chi phí dự kiến; ghi rõ đây là ước tính. |
 | Gợi ý tour bằng AI tạo sinh hoặc cá nhân hóa nâng cao | Không dùng mô hình AI bên ngoài để quyết định tuyến tour trong MVP. | Tăng độ phức tạp, chi phí, phụ thuộc dịch vụ và khó kiểm thử tính nhất quán. | Dùng quy tắc lọc/sắp xếp minh bạch trên dữ liệu JSON/MySQL đã chuẩn bị. |
-| Đặt và thanh toán toàn bộ tour nhiều điểm bằng một booking duy nhất | Trong MVP, Tour Planner tạo lịch trình; người dùng đặt từng trải nghiệm theo luồng booking hiện có. | Booking gộp đòi hỏi thay đổi mô hình booking, giá, sức chứa, hủy và xử lý một phần tour. | Lưu lịch trình và liên kết các booking riêng lẻ với lịch trình nếu nhóm triển khai được. |
 | Cổng quản lý riêng cho nghệ nhân/đối tác | Không có vai trò hoặc màn hình đăng nhập riêng cho nghệ nhân/đối tác. | Tăng số vai trò, phân quyền và quy trình quản lý. | Admin nhập và cập nhật thông tin trải nghiệm, lịch, nội dung câu đố và manh mối. |
 | Gửi thông báo qua email, SMS, Zalo hoặc push | Không gửi thông báo ra ngoài hệ thống. | Cần dịch vụ gửi tin, chi phí và cấu hình riêng. | Dùng thông báo trong website nếu chức năng này được triển khai. |
 | Đăng nhập mạng xã hội, OTP, xác thực hai lớp và khôi phục mật khẩu qua email/SMS | Chỉ triển khai cơ chế tài khoản nội bộ trong phạm vi đã thống nhất. | Phụ thuộc nhà cung cấp ngoài và thêm quy trình xác minh. | Đăng ký/đăng nhập bằng email và mật khẩu. |
@@ -135,7 +134,7 @@ Quy ước mức ưu tiên:
 - **Cao:** chức năng cốt lõi hoặc điều kiện bắt buộc để luồng liên quan hoạt động.
 - **Trung bình:** chức năng hỗ trợ quan trọng, triển khai sau các luồng cốt lõi.
 - **Thấp — tùy chọn:** chỉ triển khai nếu nhóm còn đủ thời gian và đã hoàn thành các chức năng ưu tiên cao.
-- Các FR-29 trở đi là **đề xuất bổ sung**, chưa tự động trở thành quyết định chính thức của nhóm cho đến khi được thống nhất.
+- Các FR-29 trở đi là đề xuất bổ sung, trừ FR-44 về booking gộp hành trình đã được nhóm thống nhất bổ sung vào phạm vi.
 
 ### 8.1. Tài khoản và truy cập
 
@@ -205,9 +204,9 @@ Quy ước mức ưu tiên:
 
 ### 8.8. Lập kế hoạch và ghép tour thông minh — Nét Việt Tour Planner
 
-> **Trạng thái:** Đề xuất bổ sung theo idea nhóm đã chốt; cần nhóm xác nhận phạm vi MVP trước khi chuyển thành yêu cầu chính thức.
+> **Trạng thái:** Tour Planner là đề xuất bổ sung; FR-44 về booking gộp hành trình đã được nhóm thống nhất đưa vào phạm vi.
 >
-> **Nguyên tắc phạm vi:** Tour Planner tạo lịch trình gợi ý từ dữ liệu trải nghiệm có sẵn. Trong phiên bản tối thiểu, việc tạo lịch trình **không tự động tạo một booking gộp hoặc thu tiền cho toàn tour**. Người dùng vẫn đặt từng trải nghiệm theo quy trình booking hiện có ở FR-08 đến FR-14.
+> **Nguyên tắc phạm vi:** Lịch trình gợi ý không giữ chỗ. Khi xác nhận đặt, khách hàng chọn lịch, sức chứa và giá thực tế cho từng trải nghiệm; hệ thống tạo một booking chung gồm nhiều dòng chi tiết và liên kết booking đó với hành trình đã lưu.
 
 | ID | Tên chức năng | Mô tả | Người dùng | Ưu tiên đề xuất | Tiêu chí nghiệm thu |
 | --- | --- | --- | --- | --- | --- |
@@ -215,6 +214,7 @@ Quy ước mức ưu tiên:
 | FR-30 | Tạo lịch trình tour gợi ý | Hệ thống lọc các trải nghiệm đang công khai và có dữ liệu hợp lệ, sau đó ghép các điểm đến theo khu vực, thời lượng, sở thích và ngân sách; hiển thị thứ tự gợi ý, thời lượng dự kiến và chi phí dự kiến. | Hệ thống, khách hàng, khách truy cập | Cao | Chỉ dùng dữ liệu trải nghiệm hiện có; không đưa trải nghiệm đã ngừng công khai hoặc lịch không thể đặt vào danh sách đặt chỗ; tổng chi phí được tính theo quy tắc hiển thị rõ; nếu không tìm được phương án phù hợp, hiển thị lý do và cho phép thay đổi tiêu chí; kết quả được ghi rõ là gợi ý, không bảo đảm chỗ còn trống cho đến khi kiểm tra lịch/booking. |
 | FR-31 | Chỉnh sửa và tính lại lịch trình | Cho phép người dùng bỏ hoặc thay một điểm đến, thay đổi thứ tự trong phạm vi hợp lý và yêu cầu hệ thống tính lại thời lượng, chi phí và lịch trình. | Khách hàng, khách truy cập | Trung bình | Sau mỗi thay đổi, tổng chi phí và thời lượng được cập nhật từ dữ liệu hiện có; không giữ thông tin tính toán cũ sau khi thay đổi; nếu lịch trình mới vượt ngân sách hoặc thời gian, hiển thị cảnh báo; người dùng có thể quay lại phương án gợi ý ban đầu trong phiên làm việc. |
 | FR-32 | Lưu lịch trình tour | Cho phép khách hàng đã đăng nhập lưu một lịch trình gợi ý vào tài khoản để xem lại và dùng làm cơ sở cho Nhật Ký Hành Trình hoặc Hành Trình Giải Mã. | Khách hàng | Trung bình | Lịch trình lưu được gắn với đúng tài khoản; lưu danh sách và thứ tự trải nghiệm cùng thông tin tổng quan tại thời điểm lưu; người dùng chỉ xem/sửa lịch trình của mình; khách chưa đăng nhập được yêu cầu đăng nhập trước khi lưu; lịch trình lưu không đồng nghĩa với booking đã được xác nhận. |
+| FR-44 | Đặt booking chung cho hành trình | Cho phép khách hàng đã đăng nhập chọn ngày, lịch tổ chức, số khách và mức giá cho từng trải nghiệm thuộc một hành trình đã lưu, sau đó tạo một booking chung có nhiều dòng chi tiết. | Khách hàng | Cao | Mỗi dòng gắn đúng một điểm dừng và trải nghiệm tương ứng; ngày chọn nằm trong khoảng ngày của hành trình và được lưu lại vào điểm dừng; máy chủ kiểm tra quyền sở hữu hành trình, giá còn hiệu lực, lịch và sức chứa cho từng mục; tổng tiền bằng tổng các dòng sau giảm giá; booking lưu journey_id và xuất hiện trong chi tiết/lịch sử hành trình; lỗi ở bất kỳ mục nào thì không tạo booking một phần. |
 
 ### 8.9. Nhật Ký Hành Trình
 
@@ -249,6 +249,7 @@ Quy ước mức ưu tiên:
 
 | Liên kết | Quy tắc liên kết đề xuất | Phạm vi cần thống nhất |
 | --- | --- | --- |
+| Tour Planner → Booking | Một booking chứa các dòng booking_details tương ứng với toàn bộ trải nghiệm đã chọn; booking được liên kết với journey_id và chỉ được tạo nếu mọi dòng hợp lệ. | Giá, lịch, ngày, số khách và sức chứa được xác nhận riêng cho từng điểm; lỗi ở một điểm phải hủy toàn bộ transaction. |
 | Tour Planner → Nhật Ký Hành Trình | Lịch trình được lưu ở FR-32 là nguồn dữ liệu để khởi tạo nhật ký ở FR-33; nhật ký lấy danh sách và thứ tự điểm đến từ lịch trình. | Nhóm cần xác nhận nhật ký được tạo ngay khi lưu lịch trình hay chỉ khi có ít nhất một booking được xác nhận. Đề xuất MVP: chỉ cho tạo nhật ký từ lịch trình đã lưu của tài khoản; trạng thái tham gia/check-in vẫn độc lập. |
 | Tour Planner → Hành Trình Giải Mã | Các trải nghiệm trong lịch trình có thể được gắn với các thử thách; người dùng chỉ thu thập manh mối khi đáp ứng điều kiện booking/hoàn thành và điều kiện xác minh đã công bố. | Nhóm cần xác nhận người dùng có thể tham gia giải mã từ booking trải nghiệm đơn lẻ hay bắt buộc phải lưu lịch trình Tour Planner. Đề xuất MVP: hành trình giải mã có thể gắn với lịch trình đã lưu; điều kiện từng thử thách vẫn dựa trên booking đủ điều kiện. |
 | Nhật Ký Hành Trình ↔ Hành Trình Giải Mã | Không bắt buộc liên kết trực tiếp; cả hai cùng có thể dùng dữ liệu lịch trình/booking nhưng vận hành độc lập. | Không yêu cầu người dùng hoàn thành nhật ký mới được giải đố, hoặc giải đố mới được dùng nhật ký. |
@@ -284,7 +285,7 @@ Các ngưỡng dưới đây là mục tiêu đề xuất để nhóm kiểm th�
 - Thanh toán chỉ được mô phỏng bằng giao diện lựa chọn kết quả thành công hoặc thất bại; không thu, hoàn tiền hoặc đối soát tài chính thật.
 - Không tích hợp email, SMS, Zalo, cổng thanh toán production hoặc hệ thống thương mại bên ngoài.
 - Tour Planner trong MVP sử dụng dữ liệu địa điểm/trải nghiệm đã được chuẩn bị và quy tắc ghép tour đơn giản; không sử dụng dữ liệu giao thông thời gian thực hoặc cam kết là tuyến đường tối ưu tuyệt đối.
-- Trong MVP, lịch trình Tour Planner không phải một booking gộp nhiều điểm. Người dùng đặt từng trải nghiệm theo quy trình booking hiện có; việc liên kết booking với lịch trình cần được triển khai và kiểm thử nếu nhóm chốt.
+- Booking gộp hành trình gồm một booking và nhiều dòng booking_details; ngày, khung giờ, số khách và giá được xác nhận riêng cho từng trải nghiệm. Ngày chọn phải nằm trong khoảng ngày hành trình và cập nhật điểm dừng tương ứng. Máy chủ phải kiểm tra lại sức chứa và giá cho toàn bộ mục trong cùng transaction.
 - Nhật Ký Hành Trình tập trung vào ảnh, cảm nhận, check-in và bố cục scrapbook/timeline có sẵn; không xây mạng xã hội hoặc hệ thống chỉnh sửa ảnh chuyên nghiệp.
 - Nếu có tải ảnh, nhóm cần giới hạn định dạng/dung lượng và lựa chọn cách lưu trữ phù hợp nguồn lực. Không cam kết khả năng lưu trữ quy mô lớn.
 - Check-in không được coi là bằng chứng chắc chắn về sự hiện diện thực tế nếu nhóm không triển khai mã xác nhận tại địa điểm hoặc cơ chế xác minh tương đương.
@@ -294,7 +295,7 @@ Các ngưỡng dưới đây là mục tiêu đề xuất để nhóm kiểm th�
 
 ### 10.2. Giả định nghiệp vụ hiện có
 
-- Mỗi booking hiện tại thuộc về một khách hàng và một lịch trải nghiệm cụ thể.
+- Mỗi booking thuộc về một khách hàng; booking hành trình có thể chứa nhiều dòng, mỗi dòng gắn với một trải nghiệm, lịch tổ chức, ngày, số khách và mức giá cụ thể.
 - Khách hàng phải đăng nhập để tạo booking.
 - Booking chỉ được xác nhận sau khi thanh toán mô phỏng thành công và hệ thống kiểm tra đủ sức chứa.
 - Kết quả thanh toán mô phỏng và trạng thái booking được lưu độc lập.
@@ -308,7 +309,7 @@ Các ngưỡng dưới đây là mục tiêu đề xuất để nhóm kiểm th�
 Các giả định sau **chưa phải quyết định cuối cùng của nhóm**:
 
 - Tour Planner dùng dữ liệu trải nghiệm đã công khai, khu vực, thời lượng, giá, sức chứa/lịch và các nhãn sở thích đã được nhập sẵn. Nếu dữ liệu không đủ, hệ thống phải thông báo thay vì tự tạo thông tin.
-- Lịch trình do Tour Planner tạo là gợi ý; người dùng cần kiểm tra lịch và đặt từng trải nghiệm riêng. Lưu lịch trình không giữ chỗ và không bảo đảm lịch còn chỗ.
+- Lịch trình do Tour Planner tạo là gợi ý và không giữ chỗ. Booking chung chỉ được tạo sau khi người dùng chọn lịch/giá cho từng mục và máy chủ xác nhận đủ chỗ cho toàn bộ hành trình.
 - Nhật ký được tạo từ lịch trình đã lưu. Nhóm cần chọn một trong hai quy tắc: (A) cho tạo nhật ký ngay sau khi lưu lịch trình; hoặc (B) chỉ cho tạo nhật ký khi có ít nhất một booking liên quan được xác nhận. Đề xuất MVP: chọn B để tránh tạo nhật ký cho lịch trình chưa có ý định tham gia, nhưng không đánh dấu điểm đến hoàn thành khi chưa check-in.
 - Check-in là nội dung do người dùng gửi. Nếu cần gắn với trải nghiệm thực tế, nhóm có thể dùng mã check-in do admin/đơn vị tổ chức cung cấp tại địa điểm; nếu không có mã, phải ghi rõ đây là check-in tự khai.
 - Hành Trình Giải Mã không phụ thuộc Nhật Ký Hành Trình. Điều kiện mở thử thách dựa trên booking đã hoàn thành và cơ chế xác minh đã thống nhất.
@@ -332,7 +333,7 @@ Các giả định sau **chưa phải quyết định cuối cùng của nhóm**
 | BR-08 | Khi sức chứa giảm thấp hơn số người đã xác nhận, hệ thống cảnh báo; không nhận booking mới nếu không còn chỗ hợp lệ. | Không tự hủy booking đã xác nhận. |
 | BR-09 | Kết quả thanh toán mô phỏng là dữ liệu kiểm thử, không đại diện cho giao dịch tài chính thật. | Tránh hiểu sai chức năng. |
 | BR-10 | Tour Planner chỉ dùng dữ liệu trải nghiệm hợp lệ đã có; lịch trình và tổng chi phí được tính từ dữ liệu đó. | Tránh tạo thông tin địa điểm, giá hoặc thời lượng không có căn cứ. |
-| BR-11 | Lịch trình Tour Planner là gợi ý, không giữ chỗ; booking từng trải nghiệm vẫn theo luồng hiện có. | Tránh hiểu nhầm lịch trình đã tạo là tour đã đặt. |
+| BR-11 | Lịch trình Tour Planner là gợi ý, không giữ chỗ; booking chung chỉ được tạo sau khi xác nhận giá, ngày, khung giờ và sức chứa cho từng trải nghiệm. | Tránh hiểu nhầm lịch trình đã tạo là tour đã đặt; mọi mục trong booking phải được kiểm tra nguyên tử. |
 | BR-12 | Chỉnh sửa điểm đến phải làm mới thứ tự, thời lượng và tổng chi phí dự kiến. | Tránh hiển thị số liệu cũ sau chỉnh sửa. |
 | BR-13 | Nhật ký lấy điểm đến từ lịch trình đã lưu; chỉ chủ nhật ký được xem/sửa nội dung cá nhân. | Bảo vệ quyền riêng tư và giữ liên kết dữ liệu. |
 | BR-14 | Tạo nhật ký hoặc tải ảnh lên không tự chứng minh người dùng đã tham gia trải nghiệm. | Phân biệt nội dung tự khai với check-in đã xác minh. |
@@ -348,7 +349,7 @@ Các giả định sau **chưa phải quyết định cuối cùng của nhóm**
 
 ## 12. Bảng theo dõi đề xuất AI và quyết định của nhóm
 
-Bảng này dùng để phân biệt ý tưởng tham khảo với quyết định chính thức. Không ghi một công cụ AI là đã phản biện hoặc đưa ra kết luận nếu nhóm chưa thực sự sử dụng và đối chiếu đầu ra của công cụ đó. Các dòng về ba tính năng mới dưới đây được đánh dấu **chờ nhóm xác nhận**.
+Bảng này dùng để phân biệt ý tưởng tham khảo với quyết định chính thức. Không ghi một công cụ AI là đã phản biện hoặc đưa ra kết luận nếu nhóm chưa thực sự sử dụng và đối chiếu đầu ra của công cụ đó. Những nội dung chưa được nhóm chốt vẫn được đánh dấu **chờ nhóm xác nhận**.
 
 ### 12.1. Các nội dung nền tảng đã có trong tài liệu
 
@@ -366,10 +367,10 @@ Bảng này dùng để phân biệt ý tưởng tham khảo với quyết đị
 
 | Nội dung | Ý tưởng đã thống nhất để phát triển | Phương án triển khai tối thiểu đề xuất | Quyết định của nhóm |
 | --- | --- | --- | --- |
-| Nét Việt Tour Planner | Người dùng nhập khu vực, ngân sách, thời gian và sở thích; hệ thống lọc, ghép địa điểm, sắp xếp lịch trình và tính chi phí dự kiến; có thể thay đổi điểm đến để tính lại. | Dùng dữ liệu mẫu có cấu trúc; quy tắc lọc/sắp xếp minh bạch; lưu lịch trình cho người dùng đăng nhập; không đặt tour nhiều điểm bằng một booking trong MVP. | **Chờ nhóm xác nhận** phạm vi, dữ liệu đầu vào và có cần bản đồ tương tác hay không. |
+| Nét Việt Tour Planner | Người dùng nhập khu vực, ngân sách, thời gian và sở thích; hệ thống lọc, ghép địa điểm, sắp xếp lịch trình và tính chi phí dự kiến; có thể thay đổi điểm đến để tính lại. | Dùng dữ liệu mẫu có cấu trúc; quy tắc lọc/sắp xếp minh bạch; lưu lịch trình cho người dùng đăng nhập; đặt booking chung từ hành trình theo FR-44. | Phạm vi booking gộp đã được nhóm xác nhận; các chi tiết Tour Planner khác vẫn cần rà soát theo tiến độ. |
 | Nhật Ký Hành Trình | Tạo nhật ký từ lịch trình đã đặt/lưu; người dùng check-in, tải ảnh và ghi cảm nhận; hệ thống tự sắp xếp thành album/timeline. | Mẫu scrapbook/timeline có sẵn; lưu ảnh và cảm nhận theo từng điểm; ưu tiên nhật ký riêng tư; chia sẻ liên kết là tùy chọn. | **Chờ nhóm xác nhận** điều kiện tạo nhật ký, cơ chế lưu ảnh và có triển khai chia sẻ hay không. |
 | Hành Trình Giải Mã | Người dùng hoàn thành trải nghiệm, trả lời thử thách thực tế, thu thập manh mối; đủ manh mối thì mở câu đố cuối và phần thưởng. | Gắn câu hỏi với booking đủ điều kiện; mỗi thử thách một lần trả lời chính thức nếu nhóm chọn; admin quản lý câu hỏi/đáp án/manh mối; voucher mô phỏng. | **Chờ nhóm xác nhận** cách xác minh tham gia, số lần trả lời câu đố cuối và công thức phần thưởng. |
-| Mối liên kết giữa ba tính năng | Tour Planner liên kết đồng thời với Nhật Ký Hành Trình và Hành Trình Giải Mã; hai tính năng sau không bắt buộc liên kết trực tiếp. | Dùng lịch trình lưu làm nguồn điểm đến; từng tính năng mở rộng độc lập; không buộc người dùng phải hoàn thành nhật ký mới được giải mã. | **Chờ nhóm xác nhận** quan hệ giữa lịch trình, booking và điều kiện tham gia hai tính năng mở rộng. |
+| Mối liên kết giữa ba tính năng | Tour Planner liên kết với booking chung, Nhật Ký Hành Trình và Hành Trình Giải Mã; hai tính năng sau không bắt buộc liên kết trực tiếp. | Dùng lịch trình lưu làm nguồn điểm đến; booking liên kết bằng journey_id; không buộc người dùng phải hoàn thành nhật ký mới được giải mã. | Booking chung đã được nhóm xác nhận; điều kiện của nhật ký và giải mã vẫn cần thống nhất riêng. |
 
 ### 12.3. Nguyên tắc cập nhật quyết định
 
@@ -377,4 +378,4 @@ Bảng này dùng để phân biệt ý tưởng tham khảo với quyết đị
 - Nếu loại bỏ hoặc thu hẹp một chức năng, ghi lý do và cập nhật các FR/BR/NFR liên quan.
 - Nếu thay đổi ID hoặc gộp yêu cầu, rà soát liên kết trong tài liệu, sơ đồ, giao diện và kiểm thử.
 - Không ghi kết quả phản biện của Claude hoặc công cụ AI khác nếu chưa thực sự nhập prompt và xem đầu ra tương ứng.
-- Trước khi lập trình, nhóm nên chốt tối thiểu: (1) Tour Planner có chỉ gợi ý hay có booking gộp; (2) điều kiện tạo nhật ký; (3) cách xác nhận trải nghiệm thực tế; (4) số lần trả lời câu đố; (5) công thức và giới hạn phần thưởng; (6) tính năng nào được xếp ưu tiên thấp và có thể bỏ nếu thiếu thời gian.
+- Booking gộp từ hành trình đã được nhóm thống nhất và được ghi tại FR-44. Các quyết định còn mở gồm: (1) điều kiện tạo nhật ký; (2) cách xác nhận trải nghiệm thực tế; (3) số lần trả lời câu đố; (4) công thức và giới hạn phần thưởng; (5) tính năng nào được xếp ưu tiên thấp và có thể bỏ nếu thiếu thời gian.

@@ -119,6 +119,16 @@
     .jd-progress-num small { font-size: 0.8rem; font-weight: 600; color: #6b7b73; margin-left: 6px; }
     .jd-bar-bg { height: 7px; background: #e3ebe5; border-radius: 99px; overflow: hidden; margin-top: 6px; }
     .jd-bar-fill { height: 100%; background: #174934; border-radius: 99px; transition: width 0.3s; }
+    .jd-booking-banner {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      margin: -14px 0 28px; padding: 14px 18px; border: 1px solid #dfe6df;
+      border-radius: 12px; background: #fffdf6; color: #43574d; font-size: 0.88rem;
+      flex-wrap: wrap;
+    }
+    .jd-booking-banner a {
+      color: #174934; font-weight: 800; text-decoration: none;
+    }
+    .jd-booking-banner a:hover { text-decoration: underline; }
 
     /* Tiêu đề từng Section */
     .jd-section-head {
@@ -379,6 +389,7 @@
           </div>
         </div>
       </section>
+      <div id="jd-booking-banner" class="jd-booking-banner" hidden></div>
 
       <!-- TAB 1: CHI TIẾT HÀNH TRÌNH (TIMELINE) -->
       <section id="tab-itinerary">

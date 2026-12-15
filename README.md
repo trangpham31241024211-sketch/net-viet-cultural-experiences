@@ -32,7 +32,7 @@ Nét Việt cung cấp một nền tảng tập trung giúp:
   * Tìm kiếm, lọc (theo giá, địa điểm, loại hình), sắp xếp và xem chi tiết trải nghiệm.
 * **Đặt lịch & Thanh toán:**
   * Chọn ngày, khung giờ, số lượng người, kiểm tra số chỗ còn trống.
-  * Tạo booking, áp dụng mã ưu đãi (voucher) và ghi nhận thanh toán.
+  * Tạo booking cho trải nghiệm đơn lẻ hoặc một booking chung nhiều trải nghiệm từ hành trình đã lưu; áp dụng mã ưu đãi và ghi nhận thanh toán.
   * Quản lý danh sách/lịch sử đặt chỗ, xem trạng thái đơn và gửi yêu cầu hủy booking theo chính sách.
 * **Tương tác & Đánh giá:** Gửi đánh giá/bình luận sau khi hoàn thành trải nghiệm, chia sẻ Dấu ấn Việt.
 * **Thông tin chung:** Tra cứu câu hỏi thường gặp (FAQ), điều khoản, chính sách và liên hệ hỗ trợ.

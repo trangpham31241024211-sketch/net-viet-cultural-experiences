@@ -43,6 +43,7 @@ function createPaymentRouter(dependencies = {}) {
   *                     quantity: { type: integer, minimum: 1, example: 2 }
   *               coupon_code: { type: string, example: NETVIET10 }
   *               customer_note: { type: string, example: Khách đến sớm 15 phút }
+  *               journey_id: { type: integer, nullable: true, example: 18, description: Liên kết booking chung với hành trình của chính người dùng }
   *               bank_code: { type: string, example: NCB }
   *           example:
   *             items:
@@ -53,6 +54,7 @@ function createPaymentRouter(dependencies = {}) {
   *                 quantity: 2
   *             coupon_code: NETVIET10
   *             customer_note: Khách đến sớm 15 phút
+  *             journey_id: 18
   *             bank_code: NCB
   *     responses:
   *       200:
@@ -215,6 +217,7 @@ function createPaymentRouter(dependencies = {}) {
   *                     quantity: { type: integer, minimum: 1, example: 2 }
   *               coupon_code: { type: string, example: NETVIET10 }
   *               customer_note: { type: string, example: Khách đến sớm 15 phút }
+  *               journey_id: { type: integer, nullable: true, example: 18, description: Liên kết booking chung với hành trình của chính người dùng }
   *               payment_method:
   *                 type: string
   *                 enum: [momo, bank, onsite]
@@ -229,6 +232,7 @@ function createPaymentRouter(dependencies = {}) {
   *                 quantity: 2
   *             coupon_code: ''
   *             customer_note: Khách đến sớm 15 phút
+  *             journey_id: 18
   *             payment_method: bank
   *     responses:
   *       201:

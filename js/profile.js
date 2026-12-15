@@ -702,6 +702,16 @@
         const stops = Array.isArray(journey.stops) ? journey.stops : [];
         const route = journey.route_summary ||
             stops.map((stop) => stop.title).filter(Boolean).join(" → ");
+        const latestBooking = journey.latest_booking;
+        const bookingSummaryHtml = latestBooking ? `
+            <div class="journey-route">
+                <strong>Booking chung:</strong>
+                #NV${String(latestBooking.booking_id).padStart(5, "0")} ·
+                ${escapeJourneyHtml(latestBooking.booking_status)} ·
+                ${escapeJourneyHtml(latestBooking.payment_status)} ·
+                ${Number(latestBooking.total_amount || 0).toLocaleString("vi-VN")}đ
+            </div>
+        ` : "";
 
         const stopsHtml = stops.map((stop, stopIndex) => `
         <div class="stop-row">
@@ -754,6 +764,7 @@
                 <div class="journey-route">
                     <strong>Lộ trình:</strong> ${escapeJourneyHtml(route || "Chưa có điểm dừng")}
                 </div>
+                ${bookingSummaryHtml}
                 <div class="stop-list">${stopsHtml}</div>
                                <div class="journey-review-row" data-journey-reviews="${Number(journey.journey_id)}"></div>
                 <div class="journey-card-footer">
@@ -1179,66 +1190,20 @@ actions.append(action);
     /* ------------------------------------------------------------
        6b. Vouchers
     ------------------------------------------------------------ */
-    
-    /* ------------------------------------------------------------
-       6b. Vouchers
-    ------------------------------------------------------------ */
     const voucherList = $("#voucher-list");
     const voucherEmpty = $("#voucher-empty");
     const voucherFilters = $$("[data-voucher-filter]");
     const voucherAvailableCount = $("#voucher-available-count");
 
     const VOUCHER_STATUS_LABELS = {
-    available: "Chưa sử dụng",
-    reserved: "Đang giữ",
-    used: "Đã sử dụng",
-    expired: "Hết hạn"
-};
         available: "Chưa sử dụng",
+        reserved: "Đang giữ",
         used: "Đã sử dụng",
         expired: "Hết hạn"
     };
 
     let vouchers = [];
-
-    let vouchers = [];
     let activeVoucherFilter = "all";
-const loadVouchers = async () => {
-    if (voucherList) {
-        voucherList.innerHTML = '<p class="loading-text">Đang tải voucher...</p>';
-    }
-
-    try {
-        const response = await apiRequest("/vouchers");
-        vouchers = (response.data || []).map((v) => ({
-            ...v,
-            stubLabel: v.discount_type === "percent" ? "GIẢM GIÁ" : "ƯU ĐÃI",
-            minOrder: Number(v.min_order_amount || 0),
-            dateText: v.expires_at
-                ? `Hết hạn: ${new Date(v.expires_at).toLocaleDateString("vi-VN")}`
-                : "Không có ngày hết hạn"
-        }));
-
-        updateVoucherCounts();
-        renderVouchers();
-    } catch (error) {
-        console.error("Không thể tải voucher:", error);
-
-        if (voucherList) {
-            voucherList.innerHTML = "";
-        }
-
-        if (voucherEmpty) {
-            voucherEmpty.hidden = false;
-            voucherEmpty.textContent = "Không thể tải voucher. Vui lòng đăng nhập lại hoặc thử lại sau.";
-        }
-
-        if (voucherAvailableCount) {
-            voucherAvailableCount.textContent = "00";
-        }
-    }
-};
-  
 
     const updateVoucherCounts = () => {
         const counts = {
@@ -1362,6 +1327,10 @@ const loadVouchers = async () => {
     };
 
     const loadVouchers = async () => {
+        if (voucherList) {
+            voucherList.innerHTML = '<p class="loading-text">Đang tải voucher...</p>';
+        }
+
         try {
             const response = await apiRequest("/vouchers");
 
@@ -1380,6 +1349,10 @@ const loadVouchers = async () => {
             vouchers = [];
             updateVoucherCounts();
             renderVouchers();
+            if (voucherEmpty) {
+                voucherEmpty.hidden = false;
+                voucherEmpty.textContent = "Không thể tải voucher. Vui lòng đăng nhập lại hoặc thử lại sau.";
+            }
             showToast(error.message || "Không thể tải voucher.");
         }
     };
@@ -1412,17 +1385,6 @@ const loadVouchers = async () => {
     });
 
     loadVouchers();
-    voucherList?.addEventListener("click", (e) => {
-        const copyBtn = e.target.closest("[data-copy-voucher]");
-        if (!copyBtn) return;
-        const code = copyBtn.dataset.copyVoucher;
-        navigator.clipboard?.writeText(code).catch(() => { });
-        showToast(`Đã sao chép mã ưu đãi "${code}".`);
-    });
-
-    loadVouchers();
-    updateVoucherCounts();
-    renderVouchers();
     /* ------------------------------------------------------------
        6c. Favorites (Trải nghiệm yêu thích)
     ------------------------------------------------------------ */
