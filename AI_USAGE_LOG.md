@@ -1497,7 +1497,7 @@ Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điể
 ## Nhật ký sử dụng AI 35
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Phạm Nguyễn Minh Trang
+- Thành viên thực hiện: Đặng Thị Thảo Sương
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khắc phục danh sách trải nghiệm trong form thêm lịch Admin chỉ hiện một phần.
@@ -1528,13 +1528,13 @@ Nguyên nhân giới hạn 5 lựa chọn được đối chiếu trực tiếp 
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Đặng Thị Thảo Sương
 - Minh chứng liên quan: `js/admin.js`, `admin.html`, `Backend/controllers/adminExperienceController.js`.
 
 ## Nhật ký sử dụng AI 36
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Đặng Thị Thảo Sương
+- Thành viên thực hiện: Phạm Nguyễn Minh Trang
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Kết nối nút chi tiết đơn đặt trải nghiệm trong hồ sơ khách hàng.
@@ -1566,13 +1566,13 @@ Thay đổi nối lại chức năng chi tiết booking đã có với nút trê
 - Trạng thái: Chờ người phụ trách kiểm tra.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Phạm Nguyễn Minh Trang
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
 
 ## Nhật ký sử dụng AI 37
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Nguyễn Phúc Như
+- Thành viên thực hiện: Phạm Nguyễn Minh Trang
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khôi phục màn hình chi tiết đơn đặt trải nghiệm trong hồ sơ theo giao diện người dùng cung cấp.
@@ -1604,7 +1604,7 @@ Mã chi tiết sử dụng các trường hiện có từ API booking và API tr
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Phạm Nguyễn Minh Trang
 - Minh chứng liên quan: `js/profile.js`, `profile.html`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
 
 ## Nhật ký sử dụng AI 38
@@ -1643,13 +1643,13 @@ Phân loại booking dựa trên `bookings.journey_id`, trường được thêm
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Phạm Nguyễn Minh Trang
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/routes/myExperienceRoutes.js`, `Backend/test/myExperience.test.js`.
 
 ## Nhật ký sử dụng AI 39
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Phạm Nguyễn Minh Trang
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khắc phục tiếp tình trạng ô tóm tắt booking vẫn đè lên nội dung chi tiết.
@@ -1680,13 +1680,13 @@ Layout một cột không phụ thuộc breakpoint hoặc mức zoom, tránh sid
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Phạm Nguyễn Minh Trang
 - Minh chứng liên quan: `profile.html`.
 
 ## Nhật ký sử dụng AI 40
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Đặng Thị Thảo Sương
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Kiểm tra cấu hình database trước khi hướng dẫn đưa các thay đổi lên remote.
@@ -1717,13 +1717,13 @@ Khối `ssl` trùng được gộp thành một cấu hình; cần người ph�
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Đặng Thị Thảo Sương
 - Minh chứng liên quan: `Backend/config/database.js`.
 
 ## Nhật ký sử dụng AI 41
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Đặng Thị Thảo Sương
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khắc phục việc tab “Hành trình của tôi” chưa cập nhật hành trình vừa đặt qua luồng itinerary.
@@ -1755,13 +1755,13 @@ Luồng checkout itinerary lưu `journey_id` vào booking và kiểm tra điểm
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.
 
 ## Nhật ký sử dụng AI 42
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Bổ sung hủy booking hành trình sắp diễn ra, ảnh trải nghiệm thật ở chi tiết hành trình và liên kết nhật ký.
@@ -1795,13 +1795,13 @@ Chính sách hủy 48 giờ và trạng thái hoàn tiền mô phỏng được 
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Huỳnh Khánh An
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/profile.js`, `js/journey-detail.js`, `js/journey-diary.js`, `journey-diary.html`.
 
 ## Nhật ký sử dụng AI 43
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Trần Thị Kim Ngân
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Sửa điều kiện hiển thị nút hủy booking sau khi người dùng báo không thấy nút.
@@ -1829,7 +1829,7 @@ Nếu API không trả booking liên kết hoặc booking mới nhất đã hủ
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Trần Thị Kim Ngân
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
 ## Nhật ký sử dụng AI 44
