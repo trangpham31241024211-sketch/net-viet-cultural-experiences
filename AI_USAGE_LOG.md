@@ -238,7 +238,7 @@ Sử dụng bản dự thảo làm cơ sở để tiếp tục rà soát và ho�
 
 Lê Anh Khoa
 
-## Nhật ký sử dụng AI 9
+## Nhật ký sử dụng AI 8
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
