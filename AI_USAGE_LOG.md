@@ -1497,7 +1497,7 @@ Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điể
 ## Nhật ký sử dụng AI 35
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Phạm Nguyễn Minh Trang
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khắc phục danh sách trải nghiệm trong form thêm lịch Admin chỉ hiện một phần.
@@ -1534,7 +1534,7 @@ Nguyên nhân giới hạn 5 lựa chọn được đối chiếu trực tiếp 
 ## Nhật ký sử dụng AI 36
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Đặng Thị Thảo Sương
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Kết nối nút chi tiết đơn đặt trải nghiệm trong hồ sơ khách hàng.
@@ -1572,7 +1572,7 @@ Thay đổi nối lại chức năng chi tiết booking đã có với nút trê
 ## Nhật ký sử dụng AI 37
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Nguyễn Phúc Như
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khôi phục màn hình chi tiết đơn đặt trải nghiệm trong hồ sơ theo giao diện người dùng cung cấp.
@@ -1610,7 +1610,7 @@ Mã chi tiết sử dụng các trường hiện có từ API booking và API tr
 ## Nhật ký sử dụng AI 38
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Phạm Nguyễn Minh Trang
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Sửa bố cục chi tiết booking bị chồng lấn và tách booking hành trình khỏi danh sách trải nghiệm đã đặt.
