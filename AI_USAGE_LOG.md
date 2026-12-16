@@ -238,7 +238,7 @@ Sử dụng bản dự thảo làm cơ sở để tiếp tục rà soát và ho�
 
 Lê Anh Khoa
 
-## Nhật ký sử dụng AI 9
+## Nhật ký sử dụng AI 8
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -1389,9 +1389,11 @@ Thực hiện các thay đổi dựa trên cấu trúc hiện tại của dự �
 - Nội dung chưa xác minh: Chưa chạy luồng với API/MySQL thật. Cần xác nhận schema database thực tế khớp với các bảng/cột mà `puzzleController.js` và `adminPuzzleController.js` sử dụng; `database/migration_vouchers.sql` hiện mô tả schema Puzzle cũ.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện bằng AI thứ hai.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
+- Công cụ hoặc người phản biện: ChatGPT.
+- Ý kiến phản biện:
+  - Việc tích hợp API đã thay thế logic lưu tiến độ cục bộ, tuy nhiên cần kiểm tra thêm khả năng đồng bộ dữ liệu khi người dùng chuyển đổi giữa các hành trình hoặc đăng nhập trên nhiều thiết bị.
+  - Quy định mỗi người dùng chỉ có một câu trả lời chính thức cho mỗi thử thách cần được làm rõ về cách xử lý khi người dùng trả lời sai, tránh gây hiểu nhầm rằng người dùng không còn cơ hội hoàn thành thử thách..
+- Cách xử lý ý kiến: Tiếp thu các ý kiến, ghi nhận đây là những nội dung cần xác minh trong giai đoạn tích hợp. Ưu tiên kiểm tra schema database, quyền truy cập và luồng xử lý câu trả lời trên môi trường thực tế trước khi nghiệm thu chức năng.
 
 ### 6. Đánh giá của thành viên
 Luồng giao diện đã được nối với API theo cấu trúc hiện có; giới hạn một câu trả lời chính thức khớp tiêu chí FR-40. Kiểm thử unit không thay thế được xác nhận bằng database và booking thật. Cần người phụ trách kiểm tra điều kiện quyền truy cập, dữ liệu câu đố công khai và phần thưởng trên môi trường tích hợp.
@@ -1474,9 +1476,11 @@ Người dùng báo ngày/số khách ở trang booking chưa đồng bộ với
 - Chưa xác minh: Không truy cập database/API thật để kiểm tra dữ liệu lịch cụ thể của Dinh Độc Lập. Browser smoke test không hoàn thành do trang điều hướng sang profile; không coi giao diện end-to-end đã được xác nhận.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
+- Công cụ hoặc người phản biện: ChatGPT
+- Ý kiến phản biện:
+  - Cần làm rõ cách xử lý khi một trải nghiệm trong hành trình không còn lịch trống hoặc không đáp ứng đủ sức chứa, tránh ảnh hưởng đến toàn bộ booking.
+  - Việc lưu ngày đặt vào từng điểm dừng cần được kiểm tra để bảo đảm không làm thay đổi dữ liệu hành trình gốc ngoài ý muốn.
+- Cách xử lý ý kiến: Tiếp thu các ý kiến, bổ sung bước kiểm tra lịch trống, sức chứa và giá thực tế cho từng trải nghiệm. Đồng thời, ưu tiên kiểm thử migration và toàn bộ luồng booking trên môi trường tích hợp trước khi nghiệm thu.
 
 ### 6. Đánh giá của thành viên
 Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điểm dừng và giới hạn tổng khách. Việc Dinh Độc Lập không có ca vào ngày cụ thể vẫn cần đối chiếu ngày, trạng thái và ca `schedule_shifts` thực tế trong Admin/database; thông báo giao diện chỉ giúp nêu rõ tình trạng, chưa chứng minh đã xử lý nguyên nhân dữ liệu.
