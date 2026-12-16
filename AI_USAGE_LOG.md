@@ -205,8 +205,6 @@ Lựa chọn ba ý tưởng trên để tiếp tục phát triển cho dự án 
 
 Lê Anh Khoa
 
----
-
 ## Nhật ký sử dụng AI 7
 
 ### Công cụ
@@ -240,13 +238,7 @@ Sử dụng bản dự thảo làm cơ sở để tiếp tục rà soát và ho�
 
 Lê Anh Khoa
 
-# NHẬT KÝ SỬ DỤNG AI 8
-
-**Thành viên thực hiện:** Lê Bảo Ngọc  
-**Thời gian thực hiện:** 25/10/2026 – 04/11/2026  
-**Người kiểm tra:** Lê Bảo Ngọc
----
-## 1. Tổng hợp nội dung repository và phạm vi dự án
+## Nhật ký sử dụng AI 9
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -288,8 +280,6 @@ Kết quả giúp tiết kiệm thời gian đọc và hệ thống hóa tài li
 - Kết quả kiểm tra: Đối chiếu với các tài liệu repository; cần tiếp tục xác nhận những điểm chưa thống nhất.
 - Minh chứng liên quan: README, REQUIREMENTS, PROJECT_PLAN và repository GitHub dự án Nét Việt.
 
----
-
 ## Nhật ký sử dụng AI 9
 
 ### 1. Thông tin chung
@@ -329,8 +319,6 @@ Cách trình bày theo từng bước phù hợp để đọc hiểu và xây d�
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đối chiếu với REQUIREMENTS và giao diện đặt trải nghiệm; chưa xác nhận toàn bộ quy trình đầu cuối.
 - Minh chứng liên quan: REQUIREMENTS, product-detail.html và tài liệu nghiệp vụ dự án.
-
----
 
 ## Nhật ký sử dụng AI 10
 
@@ -396,8 +384,6 @@ Không được mặc định coi code AI là hoàn chỉnh. Người thực hi�
 - Kết quả kiểm tra: Đã đối chiếu index.html, css/style.css, js/app.js và js/layout.js với phạm vi trang chủ; xác nhận có cấu trúc Header/menu, Hero Banner, khu vực trải nghiệm nổi bật, phần giới thiệu và Footer. Lịch sử commit có các commit chỉnh sửa trang chủ của An, nhưng chưa có biên bản kiểm thử độc lập cho responsive, console và từng tương tác.
 - Minh chứng liên quan: index.html, css/style.css, js/app.js, js/layout.js và lịch sử commit trang chủ.
 
----
-
 ## Nhật ký sử dụng AI 11
 
 ### 1. Thông tin chung
@@ -441,8 +427,6 @@ AI hỗ trợ tạo nhanh cấu trúc ban đầu và tiết kiệm thời gian v
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đã mở trang trên Chrome và rà soát trực quan các thành phần giao diện.
 - Minh chứng liên quan: about.html, product-detail.html, style.css, logo-icon.jpg và thiết kế tham chiếu.
-
----
 
 ## Nhật ký sử dụng AI 12
 
@@ -499,8 +483,6 @@ AI hỗ trợ phân tích cấu trúc trang và giảm thời gian viết code, 
 - Kết quả kiểm tra: Đã xác nhận product-detail.html và js/product-detail.js tồn tại; đối chiếu được các khu vực hình ảnh, mô tả, giá, lịch, số chỗ và nút thêm vào giỏ. Lịch sử commit có các commit của An về hiển thị chi tiết theo id và hoàn thiện trang; chưa có biên bản runtime độc lập cho dữ liệu thiếu, API lỗi hoặc responsive.
 - Minh chứng liên quan: product-detail.html, js/product-detail.js, Backend/routes/experienceRoutes.js, Backend/routes/availabilityRoutes.js.
 
----
-
 ## Nhật ký sử dụng AI 13
 
 ### 1. Thông tin chung
@@ -540,8 +522,6 @@ Giải pháp Live Server phù hợp với quá trình phát triển giao diện 
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đã xác nhận trang mở được và cập nhật sau khi lưu mã nguồn.
 - Minh chứng liên quan: VS Code, extension Live Server và trình duyệt tại http://127.0.0.1:5500.
-
----
 
 ## Nhật ký sử dụng AI 14
 
@@ -597,8 +577,6 @@ AI hỗ trợ rút ngắn thời gian tổ chức HTML/CSS và kiểm tra cấu 
 - Kết quả kiểm tra: Đã xác nhận guide-detail.html tồn tại, đối chiếu được cấu trúc nội dung, hình ảnh và phần bài liên quan. Chưa đếm và xác nhận độc lập đủ 8 bài liên quan, đủ 3 bài hành trình/nhật ký/giải mã hoặc tất cả liên kết mở đúng.
 - Minh chứng liên quan: guide-detail.html, index.html.
 
----
-
 ## Nhật ký sử dụng AI 15
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -635,8 +613,6 @@ AI đưa ra nhiều phương án xử lý nhưng không phải phương án nào
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đã quan sát trực tiếp giao diện Footer trên trình duyệt.
 - Minh chứng liên quan: style.css, ảnh logo và giao diện Footer website Nét Việt.
-
----
 
 ## Nhật ký sử dụng AI 16
 
@@ -689,8 +665,6 @@ AI hỗ trợ rút ngắn thời gian viết validation và xử lý form, nhưn
 - Kết quả kiểm tra: Đã xác nhận account.html và js/account.js có form đăng ký, validation, request API và thông báo phản hồi.
 - Minh chứng liên quan: account.html, js/account.js, Backend/routes/authRoutes.js, Backend/controllers/authController.js.
 
----
-
 ## Nhật ký sử dụng AI 17
 
 ### 1. Thông tin chung
@@ -730,8 +704,6 @@ AI hỗ trợ xây dựng nhanh các thao tác tương tác và kết nối Java
 - Người chịu trách nhiệm xác minh: Lê Bảo Ngọc.
 - Kết quả kiểm tra: Đối chiếu selector và xác định các thao tác cần chạy thử; chưa xác nhận toàn bộ hành vi runtime.
 - Minh chứng liên quan: js/script.js, product-detail.html và giao diện thư viện ảnh.
-
----
 
 ## Nhật ký sử dụng AI 18
 
@@ -884,7 +856,7 @@ AI hỗ trợ chuyển các thay đổi từ Figma thành quy tắc HTML/CSS c�
 
 ---
 
-## 8. Nhật ký sử dụng AI 15
+## Nhật ký sử dụng AI 21
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -926,7 +898,7 @@ Cách trình bày code trước, giải thích ngay bên dưới phù hợp vớ
 
 ---
 
-## Nhật ký sử dụng AI 21
+## Nhật ký sử dụng AI 22
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
@@ -981,7 +953,7 @@ AI hỗ trợ rút ngắn thời gian phân tích và render danh sách, nhưng 
 
 ---
 
-## Nhật ký sử dụng AI 22
+## Nhật ký sử dụng AI 23
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -1023,7 +995,7 @@ Kết quả hỗ trợ xác định các thành phần quan trọng của trang 
 
 ---
 
-## Nhật ký sử dụng AI 23
+## Nhật ký sử dụng AI 24
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
@@ -1075,7 +1047,7 @@ AI hỗ trợ rút ngắn thời gian phân tích và render danh sách, nhưng 
 
 ---
 
-## Nhật ký sử dụng AI 24
+## Nhật ký sử dụng AI 25
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -1117,7 +1089,7 @@ AI hỗ trợ giải thích mối liên hệ giữa các sự kiện JavaScript,
 
 ---
 
-## Nhật ký sử dụng AI 25
+## Nhật ký sử dụng AI 26
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
@@ -1172,7 +1144,7 @@ AI hỗ trợ rút ngắn thời gian xây dựng form đổi mật khẩu, như
 
 ---
 
-## Nhật ký sử dụng AI 26
+## Nhật ký sử dụng AI 27
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Bảo Ngọc
@@ -1216,7 +1188,7 @@ AI hỗ trợ hệ thống hóa CSS theo từng khu vực giao diện, giúp vi�
 
 ---
 
-## 12. Triển khai module AUTH cho Backend
+## Nhật ký sử dụng AI 28
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Anh Khoa
@@ -1252,7 +1224,7 @@ Giữ các thay đổi trong phạm vi AUTH; không sửa server.js, schema/data
 
 ---
 
-## 13. Phân tích lỗi Account từ báo cáo kiểm thử
+## Nhật ký sử dụng AI 29
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
@@ -1299,7 +1271,8 @@ AI hỗ trợ xác định đúng 3 trường hợp Fail và chỉ ra các đo�
 - Người chịu trách nhiệm xác minh: Huỳnh Khánh An
 - Kết quả kiểm tra: Đã đối chiếu nguồn mã liên quan nhưng chưa kiểm thử trên trình duyệt hoặc chạy test hồi quy.
 - Minh chứng liên quan: `BÁO CÁO KIỂM THỬ (1).docx`, `account.html`, `js/account.js`, `js/api.js`, `Backend/controllers/authController.js`.
-## 13. Bảo vệ ảnh Diary bằng JWT
+
+## Nhật ký sử dụng AI 30
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Lê Anh Khoa
@@ -1339,7 +1312,7 @@ Giải pháp chặn truy cập trực tiếp tới Diary ở static layer và x�
 
 ---
 
-## 14. Phân tích lỗi trang Chi tiết trải nghiệm từ báo cáo kiểm thử
+## Nhật ký sử dụng AI 31
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Huỳnh Khánh An
@@ -1391,10 +1364,10 @@ AI hỗ trợ xác định đúng hai nhóm bug, cô lập nguyên nhân gallery
 
 ---
 
-## Nhật ký sử dụng AI 27
+## Nhật ký sử dụng AI 32
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Ngô Mỹ Châu
 - Ngày sử dụng: 2026-12-14
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Tích hợp giao diện Hành Trình Giải Mã với API Puzzle hiện có, không thay đổi SQL.
@@ -1430,14 +1403,14 @@ Luồng giao diện đã được nối với API theo cấu trúc hiện có; g
 - Trạng thái: Đã thực hiện theo yêu cầu; chờ người phụ trách xác minh tích hợp thật.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Ngô Mỹ Châu
 - Kết quả kiểm tra: Cú pháp, Puzzle tests, trạng thái chưa đăng nhập và luồng trả lời sai qua API mock đã được kiểm tra; chưa xác minh API/MySQL thật.
 - Minh chứng liên quan: `puzzle.html`, `js/puzzle.js`, `Backend/controllers/puzzleController.js`, `Backend/test/puzzle.test.js`, `AI_USAGE_LOG.md`.
 
-## Nhật ký sử dụng AI 28
+## Nhật ký sử dụng AI 33
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Ngô Mỹ Châu
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Sửa luồng đặt booking từ Tour Planner để booking gồm tất cả trải nghiệm trong hành trình, tính lại lịch/giá và liên kết booking với hành trình đã lưu.
@@ -1472,14 +1445,14 @@ Luồng backend và test mock xác nhận việc tạo một booking nhiều dò
 - Trạng thái: Người dùng xác nhận nhóm đã duyệt thay đổi phạm vi; phần triển khai đang chờ áp dụng migration và kiểm thử tích hợp.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Ngô Mỹ Châu
 - Kết quả kiểm tra: Cú pháp và 3 test mock booking hành trình đã qua; chưa kiểm tra API/MySQL thật hoặc browser end-to-end.
 - Minh chứng liên quan: `REQUIREMENTS.md`, `README.md`, `itinerary-booking.html`, `js/itinerary-booking.js`, `js/payment.js`, `Backend/controllers/paymentController.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/payment.test.js`, `Backend/migrations/20261215_itinerary_booking.sql`.
 
-## Nhật ký sử dụng AI 29
+## Nhật ký sử dụng AI 34
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Ngô Mỹ Châu
 - Ngày sử dụng: 2026-12-15
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Sửa trang xác nhận booking hành trình để lấy ngày và tổng khách từ hành trình đã lưu, tránh nhãn giá bị lặp, cho phép bỏ trải nghiệm khỏi booking hiện tại và giải thích rõ khi ngày không có ca nhận đặt.
@@ -1514,10 +1487,10 @@ Các test mock xác nhận subset booking, nhiều dòng giá trên cùng điể
 - Trạng thái: Chưa hợp nhất vào main; cần người phụ trách kiểm tra và quyết định bước tiếp theo.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Ngô Mỹ Châu
 - Minh chứng liên quan: `REQUIREMENTS.md`, `itinerary-booking.html`, `css/itinerary-booking.css`, `js/itinerary-booking.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.
 
-## Nhật ký sử dụng AI 30
+## Nhật ký sử dụng AI 35
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1554,7 +1527,7 @@ Nguyên nhân giới hạn 5 lựa chọn được đối chiếu trực tiếp 
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/admin.js`, `admin.html`, `Backend/controllers/adminExperienceController.js`.
 
-## Nhật ký sử dụng AI 31
+## Nhật ký sử dụng AI 36
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1592,7 +1565,7 @@ Thay đổi nối lại chức năng chi tiết booking đã có với nút trê
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
 
-## Nhật ký sử dụng AI 32
+## Nhật ký sử dụng AI 37
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1630,7 +1603,7 @@ Mã chi tiết sử dụng các trường hiện có từ API booking và API tr
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/profile.js`, `profile.html`, `Backend/controllers/myExperienceController.js`, `Backend/test/myExperience.test.js`.
 
-## Nhật ký sử dụng AI 33
+## Nhật ký sử dụng AI 38
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1669,7 +1642,7 @@ Phân loại booking dựa trên `bookings.journey_id`, trường được thêm
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myExperienceController.js`, `Backend/routes/myExperienceRoutes.js`, `Backend/test/myExperience.test.js`.
 
-## Nhật ký sử dụng AI 34
+## Nhật ký sử dụng AI 39
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1706,7 +1679,7 @@ Layout một cột không phụ thuộc breakpoint hoặc mức zoom, tránh sid
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `profile.html`.
 
-## Nhật ký sử dụng AI 35
+## Nhật ký sử dụng AI 40
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1743,7 +1716,7 @@ Khối `ssl` trùng được gộp thành một cấu hình; cần người ph�
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `Backend/config/database.js`.
 
-## Nhật ký sử dụng AI 36
+## Nhật ký sử dụng AI 41
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1781,7 +1754,7 @@ Luồng checkout itinerary lưu `journey_id` vào booking và kiểm tra điểm
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/controllers/paymentController.js`, `Backend/test/payment.test.js`.
 
-## Nhật ký sử dụng AI 37
+## Nhật ký sử dụng AI 42
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1821,7 +1794,7 @@ Chính sách hủy 48 giờ và trạng thái hoàn tiền mô phỏng được 
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/profile.js`, `js/journey-detail.js`, `js/journey-diary.js`, `journey-diary.html`.
 
-## Nhật ký sử dụng AI 38
+## Nhật ký sử dụng AI 43
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1855,7 +1828,7 @@ Nếu API không trả booking liên kết hoặc booking mới nhất đã hủ
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
-## Nhật ký sử dụng AI 39
+## Nhật ký sử dụng AI 44
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1890,7 +1863,7 @@ Hành trình được lưu nhưng booking không có `journey_id` liên kết v�
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`.
 
-## Nhật ký sử dụng AI 40
+## Nhật ký sử dụng AI 45
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1925,7 +1898,7 @@ Nếu người dùng đã thanh toán/đặt nhưng nút không xuất hiện, c
 - Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
-## Nhật ký sử dụng AI 41
+## Nhật ký sử dụng AI 46
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -1965,7 +1938,7 @@ Người dùng cho biết danh sách có khoảng 22 hành trình cũ chưa liê
 - Kết quả kiểm tra: 18/18 test hành trình/trải nghiệm liên quan đạt; chưa kiểm tra database hoặc giao diện thật.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
-## Nhật ký sử dụng AI 42
+## Nhật ký sử dụng AI 47
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2004,7 +1977,7 @@ Test mock xác nhận trạng thái cancelled được đưa vào bộ đếm v�
 - Kết quả kiểm tra: 18/18 test liên quan đạt; chưa kiểm tra giao diện/database thật.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`.
 
-## Nhật ký sử dụng AI 43
+## Nhật ký sử dụng AI 48
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2044,7 +2017,7 @@ Việc gộp giữ nguyên selector riêng của form booking và không thay đ
 - Kết quả kiểm tra: Kiểm tra cú pháp, cấu trúc CSS và whitespace đạt; chưa xác nhận giao diện trực quan.
 - Minh chứng liên quan: `itinerary-booking.html`, `css/style.css`, `js/layout.js`.
 
-## Nhật ký sử dụng AI 44
+## Nhật ký sử dụng AI 49
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2080,7 +2053,7 @@ HTML chứa nội dung thay thế hữu ích nếu script chưa chạy; khi `lay
 - Kết quả kiểm tra: Cú pháp và selector đã kiểm tra; giao diện trình duyệt chưa xác nhận.
 - Minh chứng liên quan: `itinerary-booking.html`, `js/layout.js`.
 
-## Nhật ký sử dụng AI 45
+## Nhật ký sử dụng AI 50
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2118,7 +2091,7 @@ Kiểm tra mã nguồn xác nhận hai trang sử dụng cùng layout script; vi
 - Kết quả kiểm tra: Kiểm tra cú pháp, selector, số stylesheet và whitespace đạt; chưa kiểm tra trực quan.
 - Minh chứng liên quan: `journey-detail.html`, `journey-diary.html`, `css/style.css`, `js/layout.js`.
 
-## Nhật ký sử dụng AI 46
+## Nhật ký sử dụng AI 51
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2157,7 +2130,7 @@ Test xác nhận hành trình có bốn điểm dừng chỉ trả về hai đi�
 - Kết quả kiểm tra: Test liên quan đạt 5/5; giao diện và dữ liệu booking thật chưa được xác nhận.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
 
-## Nhật ký sử dụng AI 47
+## Nhật ký sử dụng AI 52
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2196,7 +2169,7 @@ Test xác nhận API giữ nguyên toàn bộ điểm dừng gốc đồng thờ
 - Kết quả kiểm tra: Test liên quan đạt 6/6; trình duyệt với phiên người dùng chưa được kiểm chứng.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/journey-detail.js`, `js/profile.js`.
 
-## Nhật ký sử dụng AI 48
+## Nhật ký sử dụng AI 53
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2234,7 +2207,7 @@ Mã nguồn giữ các thay đổi cần thiết của nhánh hiện tại và k
 - Kết quả kiểm tra: 6/6 test đạt; marker không còn; merge commit chưa thực hiện.
 - Minh chứng liên quan: `AI_USAGE_LOG.md`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
 
-## Nhật ký sử dụng AI 49
+## Nhật ký sử dụng AI 54
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2274,7 +2247,7 @@ Thay đổi tích hợp UI đăng nhập quản trị vào trang admin hiện c�
 - Kết quả kiểm tra: Trang trả HTTP 200 và 6/6 test xác thực admin đạt; kiểm tra trực quan chưa thực hiện.
 - Minh chứng liên quan: `admin.html`, `css/admin.css`, `js/admin.js`, `account.html`, `js/account.js`.
 
-## Nhật ký sử dụng AI 50
+## Nhật ký sử dụng AI 55
 
 ### 1. Thông tin chung
 - Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
@@ -2319,160 +2292,3 @@ Tích hợp sử dụng endpoint công khai đã tồn tại và giữ bộ lọ
 - Bổ sung trạng thái nguồn dữ liệu trên trang: hiện “Đã kết nối Backend · N trải nghiệm” khi API trả hợp lệ và trạng thái chưa kết nối khi lỗi.
 - Kiểm chứng lần này: API thật và trình duyệt xác nhận dữ liệu đã tải; cần tải mới trang người dùng để thấy trạng thái nguồn.
 - Theo yêu cầu tiếp theo, đã bỏ dòng trạng thái kết nối khỏi giao diện và JS; thông báo lỗi tải dữ liệu cùng nút thử lại vẫn được giữ.
-
-## Nhật ký sử dụng AI 51
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Ngày sử dụng: 2026-12-16
-- Công cụ AI: Copilot SDK trong VS Code
-- Mục đích: Làm rõ trạng thái thanh toán booking MoMo/chuyển khoản trong luồng demo.
-
-### 2. Prompt chính
-Người dùng hỏi vì sao booking MoMo/chuyển khoản trong trang Admin còn chờ thanh toán dù website mô phỏng thanh toán thành công; người dùng chọn phương án tự động mô phỏng thành công cho hai phương thức này.
-
-### 3. Kết quả nhận được
-- Sau khi API tạo booking trả về mã hợp lệ, frontend gọi endpoint hiện có `POST /api/payment/simulate` với `outcome: "success"` cho MoMo và chuyển khoản.
-- Chỉ hiện thành công khi response xác nhận booking, trạng thái thanh toán và tổng tiền đúng; khi request bị gián đoạn, frontend kiểm tra lại lịch sử giao dịch trước khi kết luận.
-- Nếu không xác minh được hoặc booking vẫn chưa thanh toán, hiển thị rõ booking đã được lưu, không báo thành công, đồng thời khóa nút gửi lại để tránh tạo booking trùng.
-- Giữ nguyên VNPay và thanh toán tại địa điểm; cập nhật nhãn để nêu rõ MoMo/chuyển khoản là mô phỏng, không phát sinh giao dịch thật.
-- Thêm kiểm thử controller cho kết quả mô phỏng thành công và cập nhật trạng thái booking.
-
-### 4. Kiểm chứng
-- Phương pháp: `node --check js/payment.js`, chạy test mô phỏng mới bằng `node --test --test-name-pattern="simulatePayment ghi nhận giao dịch thành công" Backend/test/payment.test.js`, kiểm tra giao diện bằng browser với API giả lập, và `git diff --check`.
-- Kết quả: Cú pháp và test mô phỏng mới đạt. Browser mock xác nhận MoMo/chuyển khoản gọi simulator, response bị mất được đối soát theo giao dịch thành công, trạng thái unpaid được báo rõ và không gọi simulator cho thanh toán tại địa điểm; `git diff --check` không báo lỗi.
-- Giới hạn: Chưa kiểm thử đầu-cuối với Backend/MySQL đang chạy. Chạy toàn bộ `Backend/test/payment.test.js` có 2 test VNPay IPN thất bại: mock DB báo `db.getConnection is not a function` và nhận RspCode `99` thay vì mong đợi; chưa xử lý vì không thuộc thay đổi mô phỏng này.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
-
-### 6. Đánh giá của thành viên
-Luồng demo cập nhật trạng thái booking qua simulator backend hiện có, không tích hợp MoMo/bank thật. Endpoint mô phỏng hiện bị tắt khi `NODE_ENV=production`; trong môi trường đó frontend sẽ không báo thành công nếu backend không xác nhận.
-
-### 7. Quyết định
-- Nội dung giữ lại: Tự động mô phỏng thành công cho MoMo/chuyển khoản theo lựa chọn của người dùng; giữ nguyên VNPay và thanh toán tại địa điểm.
-- Nội dung điều chỉnh: Nêu rõ mô phỏng, xác minh response và xử lý booking đã tạo nhưng chưa xác nhận thanh toán.
-- Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Kết quả kiểm tra: Test mô phỏng controller và browser mock đạt; toàn bộ test file còn 2 lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
-- Minh chứng liên quan: `js/payment.js`, `payment.html`, `Backend/test/payment.test.js`, `Backend/controllers/paymentController.js`.
-
-## Nhật ký sử dụng AI 52
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Ngày sử dụng: 2026-12-16
-- Công cụ AI: Copilot SDK trong VS Code
-- Mục đích: Cấp voucher do admin tạo cho tài khoản được chọn và áp dụng đúng cấu hình voucher khi đặt chỗ, không thêm API route.
-
-### 2. Prompt chính
-Người dùng yêu cầu sửa để voucher mới có thể cấp cho tài khoản khách hàng đã chọn và được sử dụng theo cấu hình; xác nhận nhóm đã thống nhất phạm vi và muốn dùng API hiện có.
-
-### 3. Kết quả nhận được
-- Mở rộng API tạo/cập nhật voucher hiện có để nhận `recipient_emails`, kiểm tra email tài khoản đã đăng ký và cấp voucher vào ví người dùng trong cùng transaction; không tạo route mới.
-- Thêm ô nhập email người nhận ở giao diện admin; hỗ trợ nhập nhiều email, tạo voucher bắt buộc có ít nhất một email và khi cập nhật chỉ cấp bổ sung cho người nhận mới.
-- Thay cơ chế áp mã cứng trong luồng booking bằng kiểm tra voucher được cấp, trạng thái, thời hạn, phạm vi trải nghiệm/hành trình, giá trị đơn tối thiểu và giới hạn lượt sử dụng; tính giảm giá theo cấu hình phần trăm/cố định và giới hạn mức giảm.
-- Giữ voucher ở trạng thái reserved trong lúc chờ thanh toán; chuyển sang used khi thanh toán mô phỏng thành công và trả lại available khi mô phỏng thất bại/hủy. Ô giới hạn lượt dùng để trống biểu thị không giới hạn.
-- Cập nhật kiểm tra voucher hiện có ở API validate và ghi rõ phạm vi demo voucher trong `REQUIREMENTS.md`.
-
-### 4. Kiểm chứng
-- Phương pháp: chạy `node --test Backend/test/adminVoucher.test.js Backend/test/voucher.test.js`, `node --test Backend/test/payment.test.js`, kiểm tra cú pháp JavaScript và `git diff --check`.
-- Kết quả: 26/26 test admin-voucher và voucher đạt; trong `payment.test.js`, 14/16 test đạt, bao gồm kiểm thử voucher cố định trong booking và thanh toán mô phỏng thành công. `git diff --check` đạt.
-- Giới hạn: Hai test VNPay IPN trong `payment.test.js` vẫn lỗi do mock không có `db.getConnection` và trả RspCode `99` thay vì mong đợi `04`/`00`; lỗi nằm ở mock của các test VNPay, không phải phần voucher. Chưa kiểm thử đầu-cuối với MySQL thật hoặc giao diện admin trên trình duyệt.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
-
-### 6. Đánh giá của thành viên
-Thay đổi dùng lại API và luồng thanh toán hiện có, không tích hợp thanh toán thật. Việc cấp voucher yêu cầu email đã đăng ký; kiểm thử hiện dùng test doubles nên cần nhóm xác nhận lại trên môi trường Backend/MySQL của dự án, đặc biệt là thao tác cấp voucher từ giao diện admin và áp dụng ở checkout.
-
-### 7. Quyết định
-- Nội dung giữ lại: Cấp voucher cho các email admin nhập; áp dụng mức giảm theo dữ liệu voucher; để trống giới hạn lượt dùng nghĩa là không giới hạn; không thêm route.
-- Trạng thái: Người dùng xác nhận nhóm đã thống nhất phạm vi; thay đổi đang ở worktree, chưa commit hoặc push.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Kết quả kiểm tra: Test admin-voucher/voucher đạt; payment suite còn hai lỗi VNPay IPN nêu trên; chưa xác nhận đầu-cuối với MySQL thật.
-- Minh chứng liên quan: `admin.html`, `js/admin.js`, `Backend/controllers/adminVoucherController.js`, `Backend/controllers/voucherController.js`, `Backend/controllers/paymentController.js`, `Backend/routes/adminVoucherRoutes.js`, các test voucher và `REQUIREMENTS.md`.
-
-## Nhật ký sử dụng AI 53
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Ngày sử dụng: 2026-12-16
-- Công cụ AI: Copilot SDK trong VS Code
-- Mục đích: Thêm hiệu ứng tuyết rơi và Ông già Noel tương tác trên trang chủ theo yêu cầu người dùng.
-
-### 2. Prompt chính
-Người dùng đề xuất thêm tuyết rơi trên trang chủ, Ông già Noel nhảy ở góc phải và khi bấm sẽ nói “Tôi yêu PTUD á”.
-
-### 3. Kết quả nhận được
-- Thêm canvas tuyết rơi có số hạt giới hạn, không bắt sự kiện chuột và dừng khi tab ẩn hoặc người dùng bật giảm chuyển động.
-- Thêm nút Ông già Noel với hình vector hoạt hình tự tạo (áo đỏ, râu trắng, giơ tay), có hiệu ứng nhảy và lời thoại “Tôi yêu PTUD á! ❤️” xuất hiện sau thao tác bấm.
-- Giữ thay đổi chỉ trên trang chủ; hỗ trợ kích hoạt bằng bàn phím và tắt hoạt ảnh nhảy khi bật reduced motion.
-
-### 4. Kiểm chứng
-- Phương pháp: `node --check js/christmas-home.js`, kiểm tra diff có nhận biết CRLF, mở trang `http://127.0.0.1:5500/index.html` và kiểm tra thao tác bấm bằng browser.
-- Kết quả: Cú pháp JavaScript và kiểm tra diff đạt; browser xác nhận hình vector hiển thị, bấm nút hiện lời thoại, và chế độ giảm chuyển động ẩn tuyết/tắt nhảy.
-- Giới hạn: Chưa kiểm tra trên nhiều trình duyệt/thiết bị hoặc đánh giá hiệu năng trên điện thoại.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
-
-### 6. Đánh giá của thành viên
-Đây là hiệu ứng trang trí theo mùa, không thay đổi nghiệp vụ đặt chỗ. Tuyết sử dụng canvas nhẹ; Ông già Noel là vector nội tuyến tự tạo, không phụ thuộc ảnh bên ngoài.
-
-### 7. Quyết định
-- Nội dung giữ lại: Tuyết rơi, Santa nhảy và lời thoại khi bấm theo yêu cầu người dùng.
-- Trạng thái: Đã triển khai theo yêu cầu trong phiên; chưa có xác nhận riêng khác từ nhóm.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Kết quả kiểm tra: Cú pháp, thao tác trong browser và chế độ giảm chuyển động đạt; chưa kiểm tra đa trình duyệt/thiết bị.
-- Minh chứng liên quan: `index.html`, `css/style.css`, `js/christmas-home.js`.
-
-## Nhật ký sử dụng AI 54
-
-### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Ngày sử dụng: 2026-12-16
-- Công cụ AI: Copilot SDK trong VS Code
-- Mục đích: Chuyển Frontend sang Render API trên môi trường public trong khi giữ API local cho localhost.
-
-### 2. Prompt chính
-Người dùng yêu cầu hoàn tất cấu hình Frontend cho GitHub Pages theo hướng localhost dùng Backend local, còn website public gọi Render; cung cấp URL `https://net-viet-cultural-experiences.onrender.com/`.
-
-### 3. Kết quả nhận được
-- Cập nhật cấu hình API tập trung trong `js/api.js`: `localhost` và `127.0.0.1` dùng `http://localhost:3000/api`; các hostname khác dùng `https://net-viet-cultural-experiences.onrender.com/api`.
-- Giữ nguyên các hàm `apiRequest` và `apiAssetUrl`, nên API endpoint và URL ảnh tiếp tục dùng chung base URL đã chọn.
-- Kiểm tra Backend đã mount các route dưới `/api` và đã bật CORS bằng `cors()`; không phát hiện URL Render nào khác trong repository.
-
-### 4. Kiểm chứng
-- Phương pháp: `node --check js/api.js`, kiểm tra chọn URL bằng Node VM cho localhost, 127.0.0.1 và GitHub Pages; gửi GET tới `https://net-viet-cultural-experiences.onrender.com/api/experiences?limit=1` với Origin GitHub Pages.
-- Kết quả: Cú pháp đạt; ba hostname ánh xạ đúng, bao gồm URL ảnh; Render trả HTTP 200 và header `access-control-allow-origin: *`.
-- Giới hạn: Chưa kiểm tra website GitHub Pages sau deploy vì thay đổi chưa merge vào `main`; các luồng đăng nhập và dữ liệu có xác thực trên môi trường public chưa được kiểm thử.
-
-### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
-
-### 6. Đánh giá của thành viên
-Base URL được chọn theo hostname trình duyệt; local development tiếp tục gọi Backend cổng 3000, còn các hostname public gọi Render. Cần kiểm tra trực tiếp trên GitHub Pages sau khi PR được merge và Pages hoàn tất deploy.
-
-### 7. Quyết định
-- Nội dung giữ lại: Dùng endpoint Render do người dùng cung cấp cho bản public, giữ localhost cho hai hostname local.
-- Trạng thái: Đã triển khai trên nhánh sạch dựa trên `main`; chưa merge vào `main`.
-
-### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
-- Kết quả kiểm tra: Render endpoint công khai trả HTTP 200; GitHub Pages chưa kiểm tra sau deploy.
-- Minh chứng liên quan: `js/api.js`, `Backend/server.js`, URL API Render do người dùng cung cấp.
