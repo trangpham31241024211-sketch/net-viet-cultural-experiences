@@ -1835,7 +1835,7 @@ Nếu API không trả booking liên kết hoặc booking mới nhất đã hủ
 ## Nhật ký sử dụng AI 44
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Làm rõ nút hủy trong tab hành trình và bỏ bộ chọn sắp xếp.
@@ -1852,9 +1852,11 @@ Người dùng tiếp tục báo không thấy nút hủy trong “Hành trình 
 - Giới hạn: Chưa thể kiểm tra dữ liệu hành trình và booking của tài khoản người dùng trong phiên đăng nhập thật.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
+- Công cụ hoặc người phản biện: Antigravity.
+- Ý kiến phản biện:
+  - Việc chỉ dựa vào booking mới nhất có thể chưa phản ánh đầy đủ trạng thái nếu một hành trình có nhiều booking liên quan; cần bảo đảm xác định đúng booking cần hủy.
+  - Cần kiểm tra trường hợp hành trình đã lưu nhưng chưa được liên kết với booking thông qua journey_id để tránh thao tác nhầm hoặc ảnh hưởng đến dữ liệu khác.
+- Cách xử lý ý kiến: Tiếp thu các ý kiến, điều chỉnh điều kiện hiển thị nút hủy cho hành trình từ ngày hiện tại trở đi, đồng thời giữ kiểm tra quyền sở hữu và trạng thái booking tại Backend. Loại bỏ dropdown sắp xếp không còn cần thiết và tiếp tục kiểm thử với dữ liệu booking thực tế.
 
 ### 6. Đánh giá của thành viên
 Hành trình được lưu nhưng booking không có `journey_id` liên kết vẫn không thể hủy booking thông qua hành trình; API trả 404 để không hủy nhầm booking khác hoặc xóa dữ liệu.
@@ -1864,13 +1866,13 @@ Hành trình được lưu nhưng booking không có `journey_id` liên kết v�
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`.
 
 ## Nhật ký sử dụng AI 45
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Kim Ngân
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Chỉ hiển thị thao tác hủy khi hành trình có booking còn hiệu lực.
@@ -1887,9 +1889,11 @@ Khôi phục điều kiện `latest_booking` phải tồn tại và chưa hủy/
 - Giới hạn: Chưa xác minh dữ liệu booking thật của tài khoản trong database.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
-- Ý kiến phản biện: Chưa có.
-- Cách xử lý ý kiến: Không áp dụng.
+- Công cụ hoặc người phản biện: ChatGPT.
+- Ý kiến phản biện:
++ Cần làm rõ các điều kiện xác định booking còn hiệu lực để tránh hiển thị nút hủy đối với những booking đã hoàn tất, thất bại hoặc bị hủy.
++ Cần kiểm tra mối liên kết giữa booking và hành trình thông qua journey_id để bảo đảm thao tác hủy đúng đối tượng.
+- Cách xử lý ý kiến: Tiếp thu các ý kiến, giữ điều kiện chỉ hiển thị nút hủy khi có booking liên kết còn hiệu lực và hành trình chưa bắt đầu. Tiếp tục kiểm tra dữ liệu liên kết journey_id và quyền xử lý tại Backend khi kiểm thử tích hợp thực tế.
 
 ### 6. Đánh giá của thành viên
 Nếu người dùng đã thanh toán/đặt nhưng nút không xuất hiện, cần kiểm tra booking có được lưu với `journey_id` của hành trình hay không.
@@ -1899,13 +1903,13 @@ Nếu người dùng đã thanh toán/đặt nhưng nút không xuất hiện, c
 - Trạng thái: Thay đổi ở worktree, chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Minh chứng liên quan: `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
 ## Nhật ký sử dụng AI 46
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Kim Ngân.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Ẩn các hành trình lưu cũ chưa liên kết booking khỏi danh sách “Hành trình của tôi”, không xóa dữ liệu.
@@ -1925,7 +1929,7 @@ Người dùng cho biết danh sách có khoảng 22 hành trình cũ chưa liê
 - Nội dung chưa xác minh: Chưa kiểm thử với database thật. Thử tải lại trang hồ sơ qua browser tool nhưng thao tác timeout; chưa xác nhận giao diện và số booking liên kết của tài khoản người dùng.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: Không tự động ghép booking cũ theo tên trải nghiệm hoặc ngày vì có thể nối nhầm đơn.
 - Cách xử lý ý kiến: Giữ dữ liệu chưa liên kết nhưng loại khỏi danh sách booking.
 
@@ -1938,14 +1942,14 @@ Người dùng cho biết danh sách có khoảng 22 hành trình cũ chưa liê
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: 18/18 test hành trình/trải nghiệm liên quan đạt; chưa kiểm tra database hoặc giao diện thật.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`.
 
 ## Nhật ký sử dụng AI 47
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Nguyễn Phúc Như
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Hiển thị trạng thái đã hủy cho booking hành trình trong bộ lọc, bộ đếm và thẻ hành trình.
@@ -1964,7 +1968,7 @@ Người dùng gửi ảnh bộ lọc “Hành trình của tôi” và hỏi v�
 - Nội dung chưa xác minh: Chưa kiểm thử trên database hoặc trình duyệt thật; chưa xác nhận trạng thái của booking cụ thể trong tài khoản người dùng.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: Trạng thái vòng đời hành trình và trạng thái booking là hai dữ liệu khác nhau; không cập nhật `user_journeys.status` chỉ để phản ánh việc hủy booking.
 - Cách xử lý ý kiến: Giữ trạng thái lịch trình, suy ra nhãn/bộ lọc “Đã hủy” từ booking mới nhất.
 
@@ -1977,14 +1981,14 @@ Test mock xác nhận trạng thái cancelled được đưa vào bộ đếm v�
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: 18/18 test liên quan đạt; chưa kiểm tra giao diện/database thật.
 - Minh chứng liên quan: `profile.html`, `js/profile.js`, `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`.
 
 ## Nhật ký sử dụng AI 48
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Gộp CSS riêng của trang đặt hành trình vào stylesheet chung, giữ lại hai file CSS trong thư mục `css` và căn bố cục với layout chung.
@@ -2004,7 +2008,7 @@ Người dùng hỏi có thể bỏ `css/itinerary-booking.css` không vì trang
 - Nội dung chưa xác minh: Chưa kiểm thử trực quan vì trang file:// chuyển hướng đăng nhập và browser localhost timeout.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: `itinerary-booking.css` không chứa selector footer; footer được cung cấp bởi layout dùng chung. Khác biệt có thể đến từ font riêng và cách bố trí footer trên trang ngắn.
 - Cách xử lý ý kiến: Dùng font chung, giữ footer chung và cho phần main giãn trong layout trang.
 
@@ -2017,14 +2021,14 @@ Việc gộp giữ nguyên selector riêng của form booking và không thay đ
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: Kiểm tra cú pháp, cấu trúc CSS và whitespace đạt; chưa xác nhận giao diện trực quan.
 - Minh chứng liên quan: `itinerary-booking.html`, `css/style.css`, `js/layout.js`.
 
 ## Nhật ký sử dụng AI 49
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Khôi phục banner CTA và nút điều hướng nằm ngay phía trên footer của trang đặt hành trình.
@@ -2041,7 +2045,7 @@ Thêm placeholder `section.cta-banner` vào `itinerary-booking.html` để `js/l
 - Nội dung chưa xác minh: Chưa xác nhận trực quan trên trình duyệt; browser tool không kết nối được phiên trang đang mở.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: CTA được thay bởi script layout dùng chung, nên trang phải nạp `js/layout.js`.
 - Cách xử lý ý kiến: Giữ script layout hiện có và thêm placeholder theo đúng selector được hỗ trợ.
 
@@ -2053,14 +2057,14 @@ HTML chứa nội dung thay thế hữu ích nếu script chưa chạy; khi `lay
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: Cú pháp và selector đã kiểm tra; giao diện trình duyệt chưa xác nhận.
 - Minh chứng liên quan: `itinerary-booking.html`, `js/layout.js`.
 
 ## Nhật ký sử dụng AI 50
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Nguyễn Phúc Như.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Đồng bộ phần kết trang chi tiết hành trình và nhật ký hành trình với layout dùng chung.
@@ -2079,7 +2083,7 @@ Người dùng cho biết menu và footer ở trang chi tiết hành trình, nh�
 - Nội dung chưa xác minh: Mở trang local bằng browser tool bị timeout, nên chưa xác nhận trực quan giao diện.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: Không cần viết lại menu/footer riêng vì `js/layout.js` đã thay chúng bằng layout chung.
 - Cách xử lý ý kiến: Giữ cơ chế layout hiện tại, chỉ thêm CTA placeholder và quy tắc bố cục cho hai trang.
 
@@ -2091,14 +2095,14 @@ Kiểm tra mã nguồn xác nhận hai trang sử dụng cùng layout script; vi
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: Kiểm tra cú pháp, selector, số stylesheet và whitespace đạt; chưa kiểm tra trực quan.
 - Minh chứng liên quan: `journey-detail.html`, `journey-diary.html`, `css/style.css`, `js/layout.js`.
 
 ## Nhật ký sử dụng AI 51
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Nguyễn Phúc Như.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Chỉ hiển thị các trải nghiệm thuộc booking hành trình trong tab “Hành trình của tôi”.
@@ -2118,7 +2122,7 @@ Người dùng cho biết hành trình có bốn trải nghiệm gợi ý nhưng
 - Nội dung chưa xác minh: Không truy cập được trang hồ sơ qua browser tool do timeout; chưa xác nhận trực quan với dữ liệu thật.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: Booking bị hủy vẫn cần giữ các dòng trải nghiệm của booking để thể hiện lịch sử; dùng booking mới nhất để khớp với trạng thái booking đang hiển thị.
 - Cách xử lý ý kiến: Lọc theo chi tiết của booking mới nhất, không loại bỏ chi tiết chỉ vì booking đã hủy.
 
@@ -2130,14 +2134,14 @@ Test xác nhận hành trình có bốn điểm dừng chỉ trả về hai đi�
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: Test liên quan đạt 5/5; giao diện và dữ liệu booking thật chưa được xác nhận.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
 
 ## Nhật ký sử dụng AI 52
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Xử lý phản hồi rằng trang vẫn hiển thị trải nghiệm gợi ý sau khi đã lọc booking ở danh sách.
@@ -2157,7 +2161,7 @@ Người dùng cho biết kiểm tra lại nhưng trang vẫn hiện trải nghi
 - Nội dung chưa xác minh: Browser page snapshot bị timeout; chưa xác nhận trực quan sau đăng nhập bằng tài khoản người dùng.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT
 - Ý kiến phản biện: Không lọc `stops` gốc trong API chi tiết vì trang checkout cần toàn bộ các điểm dừng đã lưu; cần trả thêm danh sách riêng cho các điểm đã booking.
 - Cách xử lý ý kiến: Dùng `booked_stops` cho trang chi tiết có booking, giữ nguyên `stops` cho checkout và hành trình chưa booking.
 
@@ -2169,14 +2173,14 @@ Test xác nhận API giữ nguyên toàn bộ điểm dừng gốc đồng thờ
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: Test liên quan đạt 6/6; trình duyệt với phiên người dùng chưa được kiểm chứng.
 - Minh chứng liên quan: `Backend/controllers/myJourneyController.js`, `Backend/routes/myJourneyRoutes.js`, `Backend/test/myJourney.test.js`, `js/journey-detail.js`, `js/profile.js`.
 
 ## Nhật ký sử dụng AI 53
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Kim Ngân.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Giải quyết marker còn sót sau khi merge nhánh `main` vào nhánh sửa hành trình.
@@ -2195,7 +2199,7 @@ Người dùng báo `git diff --cached --check` phát hiện marker conflict tro
 - Nội dung chưa xác minh: Chưa commit merge; cần người phụ trách xem lại file certificate được đưa vào từ nhánh đích.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT
 - Ý kiến phản biện: Không nên stage file conflict trước khi gỡ marker và kết hợp logic hai phía.
 - Cách xử lý ý kiến: Gỡ marker, kiểm thử, rồi stage lại các file đã giải quyết.
 
@@ -2207,14 +2211,14 @@ Mã nguồn giữ các thay đổi cần thiết của nhánh hiện tại và k
 - Trạng thái: Conflict markers đã được xử lý và stage; merge commit chưa tạo, chưa push cập nhật merge.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang.
 - Kết quả kiểm tra: 6/6 test đạt; marker không còn; merge commit chưa thực hiện.
 - Minh chứng liên quan: `AI_USAGE_LOG.md`, `Backend/controllers/myJourneyController.js`, `Backend/test/myJourney.test.js`, `js/profile.js`.
 
 ## Nhật ký sử dụng AI 54
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Huỳnh Khánh An
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Tách đăng nhập quản trị khỏi trang đăng nhập/đăng ký khách hàng.
@@ -2235,7 +2239,7 @@ Người dùng đề nghị giao diện đăng nhập admin nằm trên trang ri
 - Nội dung chưa xác minh: Chưa kiểm tra trực quan vì công cụ trình duyệt bị timeout; chưa thử đăng nhập với tài khoản admin trong môi trường đang chạy.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: Gemini.
 - Ý kiến phản biện: Không thay đổi API hoặc quy tắc phân quyền khi chỉ yêu cầu tách giao diện.
 - Cách xử lý ý kiến: Giữ endpoint xác thực hiện tại và kiểm tra role `admin` trước khi lưu phiên.
 
@@ -2247,14 +2251,14 @@ Thay đổi tích hợp UI đăng nhập quản trị vào trang admin hiện c�
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang
 - Kết quả kiểm tra: Trang trả HTTP 200 và 6/6 test xác thực admin đạt; kiểm tra trực quan chưa thực hiện.
 - Minh chứng liên quan: `admin.html`, `css/admin.css`, `js/admin.js`, `account.html`, `js/account.js`.
 
 ## Nhật ký sử dụng AI 55
 
 ### 1. Thông tin chung
-- Thành viên thực hiện: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Thành viên thực hiện: Nguyễn Phúc Như.
 - Ngày sử dụng: 2026-12-16
 - Công cụ AI: Copilot SDK trong VS Code
 - Mục đích: Kết nối trang khám phá trải nghiệm với API danh sách công khai của Backend.
@@ -2274,7 +2278,7 @@ Người dùng yêu cầu tích hợp API Backend với trang khám phá (`produ
 - Giới hạn: API thật tại `http://localhost:3000/api/experiences` không kết nối được vì Backend không chạy/không lắng nghe ở cổng 3000 tại thời điểm kiểm tra; chưa xác nhận dữ liệu thật hoặc ảnh thật.
 
 ### 5. Phản biện
-- Công cụ hoặc người phản biện: Chưa thực hiện phản biện độc lập.
+- Công cụ hoặc người phản biện: ChatGPT.
 - Ý kiến phản biện: Tránh hiển thị lại mảng dữ liệu tĩnh như thành công khi API lỗi.
 - Cách xử lý ý kiến: Hiển thị lỗi rõ ràng, có thao tác thử lại và không render dữ liệu tĩnh trên trang khám phá.
 
@@ -2286,7 +2290,7 @@ Tích hợp sử dụng endpoint công khai đã tồn tại và giữ bộ lọ
 - Trạng thái: Đã triển khai trong worktree; chưa commit hoặc push.
 
 ### 8. Người kiểm tra
-- Người chịu trách nhiệm xác minh: Chưa được cung cấp; người phụ trách cần bổ sung.
+- Người chịu trách nhiệm xác minh: Minh Trang
 - Kết quả kiểm tra: Kiểm tra cú pháp và mô phỏng đạt; API Backend thật chưa chạy nên chưa xác nhận đầu-cuối.
 - Minh chứng liên quan: `products.html`, `js/products.js`, `css/style.css`, `Backend/routes/experienceRoutes.js`, `Backend/controllers/experienceController.js`.
 
