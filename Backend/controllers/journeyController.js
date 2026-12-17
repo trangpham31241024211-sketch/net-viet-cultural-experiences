@@ -1,25 +1,5 @@
 const pool = require('../config/database');
-const STYLE_SLOTS = {
-    'Nghỉ ngơi': ['09:30', '15:00'],
-    'Thư giãn': ['09:30', '15:00'],
-    'Trải nghiệm': ['08:30', '13:30', '17:00'],
-    'Khám phá': ['08:30', '13:30', '18:00']
-};
-function mapInterestToCategory(interest) {
-    const val = String(interest || '').trim().toLowerCase();
-    if (val.includes('làng nghề')) return 'Làng nghề';
-    if (val.includes('ẩm thực')) return 'Ẩm thực';
-    if (val.includes('thiên nhiên')) return 'Thiên nhiên';
-    if (val.includes('di sản') || val.includes('lễ hội') || val.includes('văn hóa')) return 'Văn hóa';
-    return '';
-}
-function getDayCount(startDate, endDate) {
-    if (!startDate || !endDate) return 1;
-    const s = new Date(startDate);
-    const e = new Date(endDate);
-    const diff = Math.round((e - s) / (1000 * 60 * 60 * 24)) + 1;
-    return Number.isFinite(diff) && diff >= 1 ? Math.min(diff, 7) : 1;
-}
+const { suggestSmartJourney } = require('../services/smartJourneyRuleService');
 // Truy vấn danh sách trải nghiệm kèm ảnh, giá mặc định và tọa độ bản đồ
 async function queryExperiencesWithGeo(whereSql = '', params = []) {
     const [rows] = await pool.query(
@@ -55,150 +35,17 @@ async function queryExperiencesWithGeo(whereSql = '', params = []) {
     );
     return rows;
 }
-// 1. POST /api/journeys/suggest — Gợi ý Hành trình thông minh + Chi phí + Bản đồ
+// 1. POST /api/journeys/suggest — Gợi ý Hành trình thông minh theo DB Rule + Chi phí + Bản đồ
 exports.suggestJourney = async (req, res) => {
     try {
-        const body = req.body || {};
-        const region = typeof body.region === 'string' ? body.region.trim() : '';
-        const departure = typeof body.departure === 'string' ? body.departure.trim() : 'Trung tâm';
-        const destination = typeof body.destination === 'string' ? body.destination.trim() : '';
-        const startDate = body.start_date || new Date().toISOString().split('T')[0];
-        const endDate = body.end_date || startDate;
-        const travelStyle = body.travel_style || 'Khám phá';
-        const keyword = typeof body.keyword === 'string' ? body.keyword.trim() : '';
-        const guests = Math.max(1, parseInt(body.guests, 10) || 1);
-        const budgetMax = body.budget_max ? Number(body.budget_max) : null;
-        // Xử lý danh sách sở thích (chủ đề yêu thích)
-        const rawInterests = Array.isArray(body.interests)
-            ? body.interests
-            : (typeof body.interests === 'string' && body.interests.trim() ? body.interests.split(',') : []);
-        const mappedCategories = [...new Set(rawInterests.map(mapInterestToCategory).filter(Boolean))];
-        // Tạo điều kiện lọc SQL linh hoạt
-        let whereSql = '';
-        const params = [];
-        if (region && region.toLowerCase() !== 'tất cả' && region.toLowerCase() !== 'all') {
-            whereSql += ' AND r.region_name LIKE ?';
-            params.push(`%${region}%`);
-        }
-        if (mappedCategories.length > 0) {
-            whereSql += ' AND c.category_name IN (?)';
-            params.push(mappedCategories);
-        }
-        const searchTarget = keyword || destination;
-        if (searchTarget) {
-            whereSql += ' AND (e.experience_name LIKE ? OR e.description LIKE ? OR l.location_name LIKE ? OR l.province LIKE ? OR l.address LIKE ?)';
-            const kw = `%${searchTarget}%`;
-            params.push(kw, kw, kw, kw, kw);
-        }
-        let candidates = await queryExperiencesWithGeo(whereSql, params);
-        // Nếu lọc kết hợp cả từ khóa/điểm đến cụ thể mà ra 0 kết quả, nới lỏng tìm theo khu vực + sở thích
-        let relaxed = false;
-        if (candidates.length === 0 && (searchTarget || mappedCategories.length > 0)) {
-            relaxed = true;
-            let fallbackSql = '';
-            const fallbackParams = [];
-            if (region && region.toLowerCase() !== 'tất cả' && region.toLowerCase() !== 'all') {
-                fallbackSql += ' AND r.region_name LIKE ?';
-                fallbackParams.push(`%${region}%`);
-            }
-            if (mappedCategories.length > 0) {
-                fallbackSql += ' AND c.category_name IN (?)';
-                fallbackParams.push(mappedCategories);
-            }
-            candidates = await queryExperiencesWithGeo(fallbackSql, fallbackParams);
-        }
-        // Chọn trải nghiệm khớp ngân sách (tối đa mỗi ngày 2-3 hoạt động tùy phong cách)
-        const dayCount = getDayCount(startDate, endDate);
-        const timeSlots = STYLE_SLOTS[travelStyle] || STYLE_SLOTS['Khám phá'];
-        const maxStops = dayCount * timeSlots.length;
-        const selected = [];
-        let runningTotal = 0;
-        for (const item of candidates) {
-            if (selected.length >= maxStops) break;
-            const itemTotal = Number(item.unit_price) * guests;
-            // Nếu có budget_max và đã có ít nhất 1 món, kiểm tra không vượt quá ngân sách
-            if (budgetMax && budgetMax > 0 && selected.length > 0 && runningTotal + itemTotal > budgetMax) {
-                continue;
-            }
-            selected.push(item);
-            runningTotal += itemTotal;
-        }
-        // Nếu ngân sách quá thấp so với món đắt, vẫn giữ ít nhất 1 món rẻ nhất phù hợp để gợi ý
-        if (selected.length === 0 && candidates.length > 0) {
-            const cheapest = [...candidates].sort((a, b) => Number(a.unit_price) - Number(b.unit_price))[0];
-            selected.push(cheapest);
-            runningTotal = Number(cheapest.unit_price) * guests;
-        }
-        // Sắp xếp theo Ngày & Khung giờ
-        const startObj = new Date(startDate);
-        const itinerary = selected.map((exp, idx) => {
-            const dayIndex = Math.floor(idx / timeSlots.length);
-            const slotIndex = idx % timeSlots.length;
-            const dateObj = new Date(startObj);
-            dateObj.setDate(startObj.getDate() + dayIndex);
-            return {
-                stop_order: idx + 1,
-                day_number: dayIndex + 1,
-                date: dateObj.toISOString().split('T')[0],
-                scheduled_time: timeSlots[slotIndex],
-                experience_id: exp.experience_id,
-                experience_name: exp.experience_name,
-                category_name: exp.category_name,
-                region_name: exp.region_name,
-                location_name: exp.location_name,
-                province: exp.province,
-                address: exp.address,
-                duration_text: exp.duration_text,
-                description: exp.description,
-                main_image: exp.main_image,
-                unit_price: Number(exp.unit_price),
-                subtotal_for_guests: Number(exp.unit_price) * guests,
-                latitude: exp.latitude !== null ? Number(exp.latitude) : null,
-                longitude: exp.longitude !== null ? Number(exp.longitude) : null
-            };
-        });
-        const perPersonCost = selected.reduce((sum, item) => sum + Number(item.unit_price), 0);
+        const result = await suggestSmartJourney(req.body || {});
         res.json({
             success: true,
-            note: relaxed ? 'Không có trải nghiệm khớp chính xác từng từ khóa điểm đến, hệ thống đề xuất các trải nghiệm phù hợp nhất trong khu vực.' : undefined,
-            data: {
-                criteria: {
-                    region: region || 'Tất cả',
-                    departure,
-                    destination: destination || (selected[0]?.province || 'Việt Nam'),
-                    start_date: startDate,
-                    end_date: endDate,
-                    days_count: dayCount,
-                    travel_style: travelStyle,
-                    interests: rawInterests,
-                    guests,
-                    budget_max: budgetMax
-                },
-                cost_summary: {
-                    guests,
-                    per_person_estimated: perPersonCost,
-                    total_estimated: runningTotal,
-                    budget_max: budgetMax,
-                    within_budget: budgetMax ? runningTotal <= budgetMax : true
-                },
-                total_experiences: itinerary.length,
-                itinerary,
-                map_route: {
-                    departure,
-                    stops: itinerary.map(s => ({
-                        stop_order: s.stop_order,
-                        experience_id: s.experience_id,
-                        experience_name: s.experience_name,
-                        location_name: s.location_name,
-                        address: s.address,
-                        province: s.province,
-                        latitude: s.latitude,
-                        longitude: s.longitude
-                    }))
-                }
-            }
+            note: result.note,
+            data: result.data
         });
     } catch (error) {
+        console.error('SUGGEST_JOURNEY_ERROR:', error);
         res.status(500).json({ success: false, message: 'Không thể gợi ý hành trình.', error: error.message });
     }
 };
