@@ -520,10 +520,12 @@
         };
       });
 
+      const matchedRule = data.matched_rule || null;
       const result = {
         items,
         perPersonCost: Number(data.cost_summary.per_person_estimated) || 0,
-        days: Number(data.criteria?.days_count) || 1
+        days: Number(data.criteria?.days_count) || 1,
+        matchedRuleTitle: matchedRule && !matchedRule.is_fallback ? matchedRule.title : ''
       };
 
       updateSummary(criteria, result);
@@ -547,8 +549,10 @@
     } catch (error) {
       if (requestId !== suggestionRequestId) return null;
 
-      byId('journeyMessage').textContent =
-        `Không tải được gợi ý: ${error.message}`;
+      const isNetworkError = error.message === 'Failed to fetch' && typeof isLocalDevelopment !== 'undefined' && isLocalDevelopment;
+      byId('journeyMessage').textContent = isNetworkError
+        ? 'Không kết nối được máy chủ gợi ý (hãy kiểm tra backend đang chạy tại http://localhost:3000).'
+        : `Không tải được gợi ý: ${error.message}`;
       return null;
     }
   }
@@ -688,7 +692,7 @@
           method: 'POST',
           body: JSON.stringify({
             experience_id: firstItem.experienceId,
-            title: `Hành trình ${destination}`,
+            title: result.matchedRuleTitle || `Hành trình ${destination}`,
             destination,
             duration_label: `${totalDays} ngày ${totalDays - 1} đêm`,
             start_date: criteria.startDate,
