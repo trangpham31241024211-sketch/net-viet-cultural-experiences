@@ -140,9 +140,7 @@ net-viet-cultural-experiences/
 
 ---
 
-## 7. Kế hoạch thực hiện
-
-### Chi Tiết Từng Giai Đoạn
+## 7. Kế Hoạch Thực Hiện
 
 1. **Khảo sát & Xác định yêu cầu (18/10 – 21/10/2026):** Khảo sát các trang web tham khảo, chốt phạm vi, tính năng và lập tài liệu yêu cầu hệ thống.
 2. **Thiết kế UI/UX (22/10 – 08/11/2026):** Thiết kế giao diện chi tiết và tạo Prototype trên Figma.
@@ -151,7 +149,6 @@ net-viet-cultural-experiences/
    * Backend: Xây dựng cơ sở dữ liệu MySQL, viết API bằng Node.js & Express.
 4. **Tích hợp & Kiểm thử (30/11 – 10/12/2026):** Ghép nối API với Frontend, kiểm thử toàn bộ tính năng và sửa lỗi.
 5. **Hoàn thiện & Bàn giao (11/12 – 16/12/2026):** Rà soát sản phẩm cuối cùng, đóng gói tài liệu và chuẩn bị báo cáo.
-
 ---
 
 ## 8. Liên Kết Tài Liệu & Triển Khai
