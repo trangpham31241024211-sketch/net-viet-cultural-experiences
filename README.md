@@ -140,15 +140,17 @@ net-viet-cultural-experiences/
 
 ---
 
-## 7. Kế Hoạch Thực Hiện
+## 7. Kế hoạch thực hiện
 
-1. **Giai đoạn 1 – Khảo sát & Xác định yêu cầu (18/10 – 21/10/2026):** Chốt phạm vi chức năng, phân công công việc, thiết lập GitHub Repository, Issues và Projects.
-2. **Giai đoạn 2 – Thiết kế UI/UX (22/10 – 04/11/2026):** Thiết kế giao diện chi tiết, hệ thống thành phần và Prototype trên Figma.
-3. **Giai đoạn 3 & 4 – Phát triển Frontend & Backend song song (05/11 – 25/11/2026):**
-   * Frontend: Dựng giao diện bằng HTML5/CSS3/JS theo thiết kế Figma.
-   * Backend: Thiết kế CSDL MySQL, xây dựng RESTful API bằng Node.js & Express, cấu hình Swagger.
-4. **Giai đoạn 5 – Tích hợp & Kiểm thử (26/11 – 09/12/2026):** Ghép nối API, kiểm thử luồng nghiệp vụ, ghi nhận và xử lý các lỗi tích hợp/giao diện.
-5. **Giai đoạn 6 – Triển khai, Tinh chỉnh & Hoàn thiện tài liệu (10/12 – 21/12/2026):** Mở rộng các tính năng nâng cao (Giải mã, Nhật ký, Voucher, VNPay Sandbox), triển khai Frontend lên GitHub Pages, Backend lên Render, hoàn thiện tài liệu và báo cáo đồ án.
+### Chi Tiết Từng Giai Đoạn
+
+1. **Khảo sát & Xác định yêu cầu (18/10 – 21/10/2026):** Khảo sát các trang web tham khảo, chốt phạm vi, tính năng và lập tài liệu yêu cầu hệ thống.
+2. **Thiết kế UI/UX (22/10 – 08/11/2026):** Thiết kế giao diện chi tiết và tạo Prototype trên Figma.
+3. **Phát triển Frontend & Backend (09/11 – 29/11/2026):** 
+   * Frontend: Dựng giao diện bằng HTML/CSS/JS.
+   * Backend: Xây dựng cơ sở dữ liệu MySQL, viết API bằng Node.js & Express.
+4. **Tích hợp & Kiểm thử (30/11 – 10/12/2026):** Ghép nối API với Frontend, kiểm thử toàn bộ tính năng và sửa lỗi.
+5. **Hoàn thiện & Bàn giao (11/12 – 16/12/2026):** Rà soát sản phẩm cuối cùng, đóng gói tài liệu và chuẩn bị báo cáo.
 
 ---
 
@@ -157,16 +159,16 @@ net-viet-cultural-experiences/
 ### Tài liệu có sẵn trong Repository
 * [Tài liệu Phạm vi & Yêu cầu hệ thống (REQUIREMENTS.md)](REQUIREMENTS.md)
 * [Tài liệu Kế hoạch thực hiện (PROJECT_PLAN.md)](PROJECT_PLAN.md)
-* [Báo cáo ghi nhận & xử lý lỗi (docs/BUG_REPORT.md)](docs/BUG_REPORT.md)
-* [Nhật ký sử dụng AI (AI_USAGE_LOG.md)](AI_USAGE_LOG.md)
 * [Quy ước sử dụng AI (AGENTS.md)](AGENTS.md)
-
-### Liên kết sản phẩm & tài liệu bổ sung
-* [Website trực tuyến (GitHub Pages)](https://trangpham31241024211-sketch.github.io/net-viet-cultural-experiences/)
+* [Website trực tuyến cho khách hàng](https://trangpham31241024211-sketch.github.io/net-viet-cultural-experiences/account.html)
+* [Website trực tuyến cho admin](https://trangpham31241024211-sketch.github.io/net-viet-cultural-experiences/admin.html)
 * [Backend API (Render)](https://net-viet-cultural-experiences.onrender.com)
 * [Tài liệu API tương tác (Swagger UI)](https://net-viet-cultural-experiences.onrender.com/api-docs)
-<!-- Bổ sung thêm các đường link tài liệu ngoài hoặc file khác trong docs/ theo mẫu dưới đây rồi bỏ dấu comment:
-* [Thiết kế giao diện (Figma)](LINK_FIGMA_CUA_NHOM)
-* [Báo cáo kiểm thử (TEST_REPORT.md)](docs/TEST_REPORT.md)
-* [Báo cáo đồ án cuối kỳ](LINK_BAO_CAO_GOOGLE_DOCS_HOAC_DRIVE)
--->
+* [Thiết kế giao diện (Figma)](https://www.figma.com/design/neHuyEKmTsssN5zQGqSp70/N%C3%A9t-Vi%E1%BB%87t?node-id=0-1&p=f&fbclid=IwY2xjawWV0PFleHRuA2FlbQIxMABwZG9mBWJyaWQRMTR3MzBudTYySkpIcEwya1ZzcnRjBmFwcF9pZBAyMjIwMzkxNzg4MjAwODkyAAEfcXG05huBHT-jh5xFlLCJoDTgsU2vr9ZQ5U27QSX4ozjGGGfwA4OxQm83kdw_aem_1ZVdNMFV7KjVVI2QJjdfiQ)
+* [Báo cáo kiểm thử (TEST_REPORT.md)](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/blob/main/docs/TEST_REPORT.md)
+* [Phân công công việc chi tiết](https://docs.google.com/spreadsheets/d/1deEG-FgQvUQ0Bafgkk3rIQe-obOQ3OE-dDghJfsktIc/edit?gid=0#gid=0)
+* [Báo cáo lỗi (BUG_REPORT.md)](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/blob/main/docs/BUG_REPORT.md)
+* [Nhật ký AI](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/blob/main/AI_USAGE_LOG.md)
+* [Thư mục ảnh trải nghiệm](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/tree/main/images)
+* [Thư mục ảnh minh chứng lỗi](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/tree/main/images/bug-evidence)
+* [Thư mục ảnh minh chứng kiểm thử](https://github.com/trangpham31241024211-sketch/net-viet-cultural-experiences/tree/main/images/test-evidence)
