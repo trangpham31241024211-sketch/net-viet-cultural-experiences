@@ -1695,7 +1695,8 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
         <td><span class="ad-pill ${pm.cls}">${pm.label}</span></td>
         <td style="white-space:nowrap;">
           <button type="button" class="ad-top-icon" title="Xem chi tiết" data-open-bk="${b.id}"><i class="fa-regular fa-eye"></i></button>
-          <button type="button" class="ad-top-icon" title="Xác nhận nhanh" data-quick-confirm="${b.id}"><i class="fa-solid fa-check"></i></button>
+          ${b.status === 'pending' ? `<button type="button" class="ad-top-icon" title="Xác nhận nhanh" data-quick-confirm="${b.id}"><i class="fa-solid fa-check"></i></button>` : ''}
+          ${b.status === 'confirmed' ? `<button type="button" class="ad-top-icon" title="Hoàn thành booking" data-quick-complete="${b.id}"><i class="fa-solid fa-flag-checkered"></i></button>` : ''}
         </td>
       </tr>`;
     }).join('') : '<tr><td colspan="10" style="text-align:center;color:var(--ad-muted);padding:22px;">Không có booking phù hợp bộ lọc.</td></tr>';
@@ -1850,6 +1851,20 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
       ? `<p style="font-size:0.82rem;color:#c53b2f;margin:0 0 10px;">${bk.changeRequest}</p>
        <button type="button" class="ad-btn-outline" id="btn-bk-resolve-req" style="width:100%;">Đánh dấu đã xử lý yêu cầu</button>`
       : `<p style="font-size:0.8rem;color:var(--ad-muted);margin:0;">Không có yêu cầu đổi lịch hoặc hủy đang chờ xử lý.</p>`;
+    const confirmBtn = document.getElementById('btn-bk-confirm');
+    if (confirmBtn) {
+      let completeBtn = document.getElementById('btn-bk-complete');
+      if (!completeBtn) {
+        completeBtn = document.createElement('button');
+        completeBtn.type = 'button';
+        completeBtn.id = 'btn-bk-complete';
+        completeBtn.className = 'ad-btn-primary';
+        completeBtn.textContent = 'Hoàn thành booking';
+        confirmBtn.insertAdjacentElement('afterend', completeBtn);
+      }
+      confirmBtn.hidden = row.booking_status !== 'pending';
+      completeBtn.hidden = !['pending', 'confirmed'].includes(row.booking_status);
+    }
   }
 
 
@@ -2001,6 +2016,7 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     const btn = e.target.closest('button');
     if (btn?.dataset.openBk) openBookingDetail(btn.dataset.openBk);
     if (btn?.dataset.quickConfirm) changeBookingStatus(btn, btn.dataset.quickConfirm, 'confirmed');
+    if (btn?.dataset.quickComplete) changeBookingStatus(btn, btn.dataset.quickComplete, 'completed');
   };
   bkButton('back').onclick = () => openSection('bookings');
   bkButton('print').onclick = () => window.print();
@@ -2025,6 +2041,7 @@ if (sectionKey === 'quizzes') void loadQuizzesFromApi();
     const path = bookingsPath + '/' + id;
     switch (btn.id) {
       case 'btn-bk-confirm': return changeBookingStatus(btn, id, 'confirmed');
+      case 'btn-bk-complete': return changeBookingStatus(btn, id, 'completed');
       case 'btn-bk-cancel-all': return changeBookingStatus(btn, id, 'cancelled');
       case 'btn-bk-resolve-req': return changeBookingStatus(btn, id, row.booking_status, true);
       case 'btn-bk-save-note': {

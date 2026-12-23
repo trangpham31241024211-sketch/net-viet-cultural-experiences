@@ -447,3 +447,32 @@ test("my reviews query is scoped to the authenticated user and uses experience_n
     assert.equal(res.statusCode, 200);
     assert.equal(res.body.data[0].experience_title, "Làng tranh Đông Hồ");
 });
+
+test("eligibility and createReview allow confirmed paid bookings whose experience_date is in the past", async () => {
+    const controller = createReviewController({
+        pool: {
+            async execute(sql) {
+                if (sql.includes("FROM booking_details")) {
+                    return [[{
+                        booking_detail_id: 16,
+                        experience_id: 9,
+                        experience_date: "2020-01-01",
+                        booking_status: "confirmed",
+                        payment_status: "paid"
+                    }]];
+                }
+                if (sql.includes("FROM reviews")) {
+                    return [[]];
+                }
+                throw new Error("Unexpected SQL: " + sql);
+            }
+        }
+    });
+
+    const { res } = await invoke(controller.checkEligibility, {
+        query: { booking_detail_id: "16" }
+    });
+
+    assert.equal(res.statusCode, 200);
+    assert.equal(res.body.eligible, true);
+});

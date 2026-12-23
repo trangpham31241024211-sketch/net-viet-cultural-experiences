@@ -658,14 +658,27 @@
     };
 
     // Tạo nút Đánh giá, hoặc chữ "Đã đánh giá"
-    const createReviewAction = (booking, item, reviews, from) => {
+    const createReviewAction = (booking, item, reviews, from, shortLabel = false) => {
         const review = reviews.get(Number(item.booking_detail_id));
         if (review) {
-            return createEl("span", "fact-item", `Đã đánh giá ★ ${review.rating} · ${item.experience_name}`);
+            return createEl(
+                "span",
+                "fact-item",
+                shortLabel
+                    ? `Đã đánh giá ★ ${review.rating}`
+                    : `Đã đánh giá ★ ${review.rating} · ${item.experience_name}`
+            );
         }
-        if (booking.booking_status !== "completed" || booking.payment_status !== "paid") return null;
+        const isCompleted =
+            booking.booking_status === "completed" ||
+            (booking.booking_status === "confirmed" && item.status === "completed");
+        if (!isCompleted || booking.payment_status !== "paid") return null;
 
-        const link = createEl("a", "secondary-button", `Đánh giá · ${item.experience_name}`);
+        const link = createEl(
+            "a",
+            "secondary-button",
+            shortLabel ? "Đánh giá" : `Đánh giá · ${item.experience_name}`
+        );
         link.href = `review.html?id=${item.experience_id}` +
             `&booking_detail_id=${item.booking_detail_id}&from=${from}`;
         return link;
@@ -1050,31 +1063,46 @@
             bookingDetailButton.addEventListener("click", () => {
                 void showBooking(id, bookingDetailButton, status);
             });
-
-            const upcoming = status === "upcoming";
-            const action = createEl("button", "quiet-button", upcoming ? "Hủy đặt chỗ" : "Hỗ trợ");
-            action.type = "button";
-            action.disabled = cancelling.has(id);
-            action.addEventListener("click", () => {
-                if (!upcoming) return showToast("Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho đơn #" + id + ".");
-                const reason = cancellationError(items);
-                if (reason) return showToast(reason);
-                openModal({
-                    title: "Hủy đặt chỗ?",
-                    description: "Bạn muốn hủy toàn bộ đơn #" + id + " gồm " + items.length +
-                        " trải nghiệm? Điều kiện hủy là trước giờ bắt đầu ít nhất 48 giờ.",
-                    confirmLabel: "Hủy toàn bộ đơn",
-                    onConfirm: () => cancelBooking(booking, action)
-                });
-            });
             actions.append(bookingDetailButton);
 
-            for (const entry of items) {
-                const reviewAction = createReviewAction(booking, entry, reviews, "experiences");
-                if (reviewAction) actions.append(reviewAction);
-            }
+            const upcoming = status === "upcoming";
+            const completed = status === "completed";
 
-actions.append(action);
+            if (completed) {
+                const reviewActions = items
+                    .map((entry) => createReviewAction(booking, entry, reviews, "experiences", items.length === 1))
+                    .filter(Boolean);
+                if (reviewActions.length) {
+                    actions.append(...reviewActions);
+                } else {
+                    const reviewNoticeButton = createEl("button", "quiet-button", "Đánh giá");
+                    reviewNoticeButton.type = "button";
+                    reviewNoticeButton.addEventListener("click", () => {
+                        const reason = booking.payment_status !== "paid"
+                            ? "Đơn #" + id + " chưa xác nhận thanh toán nên chưa thể đánh giá."
+                            : "Đơn #" + id + " chưa ở trạng thái hoàn thành hợp lệ để đánh giá.";
+                        showToast(reason);
+                    });
+                    actions.append(reviewNoticeButton);
+                }
+            } else {
+                const action = createEl("button", "quiet-button", upcoming ? "Hủy đặt chỗ" : "Hỗ trợ");
+                action.type = "button";
+                action.disabled = cancelling.has(id);
+                action.addEventListener("click", () => {
+                    if (!upcoming) return showToast("Bộ phận CSKH Nét Việt sẵn sàng hỗ trợ cho đơn #" + id + ".");
+                    const reason = cancellationError(items);
+                    if (reason) return showToast(reason);
+                    openModal({
+                        title: "Hủy đặt chỗ?",
+                        description: "Bạn muốn hủy toàn bộ đơn #" + id + " gồm " + items.length +
+                            " trải nghiệm? Điều kiện hủy là trước giờ bắt đầu ít nhất 48 giờ.",
+                        confirmLabel: "Hủy toàn bộ đơn",
+                        onConfirm: () => cancelBooking(booking, action)
+                    });
+                });
+                actions.append(action);
+            }
             info.append(topGroup, actions);
             card.append(photo, info);
             fragment.append(card);
