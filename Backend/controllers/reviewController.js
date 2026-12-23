@@ -62,6 +62,27 @@ function parseBoolean(value, defaultValue = true) {
     return null;
 }
 
+function getTodayVN() {
+    return new Intl.DateTimeFormat("sv-SE", {
+        timeZone: "Asia/Ho_Chi_Minh",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+    }).format(new Date());
+}
+
+function isBookingCompletedForReview(booking) {
+    if (booking.booking_status === "completed") {
+        return true;
+    }
+
+    return (
+        booking.booking_status === "confirmed" &&
+        typeof booking.experience_date === "string" &&
+        booking.experience_date < getTodayVN()
+    );
+}
+
 function createReviewController(dependencies = {}) {
     const db = dependencies.pool || pool;
 
@@ -88,6 +109,7 @@ function createReviewController(dependencies = {}) {
                 `SELECT
                     bd.booking_detail_id,
                     bd.experience_id,
+                    DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
                     b.booking_status,
                     b.payment_status
                  FROM booking_details bd
@@ -110,7 +132,7 @@ function createReviewController(dependencies = {}) {
             const booking = rows[0];
 
             if (
-                booking.booking_status !== "completed" ||
+                !isBookingCompletedForReview(booking) ||
                 booking.payment_status !== "paid"
             ) {
                 return res.status(200).json({
@@ -222,6 +244,7 @@ function createReviewController(dependencies = {}) {
                 `SELECT
                     bd.booking_detail_id,
                     bd.experience_id,
+                    DATE_FORMAT(bd.experience_date, '%Y-%m-%d') AS experience_date,
                     b.booking_status,
                     b.payment_status
                  FROM booking_details bd
@@ -247,7 +270,7 @@ function createReviewController(dependencies = {}) {
             const booking = bookingRows[0];
 
             if (
-                booking.booking_status !== "completed" ||
+                !isBookingCompletedForReview(booking) ||
                 booking.payment_status !== "paid"
             ) {
                 await connection.rollback();
